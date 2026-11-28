@@ -138,6 +138,66 @@ def test_late_rule_not_enforced_when_a_child_reads_the_columns(tmp_path):
     assert "reply" in rec["not_enforced"]
 
 
+def test_late_rule_enforced_on_a_partitioned_fact(tmp_path):
+    """Each partition's generator groups are joined on the driver, so a fact split in
+    partitions is redrawn as a whole (not skipped for groups of the wrong length)."""
+    from relsynth.runtime import sample_partitioned
+    spec = _shop(tmp_path)
+    rule = "amount < 200 + days(order_date) - days(customer_id.first_order)"
+    spec["rules"].append({"table": "orders", "type": "check", "expr": rule})
+    syn = rs.fit(spec).synthesizer
+    out, run = sample_partitioned(syn, index=0, executor="local", partition_rows=100)
+    assert len(run.facts[0].blocks) > 1
+    rec = syn.sample_log["late_rules"]["orders"]
+    assert "not_enforced" not in rec and rec["redrawn"] > 0 and rec["still_violating"] == 0
+    assert syn.sample_log["rule_violations"]["orders"][rule] == 0
+
+
+def test_late_rule_not_enforced_when_rules_read_no_redrawn_column(tmp_path):
+    """A late rule over columns drawn before the attributes (a fact's dates) cannot be
+    fixed by a redraw: skipped at once with the reason, not retried."""
+    spec = _shop(tmp_path)
+    spec["rules"].append({"table": "orders", "type": "check",
+                          "expr": "days(order_date) <= days(customer_id.first_order) + 400"})
+    m = rs.fit(spec)
+    m.sample()
+    rec = m.synthesizer.sample_log["late_rules"]["orders"]
+    assert rec["rounds"] == 0 and "no column the redraw changes" in rec["not_enforced"]
+
+
+def test_late_rule_not_enforced_when_a_lookup_feeds_another_rule(tmp_path):
+    """A column of another table looked up from the redrawn attributes is refreshed
+    after the redraw: a rule reading it could break, so the redraw is skipped."""
+    spec = _shop(tmp_path)
+    db = spec["source"]["path"]
+    with sqlite3.connect(db) as con:
+        rev = pd.read_sql("select review_id, stars from review", con)
+        rev["vote_id"] = rev["review_id"]
+        rev["review_stars"] = rev["stars"]
+        rev["weight"] = rev["stars"] + 1
+        rev[["vote_id", "review_id", "review_stars", "weight"]].to_sql("vote", con, index=False)
+    spec["tables"]["vote"] = {"role": "entity", "primary_key": "vote_id",
+                              "columns": {"vote_id": IDC, "review_id": IDC,
+                                          "review_stars": {"type": "lookup", "lookup": "review_id.stars"},
+                                          "weight": {"type": "integer"}}}
+    spec["relationships"].append({"child": "vote", "child_key": "review_id", "parent": "review",
+                                  "parent_key": "review_id"})
+    spec["rules"].append({"table": "vote", "type": "check", "expr": "weight > review_stars"})
+    m = rs.fit(spec)
+    m.sample()
+    rec = m.synthesizer.sample_log["late_rules"]["review"]
+    assert rec["redrawn"] == 0 and "looked up" in rec["not_enforced"]
+
+
+def test_late_rule_not_enforced_on_a_group_effect_column(tmp_path):
+    spec = _shop(tmp_path)
+    spec["tables"]["review"]["group_effects"] = [{"column": "stars", "by": ["customer_id"]}]
+    m = rs.fit(spec)
+    m.sample()
+    rec = m.synthesizer.sample_log["late_rules"]["review"]
+    assert rec["redrawn"] == 0 and "group effect" in rec["not_enforced"]
+
+
 # ---------------------------------------------------------------- unique link keys
 
 def _policies(tmp_path, n_pol=3000, n_named=600, seed=8):

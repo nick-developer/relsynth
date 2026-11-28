@@ -7172,14 +7172,17 @@ class Synthesizer:
             if cs["type"] != "text":
                 continue
             tc = getattr(self, "text", {}).get((t, c))
-            if (cs.get("text") or {}).get("condition_on") in cols or set(getattr(tc, "cols", None) or ()) & cols:
+            if (set(_textgen.condition_cols(cs.get("text") or {})) | set(getattr(tc, "cols", None) or ())) & cols:
                 return f"text column {c} is generated given the attributes"
         for r in self.spec["relationships"]:
             if r["parent"] != t or r["child"] == t:
                 continue
             if r.get("anchor") in cols:
                 return f"links of {r['child']} were drawn from these attributes"
-            for c, _, _ in (getattr(self, "cind", {}) or {}).get((r["child"], r["child_key"]), ()):
+            ck = r["child_key"]
+            # inclusion masks are fitted on single-column links only; a composite key has none
+            excl = () if isinstance(ck, (list, tuple)) else (getattr(self, "cind", {}) or {}).get((r["child"], ck), ())
+            for c, _, _ in excl:
                 if c in cols:
                     return f"links of {r['child']} exclude parent rows by {t}.{c}"
         for (t2, _ck), excl in (getattr(self, "cind", {}) or {}).items():
@@ -7212,6 +7215,33 @@ class Synthesizer:
             gv = getattr(self, "_given", {}).get(t)
             if gv is not None and len(gv) != len(df):
                 return "the rows' conditioning values are not known"
+        for g in T[t].get("group_effects") or []:
+            if g.get("column") in cols:
+                return f"group effect {g['column']} is shared by the rows of a group"
+        # columns of other tables computed from t's attributes (lookups, and derives over
+        # them) are refreshed by the aggregates pass: a rule reading one could break
+        dep = {}
+        for t2 in T:
+            if t2 == t:
+                continue
+            for c2, path in (self.lookups.get(t2) or {}).items():
+                if not (isinstance(path, str) and "." in path):
+                    continue
+                try:
+                    _, (pt, pc) = resolve_path(self.spec, t2, path)
+                except (KeyError, ValueError, SpecError):
+                    continue
+                if pt == t and pc in cols:
+                    dep.setdefault(t2, set()).add(c2)
+        for t2, dc in dep.items():
+            for r in self.spec["rules"]:
+                if r["table"] == t2 and r["type"] == "derive":
+                    lhs, _ = split_assignment(r["expr"])
+                    if set(names_in(r["expr"])) & dc:
+                        dc.add(lhs)
+            for r in self.spec["rules"]:
+                if r["table"] == t2 and r["type"] == "check" and set(names_in(r["expr"])) & dc:
+                    return f"a rule of {t2} reads a column looked up from {t}"
         for r in self.spec["rules"]:
             if r["type"] != "check" or r["table"] == t:
                 continue
@@ -7273,11 +7303,22 @@ class Synthesizer:
                     rec["not_enforced"] = why
                     continue
                 tm = self.tm[t]
+                cols = [c for c in tm.out_cols if c in df.columns]
+                # every column the redraw can change: attribute columns, lookups and derives
+                changes = set(cols) | set(self.lookups[t]) | {
+                    split_assignment(r["expr"])[0] for r in self.spec["rules"]
+                    if r["table"] == t and r["type"] == "derive"}
+                if not any(set(names_in(r["expr"])) & changes for r in late):
+                    # the late rules read only columns drawn before the attributes (dates of
+                    # a fact's time column, links): a redraw cannot change their outcome
+                    rec["not_enforced"] = "the late rules read no column the redraw changes"
+                    continue
                 others = [r for r in self.spec["rules"] if r["table"] == t and r["type"] == "check"
                           and r not in late]
                 held = {i: check_mask(df, r["expr"], res) for i, r in enumerate(others)}
-                akeys = [u for u in T[t].get("unique", []) if u and all(c in tm.out_cols for c in u)]
-                cols = [c for c in tm.out_cols if c in df.columns]
+                # every unique key the redraw can change (mixed keys of a link and an attribute
+                # included; the link itself is kept)
+                akeys = [u for u in T[t].get("unique", []) if u and set(u) & changes and all(c in df.columns for c in u)]
                 groups = np.asarray(ctx["zs"][t]) if T[t]["role"] != "fact" else self._late_groups[t]
                 gv = getattr(self, "_given", {}).get(t) if T[t]["role"] == "fact" else None
                 ncg = self._near_copy_guard(t) if T[t]["role"] != "fact" else None
@@ -7303,6 +7344,9 @@ class Synthesizer:
                         ok &= check_mask(sub, r["expr"], rs)
                     for i, r in enumerate(others):
                         ok &= check_mask(sub, r["expr"], rs) | ~held[i][idx]
+                    if ncg is not None and rounds < nc_rounds and ok.any():
+                        # before the key fixed point: a row rejected here keeps its old key
+                        ok[ok] &= ~ncg.near_copies(sub.iloc[np.flatnonzero(ok)])
                     if akeys:
                         # a rejected row keeps its old key, so the accepted rows must avoid it too;
                         # rejecting a row can expose its old key, hence the fixed point
@@ -7328,8 +7372,6 @@ class Synthesizer:
                                         seen.add(k)
                             if (ok == before_ok).all():
                                 break
-                    if ncg is not None and rounds < nc_rounds and ok.any():
-                        ok[ok] &= ~ncg.near_copies(sub.iloc[np.flatnonzero(ok)])
                     acc = idx[ok]
                     if len(acc):
                         for c in sub.columns:
