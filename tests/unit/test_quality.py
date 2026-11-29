@@ -310,3 +310,19 @@ def test_detection_split_masks_pick_the_rows_of_the_half_databases(shop):
             assert list(a[p][pk][m]) == list(H[p][pk])
             old = mt.aggregated(spec, H, p)[0][list(kinds)].reset_index(drop=True)
             pd.testing.assert_frame_equal(old, fr[m][list(kinds)].reset_index(drop=True), check_dtype=False)
+
+
+def test_aggregated_on_a_parent_sample_equals_those_rows_of_the_whole(shop):
+    """Class: large parent tables with many child links (TPC-DS customer_demographics, 1.9M
+    rows at every scale factor): the aggregated frame held one float column per child column
+    and link for every parent row. The detection and utility models read at most max_rows
+    parent rows, so only those are aggregated; their features equal the same rows of the whole
+    frame, because each parent row's features read only its own children."""
+    spec, a, _ = shop
+    for p in mt.parents_with_children(spec):
+        full, kinds = mt.aggregated(spec, a, p)
+        idx = np.sort(np.random.default_rng(3).permutation(len(a[p]))[: max(1, len(a[p]) // 3)])
+        part, kinds2 = mt.aggregated(spec, mt.parent_sample(spec, a, p, idx), p)
+        assert kinds2 == kinds
+        pd.testing.assert_frame_equal(part.reset_index(drop=True), full.iloc[idx].reset_index(drop=True),
+                                      check_dtype=False)

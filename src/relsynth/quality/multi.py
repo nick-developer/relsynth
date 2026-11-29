@@ -248,6 +248,29 @@ def aggregated(spec, tables, parent, factors=None):
     return df, kinds
 
 
+def parent_sample(spec, tables, parent, idx):
+    """The tables that aggregated(spec, ·, parent) reads, restricted to rows idx of the parent
+    and the rows of its direct children that point at them. A parent row's features depend
+    only on its own children, so aggregated(parent_sample(...)) equals the rows idx of
+    aggregated(tables) without building the whole frame: one float column per child column
+    and link for every parent row (TPC-DS customer_demographics: 1.9M rows, over 100
+    features, several GiB per side)."""
+    from ..data import canonical_keys
+    pk = spec["tables"][parent]["primary_key"]
+    base = tables[parent].iloc[idx]
+    keep = canonical_keys(base[pk]).dropna().unique()
+    out = dict(tables)
+    out[parent] = base
+    masks = {}
+    for _name, p, _pk, c, fk in relations(spec):
+        if p == parent and c in tables:             # a child with several links keeps a row any of them reaches
+            m = canonical_keys(tables[c][fk]).isin(keep).to_numpy()
+            masks[c] = masks[c] | m if c in masks else m
+    for c, m in masks.items():
+        out[c] = tables[c][m]
+    return out
+
+
 def _as_spec_cols(kinds):
     """A minimal table spec for feature_matrix on an aggregated frame."""
     return {"tables": {"_agg": {"columns": {c: {"type": "categorical" if v else "float"} for c, v in kinds.items()}}}}

@@ -327,9 +327,13 @@ def _detection_checks(b, spec, real, syn, holdout, rng):
     for p in mt.parents_with_children(spec):
         if len(real[p]) < 20 or len(syn[p]) < 20:
             continue
-        fr, kinds = mt.aggregated(spec, real, p)
+        # every model reads at most max_rows parent rows (the utility checks) or max_rows_model
+        # (detection), so only a sample of the parent rows is aggregated (mt.parent_sample)
+        ix = _cap_idx(len(real[p]), cfg["max_rows"], cfg["seed"])
+        fr, kinds = mt.aggregated(spec, mt.parent_sample(spec, real, p, ix), p)
         factors = {name: fanout_factor(spec, cfg, p, c) for name, pp, _k, c, _f in mt.relations(spec) if pp == p}
-        fs, _ = mt.aggregated(spec, syn, p, factors)
+        fs, _ = mt.aggregated(spec, mt.parent_sample(spec, syn, p, _cap_idx(len(syn[p]), cfg["max_rows"], cfg["seed"])),
+                              p, factors)
         acc = mt.detection_accuracy(fr, fs, kinds, cfg["classifier"], max_rows=mr, seed=cfg["seed"])
         bench[p] = acc
         draws = []
@@ -337,7 +341,7 @@ def _detection_checks(b, spec, real, syn, holdout, rng):
             # the halves' aggregated rows are rows of fr (each parent row's children follow it into
             # its half), so the split needs only masks; building the half databases and
             # re-aggregating them copied every fact below the root (12 GiB on TPC-DS SF1)
-            mA, mB = cal.split_masks(spec, real, p, rng)
+            mA, mB = (m[ix] for m in cal.split_masks(spec, real, p, rng))
             draws.append(mt.detection_accuracy(fr[mA].reset_index(drop=True), fr[mB].reset_index(drop=True), kinds,
                                                cfg["classifier"], max_rows=mr, seed=cfg["seed"]))
         N = min(len(fr), len(fs), mr)
@@ -353,8 +357,7 @@ def _detection_checks(b, spec, real, syn, holdout, rng):
             hold = None
             if holdout and p in holdout and all(c in holdout for _n, pp, _k, c, _f in mt.relations(spec) if pp == p):
                 hold = mt.aggregated(spec, holdout, p)[0]
-            ix = _cap_idx(len(fr), cfg["max_rows"], cfg["seed"])
-            _utility_checks(b, sp, "_agg", fr.iloc[ix].reset_index(drop=True), fs, hold, target, acols,
+            _utility_checks(b, sp, "_agg", fr.reset_index(drop=True), fs, hold, target, acols,
                             "mt_tstr_gap", "mt_trts_gap", {"table": p}, rng, cal.cluster_ids(spec, real, p)[ix])
     return bench
 
