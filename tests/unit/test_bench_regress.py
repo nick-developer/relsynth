@@ -283,3 +283,25 @@ def test_privacy_and_exact_checks_are_never_marginal():
     assert not regress.marginal({"id": "scorecard:t|rule_violation_rate", "pass": False, "value": 0.0001, "limit": 0})
     assert not regress.marginal({"id": "domain:T1", "pass": False, "value": 1, "real": 2})
 
+
+
+@pytest.mark.parametrize("cid", [
+    "scorecard:Badges|dcr_ratio", "scorecard:DimCustomer|exact_match_rate",
+    "scorecard:Album.Title|text_rare_exact_copies", "scorecard:Album.Title|text_rare_ngram_copies",
+    "scorecard:Album.Title|text_rare_token_leaks", "goal:privacy_internal", "goal:privacy_internal[cart]",
+    "privacy[cart]:membership|domias_auc",
+])
+def test_scorecard_disclosure_items_are_never_marginal(cid):
+    # ids as the scorecard writes them (bench/baseline.json): a near miss on a disclosure item is a regression
+    assert not regress.marginal({"id": cid, "pass": False, "value": 1.01, "limit": 1.0})
+
+
+@pytest.mark.parametrize("cid", [
+    "scorecard:Album.ArtistId->Artist|fk_integrity", "scorecard:Posts|tree_cycles", "goal:referential_integrity",
+])
+def test_integrity_items_are_never_marginal(cid):
+    assert not regress.marginal({"id": cid, "pass": False, "value": 0.999, "limit": 1.0})
+
+
+def test_a_fidelity_item_with_a_similar_name_stays_marginal():
+    assert regress.marginal({"id": "scorecard:Album.Title|marginal_tvd", "pass": False, "value": 0.102, "limit": 0.1})

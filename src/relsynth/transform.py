@@ -206,7 +206,9 @@ class Plan:
             fks = [r for r in rels if r["parent"] in U and U[r["parent"]].get("primary_key")]
             keys = {r["child_key"] for r in fks}
             cols = {c: copy.deepcopy(cs) for c, cs in T["columns"].items()
-                    if cs.get("type") not in ("id", "lookup") and c != T.get("primary_key") and c not in keys}
+                    if cs.get("type") not in ("id", "lookup", "sequence") and c != T.get("primary_key")
+                    and c not in keys}
+            self._orphan_column_refs(f, cols)
             for r in fks:
                 cols[self.orphan_flag(r["child_key"])] = {"type": "categorical"}
             name = f"{f}__orphans"
@@ -215,11 +217,33 @@ class Plan:
             for r in list(ispec["rules"]):
                 if r.get("table") != f or r.get("type") not in ("check", "derive"):
                     continue
-                if names_in(r["expr"]) <= set(cols):
+                if r["type"] == "derive":
+                    lhs, rhs = split_assignment(r["expr"])
+                    used = names_in(rhs) | {lhs.strip()}
+                else:
+                    used = names_in(r["expr"])
+                if used <= set(cols):
                     ispec["rules"].append({**copy.deepcopy(r), "table": name})
             self.orphans[f] = {"table": name, "fks": [(r["child_key"], r["parent"], U[r["parent"]]["primary_key"])
                                                       for r in fks],
                                "anchor": (T.get("fact") or {}).get("anchor") or (fks[0]["parent"] if fks else None)}
+
+    def _orphan_column_refs(self, f, cols):
+        """Offset and ratio options of the orphan table's columns.  The table is added after the plan has
+        turned those options into derive rules on the fact, and an offset or ratio through a foreign key
+        (fk.col) cannot reach a missing parent; so the orphan rows' columns are modelled on their own
+        values (their joint law with the other columns of those rows is kept by the generator), with a
+        note.  Sequence columns (1..n within a fact's key) were left out with the keys."""
+        dropped = []
+        for c, cs in cols.items():
+            for opt in ("offset_from", "ratio_of", "ratio_same_as"):
+                if cs.get(opt) is not None:
+                    dropped.append(f"{c}.{opt} {cs[opt]}")
+                cs.pop(opt, None)
+        if dropped:
+            self.log_notes = getattr(self, "log_notes", {})
+            self.log_notes[f"{f}.orphans columns"] = "modelled on their own values in the orphan rows: " + \
+                ", ".join(dropped)
 
     # ------------------------------------------------------------------ spec
     def _split_header(self, s, f):
@@ -838,10 +862,12 @@ class Plan:
         for t in self.refs:
             if t not in res and t in self.ref_frames:
                 res[t] = self.ref_frames[t]
+        if self.orphans:
+            # first: the source's references to unknown members were read as null before the orphan
+            # rows were split off (to_internal), so the restore below covers orphan rows too
+            res = self.orphans_external(res, out, rng if rng is not None else np.random.default_rng(0))
         if self.unknown_rows:
             res = self.unknown_external(res, rng if rng is not None else np.random.default_rng(0), mode)
-        if self.orphans:
-            res = self.orphans_external(res, out, rng if rng is not None else np.random.default_rng(0))
         U = self.user["tables"]
         for v, b in self.views.items():
             if b not in res:

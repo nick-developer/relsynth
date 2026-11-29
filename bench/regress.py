@@ -28,7 +28,9 @@ A new record regresses on a dataset when
 A failed R1 statistical check is *marginal* when its value misses its limit by at most MARGIN (5%) of
 the limit.  A marginal failure is reported as a warning, not a regression: such a miss is within the
 variation of the draws and of the machine (the 5% rule set by the owner on 2026-11-27).  Exact checks
-(identities, limit 0) and privacy checks are never marginal: an identity holds or not, and privacy is
+(identities, limit 0), integrity items (fk_integrity, tree_cycles, goals) and privacy checks (the
+attack suite and the scorecard's disclosure items: dcr_ratio, exact_match_rate, text_rare_*) are never
+marginal: an identity holds or not, and privacy is
 judged strictly (privacy first).  R4 keeps its own tolerance (the allowed drift below).
 
 Checks that failed on some baseline seed are "unstable": they count in R2 but
@@ -95,8 +97,25 @@ def tracked(r: dict) -> list[dict]:
 R4_FLOOR, COST_NOTE = 0.02, 0.25
 
 
+# Scorecard items that measure disclosure (the item name after "|"): judged strictly, like the attack suite.
+PRIVACY_ITEMS = ("dcr_ratio", "exact_match_rate", "text_rare_exact_copies", "text_rare_ngram_copies",
+                 "text_rare_token_leaks")
+# Items that hold or not (referential integrity, acyclic trees, goals): a near miss is still a broken key,
+# so they are never marginal whatever their limit.
+EXACT_ITEMS = ("fk_integrity", "tree_cycles")
+
+
+def _item(check_id: str) -> str:
+    return check_id.rsplit("|", 1)[-1] if "|" in check_id else ""
+
+
 def _privacy(check_id: str) -> bool:
-    return check_id.startswith(("privacy", "metric:privacy"))
+    return (check_id.startswith(("privacy", "metric:privacy", "goal:privacy"))
+            or _item(check_id) in PRIVACY_ITEMS)
+
+
+def _strict(check_id: str) -> bool:
+    return check_id.startswith("goal:") or _item(check_id) in EXACT_ITEMS
 
 
 def _within(value: float, limit: float) -> bool:
@@ -106,7 +125,9 @@ def _within(value: float, limit: float) -> bool:
 def marginal(c: dict) -> bool:
     """A failed statistical check whose value misses its limit by at most MARGIN of the limit."""
     v, lim = c.get("value"), c.get("limit")
-    if exact(c) or _privacy(c["id"]) or not all(isinstance(x, (int, float)) and math.isfinite(x) for x in (v, lim)):
+    if exact(c) or _privacy(c["id"]) or _strict(c["id"]):
+        return False
+    if not all(isinstance(x, (int, float)) and math.isfinite(x) for x in (v, lim)):
         return False
     return _within(float(v), float(lim))
 

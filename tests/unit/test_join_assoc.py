@@ -53,3 +53,21 @@ def test_a_dense_measure_that_loses_its_dependence_is_still_flagged():
     spec = _spec()
     d = join_metrics(spec, _draw(1, share=0.5, dependent=True), _draw(2, share=0.5), "vote")
     assert d["assoc_worst"] == "amount~post_id.kind" and d["assoc_max_z"] > 10
+
+
+def test_rare_levels_match_across_spellings():
+    # numeric level codes read as integers on one side and as floats or text on the other (a database
+    # source against CSV output) are one level each, so the rare ones are left out on both sides: half the
+    # posts share code 0, the others have a code of their own (rare with the measure)
+    spec = _spec()
+    zs = []
+    for s in range(3):
+        real, syn = _draw(s, share=0.01), _draw(s + 100, share=0.01)
+        for d in (real, syn):
+            code = d["post"]["tags"].str[1:].astype(int)
+            d["post"]["tags"] = np.where(d["post"]["post_id"] % 2 == 0, 0, code + 1)
+        syn["post"]["tags"] = syn["post"]["tags"].astype(float)
+        zs.append(join_metrics(spec, real, syn, "vote")["assoc_max_z"])
+        syn["post"]["tags"] = syn["post"]["tags"].map(lambda x: str(int(x)))
+        zs.append(join_metrics(spec, real, syn, "vote")["assoc_max_z"])
+    assert max(zs) < 3.3, zs

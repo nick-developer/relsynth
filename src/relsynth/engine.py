@@ -1084,6 +1084,21 @@ class Synthesizer:
             restore_carried_state(r, st)
 
     # ------------------------------------------------------------------ layout
+    def _code_link_keys(self, e, df, out, rels=None):
+        """The code-link columns of entity e (_code_link_layout), modelled as text levels, as the keys of the
+        code rows they name (the parent's own key values and type); a level with no code row is null. Keys
+        already in the parent's type map to themselves, so the step can be repeated after redraws."""
+        cl = self.code_links.get(e, ())
+        for r in rels if rels is not None else [r for r in self.fk[e] if r["child_key"] in cl]:
+            c = r["child_key"]
+            if c not in df.columns:
+                continue
+            pk_ = out[r["parent"]][self.spec["tables"][r["parent"]]["primary_key"]]
+            back = dict(zip(_keystr(pk_), pk_.to_numpy(dtype=object)))
+            v = _keystr(df[c]).to_numpy(dtype=object)
+            df[c] = pd.array([back.get(x) if x is not None else None for x in v], dtype=object)
+        return df
+
     def _code_link_layout(self, tables):
         """Links of an entity to a small copied code list (a product's subcategory, a track's genre, an
         employee's department) drawn with the entity's own attributes (structure.code_links:
@@ -2054,7 +2069,8 @@ class Synthesizer:
         if declared or (c.max(initial=1) <= 1 and mult == "auto" and model == "occupancy"):
             mult = "none"
         dec["model"], dec["multiplicity"] = model, mult
-        self.log["decisions"][f] = dec
+        # merged: the plan's notes on the fact (header rows, orphan rows) were logged before
+        self.log["decisions"][f] = {**self.log["decisions"].get(f, {}), **dec}
         return model, mult
 
     # ------------------------------------------------------------------ post-fit
@@ -2728,6 +2744,11 @@ class Synthesizer:
             if np.abs(X.sum(1) - R).max(initial=0) < 1e-6:
                 break
         N = _round_margins(X, R.astype(np.int64), C.astype(np.int64))
+        if (N < 0).any() or not np.array_equal(N.sum(1), R.astype(np.int64)) \
+                or not np.array_equal(N.sum(0), C.astype(np.int64)):
+            # no integer table with both margins on the allowed blocks: the draw stays (logged)
+            self.sample_log.setdefault("fixed_degree", {})[f] = "margins not reachable: degrees as drawn"
+            return u, v, blk
         us, vs, bl = [], [], []
         a_chunks = {}
         for k in range(K1):
@@ -3331,10 +3352,7 @@ class Synthesizer:
             for r in self.fk[e]:
                 if r["child_key"] in self.code_links.get(e, ()) and r["child_key"] not in fixed_fk:
                     # a link to a code list drawn with the row's attributes: its text value is a code row's key
-                    pk_ = out[r["parent"]][self.spec["tables"][r["parent"]]["primary_key"]]
-                    back = dict(zip(_keystr(pk_), pk_.to_numpy(dtype=object)))
-                    v = _keystr(df[r["child_key"]]).to_numpy(dtype=object)
-                    df[r["child_key"]] = pd.array([back.get(x) if x is not None else None for x in v], dtype=object)
+                    df = self._code_link_keys(e, df, out, (r,))
                     continue
                 if r["child_key"] in fixed_fk:
                     df[r["child_key"]] = fixed_fk[r["child_key"]]
@@ -3376,6 +3394,10 @@ class Synthesizer:
                     # SCD recomputation, so no redrawn value escapes the map; derives
                     # follow, violations counted
                     out[t] = scen.map_columns(t, out[t], self, out)
+                if self.code_links.get(t):
+                    # rule redraws and scenario maps draw a code link as the text level it was modelled
+                    # as: back to the code row's key, so the column keeps the parent key's type
+                    out[t] = self._code_link_keys(t, out[t], out)
                 if t in getattr(self, "seq", {}):
                     from .timeseries.hooks import apply_sequence
                     out[t] = apply_sequence(self, t, out[t], out, index)
@@ -7679,7 +7701,22 @@ def _round_margins(X, R, C):
     for k in range(len(R)):
         r = int(R[k] - N[k].sum())
         if r > 0:
-            N[k, np.argsort(-frac[k], kind="stable")[:r]] += 1
+            # largest remainders, among the cells X allows (all when none); a shortfall larger
+            # than the row (X off its margins) is spread evenly first
+            cells = np.flatnonzero(X[k] > 0)
+            cells = cells if len(cells) else np.arange(N.shape[1])
+            N[k, cells] += r // len(cells)
+            N[k, cells[np.argsort(-frac[k, cells], kind="stable")[: r % len(cells)]]] += 1
+            r = 0
+        while r < 0:
+            # a row whose floors exceed its total (X off its margins): units off the cells
+            # with the smallest remainders, never below zero
+            ks = np.flatnonzero(N[k] > 0)
+            if not len(ks):
+                break
+            take = ks[np.argsort(frac[k, ks], kind="stable")[: -r]]
+            N[k, take] -= 1
+            r += len(take)
     allowed = X > 0
     for _ in range(int(np.abs(N.sum(0) - C).sum()) + 1):
         e = N.sum(0) - C

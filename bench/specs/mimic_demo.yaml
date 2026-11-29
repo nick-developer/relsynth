@@ -947,7 +947,6 @@ tables:
       endtime:
         type: datetime
         offset_from: starttime
-        offset_from: starttime
       storetime:
         type: datetime
       itemid:

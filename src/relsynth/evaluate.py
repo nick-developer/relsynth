@@ -754,12 +754,15 @@ def join_metrics(spec, real, syn, fact):
                 # sides, as in association_max_diff (_collapse_rare): a measure present on a few
                 # rows (a bounty amount) against a level per ancestor row (a post's tags) gives a
                 # correlation ratio near 1 from the levels' count alone
-                vc = yr[xr.notna().to_numpy()].dropna().value_counts()
-                rare = vc.index[vc.to_numpy() < kmin]
-                if len(rare) and len(rare) < len(vc):
-                    rs_ = {str(x) for x in rare}
-                    yr = yr.where(~yr.isin(rare))
-                    ys = ys.where(~ys.astype(str).isin(rs_))
+                # Levels are compared in one spelling per value (_canon: 3, 3.0 and '3' are one
+                # level), and only the levels with at least kmin real rows are kept: a synthetic
+                # level that is rare or absent in the real rows is left out too (it has no real
+                # dependence to compare with)
+                vc = yr[xr.notna().to_numpy()].dropna().map(_canon).value_counts()
+                common = set(vc.index[vc.to_numpy() >= kmin])
+                if common and len(common) < len(vc):
+                    yr = yr.where(yr.map(_canon).isin(common))
+                    ys = ys.where(ys.map(_canon).isin(common))
             ra = _assoc(xr, yr, False, cb)
             sa = _assoc(xs, ys, False, cb)
             # standardise by the sampling sd, driven by the effective number of

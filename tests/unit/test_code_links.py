@@ -107,3 +107,17 @@ def test_code_links_survive_model_export_and_replica(tmp_path):
     assert model["structure"]["entities"]["product"]["code_links"] == {"code_id": "code"}
     p = generate(model, seed=2, reference={"code": codes})["product"]
     assert p["code_id"].dropna().isin(codes["code_id"]).all() and p["code_id"].notna().mean() > 0.9
+
+
+def test_rows_redrawn_by_a_rule_keep_code_keys_of_the_parent_type(tmp_path):
+    # a check rule on the product's attributes redraws rows after the links are set; the redrawn code is a
+    # text level of the attribute model and must come back as the code row's key before later steps
+    # (aggregates, scenarios, late rules) join on it
+    db, codes = _catalogue_db(tmp_path)
+    spec = _catalogue_spec(db, "attributes")
+    spec["rules"] = [{"table": "product", "type": "check", "expr": "(code_id > 15) | (cost < 100)"}]
+    syn = rs.fit(spec, seed=1).synthesizer
+    out = syn.sample()
+    for p in (syn.internal_out["product"], out["product"]):
+        assert p["code_id"].dropna().isin(codes["code_id"]).all()
+        assert {type(x) for x in p["code_id"].dropna()} <= {int, np.int64}

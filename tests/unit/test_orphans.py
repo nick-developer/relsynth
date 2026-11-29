@@ -107,8 +107,7 @@ def test_a_handful_of_orphans_is_dropped_and_integrity_follows_the_source(tmp_pa
     db, votes, posts = _db(tmp_path, orphan_share=0.004)
     assert 0 < (~votes["post_id"].isin(posts["post_id"])).sum() < 30
     m = rs.fit(_spec(db, "keep"), seed=1)
-    assert "votes.orphans" not in m.log["decisions"].get("votes", {}) or \
-        "fewer than" in m.log["decisions"]["votes"]["orphans"]
+    assert "fewer than" in m.log["decisions"]["votes"]["orphans"]
     out = rs.run(_spec(db, "keep"), write=False, privacy=False, seed=1).data
     assert not _dangling(out).any()
 
@@ -121,3 +120,25 @@ def test_integrity_check_accepts_the_source_share_of_dangling_keys(tmp_path):
     items = [c for c in checks if "fk_integrity" in str(c) and "post_id" in str(c)]
     assert items, list(card.scorecard)
     assert not [c for c in card.failed if "fk_integrity" in str(c)]
+
+
+def test_columns_that_refer_through_a_missing_parent_are_modelled_on_their_own(tmp_path):
+    # a vote weight as a ratio of its post's score: the orphan rows have no post to take the score from, so
+    # their weight is modelled on its own values (a column of the fact through a key cannot reach them)
+    db, votes, posts = _db(tmp_path)
+    rng = np.random.default_rng(3)
+    score = votes["post_id"].map(posts.set_index("post_id")["score"])
+    w = np.where(score.notna(), score.fillna(0) * rng.uniform(0.5, 1.5, len(votes)), rng.uniform(1, 9, len(votes)))
+    with sqlite3.connect(db) as con:
+        votes.assign(weight=np.round(w, 3), half=np.round(w / 2, 3)).to_sql("votes", con, index=False,
+                                                                           if_exists="replace")
+    spec = _spec(db, "keep")
+    spec["tables"]["votes"]["columns"].update({"weight": {"type": "float", "ratio_of": "post_id.score"},
+                                               "half": {"type": "float", "ratio_of": "weight"}})
+    m = rs.fit(spec, seed=1)
+    oc = m.synthesizer.plan.spec["tables"]["votes__orphans"]["columns"]
+    assert "ratio_of" not in oc["weight"] and "ratio_of" not in oc["half"]
+    assert "weight.ratio_of" in m.log["decisions"]["votes"]["orphans columns"]
+    out = rs.run(spec, write=False, privacy=False, seed=1).data["votes"]
+    dead = ~out["post_id"].isin(posts["post_id"])
+    assert dead.mean() > 0.05 and out.loc[dead, "weight"].notna().all()

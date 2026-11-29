@@ -172,7 +172,8 @@ the seeds on which it failed. A new record regresses when
 **Marginal misses are warnings.** A calibrated statistical check whose value misses its limit by at
 most 5% of the limit (`regress.MARGIN`, the owner's rule of 2026-11-27) is listed under *Warnings* in
 the comparison instead of as an R1 regression: a miss that small is within the variation of the draws
-and of the machine. Exact checks (identities, limit 0) and privacy checks are never marginal, and R4
+and of the machine. Exact checks (identities, limit 0), integrity items (`fk_integrity`, `tree_cycles`, goals) and privacy
+checks (the attack suite and the scorecard's `dcr_ratio`, `exact_match_rate` and `text_rare_*`) are never marginal, and R4
 keeps its own allowed drift.
 
 **Accepted drift.** A dataset's `accepted` entries in `bench/datasets.py` (a regular expression over

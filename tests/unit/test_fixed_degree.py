@@ -108,3 +108,25 @@ def test_segment_setting_keeps_the_block_model(tmp_path):
     m = rs.fit(_spec(db, link_degree="segment"), seed=1)
     assert not any(str(v).startswith("fixed") for k, v in m.log["decisions"]["enrolment"].items()
                    if k.endswith("degree_model"))
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_round_margins_keeps_both_margins(seed):
+    from relsynth.engine import _round_margins
+    rng = np.random.default_rng(seed)
+    K1, K2 = rng.integers(2, 7, 2)
+    N0 = rng.integers(0, 9, (K1, K2)) * (rng.random((K1, K2)) < 0.7)
+    R, C = N0.sum(1), N0.sum(0)
+    X = N0 + rng.uniform(-0.45, 0.45, N0.shape) * (N0 > 0)
+    N = _round_margins(X, R, C)
+    assert (N >= 0).all() and np.array_equal(N.sum(1), R) and np.array_equal(N.sum(0), C)
+
+
+def test_round_margins_with_rows_over_their_total():
+    # X not yet on its margins (IPF stopped early): floors above a row's total are taken back, never
+    # below zero
+    from relsynth.engine import _round_margins
+    X = np.array([[3.9, 2.8], [0.2, 1.1]])
+    R, C = np.array([4, 4]), np.array([4, 4])         # row 0 floors to 5 > 4, row 1 to 1, 3 short
+    N = _round_margins(X, R, C)
+    assert (N >= 0).all() and np.array_equal(N.sum(1), R) and np.array_equal(N.sum(0), C)
