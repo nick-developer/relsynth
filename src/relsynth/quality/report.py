@@ -126,8 +126,8 @@ def _table_checks(b, spec, real, syn, holdout, t, rng):
         return
     ix = _cap_idx(len(real[t]), cfg["max_rows"], seed)
     r, s = real[t].iloc[ix].reset_index(drop=True), _cap(syn[t], cfg["max_rows"], seed)
-    ids = cal.cluster_ids(spec, real, t)[ix]
-    R = cfg["null_splits"] if cfg["calibrate"] else 0
+    ids = cal.split_units(cal.cluster_ids(spec, real, t)[ix])
+    R = cfg["null_splits"] if cfg["calibrate"] and cal.splittable(ids) else 0
     masks = [cal.cluster_halves(ids, rng) for _ in range(R)]
     halves = [(r[mk].reset_index(drop=True), r[~mk].reset_index(drop=True)) for mk in masks]
     sizes = (len(r), len(s))
@@ -174,6 +174,7 @@ def _utility_checks(b, spec, t, r, s, hold, target, cols, m_tstr, m_trts, scope,
     mr = cfg["max_rows_model"]
     note = None
     if hold is None:
+        ids = cal.split_units(ids)
         u_ids = np.unique(ids)
         test = set(rng.permutation(u_ids)[: int(round(0.3 * len(u_ids)))])
         mk = ~np.isin(ids, list(test))
@@ -181,9 +182,12 @@ def _utility_checks(b, spec, t, r, s, hold, target, cols, m_tstr, m_trts, scope,
         note = "held-out rows are an internal split of the data the generator saw: TSTR is optimistic"
     else:
         train = r
+    if not len(hold) or not len(train):     # under two rows: nothing to hold out
+        return
     u = ut.utility(train, s, hold, spec, t, target, cols, seed=cfg["seed"], max_rows=mr)
     b.details.setdefault(scope.get("table", t), {})[m_tstr.replace("_gap", "")] = u
-    R = cfg["multi_splits"] if cfg["calibrate"] else 0
+    ids = cal.split_units(ids)
+    R = cfg["multi_splits"] if cfg["calibrate"] and cal.splittable(ids) else 0
     feats = [c for c in cols if c != target]
     d_tstr, d_trts, hs = [], [], []
     for _ in range(R):
@@ -205,7 +209,7 @@ def _relationship_checks(b, spec, real, syn, rng, real_stats=None):
     # per-parent counts of a sample would be about the sampling rate times the source's
     real_stats = real_stats or {}
     cfg = b.cfg
-    R = cfg["multi_splits"] if cfg["calibrate"] else 0
+    R0 = cfg["multi_splits"] if cfg["calibrate"] else 0
     bench = {}
     for name, p, pk, c, fk in mt.relations(spec):
         if not len(real[p]) or not len(syn[p]):
@@ -219,7 +223,8 @@ def _relationship_checks(b, spec, real, syn, rng, real_stats=None):
         law["scale_factor"] = f
         bench[name] = 1 - float(ks_2samp(cr, cs).statistic)
         b.details.setdefault("_relationships", {})[name] = law
-        ids = cal.cluster_ids(spec, real, p)
+        ids = cal.split_units(cal.cluster_ids(spec, real, p))
+        R = R0 if cal.splittable(ids) else 0
         nulls, hs = [], []
         for _ in range(R):
             mk = cal.cluster_halves(ids, rng)
@@ -244,7 +249,8 @@ def _relationship_checks(b, spec, real, syn, rng, real_stats=None):
         law = mt.fanout_law(cr, cs)
         if not law:
             continue
-        ids = cal.cluster_ids(spec, real, gp)
+        ids = cal.split_units(cal.cluster_ids(spec, real, gp))
+        R = R0 if cal.splittable(ids) else 0
         nulls, hs = [], []
         for _ in range(R):
             mk = cal.cluster_halves(ids, rng)
@@ -281,6 +287,18 @@ def _path_checks(b, spec, real, syn, rng):
             for name in names:
                 if name in hn:
                     nulls[name].append(hn[name])
+    rel = {n: c for n, _p, _pk, c, _fk in mt.relations(spec)}
+    for name in [n for n in ht if R and not nulls[n]]:
+        # every split at the top left a side without bottom rows: they all hang from one top
+        # row (one cluster), so the bottom rows are the units (cal.split_units)
+        bottom = rel[name.split(" | ")[-1]]
+        if len(real[bottom]) < 2:
+            continue
+        for _ in range(R):
+            A, B = cal.split_db(spec, real, bottom, rng)
+            hn = mt.hop_trends(spec, A, B, cfg["max_hops"], cfg["max_rows"], cfg["seed"], only={name})
+            if name in hn:
+                nulls[name].append(hn[name])
     for name, d in ht.items():
         mx = cfg["max_rows"]
         n_r = min(_bottom_rows(spec, real, name), mx)
@@ -309,15 +327,22 @@ def _detection_checks(b, spec, real, syn, holdout, rng):
     for p in mt.parents_with_children(spec):
         if len(real[p]) < 20 or len(syn[p]) < 20:
             continue
-        fr, kinds = mt.aggregated(spec, real, p)
+        # every model reads at most max_rows parent rows (the utility checks) or max_rows_model
+        # (detection), so only a sample of the parent rows is aggregated (mt.parent_sample)
+        ix = _cap_idx(len(real[p]), cfg["max_rows"], cfg["seed"])
+        fr, kinds = mt.aggregated(spec, mt.parent_sample(spec, real, p, ix), p)
         factors = {name: fanout_factor(spec, cfg, p, c) for name, pp, _k, c, _f in mt.relations(spec) if pp == p}
-        fs, _ = mt.aggregated(spec, syn, p, factors)
+        fs, _ = mt.aggregated(spec, mt.parent_sample(spec, syn, p, _cap_idx(len(syn[p]), cfg["max_rows"], cfg["seed"])),
+                              p, factors)
         acc = mt.detection_accuracy(fr, fs, kinds, cfg["classifier"], max_rows=mr, seed=cfg["seed"])
         bench[p] = acc
         draws = []
         for _ in range(R):
-            A, B = cal.split_db_root(spec, real, p, rng)
-            draws.append(mt.detection_accuracy(mt.aggregated(spec, A, p)[0], mt.aggregated(spec, B, p)[0], kinds,
+            # the halves' aggregated rows are rows of fr (each parent row's children follow it into
+            # its half), so the split needs only masks; building the half databases and
+            # re-aggregating them copied every fact below the root (12 GiB on TPC-DS SF1)
+            mA, mB = (m[ix] for m in cal.split_masks(spec, real, p, rng))
+            draws.append(mt.detection_accuracy(fr[mA].reset_index(drop=True), fr[mB].reset_index(drop=True), kinds,
                                                cfg["classifier"], max_rows=mr, seed=cfg["seed"]))
         N = min(len(fr), len(fs), mr)
         Nh = min(len(fr) // 2, len(fr) - len(fr) // 2, mr)
@@ -332,8 +357,7 @@ def _detection_checks(b, spec, real, syn, holdout, rng):
             hold = None
             if holdout and p in holdout and all(c in holdout for _n, pp, _k, c, _f in mt.relations(spec) if pp == p):
                 hold = mt.aggregated(spec, holdout, p)[0]
-            ix = _cap_idx(len(fr), cfg["max_rows"], cfg["seed"])
-            _utility_checks(b, sp, "_agg", fr.iloc[ix].reset_index(drop=True), fs, hold, target, acols,
+            _utility_checks(b, sp, "_agg", fr.reset_index(drop=True), fs, hold, target, acols,
                             "mt_tstr_gap", "mt_trts_gap", {"table": p}, rng, cal.cluster_ids(spec, real, p)[ix])
     return bench
 

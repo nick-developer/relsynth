@@ -119,6 +119,8 @@ def _pair_trend(xa, xb, ya, yb, cat_x, cat_y, bins=10, dx=None, dy=None):
         ra = pearsonr(fa[oka], ga[oka]).statistic
         rb = pearsonr(fb[okb], gb[okb]).statistic if np.ptp(fb[okb]) > 0 and np.ptp(gb[okb]) > 0 else 0.0
         return float(1 - abs(ra - rb) / 2)
+    if not len(xa) or not len(xb):     # a side without rows (a split half under a one-row root): no score
+        return None
     xa_, xb_ = dx if dx is not None else _discretise(xa, xb, cat_x, bins)
     ya_, yb_ = dy if dy is not None else _discretise(ya, yb, cat_y, bins)
     ka = xa_.astype(np.int64) * (10 ** 6 + 2) + ya_
@@ -244,6 +246,33 @@ def aggregated(spec, tables, parent, factors=None):
                 df[col] = df[col].fillna(0)
             kinds[col] = False
     return df, kinds
+
+
+def parent_sample(spec, tables, parent, idx):
+    """The tables that aggregated(spec, ·, parent) reads, restricted to rows idx of the parent
+    and the rows of its direct children that point at them. A parent row's features depend
+    only on its own children, so aggregated(parent_sample(...)) equals the rows idx of
+    aggregated(tables) without building the whole frame: one float column per child column
+    and link for every parent row (TPC-DS customer_demographics: 1.9M rows, over 100
+    features, several GiB per side)."""
+    from ..data import canonical_keys
+    pk = spec["tables"][parent]["primary_key"]
+    base = tables[parent].iloc[idx]
+    out = dict(tables)
+    out[parent] = base
+    masks = {}
+    pkeys = canonical_keys(tables[parent][pk])
+    for _name, p, _pk, c, fk in relations(spec):
+        if p == parent and c in tables:             # a child with several links keeps a row any of them reaches
+            ck = canonical_keys(tables[c][fk])
+            if ck.dtype == pkeys.dtype:             # integer keys: compared as numbers, no string copy
+                m = ck.isin(pkeys.iloc[idx].dropna().unique()).to_numpy()
+            else:                                   # mixed kinds ("1" against 1): as aggregated does
+                m = keystr(tables[c][fk]).isin(keystr(base[pk]).dropna().unique()).to_numpy()
+            masks[c] = masks[c] | m if c in masks else m
+    for c, m in masks.items():
+        out[c] = tables[c] if m.all() else tables[c][m]
+    return out
 
 
 def _as_spec_cols(kinds):
