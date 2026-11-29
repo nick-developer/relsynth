@@ -2576,6 +2576,13 @@ class Synthesizer:
             if getattr(e, "fixed", False) or getattr(e, "copied", False) or not len(obs):
                 continue
             obs = np.asarray(obs).round().astype(np.int64)
+            if len(obs) >= 2 and obs.min() >= 1 and obs.min() == obs.max():
+                # every source row has the same number of links (4 suppliers per part, 80 parts
+                # per supplier): a fixed degree, structural at any size, so it is kept exactly
+                # rather than drawn from a law fitted to it (_fixed_degree_pairs)
+                info["link_degree"][side] = {"law": "fixed", "c": int(obs[0])}
+                dec[f"{key} degree_model"] = f"fixed ({int(obs[0])})"
+                continue
             groups = [obs[e.z == k] for k in range(e.K)]
             # links concentrated on a few rows of a segment (a handful of products
             # carry most sales): which synthetic rows get them is random under any
@@ -2625,12 +2632,15 @@ class Synthesizer:
             return u, v, blk
         K2 = rel.e2.K
         rng = self.rng
+        if skip is None and any(d["law"] == "fixed" and not (s == "anchor" and elig1 is not None)
+                                for s, d in ld.items()):
+            u, v, blk = self._fixed_degree_pairs(f, ld, rel, z1, z2, u, v, blk, elig1, elig2)
         sides = (("anchor", z1, u, blk // K2, elig1), ("partner", z2, v, blk % K2, elig2))
         out = {}
         for si, ((side, z, idx, seg, mask), (_, other_z, _, other_seg, _)) in enumerate(zip(sides, sides[::-1])):
             dp = ld.get(side)
             out[side] = idx
-            if dp is None or (side == "anchor" and mask is not None):
+            if dp is None or dp["law"] == "fixed" or (side == "anchor" and mask is not None):
                 continue
             new = idx.copy()
             order = np.argsort(seg, kind="stable")
@@ -2666,6 +2676,92 @@ class Synthesizer:
             if moved or dropped:
                 self.sample_log.setdefault("link_degree_repair", {})[f] = {"moved": moved, "dropped": dropped}
         return u, v, blk
+
+    def _fixed_degree_pairs(self, f, ld, rel, z1, z2, u, v, blk, elig1=None, elig2=None):
+        """Rows of a pair fact whose source gives every row of a side the same number of links
+        (_fit_link_degree: law fixed, degree c).  The block model draws the rows of each block
+        independently, so the totals R_k of an anchor segment are not c times its rows and no
+        degree law can make every degree c.  Here each fixed side's degrees are c (a side with
+        a law of its own keeps the draw's degrees for now and gets them redrawn by _link_degrees);
+        when both sides are fixed and c1 n1 differs from c2 n2 (a scale that does not divide), the
+        partner degrees take the difference one link at a time on uniformly chosen rows.  The
+        block totals are then the draw's totals fitted by iterative proportional fitting to the
+        segment totals the degrees give (only blocks the draw or the model allows), rounded to
+        integers that keep both margins, and each segment's stubs (row i repeated d_i times) are
+        dealt to its blocks in a uniformly random order, as in _link_degrees: the configuration
+        model within the blocks, with the degree sequences exact."""
+        rng = self.rng
+        K1, K2 = rel.e1.K, rel.e2.K
+        n1, n2 = len(z1), len(z2)
+        m1 = np.asarray(z1, np.int64) if elig1 is None else np.where(elig1, z1, -1)
+        m2 = np.asarray(z2, np.int64) if elig2 is None else np.where(elig2, z2, -1)
+        fa = ld.get("anchor", {}).get("law") == "fixed" and elig1 is None
+        fp = ld.get("partner", {}).get("law") == "fixed"
+        d1 = np.where(m1 >= 0, ld["anchor"]["c"], 0) if fa else np.bincount(u, minlength=n1)
+        d2 = np.where(m2 >= 0, ld["partner"]["c"], 0) if fp else np.bincount(v, minlength=n2)
+        d1, d2 = d1.astype(np.int64), d2.astype(np.int64)
+        if not d1.sum() or not d2.sum():
+            return u, v, blk
+        # the totals must agree: the side that is not fixed (or the partner) takes the difference
+        if fa:
+            d2 = self._match_total(d2, int(d1.sum()), m2 >= 0)
+        else:
+            d1 = self._match_total(d1, int(d2.sum()), m1 >= 0)
+        if d1.sum() != d2.sum():
+            return u, v, blk
+        R = np.bincount(m1[m1 >= 0], weights=d1[m1 >= 0], minlength=K1)
+        C = np.bincount(m2[m2 >= 0], weights=d2[m2 >= 0], minlength=K2)
+        drawn = np.bincount(blk, minlength=K1 * K2)[:K1 * K2].reshape(K1, K2).astype(float)
+        model = getattr(rel, "p", None)
+        model = getattr(rel, "eta", None) if model is None else model
+        allowed = drawn > 0
+        if model is not None and np.shape(model) == (K1, K2):
+            allowed |= np.asarray(model) > 0
+        for k in np.flatnonzero((R > 0) & ~allowed.any(1)):
+            allowed[k] = C > 0
+        for l in np.flatnonzero((C > 0) & ~allowed.any(0)):
+            allowed[:, l] = R > 0
+        X = np.where(allowed, drawn + 1e-3, 0.0)
+        for _ in range(500):
+            X *= np.divide(R, X.sum(1), out=np.zeros(K1), where=X.sum(1) > 0)[:, None]
+            X *= np.divide(C, X.sum(0), out=np.zeros(K2), where=X.sum(0) > 0)[None, :]
+            if np.abs(X.sum(1) - R).max(initial=0) < 1e-6:
+                break
+        N = _round_margins(X, R.astype(np.int64), C.astype(np.int64))
+        us, vs, bl = [], [], []
+        a_chunks = {}
+        for k in range(K1):
+            rows = np.flatnonzero(m1 == k)
+            s = rng.permutation(np.repeat(rows, d1[rows]))
+            a_chunks[k] = np.split(s, np.cumsum(N[k])[:-1])
+        for l in range(K2):
+            rows = np.flatnonzero(m2 == l)
+            s = rng.permutation(np.repeat(rows, d2[rows]))
+            for k, part in enumerate(np.split(s, np.cumsum(N[:, l])[:-1])):
+                if len(part):
+                    us.append(a_chunks[k][l])
+                    vs.append(part)
+                    bl.append(np.full(len(part), k * K2 + l, np.int64))
+        if not us:
+            return u, v, blk
+        self.sample_log.setdefault("fixed_degree", {})[f] = {
+            s: ld[s]["c"] for s in ("anchor", "partner") if (fa if s == "anchor" else fp)}
+        return np.concatenate(us), np.concatenate(vs), np.concatenate(bl)
+
+    def _match_total(self, d, total, ok):
+        """Degrees d brought to the given total one link at a time: links added to, or taken
+        from, uniformly chosen eligible rows (taken only from rows that keep at least one)."""
+        d = d.copy()
+        diff = total - int(d.sum())
+        rows = np.flatnonzero(ok)
+        while diff and len(rows):
+            pool = rows if diff > 0 else rows[d[rows] > 1]
+            if not len(pool):
+                break
+            pick = self.rng.choice(pool, size=min(abs(diff), len(pool)), replace=False)
+            d[pick] += 1 if diff > 0 else -1
+            diff = total - int(d.sum())
+        return d
 
     def _cap_degrees(self, d, cap):
         """Degrees of unique pairs cannot exceed the partner rows a row can reach:
@@ -7571,6 +7667,42 @@ def _unique_codes(gen, n, rng, rounds=50):
     dup = out.duplicated(keep="first").to_numpy()
     out[dup] = [f"{v}-{i}" for i, v in enumerate(out[dup])]
     return out.to_numpy(dtype=object)
+
+
+def _round_margins(X, R, C):
+    """An integer matrix with row sums R and column sums C (sum R = sum C) near the real
+    matrix X that has those margins, zero wherever X is: each row rounded by largest
+    remainders, then single units moved within a row from a column over its total to one
+    under it (a cell X allows when there is one, else any)."""
+    N = np.floor(X).astype(np.int64)
+    frac = X - N
+    for k in range(len(R)):
+        r = int(R[k] - N[k].sum())
+        if r > 0:
+            N[k, np.argsort(-frac[k], kind="stable")[:r]] += 1
+    allowed = X > 0
+    for _ in range(int(np.abs(N.sum(0) - C).sum()) + 1):
+        e = N.sum(0) - C
+        over, under = np.flatnonzero(e > 0), np.flatnonzero(e < 0)
+        if not len(over) or not len(under):
+            break
+        moved = False
+        for a in over:
+            for b in under:
+                ks = np.flatnonzero((N[:, a] > 0) & allowed[:, b])
+                if not len(ks):
+                    ks = np.flatnonzero(N[:, a] > 0)
+                if len(ks):
+                    k = ks[np.argmax(X[ks, b] - N[ks, b])]
+                    N[k, a] -= 1
+                    N[k, b] += 1
+                    moved = True
+                    break
+            if moved:
+                break
+        if not moved:
+            break
+    return N
 
 
 def _bernoulli_grid(A, J, p, rng):
