@@ -25,6 +25,12 @@ A new record regresses on a dataset when
       (CPU seconds, memory) depend on the machine and are only noted when they
       grow by more than 25%.
 
+A failed R1 statistical check is *marginal* when its value misses its limit by at most MARGIN (5%) of
+the limit.  A marginal failure is reported as a warning, not a regression: such a miss is within the
+variation of the draws and of the machine (the 5% rule set by the owner on 2026-11-27).  Exact checks
+(identities, limit 0) and privacy checks are never marginal: an identity holds or not, and privacy is
+judged strictly (privacy first).  R4 keeps its own tolerance (the allowed drift below).
+
 Checks that failed on some baseline seed are "unstable": they count in R2 but
 cannot trigger R1, so a borderline statistical check flipping with the seed is
 not reported as a regression, while an identity or a check that always passed
@@ -44,6 +50,7 @@ from collections import defaultdict
 from pathlib import Path
 
 MIN_SEEDS_CALIBRATED = 3
+MARGIN = 0.05                       # a failure within 5% of its limit is a warning, not a regression
 
 
 def error_summary(err: str, n: int = 300) -> str:
@@ -86,6 +93,22 @@ def tracked(r: dict) -> list[dict]:
 
 
 R4_FLOOR, COST_NOTE = 0.02, 0.25
+
+
+def _privacy(check_id: str) -> bool:
+    return check_id.startswith(("privacy", "metric:privacy"))
+
+
+def _within(value: float, limit: float) -> bool:
+    return abs(value - limit) <= MARGIN * abs(limit) + 1e-12
+
+
+def marginal(c: dict) -> bool:
+    """A failed statistical check whose value misses its limit by at most MARGIN of the limit."""
+    v, lim = c.get("value"), c.get("limit")
+    if exact(c) or _privacy(c["id"]) or not all(isinstance(x, (int, float)) and math.isfinite(x) for x in (v, lim)):
+        return False
+    return _within(float(v), float(lim))
 
 
 def rate(r: dict) -> float:
@@ -245,6 +268,8 @@ def compare(baseline: dict, record: dict, full: bool = False,
                     why = accepted_reason(accepted, ds, c["id"])
                     if why:
                         notes.append(f"{ds} seed {r.get('seed')}: accepted drift ({why}): {c['id']}{v}")
+                    elif marginal(c):
+                        notes.append(f"warning (marginal, within 5%): R1 {ds} seed {r.get('seed')}: {c['id']}{v}")
                     else:
                         regressions.append(f"R1 {ds} seed {r.get('seed')}: calibrated check failed: {c['id']}{v}")
                 elif bc and bc["calibrated"] and not c["pass"]:
@@ -274,8 +299,12 @@ def report(regressions: list[str], notes: list[str], summary: dict) -> str:
                      f"{s['spread']:.4f} |")
     lines += ["", f"**{'REGRESSION' if regressions else 'No regression'}**", ""]
     lines += [f"- {x}" for x in regressions]
-    if notes:
-        lines += ["", "Notes:", ""] + [f"- {x}" for x in notes]
+    warns = [x for x in notes if x.startswith("warning")]
+    if warns:
+        lines += ["", f"Warnings ({len(warns)}, marginal misses within 5% of the limit):", ""] + [f"- {x}" for x in warns]
+    rest = [x for x in notes if not x.startswith("warning")]
+    if rest:
+        lines += ["", "Notes:", ""] + [f"- {x}" for x in rest]
     return "\n".join(lines) + "\n"
 
 

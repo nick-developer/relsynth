@@ -169,6 +169,12 @@ the seeds on which it failed. A new record regresses when
   a slow drift that no single pass or fail shows. Cost values depend on the
   machine and are only noted when they grow by more than 25%.
 
+**Marginal misses are warnings.** A calibrated statistical check whose value misses its limit by at
+most 5% of the limit (`regress.MARGIN`, the owner's rule of 2026-11-27) is listed under *Warnings* in
+the comparison instead of as an R1 regression: a miss that small is within the variation of the draws
+and of the machine. Exact checks (identities, limit 0) and privacy checks are never marginal, and R4
+keeps its own allowed drift.
+
 **Accepted drift.** A dataset's `accepted` entries in `bench/datasets.py` (a regular expression over
 check ids and the reason) list drift the owner accepted, such as the cost of a privacy setting in the
 spec. A failed check that matches is logged with its reason during the run, and the comparison reports

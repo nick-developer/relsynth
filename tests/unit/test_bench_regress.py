@@ -257,3 +257,29 @@ def test_aw_accepted_drift_matches_dimproduct_checks_only():
     assert hit("scorecard:FactInternetSales.joined:ProductKey.Weight|join_ks")
     assert not hit("scorecard:DimProductSubcategory|association_max_diff")
     assert not hit("scorecard:FactFinance: pairs (OrganizationKey, AccountKey)|pair_repeat_share_diff")
+
+
+def _near(seed, value, cid="c1", limit=0.2):
+    return {"dataset": "db", "seed": seed, "checks": [{"id": cid, "pass": value <= limit, "value": value, "limit": limit}]}
+
+
+@pytest.mark.parametrize("cid", ["scorecard:t.a|marginal_ks", "quality:js_distance:t:a"])
+def test_a_marginal_miss_is_a_warning_and_a_larger_one_a_regression(cid):
+    base = regress.build([{"runs": [_near(s, 0.1, cid) for s in range(1, 4)]}])
+    # 0.209 misses 0.2 by 4.5% of the limit: a warning, reported apart from the notes
+    reg, notes, summ = regress.compare(base, {"runs": [_near(s, 0.209, cid) for s in range(1, 4)]})
+    assert not [r for r in reg if r.startswith("R1")]
+    assert len([n for n in notes if n.startswith("warning (marginal") and cid in n]) == 3
+    assert "Warnings (3" in regress.report(reg, notes, summ)
+    # 0.211 misses it by 5.5%: a regression
+    reg, _, _ = regress.compare(base, {"runs": [_near(s, 0.211, cid) for s in range(1, 4)]})
+    assert len([r for r in reg if r.startswith("R1") and cid in r]) == 3
+
+
+def test_privacy_and_exact_checks_are_never_marginal():
+    base = regress.build([{"runs": [_near(s, 0.1, "privacy:dcr_ratio") for s in range(1, 4)]}])
+    reg, _, _ = regress.compare(base, {"runs": [_near(s, 0.201, "privacy:dcr_ratio") for s in range(1, 4)]})
+    assert len([r for r in reg if r.startswith("R1")]) == 3
+    assert not regress.marginal({"id": "scorecard:t|rule_violation_rate", "pass": False, "value": 0.0001, "limit": 0})
+    assert not regress.marginal({"id": "domain:T1", "pass": False, "value": 1, "real": 2})
+
