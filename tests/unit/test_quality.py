@@ -326,3 +326,20 @@ def test_aggregated_on_a_parent_sample_equals_those_rows_of_the_whole(shop):
         assert kinds2 == kinds
         pd.testing.assert_frame_equal(part.reset_index(drop=True), full.iloc[idx].reset_index(drop=True),
                                       check_dtype=False)
+
+
+def test_parent_sample_matches_mixed_kind_keys_as_aggregated_does(shop):
+    """Keys of one link read as numbers on one side and text on the other (a child key column
+    with a non-numeric value, "A"): the sample keeps the child rows that aggregated counts,
+    which compares keys as text; and a sample of every parent row reuses the child tables."""
+    spec, a, _ = shop
+    d = dict(a)
+    lines = a["lines"].copy()
+    lines["product_id"] = lines["product_id"].astype(str).astype(object)
+    d["lines"] = pd.concat([lines, lines.iloc[:1].assign(product_id="A")], ignore_index=True)
+    full, kinds = mt.aggregated(spec, d, "product")
+    idx = np.arange(0, len(d["product"]), 3)
+    part, _ = mt.aggregated(spec, mt.parent_sample(spec, d, "product", idx), "product")
+    pd.testing.assert_frame_equal(part.reset_index(drop=True), full.iloc[idx].reset_index(drop=True),
+                                  check_dtype=False)
+    assert mt.parent_sample(spec, a, "orders", np.arange(len(a["orders"])))["lines"] is a["lines"]

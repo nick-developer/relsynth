@@ -258,16 +258,20 @@ def parent_sample(spec, tables, parent, idx):
     from ..data import canonical_keys
     pk = spec["tables"][parent]["primary_key"]
     base = tables[parent].iloc[idx]
-    keep = canonical_keys(base[pk]).dropna().unique()
     out = dict(tables)
     out[parent] = base
     masks = {}
+    pkeys = canonical_keys(tables[parent][pk])
     for _name, p, _pk, c, fk in relations(spec):
         if p == parent and c in tables:             # a child with several links keeps a row any of them reaches
-            m = canonical_keys(tables[c][fk]).isin(keep).to_numpy()
+            ck = canonical_keys(tables[c][fk])
+            if ck.dtype == pkeys.dtype:             # integer keys: compared as numbers, no string copy
+                m = ck.isin(pkeys.iloc[idx].dropna().unique()).to_numpy()
+            else:                                   # mixed kinds ("1" against 1): as aggregated does
+                m = keystr(tables[c][fk]).isin(keystr(base[pk]).dropna().unique()).to_numpy()
             masks[c] = masks[c] | m if c in masks else m
     for c, m in masks.items():
-        out[c] = tables[c][m]
+        out[c] = tables[c] if m.all() else tables[c][m]
     return out
 
 

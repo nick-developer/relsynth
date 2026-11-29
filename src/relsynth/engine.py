@@ -6604,11 +6604,13 @@ class Synthesizer:
                 keep = np.argsort(gc)[-50:]
                 gv, gc = gv[keep], gc[keep]
             # lengths of closed latest versions (days), for a latest version drawn closed
-            dur = (fr["e"] - fr["s"])[last].dt.days.dropna().to_numpy(dtype=float)
-            # share of closed latest versions that end after they start: a source whose intervals
-            # are not well formed (end dates loaded before the start, placeholder ends) keeps its
-            # own lengths, signs included, instead of having them forced positive
-            wf = float((dur > 0).mean()) if len(dur) else 1.0
+            span = (fr["e"] - fr["s"])[last].dropna()
+            dur = span.dt.days.to_numpy(dtype=float)
+            # share of closed latest versions that end after they start (on the spans, so a
+            # positive span under one day counts): a source whose intervals are not well formed
+            # (end dates loaded before the start, placeholder ends) keeps its own lengths, signs
+            # included, instead of having them forced positive
+            wf = float((span > pd.Timedelta(0)).mean()) if len(span) else 1.0
             dur = np.quantile(dur, np.linspace(0, 1, 51)) if len(dur) > 51 else dur
             # days from one version's start to the next one's (a version's length): a start
             # drawn on or before the previous version's start moves this far past it
