@@ -15,7 +15,16 @@ import sys
 # switching AVX-512 off. Every x86-64 runner has AVX2, so the bench uses the AVX2 code paths of both
 # libraries; RELSYNTH_BENCH_NATIVE_SIMD=1 keeps the CPU's own (results then match only like CPUs).
 NUMERICS_PIN = {"NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR", "OPENBLAS_CORETYPE": "Haswell"}
-if platform.machine().lower() in ("x86_64", "amd64") and not os.environ.get("RELSYNTH_BENCH_NATIVE_SIMD") \
-        and "numpy" not in sys.modules:
-    for _k, _v in NUMERICS_PIN.items():
-        os.environ.setdefault(_k, _v)
+
+
+def pin() -> dict:
+    """Set the pin in this process's environment (inherited by every run process) unless NumPy is
+    already loaded here or RELSYNTH_BENCH_NATIVE_SIMD is set; returns the pin in effect."""
+    if platform.machine().lower() in ("x86_64", "amd64") and not os.environ.get("RELSYNTH_BENCH_NATIVE_SIMD") \
+            and "numpy" not in sys.modules:
+        for k, v in NUMERICS_PIN.items():
+            os.environ.setdefault(k, v)
+    return {k: os.environ[k] for k in NUMERICS_PIN if k in os.environ}
+
+
+pin()

@@ -25,7 +25,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import numerics  # noqa: F401  (first: pins the numerics before NumPy loads)
+from . import numerics  # first: pins the numerics before NumPy loads
 from . import regress
 from .datasets import DATASETS, FEATURES, REQUIRED_FEATURES, TIERS, available, is_private, private_store, say, \
     tier_datasets
@@ -231,6 +231,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("coverage").add_argument("--check", action="store_true",
                                             help="exit 1 when a required feature has fewer than two datasets")
     a = ap.parse_args(argv)
+    if a.cmd in ("run", "all"):
+        say(f"numerics: {numerics.pin() or 'native (no pin)'}")
 
     if a.cmd == "list":
         for n, d in DATASETS.items():
