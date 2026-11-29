@@ -1,0 +1,345 @@
+{
+ "schema": 1,
+ "relsynth": "2.2.0",
+ "git": {
+  "sha": "625a4bdc14cdaaea86f8e2df434328c7481c20c2",
+  "branch": "claude/project-thread-ttjix4",
+  "dirty": false
+ },
+ "machine": {
+  "node": "runnervm3lb7s",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "cpus": 4,
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "scipy": "1.18.1",
+  "ci": true,
+  "numerics": {
+   "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR",
+   "OPENBLAS_CORETYPE": "Haswell"
+  }
+ },
+ "started": "2026-11-29T19:59:33+00:00",
+ "label": "pr",
+ "seeds": [
+  1
+ ],
+ "suites": [
+  "scorecard",
+  "quality",
+  "privacy",
+  "repro"
+ ],
+ "runs": [
+  {
+   "dataset": "mongodb_samples",
+   "seed": 1,
+   "seconds": 196.8,
+   "cost": {
+    "cpu_seconds": 605.5,
+    "peak_mib": 2041.3
+   },
+   "rows": {
+    "supplies.sales": 5000,
+    "analytics.customers": 500,
+    "analytics.accounts": 1746,
+    "analytics.transactions": 1746,
+    "geospatial.shipwrecks": 11095,
+    "weather.data": 5000
+   },
+   "checks": [
+    {
+     "id": "documents:supplies.sales|valid",
+     "pass": true,
+     "value": 1.0,
+     "real": 1.0
+    },
+    {
+     "id": "documents:supplies.sales|presence",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:supplies.sales|presence_max",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:supplies.sales|type_mix",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:supplies.sales|array_length",
+     "pass": true,
+     "value": 0.01846,
+     "limit": 0.149245
+    },
+    {
+     "id": "documents:supplies.sales|signature",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:supplies.sales|depth",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:supplies.sales|size",
+     "pass": true,
+     "value": 0.0302,
+     "limit": 0.130593
+    },
+    {
+     "id": "documents:analytics.customers|valid",
+     "pass": true,
+     "value": 1.0,
+     "real": 1.0
+    },
+    {
+     "id": "documents:analytics.customers|presence",
+     "pass": true,
+     "value": 0.000125,
+     "limit": 0.000217
+    },
+    {
+     "id": "documents:analytics.customers|presence_max",
+     "pass": true,
+     "value": 0.002,
+     "limit": 0.003464
+    },
+    {
+     "id": "documents:analytics.customers|type_mix",
+     "pass": true,
+     "value": 0.002,
+     "limit": 0.003464
+    },
+    {
+     "id": "documents:analytics.customers|array_length",
+     "pass": true,
+     "value": 0.033595,
+     "limit": 0.390252
+    },
+    {
+     "id": "documents:analytics.customers|signature",
+     "pass": true,
+     "value": 0.002,
+     "limit": 0.003464
+    },
+    {
+     "id": "documents:analytics.customers|depth",
+     "pass": true,
+     "value": 0.006,
+     "limit": 1862.88602
+    },
+    {
+     "id": "documents:analytics.customers|size",
+     "pass": true,
+     "value": 0.004,
+     "limit": 59.828509
+    },
+    {
+     "id": "documents:analytics.accounts|valid",
+     "pass": true,
+     "value": 1.0,
+     "real": 1.0
+    },
+    {
+     "id": "documents:analytics.accounts|presence",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:analytics.accounts|presence_max",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:analytics.accounts|type_mix",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:analytics.accounts|array_length",
+     "pass": true,
+     "value": 0.008591,
+     "limit": 0.162596
+    },
+    {
+     "id": "documents:analytics.accounts|signature",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:analytics.accounts|depth",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:analytics.accounts|size",
+     "pass": true,
+     "value": 0.008591,
+     "limit": 12839.930811
+    },
+    {
+     "id": "documents:analytics.transactions|valid",
+     "pass": true,
+     "value": 1.0,
+     "real": 1.0
+    },
+    {
+     "id": "documents:analytics.transactions|presence",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:analytics.transactions|presence_max",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:analytics.transactions|type_mix",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:analytics.transactions|array_length",
+     "pass": true,
+     "value": 0.137457,
+     "limit": 0.210293
+    },
+    {
+     "id": "documents:analytics.transactions|signature",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:analytics.transactions|depth",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:analytics.transactions|size",
+     "pass": true,
+     "value": 0.020046,
+     "limit": 0.295977
+    },
+    {
+     "id": "documents:geospatial.shipwrecks|valid",
+     "pass": true,
+     "value": 1.0,
+     "real": 1.0
+    },
+    {
+     "id": "documents:geospatial.shipwrecks|presence",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:geospatial.shipwrecks|presence_max",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:geospatial.shipwrecks|type_mix",
+     "pass": true,
+     "value": 0.001157,
+     "limit": 0.762472
+    },
+    {
+     "id": "documents:geospatial.shipwrecks|array_length",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:geospatial.shipwrecks|signature",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:geospatial.shipwrecks|depth",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:geospatial.shipwrecks|size",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "documents:weather.data|valid",
+     "pass": true,
+     "value": 1.0,
+     "real": 1.0
+    },
+    {
+     "id": "documents:weather.data|presence",
+     "pass": true,
+     "value": 0.03838,
+     "limit": 6778632.657123
+    },
+    {
+     "id": "documents:weather.data|presence_max",
+     "pass": true,
+     "value": 1.0,
+     "limit": 79439128.377596
+    },
+    {
+     "id": "documents:weather.data|type_mix",
+     "pass": true,
+     "value": 0.20907,
+     "limit": 86278.027728
+    },
+    {
+     "id": "documents:weather.data|array_length",
+     "pass": true,
+     "value": 0.146158,
+     "limit": 1365.017804
+    },
+    {
+     "id": "documents:weather.data|signature",
+     "pass": true,
+     "value": 0.0802,
+     "limit": 0.084494
+    },
+    {
+     "id": "documents:weather.data|depth",
+     "pass": true,
+     "value": 0.0012,
+     "limit": 87.422864
+    },
+    {
+     "id": "documents:weather.data|size",
+     "pass": true,
+     "value": 0.002,
+     "limit": 0.068639
+    }
+   ]
+  }
+ ],
+ "finished": "2026-11-29T20:02:50+00:00"
+}
