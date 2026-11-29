@@ -533,6 +533,13 @@ SYNTH_DOC = {
                                      "product subcategory never sold online), so links never reach a parent of a "
                                      "level the source never reaches through them, also one hop further (a product category through the "
                                      "subcategory key) (G4).",
+    "structure.code_links": "attributes: a link of an entity to a small copied code list (a product's subcategory, "
+                             "a track's genre) is a categorical attribute of the row, drawn with its other "
+                             "attributes inside its segment, so the code keeps its dependence on them; segments: the "
+                             "link is chosen from the segment's share of each code row, independently of the row's "
+                             "attributes (1.0).",
+    "structure.code_links_max_levels": "Largest code list (copied parent rows) whose links structure.code_links "
+                                       "attributes draws with the row's attributes.",
     "structure.inclusion_max_levels": "A candidate column with at most this many values is tested level by level "
                                       "(more: only null against set); performance and readability, not evidence.",
     "structure.inclusion_multiplicity": "bonferroni: each tested level needs inclusion_min_expected + log(levels "

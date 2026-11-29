@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Links of an entity to a small copied code list drawn with the row's attributes
+(structure.code_links: attributes).
+
+Class: entities whose foreign key names a row of a small public code list (a product's subcategory,
+an employee's department, a track's genre) and whose own attributes depend on that code. Drawn as a
+link, the code is chosen from the segment's share of each code row independently of the row's
+attributes, so a segment that mixes codes mixes their attributes (AdventureWorks bikes with the cost
+of gloves). Drawn as an attribute, the code keeps its dependence on the other columns.
+"""
+from __future__ import annotations
+
+import sqlite3
+
+import numpy as np
+import pandas as pd
+from scipy.stats import spearmanr
+
+import relsynth as rs
+
+
+def _catalogue_db(tmp_path, n_codes=30, per_code=12, seed=5):
+    """Code rows with a price level; products of a code cost about its level; sales favour cheap codes."""
+    rng = np.random.default_rng(seed)
+    level = np.round(np.exp(rng.uniform(0, 6, n_codes)), 2)
+    codes = pd.DataFrame({"code_id": np.arange(1, n_codes + 1), "code_name": [f"c{i}" for i in range(n_codes)],
+                          "level": level})
+    rows = []
+    for c in range(n_codes):
+        for _ in range(per_code):
+            rows.append((c + 1, float(level[c] * rng.lognormal(0, 0.08)), str(rng.choice(["red", "blue", "black"]))))
+    prod = pd.DataFrame(rows, columns=["code_id", "cost", "color"])
+    prod.insert(0, "product_id", np.arange(1, len(prod) + 1))
+    w = 1.0 / prod["cost"].to_numpy()
+    sales = pd.DataFrame({"sale_id": np.arange(1, 6001),
+                          "product_id": rng.choice(prod["product_id"], size=6000, p=w / w.sum())})
+    db = tmp_path / "catalogue.db"
+    with sqlite3.connect(db) as con:
+        codes.to_sql("code", con, index=False)
+        prod.to_sql("product", con, index=False)
+        sales.to_sql("sale", con, index=False)
+    return db, codes
+
+
+def _catalogue_spec(db, mode):
+    return {"version": 1, "name": "cat", "source": {"kind": "sqlite", "path": str(db)},
+            "tables": {
+                "code": {"role": "entity", "primary_key": "code_id", "mode": "copy",
+                         "columns": {"code_id": {"type": "id"}, "code_name": {"type": "categorical"},
+                                     "level": {"type": "float"}}},
+                "product": {"role": "entity", "primary_key": "product_id",
+                            "columns": {"product_id": {"type": "id"}, "code_id": {"type": "id"},
+                                        "cost": {"type": "float"}, "color": {"type": "categorical"}}},
+                "sale": {"role": "fact", "primary_key": "sale_id",
+                         "columns": {"sale_id": {"type": "id"}, "product_id": {"type": "id"}}}},
+            "relationships": [{"child": "product", "child_key": "code_id", "parent": "code", "parent_key": "code_id"},
+                              {"child": "sale", "child_key": "product_id", "parent": "product",
+                               "parent_key": "product_id"}],
+            "synthesis": {"structure": {"code_links": mode}}}
+
+
+def _cost_code_dependence(prod, codes):
+    lv = prod["code_id"].map(codes.set_index("code_id")["level"]).astype(float)
+    return spearmanr(lv, prod["cost"].astype(float)).correlation
+
+
+def test_a_code_drawn_with_the_attributes_keeps_its_dependence_on_them(tmp_path):
+    db, codes = _catalogue_db(tmp_path)
+    src = pd.read_sql("select * from product", sqlite3.connect(db))
+    real = _cost_code_dependence(src, codes)
+    got = {}
+    for mode in ("segments", "attributes"):
+        out = rs.run(_catalogue_spec(db, mode), write=False, privacy=False, seed=1).data
+        p = out["product"]
+        # every code is a key of the copied code list, with the key's own type
+        assert p["code_id"].dropna().isin(codes["code_id"]).all()
+        assert {type(x) for x in p["code_id"].dropna()} <= {int, np.int64}
+        assert out["sale"]["product_id"].isin(p["product_id"]).all()
+        got[mode] = _cost_code_dependence(p, codes)
+    assert real > 0.99
+    # by segment the code is drawn apart from the cost; with the attributes it follows it
+    assert got["attributes"] > got["segments"] + 0.05
+    assert got["attributes"] > 0.9
+
+
+def test_default_and_unsuitable_links_keep_the_link_model(tmp_path):
+    db, _ = _catalogue_db(tmp_path, n_codes=8, per_code=30)
+    spec = _catalogue_spec(db, "attributes")
+    m = rs.fit(spec, seed=1)
+    assert m.synthesizer.code_links == {"product": {"code_id"}}
+    assert m.log["decisions"]["product"]["code links as attributes"] == ["code_id"]
+    # a code list longer than code_links_max_levels keeps the link model, as does the default
+    spec["synthesis"]["structure"]["code_links_max_levels"] = 7
+    assert rs.fit(spec, seed=1).synthesizer.code_links == {}
+    spec["synthesis"]["structure"] = {}
+    assert rs.fit(spec, seed=1).synthesizer.code_links == {}
+
+
+def test_code_links_survive_model_export_and_replica(tmp_path):
+    import json
+
+    from relsynth.replica import generate
+    db, codes = _catalogue_db(tmp_path, n_codes=10, per_code=20)
+    rs.export_model(_catalogue_spec(db, "attributes"), tmp_path / "m", formats=("json",), draws=1,
+                    replica_check=False)
+    model = json.loads(next((tmp_path / "m").glob("*.json")).read_text())
+    assert model["structure"]["entities"]["product"]["code_links"] == {"code_id": "code"}
+    p = generate(model, seed=2, reference={"code": codes})["product"]
+    assert p["code_id"].dropna().isin(codes["code_id"]).all() and p["code_id"].notna().mean() > 0.9

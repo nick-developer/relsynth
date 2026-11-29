@@ -615,6 +615,8 @@ def generate(model, draw="mean", seed=7, scale=1.0, reference=None):
     for e, E in S["entities"].items():
         for c, p in (E.get("strata") or {}).get("by_parent", {}).items():
             rels[e][c] = {"parent": p}
+        for c, p in (E.get("code_links") or {}).items():
+            rels[e][c] = {"parent": p}
     for e in S["entity_order"]:
         E = S["entities"][e]
         s = scale * E.get("scale", 1.0)
@@ -664,6 +666,10 @@ def generate(model, draw="mean", seed=7, scale=1.0, reference=None):
                 back = {keystr(k): k for k in keys[p]}
                 lab = np.array([back.get(l[pos]) for l in st["labels"]], dtype=object)
                 df[colname] = lab[ss]
+        for colname, p in (E.get("code_links") or {}).items():
+            # a link to a code list drawn with the attributes: its text value names a code row's key
+            back = {keystr(k): k for k in keys[p]}
+            df[colname] = pd.array([back.get(keystr(v)) if not pd.isna(v) else None for v in df[colname]], dtype=object)
         for name, lk in S["links"].items():
             if lk["child"] != e or lk["child_key"] in df.columns:
                 continue

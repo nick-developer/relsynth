@@ -197,6 +197,10 @@ def structure(syn):
                            "by": list(st["by"]), "attr": st.get("attr"),
                            "by_parent": {c: next(r["parent"] for r in syn.fk[e] if r["child_key"] == c)
                                          for c in st["by"]}}
+        cl = getattr(syn, "code_links", {}).get(e)
+        if cl:
+            # links to code lists drawn with the attributes: the column holds a code row's key as text
+            d["code_links"] = {c: next(r["parent"] for r in syn.fk[e] if r["child_key"] == c) for c in sorted(cl)}
         if T[e].get("key_order"):
             scope.append(f"{e}: keys numbered in the order of {T[e]['key_order']} (engine only)")
         S["entities"][e] = d
@@ -223,7 +227,7 @@ def structure(syn):
                               "aux": list(tm.aux), "independent": list(getattr(tm.generator, "independent", []))}
     # ---- links between entities
     for e in syn.order:
-        fixed = set((syn.strata_info.get(e) or {}).get("by", []))
+        fixed = syn._fixed_links(e) if hasattr(syn, "_fixed_links") else set((syn.strata_info.get(e) or {}).get("by", []))
         for r in syn.fk[e]:
             if r["child_key"] in fixed:
                 continue

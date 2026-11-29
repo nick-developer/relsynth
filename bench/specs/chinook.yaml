@@ -284,6 +284,9 @@ synthesis:
   seed: 7
   scale:
     default: 1.0
+  # a track's genre and media type are rows of small copied code lists: drawn with the track's attributes
+  structure:
+    code_links: attributes
 review:
 - 'PlaylistTrack: composite primary key [''PlaylistId'', ''TrackId''] (declared); kept as a unique key'
 - 'Album.Title: text (near-unique labels or titles (mean 4.0 words): generated as short text; declare pii if they

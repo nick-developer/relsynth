@@ -67,6 +67,8 @@ DEFAULT_SYNTHESIS = {
                   "conditional_inclusion": "auto", "inclusion_min_expected": 10.0, "inclusion_fk_levels": True,
                   "inclusion_max_levels": 50, "inclusion_multiplicity": "bonferroni",
                   "participation": "auto",
+                  # links to small copied code lists drawn with the row's attributes or by segment
+                  "code_links": "segments", "code_links_max_levels": 64,
                   # link_affinity matches as a hidden row attribute (Prop. 1871) or a share reached afterwards
                   "link_affinity": "rows"},
     "uniqueness": {"mh_sweeps": 20, "grain": "auto", "rake_rounds": 3, "free_parent_repair": "auto"},

@@ -620,6 +620,7 @@ class Synthesizer:
         self.fact_order = [t for t in self.all_order if t in self.facts]
         self.copied = {e for e in self.entities if T[e].get("mode") == "copy"}
         self.grain = self._grain_layout(tables)
+        self.code_links = self._code_link_layout(tables)
         # ---- keys
         self.key_index = {}
         for e in self.entities:
@@ -704,6 +705,13 @@ class Synthesizer:
             rules_t = [r for r in self.spec.get("rules", []) if r.get("table") == t and r.get("type") == "check"]
             groups = [{c for c in names_in(r["expr"]) if "." not in c} for r in rules_t]
             src, tspec = tables[t], T[t]
+            if self.code_links.get(t):
+                # a link to a code list is a categorical attribute of the row (_code_link_layout); its
+                # values are the code rows' keys, as text so that 1 and 1.0 are one level
+                tspec = {**tspec, "columns": {**tspec["columns"],
+                                              **{c: {**tspec["columns"][c], "type": "categorical"}
+                                                 for c in self.code_links[t]}}}
+                src = src.assign(**{c: _keystr(src[c]) for c in self.code_links[t]})
             if self.match_flags.get(t):
                 src, tspec, groups = self._with_match_flags(t, tables, rules_t, groups)
             self.tm[t] = TableModel(t, tspec, src, table_config(cfg, t), exclude=excl, aux=aux,
@@ -1076,6 +1084,46 @@ class Synthesizer:
             restore_carried_state(r, st)
 
     # ------------------------------------------------------------------ layout
+    def _code_link_layout(self, tables):
+        """Links of an entity to a small copied code list (a product's subcategory, a track's genre, an
+        employee's department) drawn with the entity's own attributes (structure.code_links:
+        attributes): the key is a categorical column of the entity's attribute model, so within a
+        segment it keeps its dependence on the other columns (a tyre's subcategory and its cost).
+        Drawn as a link (segments), the key is chosen from the segment's share of each code row,
+        independently of the row's attributes: a segment that mixes codes mixes their attributes too
+        (AdventureWorks bikes with the cost of gloves). The code rows are copied, so their keys are
+        values every dataset holds; the segment's law of the key is the link's own (phi), now with the
+        attributes' dependence. A link fixed by strata, anchored, part of a composite or self link, or to
+        a parent with more than structure.code_links_max_levels rows keeps the link model."""
+        out = {}
+        if _setting(self, "structure", "code_links", "segments") != "attributes":
+            return out
+        maxlev = int(_setting(self, "structure", "code_links_max_levels", 64))
+        T = self.spec["tables"]
+        for e in self.entities:
+            if e in self.copied or e in self.grain or T[e].get("virtual_dimension_of"):
+                continue
+            keys = set()
+            for r in self.fk[e]:
+                p, ck = r["parent"], r["child_key"]
+                if p == e or p not in self.copied or r.get("composite") or r.get("anchor") or r.get("virtual") \
+                        or T[p].get("virtual_dimension_of") or ck not in tables[e].columns \
+                        or not (2 < len(tables[p]) <= maxlev):
+                    continue
+                if pd.Series(tables[e][ck]).nunique(dropna=True) < 2:
+                    continue
+                keys.add(ck)
+            if keys:
+                out[e] = keys
+                self.log["decisions"].setdefault(e, {})["code links as attributes"] = sorted(keys)
+        return out
+
+    def _fixed_links(self, t):
+        """Links the link samplers do not move: those fixed by strata and links to code lists drawn
+        with the row's attributes (_code_link_layout)."""
+        return set(getattr(self, "strata_info", {}).get(t, {}).get("by", [])) \
+            | set(getattr(self, "code_links", {}).get(t, set()))
+
     def _excluded(self, t):
         T = self.spec["tables"][t]
         ex = {T.get("primary_key")} | {r["child_key"] for r in self.fk[t]} | set(self.derived[t]) \
@@ -1087,6 +1135,7 @@ class Synthesizer:
                if cs["type"] in ("id", "text", "pii", "constant", "lookup", "binary", "sequence")}
         if t in getattr(self, "attr_strata", {}):
             ex.add(self.attr_strata[t])
+        ex -= getattr(self, "code_links", {}).get(t, set())     # links to code lists: modelled attributes
         if T["role"] == "fact":
             if T["fact"].get("time_column"):
                 ex.add(T["fact"]["time_column"])
@@ -2893,7 +2942,7 @@ class Synthesizer:
                         "is set after the links (a derived, aggregated or generated column)")
             # links fixed by stratification are not moved by the link sampler: a rule that
             # reads only those links and the row's attributes is a rule on the attributes
-            fixed = set(getattr(self, "strata_info", {}).get(t, {}).get("by", [])) if T[t]["role"] == "entity" else set()
+            fixed = self._fixed_links(t) if T[t]["role"] == "entity" else set()
             krules, arules = [], []
             for r in spec["rules"]:
                 if r["table"] != t or r["type"] != "check":
@@ -3184,6 +3233,13 @@ class Synthesizer:
             if e in self.grain:
                 fixed_fk.update(gk)
             for r in self.fk[e]:
+                if r["child_key"] in self.code_links.get(e, ()) and r["child_key"] not in fixed_fk:
+                    # a link to a code list drawn with the row's attributes: its text value is a code row's key
+                    pk_ = out[r["parent"]][self.spec["tables"][r["parent"]]["primary_key"]]
+                    back = dict(zip(_keystr(pk_), pk_.to_numpy(dtype=object)))
+                    v = _keystr(df[r["child_key"]]).to_numpy(dtype=object)
+                    df[r["child_key"]] = pd.array([back.get(x) if x is not None else None for x in v], dtype=object)
+                    continue
                 if r["child_key"] in fixed_fk:
                     df[r["child_key"]] = fixed_fk[r["child_key"]]
                     if r.get("anchor") and r["anchor"] in df.columns:
@@ -3885,7 +3941,7 @@ class Synthesizer:
         if (not ukeys and not krules and not orels) or not len(df):
             return df
         t0 = time.time()
-        strat = set(self.strata_info.get(e, {}).get("by", []))
+        strat = self._fixed_links(e)
         need = {c for u in ukeys for c in u} | {r["offset_from"] for r in orels}
         for r in krules:
             for p in names_in(r["expr"]):
@@ -6442,8 +6498,8 @@ class Synthesizer:
                     continue
                 if self.spec["tables"][p].get("virtual_dimension_of"):
                     continue        # a code implied inside the table: drawn with its anchor, columns read from it
-                if r["child_key"] in getattr(self, "strata_info", {}).get(e, {}).get("by", []):
-                    continue        # a link fixed by stratification is not moved
+                if r["child_key"] in self._fixed_links(e):
+                    continue        # a link fixed by stratification or drawn as an attribute is not moved
                 idx = self._lookup(p, tables[e][r["child_key"]])
                 deg = np.bincount(idx[idx >= 0], minlength=self.E[p].n)
                 z = np.asarray(self.E[p].z)
