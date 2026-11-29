@@ -383,6 +383,8 @@ tables:
         type: categorical
       DATE:
         type: datetime
+        offset_from: ENCOUNTER.START
+        description: within its encounter (151,637 of 151,637 studies; START + 0 to 0.19 days)
       PATIENT:
         type: lookup
         lookup: ENCOUNTER.PATIENT

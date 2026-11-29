@@ -9,7 +9,11 @@
 # modelled columns of the facts; d_icd_procedures, which the draft left out, is added.
 # Documented rules (deathtime only for in-hospital deaths, anchor_age capped at 91, chartdate = date of
 # charttime, seq_num from 1, los = outtime - intime) and code lists were checked on the demo before they
-# were written.  Settings the documentation does not speak to (column types, offsets, date order rules,
+# were written.  ICU event times are offsets from the stay's intime (charttime, procedureevents starttime;
+# store times and datetimeevents values from charttime, endtime from starttime) and services transfertime from
+# the admission's admittime, as the tables pages describe them (99.6-99.9% of chart, output and datetime events
+# fall inside their stay): drawn apart from the stay, 88-93% of these rows broke the stay rules and were removed.
+# Settings the documentation does not speak to (column types, offsets, date order rules,
 # fact roles) are relsynth introspect's draft.
 version: 1
 name: mimic_demo
@@ -82,8 +86,10 @@ tables:
         type: id
       charttime:
         type: datetime
+        offset_from: stay_id.intime
       storetime:
         type: datetime
+        offset_from: charttime
       itemid:
         type: id
       value:
@@ -177,12 +183,15 @@ tables:
         type: id
       charttime:
         type: datetime
+        offset_from: stay_id.intime
       storetime:
         type: datetime
+        offset_from: charttime
       itemid:
         type: id
       value:
         type: datetime
+        offset_from: charttime
       valueuom:
         type: categorical
       warning:
@@ -695,8 +704,10 @@ tables:
         type: id
       charttime:
         type: datetime
+        offset_from: stay_id.intime
       storetime:
         type: datetime
+        offset_from: charttime
       itemid:
         type: id
       value:
@@ -932,8 +943,10 @@ tables:
         type: id
       starttime:
         type: datetime
+        offset_from: stay_id.intime
       endtime:
         type: datetime
+        offset_from: starttime
         offset_from: starttime
       storetime:
         type: datetime
@@ -1019,6 +1032,7 @@ tables:
         type: id
       transfertime:
         type: datetime
+        offset_from: hadm_id.admittime
       prev_service:
         type: categorical
       curr_service:
