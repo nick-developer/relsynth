@@ -25,6 +25,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from . import numerics  # noqa: F401  (first: pins the numerics before NumPy loads)
 from . import regress
 from .datasets import DATASETS, FEATURES, REQUIRED_FEATURES, TIERS, available, is_private, private_store, say, \
     tier_datasets

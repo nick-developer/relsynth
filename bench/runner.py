@@ -44,7 +44,8 @@ def machine() -> dict:
     return {"node": os.environ.get("RELSYNTH_BENCH_MACHINE") or platform.node(), "platform": platform.platform(),
             "cpu": cpu, "cpus": os.cpu_count(), "python": platform.python_version(),
             "numpy": numpy.__version__, "pandas": pandas.__version__, "scipy": scipy.__version__,
-            "ci": bool(os.environ.get("CI"))}
+            "ci": bool(os.environ.get("CI")),
+            "numerics": {k: os.environ[k] for k in ("NPY_DISABLE_CPU_FEATURES", "OPENBLAS_CORETYPE") if k in os.environ}}
 
 
 def git() -> dict:

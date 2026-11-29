@@ -603,3 +603,20 @@ def test_error_summary_keeps_a_watchdog_dumps_innermost_frames():
     assert s.startswith("quality assessment failed (-6):")
     assert "multi.py:120 in _pair_trend < report.py:88 in _relationship_checks" in s
     assert error_summary("Traceback\n  x\nValueError: boom") == "Traceback ... ValueError: boom"
+
+
+def test_bench_pins_numerics_before_numpy_loads():
+    import os
+    import platform
+    import subprocess
+    import sys
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("NPY_DISABLE_CPU_FEATURES", "OPENBLAS_CORETYPE", "RELSYNTH_BENCH_NATIVE_SIMD")}
+    code = "import bench.numerics, os, numpy; print(os.environ.get('OPENBLAS_CORETYPE'), " \
+           "os.environ.get('NPY_DISABLE_CPU_FEATURES'))"
+    out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True).stdout
+    if platform.machine().lower() in ("x86_64", "amd64"):
+        assert out.split()[0] == "Haswell" and "X86_V4" in out
+    out = subprocess.run([sys.executable, "-c", code], env={**env, "RELSYNTH_BENCH_NATIVE_SIMD": "1"},
+                         capture_output=True, text=True, check=True).stdout
+    assert out.strip() == "None None"
