@@ -211,6 +211,8 @@ META: dict[str, dict] = dict([
     _p("facts.group_fallback", type="choice", choices=("auto", "anchor", "partner")),
     _p("facts.null_partner", type="choice", choices=("auto", "model", "drop"), affects=_CARD + _JOIN),
     _p("facts.link_degree", type="choice", choices=("auto", "segment", "dp"), tunable=True, affects=_CARD),
+    _p("facts.orphans", type="choice", choices=("drop", "keep"), affects=_CARD),
+    _p("facts.orphans_min_rows", type="int", low=1, high=1e9),
     _p("facts.joint_links", type="choice", choices=("auto", "off"), tunable=True, affects=_JOIN),
     _p("facts.joint_links_bf", type="float", low=1.0, high=1e300, tunable=True, scale="log", affects=_JOIN),
     _p("facts.joint_links_max_levels", type="int", low=1, high=1e7),

@@ -1334,6 +1334,12 @@ def evaluate(spec, real, syn, scale=None, privacy=True, sample_log=None, real_st
         d = cardinality(real[c], syn[c], fk, real[p], syn[p], pk, ratio,
                         real_counts=st.counts(fk) if st is not None else None)
         d["fk_integrity"] = fk_integrity(syn[c], fk, syn[p], pk)
+        if T[c]["role"] == "fact" and (T[c].get("fact") or {}).get(
+                "orphans", (spec["synthesis"].get("facts") or {}).get("orphans", "drop")) == "keep":
+            # fact.orphans: keep returns the source's rows whose key names no parent row, so the
+            # synthetic integrity is compared with the source's
+            d["fk_integrity_real"] = fk_integrity(real[c], fk, real[p], pk)
+            d["fk_set_real"], d["fk_set_syn"] = int(real[c][fk].notna().sum()), int(syn[c][fk].notna().sum())
         nulls_real = (st.n_rows - st.notnull(fk)) if st is not None else int(real[c][fk].isna().sum())
         d["null_fk_real"] = float(nulls_real / max(n_real(c), 1)) if n_real(c) else 0.0
         d["null_fk_syn"] = float(syn[c][fk].isna().mean())
@@ -1721,7 +1727,15 @@ def scorecard(rep, th=None):
             add(n, "join_assoc_max_z", d["assoc_max_z"], round(zl, 3), d["assoc_max_z"] <= zl,
                 1 - (1 - 2 * ndtr(-zl)) ** k if d.get("assoc_k") else None)
             continue
-        add(n, "fk_integrity", d["fk_integrity"], th["fk_integrity"], d["fk_integrity"] >= th["fk_integrity"])
+        lim, al = th["fk_integrity"], None
+        r0 = d.get("fk_integrity_real")
+        if r0 is not None and r0 < lim:
+            # kept orphan rows: the synthetic share of keys naming a parent row is a binomial
+            # estimate of the source's; three standard errors below it (one-sided)
+            sd = float(np.sqrt(r0 * (1 - r0) * _eff(d.get("fk_set_real", 1), d.get("fk_set_syn", 1))))
+            lim = round(max(0.0, r0 - 3 * sd), 6)
+            al = _z_alpha(r0 - lim, sd, two_sided=False) if sd else None
+        add(n, "fk_integrity", d["fk_integrity"], lim, d["fk_integrity"] >= lim, al)
         lim = round(max(th["card_ks"], d["ks_crit"]), 4)
         add(n, "cardinality_ks", d["ks_shape"], lim, d["ks_shape"] <= lim,
             _ks_alpha(lim, d["parents_real"], d["parents_syn"]),

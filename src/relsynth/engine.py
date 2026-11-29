@@ -585,7 +585,7 @@ class Synthesizer:
         series_src = {t: tables[t] for t in self.series_spec if t in tables}
         tables = {t: d for t, d in tables.items() if t not in self.series_spec}
         tables = self.plan.to_internal({t: df.copy() for t, df in tables.items()},
-                                       headers=self._pushed_headers(tables))
+                                       headers=self._pushed_headers(tables), sampled=set(self.fstats))
         for f, hl in self.plan.log.items():
             h = self.plan.headers[f]
             viol = "an unknown number of" if hl["header_violations"] is None else hl["header_violations"]

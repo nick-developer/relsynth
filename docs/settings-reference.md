@@ -63,6 +63,8 @@ Generated from `relsynth.settings` (`python -m relsynth.settings > docs/settings
 | `facts.count_model_bf` | float | `100.0` | 1 … 1e+300 | yes (log) | Bayes factor for the Dirichlet-process count law. |
 | `facts.group_fallback` | choice | `auto` | auto, anchor, partner |  | Default of fact.group_fallback. |
 | `facts.link_degree` | choice | `auto` | auto, segment, dp | yes | Default of fact.link_degree. |
+| `facts.orphans` | choice | `drop` | drop, keep |  | Default of fact.orphans (drop: rows with a key that names no parent row are left out). |
+| `facts.orphans_min_rows` | int | `30` | 1 … 1e+09 |  | keep models a fact's orphan rows only when it has at least this many; fewer are dropped (a model of a handful of rows would reproduce them). |
 | `facts.link_degree_min_rows` | float | `50.0` | 0 … 1e+09 | yes (log) | auto gives a key a degree law only when each segment's links are spread over at least this many rows (Kish effective number, link-weighted); below it a few rows carry the links and attributes joined through the key would follow them. |
 | `facts.frailty_min_rows` | int | `30` | 2 … 1e+09 |  | Rows of a segment needed to estimate its dispersion (frailty). |
 | `facts.occupancy_z` | float | `-4.0` | -1000 … 0 |  | facts.pairs auto: a pair fact is an occupancy (each pair present or absent) when the z score of its pair repeats is below this ... |

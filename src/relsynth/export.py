@@ -142,7 +142,8 @@ def structure(syn):
     scope = []
     sc = syn.plan.scale(cfg["scale"])
     hidden = sorted({h["table"] for h in syn.plan.headers.values()}
-                    | {d["table"] for ds in syn.plan.dims.values() for d in ds})
+                    | {d["table"] for ds in syn.plan.dims.values() for d in ds}
+                    | {o["table"] for o in getattr(syn.plan, "orphans", {}).values()})
     S = {"format_version": FORMAT_VERSION, "name": spec.get("name"), "seed": cfg["seed"],
          "tables": {}, "entity_order": list(syn.order), "entities": {}, "trees": {}, "attributes": {},
          "links": {}, "fact_order": [], "facts": {}, "table_order": list(syn.all_order),
@@ -334,6 +335,8 @@ def structure(syn):
         scope.append(f"views {', '.join(syn.plan.views)} (engine only)")
     if syn.plan.unknown_rows:
         scope.append("unknown members (engine only)")
+    if getattr(syn.plan, "orphans", None):
+        scope.append(f"orphan rows of {', '.join(syn.plan.orphans)} (engine only; the replica leaves them out)")
     if syn.plan.headers:
         scope.append("order headers: generated as hidden tables and joined back by lookups")
     return S, scope

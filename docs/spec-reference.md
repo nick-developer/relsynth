@@ -436,6 +436,7 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `count_model` | auto \| poisson \| dp | `auto` | Rows per anchor: Poisson/negative binomial or a Dirichlet-process count law. |
 | `group_fallback` | auto \| anchor \| partner | `auto` | Which dimension's marginals a sparse block borrows. |
 | `link_degree` | auto \| segment \| dp | `auto` | Degree law of the two keys of a link table (bonds per atom as the second atom, actors per movie). auto: a key whose degrees prefer a Dirichlet-process or negative-binomial law by the count-model Bayes factor gets it, with the block totals kept (unless its links sit on fewer than facts.link_degree_min_rows effective rows). segment: rows spread within segments as in 1.0. dp: the DP law on every modelled key. |
+| `orphans` | drop \| keep | `drop` | Rows whose foreign key names a row missing from its parent table (votes on deleted posts). drop: left out of the model and the output. keep: their attributes, and which of their keys are set, missing or null, are modelled as a table of their own, and the output has that share of rows with new keys that name no parent row (the source's dangling keys, with its rows per missing key). Not applied to facts with an order header, composite links or offset keys, read through statistics, or with fewer orphan rows than facts.orphans_min_rows. |
 | `joint_links` | auto \| off | `auto` | Extra links of the fact to the same parent table (a role-playing dimension: payment and receiving currency, origin and destination) drawn jointly over their observed combinations; combinations held by fewer than privacy.suppress_small_counts rows are drawn as independent links. auto: when the joint table beats independence by facts.joint_links_bf. off: each link drawn on its own. |
 | `time_column` | column |  | Date column with a seasonal profile per segment. |
 | `time_bucket` | day \| week \| month \| quarter \| year | `month` | Bucket of the seasonal profile. |
@@ -722,6 +723,8 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `facts.count_model_bf` | `100.0` | Bayes factor for the Dirichlet-process count law. |
 | `facts.group_fallback` | `auto` | Default of fact.group_fallback. |
 | `facts.link_degree` | `auto` | Default of fact.link_degree. |
+| `facts.orphans` | `drop` | Default of fact.orphans (drop: rows with a key that names no parent row are left out). |
+| `facts.orphans_min_rows` | `30` | keep models a fact's orphan rows only when it has at least this many; fewer are dropped (a model of a handful of rows would reproduce them). |
 | `facts.link_degree_min_rows` | `50.0` | auto gives a key a degree law only when each segment's links are spread over at least this many rows (Kish effective number, link-weighted); below it a few rows carry the links and attributes joined through the key would follow them. |
 | `facts.frailty_min_rows` | `30` | Rows of a segment needed to estimate its dispersion (frailty). |
 | `facts.occupancy_z` | `-4.0` | facts.pairs auto: a pair fact is an occupancy (each pair present or absent) when the z score of its pair repeats is below this ... |

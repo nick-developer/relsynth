@@ -54,7 +54,7 @@ DEFAULT_SYNTHESIS = {
                   "segment_floor_rows": SEGMENT_FLOOR_ROWS, "segment_prior_mode": "shape"},
     "facts": {"min_group_rows": 30, "frailty": "auto", "frailty_threshold": 1.5,
               "pairs": "auto", "multiplicity": "auto", "count_model": "auto", "count_model_bf": 100.0,
-              "group_fallback": "auto", "link_degree": "auto",
+              "group_fallback": "auto", "link_degree": "auto", "orphans": "drop", "orphans_min_rows": 30,
               "link_degree_min_rows": 50.0, "frailty_min_rows": 30, "occupancy_z": -4.0, "occupancy_min_expected": 10.0,
               "dp_count_sweeps": 30,
               # G4: parent-segment totals of a count-model link follow the count law (Prop. 1783)
@@ -665,7 +665,8 @@ def validate(spec: dict, keys: bool = True) -> list[str]:
                                ("count_model", ("auto", "poisson", "dp")),
                                ("group_fallback", ("auto", "anchor", "partner")),
                                ("link_degree", ("auto", "segment", "dp")),
-                               ("joint_links", ("auto", "off"))):
+                               ("joint_links", ("auto", "off")),
+                               ("orphans", ("drop", "keep"))):
                 if k in f and f[k] not in allowed:
                     errs.append(f"{tname}: fact.{k} must be one of {list(allowed)}")
     seen_fk = set()

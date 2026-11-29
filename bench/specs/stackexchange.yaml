@@ -350,5 +350,9 @@ rules:
   expr: isnull(WikiPostId) or WikiPostId.PostTypeId == 5
 synthesis:
   seed: 7
+  facts:
+    # the dump keeps the votes, links and badges of deleted posts and users (2,219 of 22,128 votes name
+    # a post that is not in Posts): such rows are kept, with keys that name no row, as in the source
+    orphans: keep
   scale:
     default: 1.0

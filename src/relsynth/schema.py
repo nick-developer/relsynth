@@ -221,6 +221,11 @@ S = {
                         "the block totals kept (unless its links sit on fewer than facts.link_degree_min_rows "
                         "effective rows). segment: rows spread within segments as in 1.0. dp: the DP law on "
                         "every modelled key."),
+        "orphans": ("drop | keep", "drop", "Rows whose foreign key names a row missing from its parent "
+                    "table (votes on deleted posts). drop: left out of the model and the output. keep: their "
+                    "attributes, and which of their keys are set, missing or null, are modelled as a table of "
+                    "their own, and the output has that share of rows with new keys that name no parent row "
+                    "(the source's dangling keys, with its rows per missing key)."),
         "joint_links": ("auto | off", "auto", "Extra links of the fact to the same parent table (a role-playing "
                         "dimension: payment and receiving currency, origin and destination) drawn jointly over "
                         "their observed combinations; combinations held by fewer than "
@@ -512,6 +517,9 @@ SYNTH_DOC = {
                           "and, with push-down, rows absent from the push-down sample.",
     "structure.link_affinity": "Default of link_affinity model (rows or share).",
     "facts.link_degree": "Default of fact.link_degree.",
+    "facts.orphans": "Default of fact.orphans (drop: rows with a key that names no parent row are left out).",
+    "facts.orphans_min_rows": "keep models a fact's orphan rows only when it has at least this many; fewer are "
+                              "dropped (a model of a handful of rows would reproduce them).",
     "facts.joint_links": "Default of fact.joint_links.",
     "facts.joint_links_bf": "Bayes factor the joint table of role-playing links must reach against independent "
                             "links to be drawn jointly (fact.joint_links: auto).",
