@@ -673,11 +673,14 @@ def joined_view(spec, tables, fact, depth=3):
         return _joined_frame(spec, tables, fact, depth)
 
 
-def _kish(view, keycol, default):
-    """Kish effective sample size of the ancestor rows behind a joined column."""
+def _kish(view, keycol, default, mask=None):
+    """Kish effective sample size of the ancestor rows behind a joined column (on the rows
+    of mask only, when given)."""
     if keycol not in view.columns:
         return default
     col = view[keycol]
+    if mask is not None:
+        col = col[np.asarray(mask, bool)]
     if not col.isna().any() and (pd.api.types.is_integer_dtype(col.dtype) and not pd.api.types.is_bool_dtype(col.dtype)
                                  or pd.api.types.infer_dtype(col, skipna=False) == "string"):
         # integers or text without nulls: equal values <=> equal spellings, so the group
@@ -734,21 +737,39 @@ def join_metrics(spec, real, syn, fact):
             out[c] = {"ks": ks(xr, num(sv[c])), "crit": ks_crit(anc_rows, syn_rows, pp=True),
                       "n_eff": round(anc_rows, 1), "n_eff_syn": round(syn_rows, 1),
                       "n_real": int(np.isfinite(xr).sum())}
-        kish[c] = (anc_rows, syn_rows)
+        kish[c] = (anc_rows, syn_rows, kc)
     # association between the fact's own measures and ancestor attributes
     own = [c for c, cs in T[fact]["columns"].items() if cs["type"] in ("integer", "float")]
     anc = list(out)
+    kmin = int(spec["synthesis"].get("privacy", {}).get("suppress_small_counts", 5))
     pairs = {}
     for a in own[:4]:
+        xr, xs = rv[a], sv[a]
         for b in anc[:12]:
             tb = _col_table(spec, fact, b)
-            cb = _is_cat(T[tb]["columns"][b.split(".")[-1]], rv[b])
-            ra = _assoc(rv[a], rv[b], False, cb)
-            sa = _assoc(sv[a], sv[b], False, cb)
+            yr, ys = rv[b], sv[b]
+            cb = _is_cat(T[tb]["columns"][b.split(".")[-1]], yr)
+            if cb and kmin > 1:
+                # levels seen with a measure in fewer than kmin real rows are left out on both
+                # sides, as in association_max_diff (_collapse_rare): a measure present on a few
+                # rows (a bounty amount) against a level per ancestor row (a post's tags) gives a
+                # correlation ratio near 1 from the levels' count alone
+                vc = yr[xr.notna().to_numpy()].dropna().value_counts()
+                rare = vc.index[vc.to_numpy() < kmin]
+                if len(rare) and len(rare) < len(vc):
+                    rs_ = {str(x) for x in rare}
+                    yr = yr.where(~yr.isin(rare))
+                    ys = ys.where(~ys.astype(str).isin(rs_))
+            ra = _assoc(xr, yr, False, cb)
+            sa = _assoc(xs, ys, False, cb)
             # standardise by the sampling sd, driven by the effective number of
             # ancestor rows behind the joined column on each side (Kish): fact rows
-            # concentrated on few ancestors carry few independent ancestor values
-            kr, ks_ = kish[b]
+            # concentrated on few ancestors carry few independent ancestor values;
+            # counted on the rows where both values are present (a measure set on few
+            # rows carries few pairs, whatever the ancestors behind the column)
+            kr0, ks0, kc = kish[b]
+            kr = _kish(rv, kc, kr0, mask=(xr.notna() & yr.notna()).to_numpy())
+            ks_ = _kish(sv, kc, ks0, mask=(xs.notna() & ys.notna()).to_numpy())
             pairs[f"{a}~{b}"] = abs(ra - sa) / np.sqrt(_eff(kr, ks_))
     worst = max(pairs, key=pairs.get) if pairs else None
     return {"columns": out, "assoc_max_z": pairs[worst] if worst else 0.0, "assoc_worst": worst,
