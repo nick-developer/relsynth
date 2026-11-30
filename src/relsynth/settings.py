@@ -186,6 +186,8 @@ META: dict[str, dict] = dict([
        affects=_FID_ASSOC + _NOVEL, direction={f: +1 for f in _FID_ASSOC + _NOVEL}),
     _p("marginals.joint_min_cramers_v", type="float", low=0, high=1, tunable=True, affects=_FID_ASSOC + _NOVEL,
        direction={f: -1 for f in _FID_ASSOC + _NOVEL}),
+    _p("marginals.same_value_pairs", type="float", low=0, high=1, tunable=True, affects=_FID_ASSOC,
+       direction={f: -1 for f in _FID_ASSOC}),
     _p("marginals.discrete_int_max", type="int", low=0, high=1e7),
     _p("marginals.max_obs", type="int", low=10, high=1e9, tunable=True, scale="log", affects=_FID_MARG,
        direction={f: +1 for f in _FID_MARG}),

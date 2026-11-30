@@ -501,6 +501,8 @@ SYNTH_DOC = {
                                     "segment keeps its location; with auto, a measures how far the segments' shapes "
                                     "differ).",
     "marginals.joint_min_cramers_v": "Association that joins two categoricals.",
+    "marginals.same_value_pairs": "Share of rows with equal values above which two categoricals over the same "
+                                  "codes are modelled as a pair (b equals a, or b's own value); 0 turns it off.",
     "facts.min_group_rows": "Rows below which a block borrows the coarser dimension's marginals.",
     "facts.frailty": "auto | on | off: heavy-tailed rows per parent (gamma frailty).",
     "facts.frailty_threshold": "Dispersion index above which frailty is used.",

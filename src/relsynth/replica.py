@@ -274,6 +274,14 @@ def sample_attributes(tm, th, groups, rng, given=None):
                 cols[part["name"]] = vals
         else:
             cols[cd["name"]] = dec
+    # categorical pairs modelled together (marginals.same_value_pairs): b drawn as
+    # the marker takes a's value
+    for b, a in (tm.get("same_as") or {}).items():
+        if b in cols and a in cols:
+            v = np.asarray(cols[b], dtype=object).copy()
+            m = np.array([isinstance(x, str) and x == "__SAME__" for x in v], dtype=bool)
+            v[m] = np.asarray(cols[a], dtype=object)[m]
+            cols[b] = v
     return pd.DataFrame({c: cols[c] for c in tm["out_cols"] if c in cols})
 
 

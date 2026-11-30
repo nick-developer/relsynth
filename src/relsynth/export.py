@@ -226,6 +226,8 @@ def structure(syn):
             continue
         S["attributes"][t] = {"codecs": [codec_dict(c) for c in tm.codecs], "out_cols": list(tm.out_cols),
                               "aux": list(tm.aux), "independent": list(getattr(tm.generator, "independent", []))}
+        if getattr(tm, "same_as", None):
+            S["attributes"][t]["same_as"] = dict(tm.same_as)
     # ---- links between entities
     for e in syn.order:
         fixed = syn._fixed_links(e) if hasattr(syn, "_fixed_links") else set((syn.strata_info.get(e) or {}).get("by", []))

@@ -708,6 +708,7 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `marginals.fd_bf` | `100.0` | Bayes factor to treat a categorical dependency as functional. |
 | `marginals.joint_max_levels` | `64` | Largest joint of dependent categoricals. |
 | `marginals.joint_min_cramers_v` | `0.3` | Association that joins two categoricals. |
+| `marginals.same_value_pairs` | `0.0` | Two categoricals over the same codes that hold equal values in at least this share of the rows (and at least twice the chance share) are modelled as a pair: the later column is drawn as "equals the other" or as its own value, so the equal share and its dependence on the other columns are kept (first and last care unit, billing and shipping country). 0 (default) turns it off; set it in the spec or per table, for example 0.5. |
 | `marginals.discrete_int_max` | `30` | Integer columns with at most this many distinct values are modelled as discrete. |
 | `marginals.max_obs` | `20000` | Observations kept per continuous marginal (a seeded subsample above it). |
 | `marginals.fd_sample_rows` | `50000` | Rows of the seeded subsample on which functional dependencies are tested. |

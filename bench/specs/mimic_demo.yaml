@@ -1488,5 +1488,9 @@ rules:
   tolerance: 0.001
 synthesis:
   seed: 7
+  # an ICU stay's first and last care unit agree in 92% of the stays (MIMIC-IV icustays: last_careunit differs
+  # only after a transfer); modelled as a pair, the synthetic stays keep that share (0.40-0.49 without)
+  marginals:
+    same_value_pairs: 0.5
   scale:
     default: 1.0
