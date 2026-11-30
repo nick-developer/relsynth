@@ -11,6 +11,7 @@ of gloves). Drawn as an attribute, the code keeps its dependence on the other co
 from __future__ import annotations
 
 import sqlite3
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -213,3 +214,34 @@ def test_a_unique_code_link_stays_unique_after_rule_redraws(tmp_path):
     p = out["product"].dropna(subset=["code_id"])
     assert {type(x) for x in p["code_id"]} <= {int, np.int64}
     assert not p.duplicated(["code_id", "color"]).any()
+
+
+def test_rows_redrawn_by_a_late_rule_keep_code_keys_of_the_parent_type(tmp_path):
+    # a late rule (it reads a parent's aggregate, so it is enforced after every table is drawn) redraws a
+    # review's attributes, its topic code among them; the redrawn levels must come back as topic keys
+    import sys
+    sys.path.insert(0, str(Path(__file__).parent))
+    from test_late_rules_unique_links import _late_viol, _shop
+    spec = _shop(tmp_path)
+    rng = np.random.default_rng(7)
+    with sqlite3.connect(spec["source"]["path"]) as con:
+        r = pd.read_sql("select * from review", con)
+        r["topic_id"] = rng.integers(1, 31, len(r))
+        r["stars"] = np.clip(np.round(r["topic_id"] / 7 + rng.normal(0, .4, len(r))), 1, 5).astype(int)
+        r.to_sql("review", con, index=False, if_exists="replace")
+        pd.DataFrame({"topic_id": np.arange(1, 31), "topic": [f"t{i}" for i in range(30)]}).to_sql("topic", con,
+                                                                                                    index=False)
+    spec["tables"]["topic"] = {"role": "entity", "primary_key": "topic_id", "mode": "copy",
+                               "columns": {"topic_id": {"type": "id"}, "topic": {"type": "categorical"}}}
+    spec["tables"]["review"]["columns"]["topic_id"] = {"type": "id"}
+    spec["relationships"].append({"child": "review", "child_key": "topic_id", "parent": "topic",
+                                  "parent_key": "topic_id"})
+    spec["synthesis"]["structure"] = {"code_links": "attributes"}
+    m = rs.fit(spec, seed=1)
+    syn = m.synthesizer
+    assert syn.code_links == {"review": {"topic_id"}}
+    out = m.sample().to_dict()
+    assert syn.sample_log["late_rules"]["review"]["redrawn"] > 0 and _late_viol(out) == 0
+    for p in (syn.internal_out["review"], out["review"]):
+        assert p["topic_id"].dropna().isin(range(1, 31)).all()
+        assert {type(x) for x in p["topic_id"].dropna()} <= {int, np.int64}

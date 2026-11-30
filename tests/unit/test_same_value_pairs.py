@@ -136,6 +136,36 @@ def test_model_export_and_replica_keep_the_pair(tmp_path):
     assert abs(_same(st) - _same(src)) < 0.05
 
 
+def test_the_replica_copy_of_same_decode_matches_the_engine():
+    # replicate.py runs without relsynth, so it carries its own copy of same_decode
+    from relsynth.replica import _same_decode
+    pool = {"b": [["x", "y"], [0.5, 0.5]]}
+    for a in (["x", None, "y", None], [None, None, None, None]):
+        mk = lambda: {"a": np.array(a, dtype=object), "b": np.array([SAME, SAME, "z", SAME], dtype=object)}
+        c1, c2 = mk(), mk()
+        same_decode(c1, {"b": "a"}, np.random.default_rng(3), pool=pool)
+        _same_decode(c2, {"b": "a"}, np.random.default_rng(3), SAME, pool)
+        assert list(c1["b"]) == list(c2["b"])
+
+
+def test_exported_replicate_script_runs_standalone_on_a_pair(tmp_path):
+    import json
+    import subprocess
+    import sys
+    db, _ = _stays_db(tmp_path, n=600)
+    out = tmp_path / "m"
+    rs.export_model(_stays_spec(db, 0.5), out, formats=("json", "py"), draws=1, replica_check=False)
+    model = next(p for p in out.glob("*.json"))
+    assert json.loads(model.read_text())["structure"]["attributes"]["stays"]["same_as"]
+    # -I: isolated mode, so the script cannot import relsynth from the checkout or the cwd
+    r = subprocess.run([sys.executable, "-I", str(out / "replicate.py"), str(model), "--out", str(tmp_path / "rep"),
+                        "--seed", "2"], cwd=out, capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr
+    rep = next((tmp_path / "rep").glob("stays*"))
+    st = pd.read_parquet(rep) if rep.suffix == ".parquet" else pd.read_csv(rep)
+    assert len(st) and SAME not in set(st.last_unit.astype(str))
+
+
 def test_a_null_partner_never_makes_a_null():
     rng = np.random.default_rng(0)
     cols = {"a": np.array(["x", None, None, "y"], dtype=object),

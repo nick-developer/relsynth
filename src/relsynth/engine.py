@@ -7549,6 +7549,9 @@ class Synthesizer:
                             sub[c] = pd.Series(new[c].to_numpy(dtype=object), index=sub.index).astype(df[c].dtype)
                         except (TypeError, ValueError):
                             sub[c] = new[c].to_numpy(dtype=object)
+                    if self.code_links.get(t):
+                        # redrawn code-link levels back to the code rows' keys, as in the first draw
+                        sub = self._code_link_keys(t, sub, out)
                     rs = self._resolver(t, sub, out)
                     for c in self.lookups[t]:
                         sub[c] = lookup_column(self.spec, t, c, sub, out, rs)

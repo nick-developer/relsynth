@@ -277,9 +277,32 @@ def sample_attributes(tm, th, groups, rng, given=None):
     # categorical pairs modelled together (marginals.same_value_pairs): b drawn as
     # the marker takes a's value
     if tm.get("same_as"):
-        from .table_model import same_decode
-        same_decode(cols, tm["same_as"], rng, marker=tm.get("same_marker", "__SAME__"), pool=tm.get("same_pool"))
+        _same_decode(cols, tm["same_as"], rng, tm.get("same_marker", "__SAME__"), tm.get("same_pool"))
     return pd.DataFrame({c: cols[c] for c in tm["out_cols"] if c in cols})
+
+
+def _same_decode(cols, same_as, rng, marker, pool):
+    """Rows of b drawn as the marker take a's value (in place); where a is null b takes
+    a value of b's own rows, else one of its fitted values (same_pool).  Kept inline
+    (the engine's table_model.same_decode) so this file runs without relsynth."""
+    for b, a in (same_as or {}).items():
+        if b in cols and a in cols:
+            v = np.asarray(cols[b], dtype=object).copy()
+            av = np.asarray(cols[a], dtype=object)
+            m = np.array([isinstance(x, str) and x == marker for x in v], dtype=bool)
+            anull = pd.isna(pd.Series(av)).to_numpy()
+            v[m & ~anull] = av[m & ~anull]
+            lost = np.flatnonzero(m & anull)
+            if len(lost):
+                own = v[~m & ~pd.isna(pd.Series(v)).to_numpy()]
+                lv, pr = (pool or {}).get(b) or ([], [])
+                if len(own):
+                    v[lost] = own[rng.integers(0, len(own), len(lost))]
+                elif len(lv):
+                    v[lost] = np.asarray(lv, dtype=object)[rng.choice(len(lv), size=len(lost), p=np.asarray(pr, float))]
+                else:
+                    v[lost] = None
+            cols[b] = v
 
 
 # ====================================================================== links

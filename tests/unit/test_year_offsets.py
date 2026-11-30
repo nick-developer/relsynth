@@ -168,3 +168,21 @@ def test_offset_fallback_and_base_are_validated():
     with pytest.raises(SpecError) as e:
         load_spec(spec)
     assert "offset_fallback needs" in str(e.value) and "offset_base must be" in str(e.value)
+
+
+def test_the_year_reading_is_decided_afresh_on_each_source(tmp_path):
+    # a plan reused on another source (a refit, the next partition) reads its base again: a day-number
+    # source does not leave a later year source read as day numbers, nor the other way round
+    db = _db(tmp_path)
+    spec = _spec(db)
+    plan = rs.fit(spec, seed=1).synthesizer.plan
+    with sqlite3.connect(db) as con:
+        src = {t: pd.read_sql(f"select * from {t}", con) for t in ("patients", "visits")}  # noqa: S608
+    o = next(o for o in plan.col_offsets if o["column"] == "vtime")
+    assert o["year_base"]
+    days = {**src, "patients": src["patients"].assign(anchor_year=19000 + src["patients"]["pid"])}
+    plan.to_internal({t: d.copy() for t, d in days.items()})
+    assert not o["year_base"] and "year_start" not in o["rule"]["expr"]
+    plan.to_internal({t: d.copy() for t, d in src.items()})
+    assert o["year_base"] and "year_start" in o["rule"]["expr"]
+

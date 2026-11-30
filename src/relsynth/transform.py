@@ -340,9 +340,10 @@ class Plan:
         for c, cs in T["columns"].items():
             # a line column offset from a parent through a key that moves to the header
             # (ship date from order_id.orderdate) now reaches it through the header key
-            of = cs.get("offset_from")
-            if c not in hset and isinstance(of, str) and "." in of and of.split(".")[0] in hset:
-                cs["offset_from"] = f"{key}.{of}"
+            for opt in ("offset_from", "offset_fallback"):
+                of = cs.get(opt)
+                if c not in hset and isinstance(of, str) and "." in of and of.split(".")[0] in hset:
+                    cs[opt] = f"{key}.{of}"
         for c in hc:
             T["columns"][c] = {"type": "lookup", "lookup": f"{key}.{c}", "nullable": True}
         T["columns"][key] = {"type": "id", "nullable": False}
@@ -486,7 +487,7 @@ class Plan:
                 self.col_offsets.append({"table": t, "column": c, "base": base, "offset": oc, "unit": unit,
                                          "type": T["columns"][oc]["type"], "rule": rule, "year_base": year,
                                          "base_expr": bexpr, "base_unit": ob, "fallback": o_["fallback"],
-                                         "fallback_year": fyear})
+                                         "fallback_year": fyear, "year_cand": year, "fallback_cand": fyear})
 
     def _ratios(self, s):
         for t, T in s["tables"].items():
@@ -682,14 +683,21 @@ class Plan:
                 return res_(p) if "." in p else df[p]
             base = read(o["base"])
             if o["unit"] == "day":
-                if o.get("year_base") and o.get("base_unit") != "year" and not _looks_like_years(base):
+                # decided afresh on each source from the declared candidates, so a refit on other
+                # data (or the next partition) is not bound by an earlier source's values
+                year = bool(o.get("year_cand", o.get("year_base")))
+                if year and o.get("base_unit") != "year" and not _looks_like_years(base):
                     # a number base that holds no calendar years (day numbers, serial dates)
                     # stays a day number, as before year bases were read
-                    o["year_base"], o["base_expr"] = False, o["base"]
-                elif o.get("year_base"):
+                    year = False
+                o["year_base"] = year
+                o["base_expr"] = f"year_start({o['base']})" if year else str(o["base"])
+                if year:
                     self.notes[f"{o['table']}.{o['column']}"] = {"offset_from_year": o["base"]}
-                if o.get("fallback_year") and not _looks_like_years(read(o["fallback"])):
-                    o["fallback_year"] = False
+                elif self.notes.get(f"{o['table']}.{o['column']}") == {"offset_from_year": o["base"]}:
+                    del self.notes[f"{o['table']}.{o['column']}"]
+                fcand = bool(o.get("fallback_cand", o.get("fallback_year")))
+                o["fallback_year"] = fcand and _looks_like_years(read(o["fallback"]))
                 a = _days(np.asarray(df[o["column"]], dtype=object))
                 b = offset_days(o, read)
             else:

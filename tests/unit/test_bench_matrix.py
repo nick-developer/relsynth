@@ -624,8 +624,9 @@ def test_bench_pins_numerics_before_numpy_loads():
                          capture_output=True, text=True, check=True).stdout
     assert out.strip() == "None None"
     if platform.machine().lower() in ("x86_64", "amd64"):
-        # an enable list set by the caller wins (NumPy refuses both lists at once)
-        out = subprocess.run([sys.executable, "-c", code], env={**env, "NPY_ENABLE_CPU_FEATURES": "AVX2"},
+        # an enable list set by the caller wins (NumPy refuses both lists at once); SSE2 is in every
+        # x86-64 baseline, so the run never stops on a CPU without the feature
+        out = subprocess.run([sys.executable, "-c", code], env={**env, "NPY_ENABLE_CPU_FEATURES": "SSE2"},
                              capture_output=True, text=True, check=True).stdout
         assert out.strip() == "None None"
         # the effective dispatch: of the targets NumPy was built with, no AVX-512 one is enabled
