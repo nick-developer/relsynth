@@ -65,6 +65,8 @@ All notable user-visible changes are recorded here, following [Keep a Changelog 
 
 ### Fixed
 
+- **Code-list links and participation** (`structure.code_links: attributes`): a rare code (one employee per sales territory) got no row in many draws, because the participation step skipped links drawn as attributes (AdventureWorks: 2 to 4 of 11 sales territories without an employee). Those links now keep the source's share of code rows without children too. A code list small enough to stratify the entity (`segments.stratify_max_levels`) stays a stratum instead of also becoming an attribute.
+
 - **Code-list links after rule redraws** (`structure.code_links: attributes`): rows redrawn by a check rule or mapped by a scenario kept the code as the text level it was modelled as (`'12'` among integer keys); the keys are mapped back to the code rows' own values after those steps.
 - **Orphan tables with offsets or ratios** (`fact.orphans: keep`): a column with `offset_from` or `ratio_of` (through a key or not) and derive rules on the fact no longer break the fit; the orphan rows' columns are modelled on their own values (noted in the decisions), sequence columns stay out. Unknown-member references are restored after the orphan rows, so they cover those rows too. The plan's notes on a fact (orphans, header) are kept in the decisions log instead of being overwritten by the fact model.
 - **Fixed-degree rounding** (`_round_margins`): a row whose floors exceed its total, or a shortfall larger than the row, now still gives both margins; if no integer table with both margins exists the draw is kept and logged.

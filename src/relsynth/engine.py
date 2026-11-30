@@ -620,7 +620,6 @@ class Synthesizer:
         self.fact_order = [t for t in self.all_order if t in self.facts]
         self.copied = {e for e in self.entities if T[e].get("mode") == "copy"}
         self.grain = self._grain_layout(tables)
-        self.code_links = self._code_link_layout(tables)
         # ---- keys
         self.key_index = {}
         for e in self.entities:
@@ -647,6 +646,8 @@ class Synthesizer:
                 self.fact_key_index[p] = ix
                 self.fact_key_cols[p] = nr["parent_key"]
         self.attr_strata = self._attribute_strata(tables)
+        # after the attribute strata: a code list that stratifies the entity keeps the link model
+        self.code_links = self._code_link_layout(tables)
         self.copied_per_row = self._copied_layout(tables)
         # stored precision of aggregate columns (a sum of prices is stored to the cent)
         self.agg_decimals = {}
@@ -1127,11 +1128,26 @@ class Synthesizer:
                     continue
                 if pd.Series(tables[e][ck]).nunique(dropna=True) < 2:
                     continue
+                if self._stratifies(e, ck, len(tables[p])):
+                    continue        # its rows are the entity's strata (_strata): fixed by them
                 keys.add(ck)
             if keys:
                 out[e] = keys
                 self.log["decisions"].setdefault(e, {})["code links as attributes"] = sorted(keys)
         return out
+
+    def _stratifies(self, e, ck, levels):
+        """Whether the link ck of entity e to a copied parent of `levels` rows is one of its strata
+        (_strata): set by segments.stratify, or a small code list (stratify_max_levels) of an entity
+        without attribute strata. A larger list that _strata keeps on evidence is decided later; it is
+        then both a stratum and an attribute, and the stratum's key wins."""
+        sc = self.cfg["segments"]
+        mode = sc.get("stratify", "auto")
+        if mode in ("none", False, None) or e in getattr(self, "attr_strata", {}):
+            return False
+        if isinstance(mode, dict):
+            return ck in (mode.get(e) or ())
+        return levels <= sc.get("stratify_max_levels", 20)
 
     def _fixed_links(self, t):
         """Links the link samplers do not move: those fixed by strata and links to code lists drawn
@@ -6616,8 +6632,11 @@ class Synthesizer:
                     continue
                 if self.spec["tables"][p].get("virtual_dimension_of"):
                     continue        # a code implied inside the table: drawn with its anchor, columns read from it
-                if r["child_key"] in self._fixed_links(e):
-                    continue        # a link fixed by stratification or drawn as an attribute is not moved
+                if r["child_key"] in set(getattr(self, "strata_info", {}).get(e, {}).get("by", [])):
+                    continue        # a link fixed by stratification is not moved
+                # a link drawn as an attribute (structure.code_links) keeps the source's empty share of
+                # code rows too: the attribute law gives a rare code (one employee per sales territory)
+                # no row in many draws, so the few rows needed move to the empty code rows here
                 idx = self._lookup(p, tables[e][r["child_key"]])
                 deg = np.bincount(idx[idx >= 0], minlength=self.E[p].n)
                 z = np.asarray(self.E[p].z)

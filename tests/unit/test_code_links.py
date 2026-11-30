@@ -13,6 +13,7 @@ from __future__ import annotations
 import sqlite3
 
 import numpy as np
+import pytest
 import pandas as pd
 from scipy.stats import spearmanr
 
@@ -84,13 +85,13 @@ def test_a_code_drawn_with_the_attributes_keeps_its_dependence_on_them(tmp_path)
 
 
 def test_default_and_unsuitable_links_keep_the_link_model(tmp_path):
-    db, _ = _catalogue_db(tmp_path, n_codes=8, per_code=30)
+    db, _ = _catalogue_db(tmp_path, n_codes=24, per_code=12)
     spec = _catalogue_spec(db, "attributes")
     m = rs.fit(spec, seed=1)
     assert m.synthesizer.code_links == {"product": {"code_id"}}
     assert m.log["decisions"]["product"]["code links as attributes"] == ["code_id"]
     # a code list longer than code_links_max_levels keeps the link model, as does the default
-    spec["synthesis"]["structure"]["code_links_max_levels"] = 7
+    spec["synthesis"]["structure"]["code_links_max_levels"] = 23
     assert rs.fit(spec, seed=1).synthesizer.code_links == {}
     spec["synthesis"]["structure"] = {}
     assert rs.fit(spec, seed=1).synthesizer.code_links == {}
@@ -100,7 +101,7 @@ def test_code_links_survive_model_export_and_replica(tmp_path):
     import json
 
     from relsynth.replica import generate
-    db, codes = _catalogue_db(tmp_path, n_codes=10, per_code=20)
+    db, codes = _catalogue_db(tmp_path, n_codes=24, per_code=10)
     rs.export_model(_catalogue_spec(db, "attributes"), tmp_path / "m", formats=("json",), draws=1,
                     replica_check=False)
     model = json.loads(next((tmp_path / "m").glob("*.json")).read_text())
@@ -121,3 +122,53 @@ def test_rows_redrawn_by_a_rule_keep_code_keys_of_the_parent_type(tmp_path):
     for p in (syn.internal_out["product"], out["product"]):
         assert p["code_id"].dropna().isin(codes["code_id"]).all()
         assert {type(x) for x in p["code_id"].dropna()} <= {int, np.int64}
+
+
+def _staff_db(tmp_path, seed=2):
+    """Staff with a territory: 24 territories of one to three sales staff each, most staff in the
+    head-office territory (AdventureWorks DimEmployee, with more territories than a stratification
+    takes); salary depends on the territory."""
+    rng = np.random.default_rng(seed)
+    terr = pd.DataFrame({"territory_id": np.arange(1, 26), "region": [f"r{i}" for i in range(25)]})
+    sizes = [int(x) for x in rng.integers(1, 4, 24)] + [282]
+    rows = [(t + 1, float(rng.normal(50 + 5 * t, 3)), t < 24) for t, n in enumerate(sizes) for _ in range(n)]
+    staff = pd.DataFrame(rows, columns=["territory_id", "salary", "sales"])
+    staff.insert(0, "staff_id", np.arange(1, len(staff) + 1))
+    db = tmp_path / "staff.db"
+    with sqlite3.connect(db) as con:
+        terr.to_sql("territory", con, index=False)
+        staff.to_sql("staff", con, index=False)
+    return db, terr
+
+
+def _staff_spec(db):
+    return {"version": 1, "name": "staff", "source": {"kind": "sqlite", "path": str(db)},
+            "tables": {
+                "territory": {"role": "entity", "primary_key": "territory_id", "mode": "copy",
+                              "columns": {"territory_id": {"type": "id"}, "region": {"type": "categorical"}}},
+                "staff": {"role": "entity", "primary_key": "staff_id",
+                          "columns": {"staff_id": {"type": "id"}, "territory_id": {"type": "id"},
+                                      "salary": {"type": "float"}, "sales": {"type": "boolean"}}}},
+            "relationships": [{"child": "staff", "child_key": "territory_id", "parent": "territory",
+                               "parent_key": "territory_id"}],
+            "synthesis": {"structure": {"code_links": "attributes"}}}
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_rare_codes_keep_the_source_participation(tmp_path, seed):
+    # every territory has staff in the source; drawn as an attribute, the rare territories got no row in
+    # many draws (AdventureWorks: 2 to 4 of 11 sales territories without an employee); the participation
+    # moves now cover code links too
+    db, terr = _staff_db(tmp_path)
+    syn = rs.fit(_staff_spec(db), seed=seed).synthesizer
+    assert syn.code_links == {"staff": {"territory_id"}}
+    s = syn.sample()["staff"]
+    assert set(terr["territory_id"]) <= set(s["territory_id"].dropna())
+
+
+def test_a_code_list_that_stratifies_the_entity_keeps_the_link_model(tmp_path):
+    # 11 territories (<= segments.stratify_max_levels): the entity's strata are its territories, so the
+    # link is fixed by them and not also drawn as an attribute
+    db, _ = _catalogue_db(tmp_path, n_codes=11, per_code=30)
+    syn = rs.fit(_catalogue_spec(db, "attributes"), seed=1).synthesizer
+    assert syn.code_links == {} and syn.strata_info["product"]["by"] == ["code_id"]

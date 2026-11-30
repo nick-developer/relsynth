@@ -232,7 +232,9 @@ def main(argv: list[str] | None = None) -> int:
                                             help="exit 1 when a required feature has fewer than two datasets")
     a = ap.parse_args(argv)
     if a.cmd in ("run", "all"):
-        say(f"numerics: {numerics.pin() or 'native (no pin)'}")
+        from .runner import machine
+        m_ = machine()
+        say(f"numerics: {numerics.pin() or 'native (no pin)'}; cpu {m_['cpu']} x{m_['cpus']}, numpy {m_['numpy']}")
 
     if a.cmd == "list":
         for n, d in DATASETS.items():
