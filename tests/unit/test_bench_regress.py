@@ -160,6 +160,14 @@ def test_quality_and_privacy_items():
     assert not q["area:utility"]["pass"] and q["area:utility"]["limit"] == 0
     assert q["goal:referential_integrity"]["pass"] and q["goal:distribution_match"]["pass"]
     assert not q["goal:utility_gap"]["pass"]
+    # kept orphan rows (fact.orphans: keep): the goal follows each key's own limit
+    orph = {**rep, "checks": rep["checks"] + [
+        {"id": "fk_integrity:v", "metric": "fk_integrity", "area": "integrity", "value": 0.9, "limit": 0.88,
+         "pass": True, "source": "scorecard-1.0"}]}
+    g = {c["id"]: c for c in quality_checks(orph)}["goal:referential_integrity"]
+    assert g["pass"] and g["value"] == 0.9 and g["limit"] == 0.88
+    orph["checks"][-1] = {**orph["checks"][-1], "value": 0.85, "pass": False}
+    assert not {c["id"]: c for c in quality_checks(orph)}["goal:referential_integrity"]["pass"]
     assert q["metric:cardinality_similarity_min"]["value"] == 0.8
     prep = {"release": {"dp": None}, "guards": {"dcr": {"ratio": 0.9}}, "contexts": {
         "internal": {"external": False, "verdict": "review", "checks": [
