@@ -472,6 +472,8 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `map` | map |  | Lookup values mapped through a fixed table (country -> currency). |
 | `default` | any |  | Value for codes outside `map`. |
 | `offset_from` | column |  | This date/number = that column + a modelled gap (delivery = order + 0..7 days; an answer's last activity = its creation + a gap that is often 0). The column may be in a parent table, as a path through foreign keys (`fk.column`), and may itself be an offset; a cycle is refused. A date offset from an integer column reads it as a year and starts from 1 January of that year (an admission after the patient's anchor year, a sale in the model year). |
+| `offset_base` | auto \| year \| days | `auto` | Unit of a number `offset_from` base for a date: `year` (1 January of that year), `days` (a day number), or `auto` (years when every value is a whole number 1000-3000). |
+| `offset_fallback` | column \| fk.col |  | For a date with `offset_from`: the base of rows whose `offset_from` base is null (an event with no admission starts from the patient's anchor year); a number column is read as a year as for `offset_from`. |
 | `ratio_of` | column \| fk.col |  | This number = that number x a modelled factor (unit price = list price x one of 16 factors). |
 | `ratio_same_as` | column |  | Use the factor of another ratio column (unit cost moves with unit price). |
 | `text` | text |  | Options of a text column. |

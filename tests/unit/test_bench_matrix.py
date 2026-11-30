@@ -611,7 +611,8 @@ def test_bench_pins_numerics_before_numpy_loads():
     import subprocess
     import sys
     env = {k: v for k, v in os.environ.items()
-           if k not in ("NPY_DISABLE_CPU_FEATURES", "OPENBLAS_CORETYPE", "RELSYNTH_BENCH_NATIVE_SIMD")}
+           if k not in ("NPY_DISABLE_CPU_FEATURES", "NPY_ENABLE_CPU_FEATURES", "OPENBLAS_CORETYPE",
+                        "RELSYNTH_BENCH_NATIVE_SIMD")}
     code = "import bench.numerics, os, numpy; print(os.environ.get('OPENBLAS_CORETYPE'), " \
            "os.environ.get('NPY_DISABLE_CPU_FEATURES'))"
     out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True).stdout
@@ -621,3 +622,17 @@ def test_bench_pins_numerics_before_numpy_loads():
     out = subprocess.run([sys.executable, "-c", code], env={**env, "RELSYNTH_BENCH_NATIVE_SIMD": "1"},
                          capture_output=True, text=True, check=True).stdout
     assert out.strip() == "None None"
+    if platform.machine().lower() in ("x86_64", "amd64"):
+        # an enable list set by the caller wins (NumPy refuses both lists at once)
+        out = subprocess.run([sys.executable, "-c", code], env={**env, "NPY_ENABLE_CPU_FEATURES": "AVX2"},
+                             capture_output=True, text=True, check=True).stdout
+        assert out.strip() == "None None"
+        # the effective dispatch: of the targets NumPy was built with, no AVX-512 one is enabled
+        probe = ("import bench.numerics\n"
+                 "try:\n    from numpy._core import _multiarray_umath as m\n"
+                 "except ImportError:\n    from numpy.core import _multiarray_umath as m\n"
+                 "print(sorted(k for k in m.__cpu_dispatch__ if m.__cpu_features__.get(k)\n"
+                 "             and (k.startswith('AVX512') or k == 'X86_V4')))")
+        out = subprocess.run([sys.executable, "-c", probe], env=env, capture_output=True, text=True,
+                             check=True).stdout
+        assert out.strip() == "[]"

@@ -281,6 +281,10 @@ tables:
         type: id
       charttime:
         type: datetime
+        # Rows given outside an admission (3%) have no base and so no charttime (nor scheduletime, storetime):
+        # their subject_id is a lookup through hadm_id (as on main), so they have no patient either, and an
+        # offset_fallback to subject_id.anchor_year has nothing to read. Known gap: it needs a lookup key that
+        # is drawn on its own where its path is null.
         offset_from: hadm_id.admittime
       medication:
         type: categorical

@@ -737,7 +737,7 @@ def join_metrics(spec, real, syn, fact):
             out[c] = {"ks": ks(xr, num(sv[c])), "crit": ks_crit(anc_rows, syn_rows, pp=True),
                       "n_eff": round(anc_rows, 1), "n_eff_syn": round(syn_rows, 1),
                       "n_real": int(np.isfinite(xr).sum())}
-        kish[c] = (anc_rows, syn_rows, kc)
+        kish[c] = (len(real[tbl]), len(syn[tbl]), kc)
     # association between the fact's own measures and ancestor attributes
     own = [c for c, cs in T[fact]["columns"].items() if cs["type"] in ("integer", "float")]
     anc = list(out)
@@ -770,9 +770,11 @@ def join_metrics(spec, real, syn, fact):
             # concentrated on few ancestors carry few independent ancestor values;
             # counted on the rows where both values are present (a measure set on few
             # rows carries few pairs, whatever the ancestors behind the column)
-            kr0, ks0, kc = kish[b]
-            kr = _kish(rv, kc, kr0, mask=(xr.notna() & yr.notna()).to_numpy())
-            ks_ = _kish(sv, kc, ks0, mask=(xs.notna() & ys.notna()).to_numpy())
+            # capped by the ancestor counts, not by the Kish size over all rows: rows without the
+            # measure (one parent with many of them) must not shrink the size of the measured ones
+            nr0, ns0, kc = kish[b]
+            kr = _kish(rv, kc, nr0, mask=(xr.notna() & yr.notna()).to_numpy())
+            ks_ = _kish(sv, kc, ns0, mask=(xs.notna() & ys.notna()).to_numpy())
             pairs[f"{a}~{b}"] = abs(ra - sa) / np.sqrt(_eff(kr, ks_))
     worst = max(pairs, key=pairs.get) if pairs else None
     return {"columns": out, "assoc_max_z": pairs[worst] if worst else 0.0, "assoc_worst": worst,

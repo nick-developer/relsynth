@@ -604,6 +604,26 @@ def validate(spec: dict, keys: bool = True) -> list[str]:
                                                                          "lookup"):
                     errs.append(f"{tname}.{cname}: offset_from {of} must be another date or number column of "
                                 f"{tname} or a path 'fk.column' to one in a parent table")
+            if c.get("offset_fallback") is not None:
+                fb = str(c["offset_fallback"])
+                fcol = None
+                try:
+                    if "." in fb:
+                        _, (ft, fc) = resolve_path(spec, tname, fb)
+                        fcol = spec["tables"][ft]["columns"][fc]
+                    else:
+                        fcol = t["columns"].get(fb)
+                except (SpecError, KeyError):
+                    fcol = None
+                if c.get("offset_from") is None or c.get("type") not in ("date", "datetime"):
+                    errs.append(f"{tname}.{cname}: offset_fallback needs a date or datetime column with offset_from")
+                elif fb == cname or fcol is None or fcol.get("type") not in ("date", "datetime", "integer", "float",
+                                                                              "lookup"):
+                    errs.append(f"{tname}.{cname}: offset_fallback {fb} must be another date or number column of "
+                                f"{tname} or a path 'fk.column' to one in a parent table")
+            if c.get("offset_base") is not None and (c.get("offset_base") not in ("auto", "year", "days")
+                                                     or c.get("offset_from") is None):
+                errs.append(f"{tname}.{cname}: offset_base must be auto, year or days, on a column with offset_from")
             if c.get("ratio_of") is not None:
                 if c.get("type") not in ("float", "integer"):
                     errs.append(f"{tname}.{cname}: ratio_of needs a number column")
@@ -1209,6 +1229,9 @@ def computed_inputs(spec) -> dict:
             if of is not None:
                 # an offset reads its base (a column of the table or a parent's, through keys)
                 deps[f"{t}.{c}"] = path_cols(t, str(of)) if "." in str(of) else {f"{t}.{of}"}
+                fb = cs.get("offset_fallback")
+                if fb is not None:
+                    deps[f"{t}.{c}"] |= path_cols(t, str(fb)) if "." in str(fb) else {f"{t}.{fb}"}
     for r in spec.get("rules", []):
         if r.get("type") == "derive":
             lhs, rhs = split_assignment(r["expr"])

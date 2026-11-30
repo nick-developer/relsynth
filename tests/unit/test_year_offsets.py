@@ -100,3 +100,71 @@ def test_a_year_read_through_a_lookup_and_day_numbers_kept(tmp_path):
     syn = rs.fit(spec, seed=1).synthesizer
     o = next(o for o in syn.plan.col_offsets if o["column"] == "vtime")
     assert not o["year_base"] and "year_start" not in o["rule"]["expr"]
+
+
+def test_offset_base_days_keeps_a_day_number_base_in_the_year_range(tmp_path):
+    # day numbers 2000-2300 look like years; offset_base: days keeps them day numbers (1975-1976)
+    db = _db(tmp_path)
+    with sqlite3.connect(db) as con:
+        con.execute("alter table patients add column day0 integer")
+        con.execute("update patients set day0 = 2000 + pid")
+    spec = _spec(db)
+    spec["tables"]["patients"]["columns"]["day0"] = {"type": "integer"}
+    spec["tables"]["patients"]["columns"]["dod"] = {"type": "date"}
+    spec["tables"]["visits"]["columns"]["vtime"] = {"type": "datetime", "offset_from": "pid.day0",
+                                                    "offset_base": "days"}
+    plan = rs.fit(spec, seed=1).synthesizer.plan
+    o = next(o for o in plan.col_offsets if o["column"] == "vtime")
+    assert not o["year_base"] and "year_start" not in o["rule"]["expr"]
+    spec["tables"]["visits"]["columns"]["vtime"]["offset_base"] = "auto"
+    o = next(o for o in rs.fit(spec, seed=1).synthesizer.plan.col_offsets if o["column"] == "vtime")
+    assert o["year_base"]
+
+
+def test_offset_fallback_gives_a_base_to_rows_without_a_parent(tmp_path):
+    # visits with no admission (null adm) start from the patient's anchor year instead of losing
+    # their date
+    db = _db(tmp_path)
+    rng = np.random.default_rng(1)
+    with sqlite3.connect(db) as con:
+        v = pd.read_sql("select * from visits", con)
+        adm = v[["pid"]].copy()
+        adm.insert(0, "adm", np.arange(1, len(v) + 1))
+        adm["atime"] = v["vtime"]
+        v["adm"] = np.where(rng.random(len(v)) < 0.2, np.nan, adm["adm"])
+        # a visit within a day of its admission; one without stays in its anchor years
+        v["vtime"] = (pd.to_datetime(adm["atime"]) + pd.to_timedelta(rng.uniform(0, 1, len(v)), unit="D")) \
+            .dt.strftime("%Y-%m-%d %H:%M:%S")
+        adm.to_sql("admissions", con, index=False)
+        v.to_sql("visits", con, index=False, if_exists="replace")
+    spec = _spec(db)
+    spec["tables"]["admissions"] = {"role": "entity", "primary_key": "adm",
+                                    "columns": {"adm": {"type": "id"}, "pid": {"type": "id"},
+                                                "atime": {"type": "datetime", "offset_from": "pid.anchor_year"}}}
+    spec["tables"]["visits"]["columns"]["adm"] = {"type": "id", "nullable": True}
+    spec["tables"]["visits"]["columns"]["vtime"] = {"type": "datetime", "offset_from": "adm.atime",
+                                                    "offset_fallback": "pid.anchor_year"}
+    spec["relationships"] += [
+        {"child": "admissions", "child_key": "pid", "parent": "patients", "parent_key": "pid"},
+        {"child": "visits", "child_key": "adm", "parent": "admissions", "parent_key": "adm"}]
+    out = rs.run(spec, write=False, privacy=False, seed=1, privacy_check=False).data
+    vis = out["visits"]
+    assert vis["adm"].isna().mean() > 0.1
+    assert vis["vtime"].notna().all()            # without the fallback the rows with no admission had none
+    gv, _ = _years_after(out)
+    assert gv[vis["adm"].isna().to_numpy()].between(0, 5).mean() > 0.9
+    del spec["tables"]["visits"]["columns"]["vtime"]["offset_fallback"]
+    out0 = rs.run(spec, write=False, privacy=False, seed=1, privacy_check=False).data
+    assert out0["visits"].loc[out0["visits"]["adm"].isna(), "vtime"].isna().all()
+
+
+def test_offset_fallback_and_base_are_validated():
+    from relsynth.spec import SpecError, load_spec
+    spec = {"version": 1, "name": "x", "source": {"kind": "csv", "path": "."},
+            "tables": {"t": {"role": "entity", "primary_key": "i",
+                             "columns": {"i": {"type": "id"}, "d": {"type": "date", "offset_fallback": "e"},
+                                         "e": {"type": "date", "offset_base": "weeks"}}}},
+            "relationships": []}
+    with pytest.raises(SpecError) as e:
+        load_spec(spec)
+    assert "offset_fallback needs" in str(e.value) and "offset_base must be" in str(e.value)

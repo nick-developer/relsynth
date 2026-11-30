@@ -313,3 +313,25 @@ def test_integrity_items_are_never_marginal(cid):
 
 def test_a_fidelity_item_with_a_similar_name_stays_marginal():
     assert regress.marginal({"id": "scorecard:Album.Title|marginal_tvd", "pass": False, "value": 0.102, "limit": 0.1})
+
+
+def test_r2_allows_one_more_failure_on_one_seed_despite_rounding():
+    # 5260 checks on one seed: spread = 1/5260, stored to 6 decimals like the mean
+    n = 5260
+    base = regress.build([{"runs": [_run("big", 1, fails={f"c{i}" for i in range(1019)}, n=n)]}])
+    one = regress.compare(base, {"runs": [_run("big", 1, fails={f"c{i}" for i in range(1020)}, n=n)]})[0]
+    two = regress.compare(base, {"runs": [_run("big", 1, fails={f"c{i}" for i in range(1021)}, n=n)]})[0]
+    assert not [r for r in one if r.startswith("R2")]
+    assert [r for r in two if r.startswith("R2")]
+
+
+def test_unstable_privacy_check_failure_is_a_note():
+    cid = "privacy[independent]:record_isolation|singling_out_multivariate"
+
+    def run(seed, ok):
+        return {"dataset": "db", "seed": seed, "checks": [{"id": cid, "pass": ok}, {"id": "x", "pass": True}]}
+    base = regress.build([{"runs": [run(s, s != 4) for s in range(1, 6)]}])
+    assert not base["datasets"]["db"]["checks"][cid]["calibrated"]
+    reg, notes, _ = regress.compare(base, {"runs": [run(1, False)]})
+    assert not [r for r in reg if r.startswith("R1")]
+    assert any("privacy check" in n and cid in n and "passed 4 of 5" in n for n in notes)

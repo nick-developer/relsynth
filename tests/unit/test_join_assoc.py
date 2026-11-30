@@ -71,3 +71,25 @@ def test_rare_levels_match_across_spellings():
         syn["post"]["tags"] = syn["post"]["tags"].map(lambda x: str(int(x)))
         zs.append(join_metrics(spec, real, syn, "vote")["assoc_max_z"])
     assert max(zs) < 3.3, zs
+
+
+def test_rows_without_the_measure_on_one_parent_do_not_hide_a_lost_dependence():
+    # one post carries most votes, none with an amount; the measured votes spread over many posts and
+    # follow the post's kind in the real data only. The Kish size over all rows is about 1 (one post),
+    # but the measured rows' size is that of their many posts, so the lost dependence is flagged
+    spec = _spec()
+
+    def draw(seed, dependent):
+        rng = np.random.default_rng(seed)
+        n_posts = 1001
+        post = pd.DataFrame({"post_id": np.arange(1, n_posts + 1), "tags": [f"t{i}" for i in range(n_posts)],
+                             "kind": rng.choice(["q", "a"], n_posts)})
+        big = pd.DataFrame({"post_id": np.ones(100_000, np.int64), "amount": np.nan})
+        pid = np.repeat(np.arange(2, n_posts + 1), 2)
+        kind = pd.Series(pid).map(post.set_index("post_id")["kind"]).to_numpy()
+        amt = np.where(kind == "q", 150.0, 50.0) if dependent else rng.choice([50.0, 150.0], len(pid))
+        vote = pd.concat([big, pd.DataFrame({"post_id": pid, "amount": amt})], ignore_index=True)
+        vote.insert(0, "vote_id", np.arange(1, len(vote) + 1))
+        return {"post": post, "vote": vote}
+    d = join_metrics(spec, draw(1, True), draw(2, False), "vote")
+    assert d["assoc_worst"] == "amount~post_id.kind" and d["assoc_max_z"] > 10, d

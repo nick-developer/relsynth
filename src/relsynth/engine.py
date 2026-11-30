@@ -1109,8 +1109,9 @@ class Synthesizer:
         independently of the row's attributes: a segment that mixes codes mixes their attributes too
         (AdventureWorks bikes with the cost of gloves). The code rows are copied, so their keys are
         values every dataset holds; the segment's law of the key is the link's own (phi), now with the
-        attributes' dependence. A link fixed by strata, anchored, part of a composite or self link, or to
-        a parent with more than structure.code_links_max_levels rows keeps the link model."""
+        attributes' dependence. A link fixed by strata, anchored, part of a composite or self link, the
+        entity's primary key, or to a parent with more than structure.code_links_max_levels rows keeps
+        the link model."""
         out = {}
         if _setting(self, "structure", "code_links", "segments") != "attributes":
             return out
@@ -1123,6 +1124,7 @@ class Synthesizer:
             for r in self.fk[e]:
                 p, ck = r["parent"], r["child_key"]
                 if p == e or p not in self.copied or r.get("composite") or r.get("anchor") or r.get("virtual") \
+                        or ck == T[e].get("primary_key") \
                         or T[p].get("virtual_dimension_of") or ck not in tables[e].columns \
                         or not (2 < len(tables[p]) <= maxlev):
                     continue
@@ -2760,7 +2762,7 @@ class Synthesizer:
             if np.abs(X.sum(1) - R).max(initial=0) < 1e-6:
                 break
         N = _round_margins(X, R.astype(np.int64), C.astype(np.int64))
-        if (N < 0).any() or not np.array_equal(N.sum(1), R.astype(np.int64)) \
+        if (N < 0).any() or (N[~allowed] > 0).any() or not np.array_equal(N.sum(1), R.astype(np.int64)) \
                 or not np.array_equal(N.sum(0), C.astype(np.int64)):
             # no integer table with both margins on the allowed blocks: the draw stays (logged)
             self.sample_log.setdefault("fixed_degree", {})[f] = "margins not reachable: degrees as drawn"
@@ -3367,7 +3369,9 @@ class Synthesizer:
                 fixed_fk.update(gk)
             for r in self.fk[e]:
                 if r["child_key"] in self.code_links.get(e, ()) and r["child_key"] not in fixed_fk:
-                    # a link to a code list drawn with the row's attributes: its text value is a code row's key
+                    # a link to a code list drawn with the row's attributes: its text value is a code row's key.
+                    # Its excluded parent levels still hold for participation repair
+                    self._edge_masks[r["name"]] = self._inclusion_mask(e, r, len(zs[r["parent"]]), out)
                     df = self._code_link_keys(e, df, out, (r,))
                     continue
                 if r["child_key"] in fixed_fk:
@@ -5640,6 +5644,10 @@ class Synthesizer:
                         df[c] = pd.Series(col, index=df.index).astype(df[c].dtype)
                     except (TypeError, ValueError):
                         df[c] = col
+                if self.code_links.get(t):
+                    # a redrawn code link is a text level: back to the code row's key before rules and
+                    # unique checks compare it with the kept rows' keys
+                    df = self._code_link_keys(t, df, out)
                 _mark_fresh(df, idx)
                 df = self._computed(t, df, out)
                 bad = attr_bad(df)
@@ -7028,21 +7036,21 @@ class Synthesizer:
         # a version date stored as an offset from another column (start = hire date +
         # gap): the hidden offset is set so that recomputing gives the new date
         from .expr import _days
-        from .transform import offset_base_days
+        from .transform import offset_days
         for o in self.plan.col_offsets:
             if o["table"] != t or o["column"] not in (vf, vt) or o["unit"] != "day":
                 continue
-            if "." in o["base"]:
+            paths = [o["base"]] + ([o["fallback"]] if o.get("fallback") else [])
+            if any("." in p for p in paths) and out is None:
+                continue
+            if any("." not in p and p not in df.columns for p in paths):
+                continue
+
+            def read(p, df=df, out=out):
                 # a base through foreign keys (start = the employer's founding date + gap):
                 # read from the parent rows, as the derive pass will
-                if out is None:
-                    continue
-                base = self._resolver(t, df, out)(o["base"])
-            elif o["base"] in df.columns:
-                base = df[o["base"]]
-            else:
-                continue
-            off = _days(df[o["column"]].to_numpy(dtype=object)) - offset_base_days(o, base)
+                return self._resolver(t, df, out)(p) if "." in p else df[p]
+            off = _days(df[o["column"]].to_numpy(dtype=object)) - offset_days(o, read)
             df[o["offset"]] = pd.array(np.where(np.isnan(off), np.nan, np.round(off)), dtype="Float64") \
                 .astype("Int64") if o["type"] == "integer" else off
         return df
@@ -7714,8 +7722,8 @@ def _unique_codes(gen, n, rng, rounds=50):
 def _round_margins(X, R, C):
     """An integer matrix with row sums R and column sums C (sum R = sum C) near the real
     matrix X that has those margins, zero wherever X is: each row rounded by largest
-    remainders, then single units moved within a row from a column over its total to one
-    under it (a cell X allows when there is one, else any)."""
+    remainders, then single units moved within rows from a column over its total to one
+    under it, only onto cells X allows (_margin_path)."""
     N = np.floor(X).astype(np.int64)
     frac = X - N
     for k in range(len(R)):
@@ -7738,29 +7746,55 @@ def _round_margins(X, R, C):
             N[k, take] -= 1
             r += len(take)
     allowed = X > 0
+    # each column over its total gives units to one under it along an augmenting path: row k moves
+    # a unit from column a, where it has one, to column b, which X allows in that row. Rows keep
+    # their sums, every unit stays on a cell X allows, and a path is found whenever one exists
     for _ in range(int(np.abs(N.sum(0) - C).sum()) + 1):
         e = N.sum(0) - C
-        over, under = np.flatnonzero(e > 0), np.flatnonzero(e < 0)
-        if not len(over) or not len(under):
+        over = np.flatnonzero(e > 0)
+        if not len(over) or not (e < 0).any():
             break
-        moved = False
-        for a in over:
-            for b in under:
-                ks = np.flatnonzero((N[:, a] > 0) & allowed[:, b])
-                if not len(ks):
-                    ks = np.flatnonzero(N[:, a] > 0)
-                if len(ks):
-                    k = ks[np.argmax(X[ks, b] - N[ks, b])]
-                    N[k, a] -= 1
-                    N[k, b] += 1
-                    moved = True
-                    break
-            if moved:
-                break
-        if not moved:
-            break
+        path = _margin_path(N, allowed, X, over, e < 0)
+        if path is None:
+            break           # no move keeps the support: the caller checks the margins
+        for k, a, b in path:
+            N[k, a] -= 1
+            N[k, b] += 1
     return N
 
+
+def _margin_path(N, allowed, X, over, under):
+    """Breadth-first search from the columns in `over` to a column marked in `under`: each step
+    (k, a, b) moves one unit of row k from column a (N[k, a] > 0) to column b (allowed[k, b]).
+    Among a column's rows the one furthest below X on the target cell is preferred. None when no
+    column under its total can be reached."""
+    K2 = N.shape[1]
+    prev = {int(a): None for a in over}
+    queue = [int(a) for a in over]
+    while queue:
+        nxt = []
+        for a in queue:
+            ks = np.flatnonzero(N[:, a] > 0)
+            if not len(ks):
+                continue
+            for b in range(K2):
+                if b in prev:
+                    continue
+                kb = ks[allowed[ks, b]]
+                if not len(kb):
+                    continue
+                k = int(kb[np.argmax(X[kb, b] - N[kb, b])])
+                prev[b] = (k, a)
+                if under[b]:
+                    path, c = [], b
+                    while prev[c] is not None:
+                        k_, a_ = prev[c]
+                        path.append((k_, a_, c))
+                        c = a_
+                    return path[::-1]
+                nxt.append(b)
+        queue = nxt
+    return None
 
 def _bernoulli_grid(A, J, p, rng):
     """All (i, j) in A x J with independent Bernoulli(p) inclusion; geometric

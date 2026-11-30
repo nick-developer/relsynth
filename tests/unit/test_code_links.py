@@ -172,3 +172,44 @@ def test_a_code_list_that_stratifies_the_entity_keeps_the_link_model(tmp_path):
     db, _ = _catalogue_db(tmp_path, n_codes=11, per_code=30)
     syn = rs.fit(_catalogue_spec(db, "attributes"), seed=1).synthesizer
     assert syn.code_links == {} and syn.strata_info["product"]["by"] == ["code_id"]
+
+
+def test_a_primary_key_that_names_a_code_row_keeps_the_link_model(tmp_path):
+    # a one-to-one extension of a code list (the entity's key is the code's key): the key is not an
+    # attribute, so it is not inserted twice
+    db, codes = _catalogue_db(tmp_path, n_codes=30)
+    rng = np.random.default_rng(3)
+    with sqlite3.connect(db) as con:
+        pd.DataFrame({"code_id": codes["code_id"], "note": rng.choice(["x", "y", "z"], len(codes)),
+                      "size": rng.normal(10, 2, len(codes))}).to_sql("code_ext", con, index=False)
+    spec = _catalogue_spec(db, "attributes")
+    spec["tables"]["code_ext"] = {"role": "entity", "primary_key": "code_id",
+                                  "columns": {"code_id": {"type": "id"}, "note": {"type": "categorical"},
+                                              "size": {"type": "float"}}}
+    spec["relationships"].append({"child": "code_ext", "child_key": "code_id", "parent": "code",
+                                  "parent_key": "code_id"})
+    spec["synthesis"]["segments"] = {"stratify": "none"}
+    m = rs.fit(spec, seed=1)
+    assert "code_ext" not in m.synthesizer.code_links
+    out = rs.run(spec, write=False, privacy=False, seed=1).data
+    assert out["code_ext"].columns.tolist().count("code_id") == 1
+
+
+def test_a_unique_code_link_stays_unique_after_rule_redraws(tmp_path):
+    # rows redrawn by a rule come back as text levels; they are mapped to the code keys before the
+    # unique check compares them with the kept rows (10 and "10" are one key)
+    db, codes = _catalogue_db(tmp_path, n_codes=40, per_code=2)
+    rng = np.random.default_rng(7)
+    with sqlite3.connect(db) as con:
+        prod = pd.read_sql("select * from product", con)
+        # two products per code in two different colours of six: (code, colour) is unique in the source
+        prod["color"] = np.concatenate([rng.choice(["c0", "c1", "c2", "c3", "c4", "c5"], 2, replace=False)
+                                        for _ in range(40)])
+        prod.to_sql("product", con, index=False, if_exists="replace")
+    spec = _catalogue_spec(db, "attributes")
+    spec["tables"]["product"]["unique"] = [["code_id", "color"]]
+    spec["rules"] = [{"table": "product", "type": "check", "expr": "(code_id > 15) | (cost < 100)"}]
+    out = rs.fit(spec, seed=1).synthesizer.sample()
+    p = out["product"].dropna(subset=["code_id"])
+    assert {type(x) for x in p["code_id"]} <= {int, np.int64}
+    assert not p.duplicated(["code_id", "color"]).any()

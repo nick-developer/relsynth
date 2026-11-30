@@ -105,10 +105,19 @@ def _same_encode(a: pd.Series, b: pd.Series) -> pd.Series:
     return out
 
 
-def same_decode(cols: dict, same_as: dict, rng=None, marker=SAME) -> None:
+def same_pool(b: pd.Series, kmin: int) -> list:
+    """b's source values held by at least kmin rows, with their shares: the fallback of
+    same_decode when a batch has no row of its own value to draw from."""
+    vc = b.dropna().value_counts()
+    vc = vc[vc.to_numpy() >= max(int(kmin), 1)]
+    return [vc.index.tolist(), (vc.to_numpy() / vc.sum()).tolist()] if len(vc) else [[], []]
+
+
+def same_decode(cols: dict, same_as: dict, rng=None, marker=SAME, pool=None) -> None:
     """Decoded columns: rows of b drawn as the marker take a's value (in place).  The
     marker stands only for rows where a is set, so where a was drawn null b takes a
-    value drawn from b's own rows instead (never a null the source does not have)."""
+    value drawn from b's own rows instead (never a null the source does not have); a
+    batch with none of them draws from b's fitted values (same_pool)."""
     for b, a in (same_as or {}).items():
         if b in cols and a in cols:
             v = np.asarray(cols[b], dtype=object).copy()
@@ -120,7 +129,13 @@ def same_decode(cols: dict, same_as: dict, rng=None, marker=SAME) -> None:
             if len(lost):
                 own = v[~m & ~pd.isna(pd.Series(v)).to_numpy()]
                 rng = rng or np.random.default_rng(0)
-                v[lost] = own[rng.integers(0, len(own), len(lost))] if len(own) else None
+                lv, pr = (pool or {}).get(b) or ([], [])
+                if len(own):
+                    v[lost] = own[rng.integers(0, len(own), len(lost))]
+                elif len(lv):
+                    v[lost] = np.asarray(lv, dtype=object)[rng.choice(len(lv), size=len(lost), p=np.asarray(pr, float))]
+                else:
+                    v[lost] = None
             cols[b] = v
 
 
@@ -191,9 +206,11 @@ class TableModel:
         kmin = cfg.get("privacy", {}).get("suppress_small_counts", 5)
         self.same_as = _same_value_pairs(df, [c for c in self.cols if tspec["columns"][c]["type"] == "categorical"],
                                          float(mcfg.get("same_value_pairs", 0.0) or 0.0), kmin)
+        self.same_pool = {}
         if self.same_as:
             df = df.copy()
             for b, a in self.same_as.items():
+                self.same_pool[b] = same_pool(df[b], kmin)
                 df[b] = _same_encode(df[a], df[b])
         self.codecs = [Codec(c, tspec["columns"][c], df[c], max_levels=mcfg["max_levels"], tail_min=kmin,
                              discrete_int_max=int(mcfg.get("discrete_int_max", 30)))
@@ -479,7 +496,7 @@ class TableModel:
                     cols[part.name] = vals
             else:
                 cols[cd.name] = cd.decode(v, rng).to_numpy()
-        same_decode(cols, self.same_as, rng)
+        same_decode(cols, self.same_as, rng, pool=getattr(self, "same_pool", None))
         return pd.DataFrame({c: cols[c] for c in self.out_cols})
 
     def features(self):

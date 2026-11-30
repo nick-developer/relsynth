@@ -230,6 +230,8 @@ def structure(syn):
             from .table_model import SAME
             S["attributes"][t]["same_as"] = dict(tm.same_as)
             S["attributes"][t]["same_marker"] = SAME
+            S["attributes"][t]["same_pool"] = {b: [[_js(x) for x in lv], [float(q) for q in pr]]
+                                               for b, (lv, pr) in getattr(tm, "same_pool", {}).items()}
     # ---- links between entities
     for e in syn.order:
         fixed = syn._fixed_links(e) if hasattr(syn, "_fixed_links") else set((syn.strata_info.get(e) or {}).get("by", []))

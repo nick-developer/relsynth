@@ -142,3 +142,34 @@ def test_columns_that_refer_through_a_missing_parent_are_modelled_on_their_own(t
     out = rs.run(spec, write=False, privacy=False, seed=1).data["votes"]
     dead = ~out["post_id"].isin(posts["post_id"])
     assert dead.mean() > 0.05 and out.loc[dead, "weight"].notna().all()
+
+
+def test_generated_names_never_replace_user_columns_or_tables(tmp_path):
+    # a fact attribute named like the generated flag and a table named like the orphan table:
+    # the generated ones take unused names, and the user's attribute keeps its own values
+    db, votes, posts = _db(tmp_path)
+    with sqlite3.connect(db) as con:
+        v = pd.read_sql("select * from votes", con)
+        v["orphan_link_post_id"] = np.where(v["vote_type"] == "up", "u", "o")
+        v.to_sql("votes", con, index=False, if_exists="replace")
+        pd.DataFrame({"k": [1, 2, 3], "w": ["a", "b", "c"]}).to_sql("votes__orphans", con, index=False)
+    spec = _spec(db, "keep")
+    spec["tables"]["votes"]["columns"]["orphan_link_post_id"] = {"type": "categorical"}
+    spec["tables"]["votes__orphans"] = {"role": "entity", "mode": "copy", "primary_key": "k",
+                                        "columns": {"k": {"type": "id"}, "w": {"type": "categorical"}}}
+    m = rs.fit(spec, seed=1)
+    plan = m.synthesizer.plan
+    o = plan.orphans["votes"]
+    assert o["table"] != "votes__orphans" and o["flags"]["post_id"] != "orphan_link_post_id"
+    assert plan.spec["tables"]["votes__orphans"]["columns"].keys() == {"k", "w"}
+    out = rs.run(spec, write=False, privacy=False, seed=1).data
+    assert set(out["votes"]["orphan_link_post_id"].dropna()) <= {"u", "o"}
+    assert len(out["votes__orphans"]) == 3
+
+
+def test_new_text_keys_skip_values_already_used():
+    from relsynth.transform import Plan
+    assert Plan._fresh_keys("O", 3, {"O1", "O3"}) == ["O2", "O4", "O5"]
+    parent = pd.DataFrame({"pk": ["missing-1", "public-A"]})
+    keys = Plan._dangling_keys(1, [1], parent, "pk", np.random.default_rng(0))
+    assert list(keys) == ["missing-2"]

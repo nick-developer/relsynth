@@ -188,12 +188,15 @@ jobs:
         run: |
           # one folder per job (records of parallel jobs can share a name): prefix the job's part;
           # a lone artifact (a dispatch with `only` of one set) is extracted straight into bench-out/
+          # the baseline is built from the history copies, so its sources are the committed file names
           shopt -s nullglob
+          copied=()
           for f in bench-out/*/*.json; do
-            part=$(basename "$(dirname "$f")"); cp "$f" "bench/history/${part#bench-history-}-$(basename "$f")"
+            part=$(basename "$(dirname "$f")"); dst="bench/history/${part#bench-history-}-$(basename "$f")"
+            cp "$f" "$dst"; copied+=("$dst")
           done
-          for f in bench-out/*.json; do cp "$f" bench/history/; done
-          python -m bench baseline bench-out/*.json bench-out/*/*.json
+          for f in bench-out/*.json; do cp "$f" bench/history/; copied+=("bench/history/$(basename "$f")"); done
+          python -m bench baseline "${copied[@]}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add bench/baseline.json bench/history/

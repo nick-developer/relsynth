@@ -84,12 +84,13 @@ def test_both_sides_fixed_keep_every_degree(tmp_path, seed):
 
 def test_scale_that_does_not_divide_moves_the_difference_to_the_partner(tmp_path):
     db = _db(tmp_path)
-    out = rs.run(_spec(db), write=False, privacy=False, seed=1, scale={"student": 1.1}).data
+    # 252 students x 3 = 756 links over 24 courses: 31.5 each, so a remainder to allocate
+    out = rs.run(_spec(db), write=False, privacy=False, seed=1, scale={"student": 1.05}).data
     e = out["enrolment"]
-    assert len(out["student"]) == 264 and len(out["course"]) == 24
+    assert len(out["student"]) == 252 and len(out["course"]) == 24
     assert e.groupby("student_id").size().eq(3).all()
-    per_course = e.groupby("course_id").size()
-    assert per_course.sum() == 3 * len(out["student"]) and per_course.max() - per_course.min() <= 1
+    per_course = e.groupby("course_id").size().reindex(out["course"]["course_id"], fill_value=0)
+    assert sorted(per_course.value_counts().items()) == [(31, 12), (32, 12)]
 
 
 def test_one_fixed_side_keeps_its_degree_and_the_other_varies(tmp_path):
@@ -120,6 +121,26 @@ def test_round_margins_keeps_both_margins(seed):
     X = N0 + rng.uniform(-0.45, 0.45, N0.shape) * (N0 > 0)
     N = _round_margins(X, R, C)
     assert (N >= 0).all() and np.array_equal(N.sum(1), R) and np.array_equal(N.sum(0), C)
+    assert not (N[X <= 0] > 0).any()            # every unit on a cell X allows
+
+
+def test_round_margins_moves_units_along_allowed_cells_only():
+    # no row allows both the column over its total (0) and the one under it (2): the unit moves
+    # through column 1 (row 0: 0 -> 1, row 2 or 3: 1 -> 2), never onto a forbidden cell
+    from relsynth.engine import _round_margins
+    X = np.array([[.5, .5, 0], [.5, .5, 0], [0, .5, .5], [0, .5, .5]])
+    R, C = np.array([1, 1, 1, 1]), np.array([1, 2, 1])
+    N = _round_margins(X, R, C)
+    assert np.array_equal(N.sum(1), R) and np.array_equal(N.sum(0), C) and not (N[X == 0] > 0).any()
+
+
+def test_round_margins_leaves_unreachable_margins_on_the_support():
+    # column 1 is allowed in no row with a unit to give: the margins cannot be met on the support,
+    # so no unit is forced onto a forbidden cell (the caller then keeps the draw)
+    from relsynth.engine import _round_margins
+    X = np.array([[1.0, 0.0], [1.0, 0.0]])
+    N = _round_margins(X, np.array([1, 1]), np.array([1, 1]))
+    assert not (N[X == 0] > 0).any()
 
 
 def test_round_margins_with_rows_over_their_total():

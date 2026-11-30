@@ -276,18 +276,9 @@ def sample_attributes(tm, th, groups, rng, given=None):
             cols[cd["name"]] = dec
     # categorical pairs modelled together (marginals.same_value_pairs): b drawn as
     # the marker takes a's value
-    for b, a in (tm.get("same_as") or {}).items():
-        if b in cols and a in cols:
-            v = np.asarray(cols[b], dtype=object).copy()
-            av = np.asarray(cols[a], dtype=object)
-            m = np.array([isinstance(x, str) and x == tm.get("same_marker", "__SAME__") for x in v], dtype=bool)
-            anull = pd.isna(pd.Series(av)).to_numpy()
-            v[m & ~anull] = av[m & ~anull]
-            lost = np.flatnonzero(m & anull)      # a drawn null: b from its own rows
-            if len(lost):
-                own = v[~m & ~pd.isna(pd.Series(v)).to_numpy()]
-                v[lost] = own[rng.integers(0, len(own), len(lost))] if len(own) else None
-            cols[b] = v
+    if tm.get("same_as"):
+        from .table_model import same_decode
+        same_decode(cols, tm["same_as"], rng, marker=tm.get("same_marker", "__SAME__"), pool=tm.get("same_pool"))
     return pd.DataFrame({c: cols[c] for c in tm["out_cols"] if c in cols})
 
 

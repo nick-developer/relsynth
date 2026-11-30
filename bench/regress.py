@@ -55,6 +55,9 @@ MIN_SEEDS_CALIBRATED = 3
 MARGIN = 0.05                       # a failure within 5% of its limit is a warning, not a regression
 
 
+ROUNDING = 1e-6     # the precision of the stored baseline means and spreads
+
+
 def error_summary(err: str, n: int = 300) -> str:
     """A run's error for a log line: its first line and, for a Python traceback, the exception
     (the last non-empty line), which a head of the text alone cuts off. A faulthandler dump (the
@@ -264,7 +267,9 @@ def compare(baseline: dict, record: dict, full: bool = False,
         summary[ds] = {"seeds": [r.get("seed") for r in rs], "mean": round(mean, 6), "baseline_mean": b["mean"],
                        "spread": b["spread"], "passed": [sum(c["pass"] for c in judged(r)) for r in rs],
                        "judged": [len(judged(r)) for r in rs]}
-        if rates and b["mean"] is not None and mean < b["mean"] - b["spread"] - 1e-12:
+        # the baseline stores mean and spread to 6 decimals: up to 1e-6 of rounding is allowed, so one
+        # failed check more than the baseline (spread 1 / judged on one seed) stays within it
+        if rates and b["mean"] is not None and mean < b["mean"] - b["spread"] - ROUNDING:
             regressions.append(f"R2 {ds}: mean pass rate {mean:.4f} < baseline {b['mean']:.4f} - spread {b['spread']:.4f}")
         reg4, note4 = drift(b, rs)
         for x in reg4:
@@ -293,6 +298,12 @@ def compare(baseline: dict, record: dict, full: bool = False,
                         notes.append(f"warning (marginal, within 5%): R1 {ds} seed {r.get('seed')}: {c['id']}{v}")
                     else:
                         regressions.append(f"R1 {ds} seed {r.get('seed')}: calibrated check failed: {c['id']}{v}")
+                elif bc and not bc["calibrated"] and not c["pass"] and _privacy(c["id"]):
+                    # a privacy check that already failed on some baseline seed is not gated, but its
+                    # failure is reported
+                    notes.append(f"{ds} seed {r.get('seed')}: privacy check {c['id']} failed (unstable in the "
+                                 f"baseline: passed {bc['passed']} of {bc['judged']} seeds; value {c.get('value')}, "
+                                 f"limit {c.get('limit')})")
                 elif bc and bc["calibrated"] and not c["pass"]:
                     notes.append(f"{ds} seed {r.get('seed')}: statistical check {c['id']} failed on "
                                  f"{failed_on[c['id']]} of {n_seeds} seeds (value {c.get('value')}, limit {c.get('limit')})")

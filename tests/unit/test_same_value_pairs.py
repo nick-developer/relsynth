@@ -111,6 +111,16 @@ def test_same_decode():
     assert list(cols["b"]) == ["x", "z", "z"]     # a null partner: b from its own rows
 
 
+def test_same_decode_draws_from_the_fitted_values_when_the_batch_has_none():
+    # a batch of only a = null, b = marker: b takes a fitted value of its own, never a null
+    from relsynth.table_model import same_pool
+    pool = {"b": same_pool(pd.Series(["x"] * 6 + ["y"] * 6 + ["z"] * 2), kmin=5)}
+    assert pool["b"] == [["x", "y"], [0.5, 0.5]]           # levels below kmin stay out
+    cols = {"a": np.array([None, None], dtype=object), "b": np.array([SAME, SAME], dtype=object)}
+    same_decode(cols, {"b": "a"}, np.random.default_rng(0), pool=pool)
+    assert set(cols["b"]) <= {"x", "y"}
+
+
 def test_model_export_and_replica_keep_the_pair(tmp_path):
     import json
 
@@ -120,6 +130,7 @@ def test_model_export_and_replica_keep_the_pair(tmp_path):
     rs.export_model(_stays_spec(db, 0.5), tmp_path / "m", formats=("json",), draws=1, replica_check=False)
     model = json.loads(next((tmp_path / "m").glob("*.json")).read_text())
     assert model["structure"]["attributes"]["stays"]["same_as"] == {"last_unit": "first_unit"}
+    assert model["structure"]["attributes"]["stays"]["same_pool"]["last_unit"][0]
     st = generate(model, seed=2)["stays"]
     assert SAME not in set(st.last_unit.astype(str))
     assert abs(_same(st) - _same(src)) < 0.05

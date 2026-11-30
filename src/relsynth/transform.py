@@ -102,6 +102,28 @@ def offset_base_days(o, base):
         return _year_start(pd.to_numeric(pd.Series(np.asarray(base, dtype=object)), errors="coerce")
                            .to_numpy(dtype=float))
     return _days(np.asarray(base, dtype=object))
+
+
+def offset_days(o, read):
+    """Day numbers of a date offset's base for each row: its offset_from base, and where that is
+    null its offset_fallback base (read(path) gives a base column's values)."""
+    b = np.asarray(offset_base_days(o, read(o["base"])), dtype=float)
+    fb = o.get("fallback")
+    if fb is not None:
+        b2 = np.asarray(offset_base_days({"year_base": o.get("fallback_year")}, read(fb)), dtype=float)
+        b = np.where(np.isfinite(b), b, b2)
+    return b
+
+
+def offset_base_expr(o):
+    """The derive rule's base: its offset_from base, or with offset_fallback the first set of the two."""
+    bx = o.get("base_expr", o["base"])
+    if o.get("fallback") is None:
+        return bx
+    fx = f"year_start({o['fallback']})" if o.get("fallback_year") else o["fallback"]
+    return f"coalesce(days({bx}), days({fx}))"
+
+
 RATIO_PREFIX = "__ratio__"
 HIDDEN_PREFIXES = (OFFSET_PREFIX, RATIO_PREFIX)
 
@@ -243,11 +265,18 @@ class Plan:
                     if cs.get("type") not in ("id", "lookup", "sequence") and c != T.get("primary_key")
                     and c not in keys}
             self._orphan_column_refs(f, cols)
+            # generated names never take the name of a column of the fact or of another table
+            taken = set(T["columns"]) | set(cols)
+            row = self._unused(self.ORPHAN_ROW, taken)
+            taken.add(row)
+            flags = {}
             for r in fks:
-                cols[self.orphan_flag(r["child_key"])] = {"type": "categorical"}
-            name = f"{f}__orphans"
-            ispec["tables"][name] = {"role": "entity", "primary_key": self.ORPHAN_ROW,
-                                     "columns": {self.ORPHAN_ROW: {"type": "id"}, **cols}}
+                flags[r["child_key"]] = self._unused(self.orphan_flag(r["child_key"]), taken)
+                taken.add(flags[r["child_key"]])
+                cols[flags[r["child_key"]]] = {"type": "categorical"}
+            name = header_table_name(ispec, f, "orphans")
+            ispec["tables"][name] = {"role": "entity", "primary_key": row,
+                                     "columns": {row: {"type": "id"}, **cols}}
             for r in list(ispec["rules"]):
                 if r.get("table") != f or r.get("type") not in ("check", "derive"):
                     continue
@@ -258,9 +287,15 @@ class Plan:
                     used = names_in(r["expr"])
                 if used <= set(cols):
                     ispec["rules"].append({**copy.deepcopy(r), "table": name})
-            self.orphans[f] = {"table": name, "fks": [(r["child_key"], r["parent"], U[r["parent"]]["primary_key"])
-                                                      for r in fks],
+            self.orphans[f] = {"table": name, "row": row, "flags": flags,
+                               "fks": [(r["child_key"], r["parent"], U[r["parent"]]["primary_key"]) for r in fks],
                                "anchor": (T.get("fact") or {}).get("anchor") or (fks[0]["parent"] if fks else None)}
+
+    @staticmethod
+    def _unused(name, taken):
+        while name in taken:
+            name += "_"
+        return name
 
     def _orphan_column_refs(self, f, cols):
         """Offset and ratio options of the orphan table's columns.  The table is added after the plan has
@@ -274,6 +309,8 @@ class Plan:
                 if cs.get(opt) is not None:
                     dropped.append(f"{c}.{opt} {cs[opt]}")
                 cs.pop(opt, None)
+            cs.pop("offset_base", None)
+            cs.pop("offset_fallback", None)
         if dropped:
             self.log_notes = getattr(self, "log_notes", {})
             self.log_notes[f"{f}.orphans columns"] = "modelled on their own values in the orphan rows: " + \
@@ -428,18 +465,28 @@ class Plan:
                 # a date offset from a year column (an admission in the patient's anchor year,
                 # a sale in the model year) starts from 1 January of that year
                 # (a candidate here; to_internal keeps it only when the source values are years)
-                year = unit == "day" and _base_type(s, t, str(base)) in ("integer", "float")
+                # offset_base: year or days names a number base's unit; auto reads it as years when its
+                # source values are whole numbers 1000-3000
+                ob = cs.pop("offset_base", None) or "auto"
+                year = unit == "day" and ob != "days" and _base_type(s, t, str(base)) in ("integer", "float")
                 bexpr = f"year_start({base})" if year else str(base)
+                # offset_fallback: the base of rows whose offset_from base is null (an event with no
+                # admission starts from the patient's anchor year)
+                fb = cs.pop("offset_fallback", None) if unit == "day" else None
+                fyear = fb is not None and _base_type(s, t, str(fb)) in ("integer", "float")
                 oc = OFFSET_PREFIX + c
                 T["columns"][oc] = {"type": "integer" if cs["type"] in ("date", "integer") else "float",
                                     "nullable": True}
-                rule = {"table": t, "type": "derive", "expr": f"{c} = add_days({bexpr}, {oc})"
+                o_ = {"base": str(base), "base_expr": bexpr, "fallback": None if fb is None else str(fb),
+                      "fallback_year": fyear}
+                rule = {"table": t, "type": "derive", "expr": f"{c} = add_days({offset_base_expr(o_)}, {oc})"
                         if unit == "day" else f"{c} = {base} + {oc}"}
                 s["rules"].append(rule)
                 cs.pop("offset_from")
                 self.col_offsets.append({"table": t, "column": c, "base": base, "offset": oc, "unit": unit,
                                          "type": T["columns"][oc]["type"], "rule": rule, "year_base": year,
-                                         "base_expr": bexpr})
+                                         "base_expr": bexpr, "base_unit": ob, "fallback": o_["fallback"],
+                                         "fallback_year": fyear})
 
     def _ratios(self, s):
         for t, T in s["tables"].items():
@@ -629,17 +676,22 @@ class Plan:
             df = out[o["table"]].copy()
             # a base through foreign keys (an order line's ship date from its order's date)
             # is read from the parent's source row; a row without a parent has no gap
-            base = (make_resolver(self.spec, o["table"], df, out)(o["base"]) if "." in o["base"]
-                    else df[o["base"]])
+            res_ = make_resolver(self.spec, o["table"], df, out)
+
+            def read(p, df=df, res_=res_):
+                return res_(p) if "." in p else df[p]
+            base = read(o["base"])
             if o["unit"] == "day":
-                if o.get("year_base") and not _looks_like_years(base):
+                if o.get("year_base") and o.get("base_unit") != "year" and not _looks_like_years(base):
                     # a number base that holds no calendar years (day numbers, serial dates)
                     # stays a day number, as before year bases were read
                     o["year_base"], o["base_expr"] = False, o["base"]
                 elif o.get("year_base"):
                     self.notes[f"{o['table']}.{o['column']}"] = {"offset_from_year": o["base"]}
+                if o.get("fallback_year") and not _looks_like_years(read(o["fallback"])):
+                    o["fallback_year"] = False
                 a = _days(np.asarray(df[o["column"]], dtype=object))
-                b = offset_base_days(o, base)
+                b = offset_days(o, read)
             else:
                 a = pd.to_numeric(df[o["column"]], errors="coerce").to_numpy(dtype=float)
                 b = pd.to_numeric(pd.Series(np.asarray(base, dtype=object)), errors="coerce").to_numpy(dtype=float)
@@ -650,7 +702,7 @@ class Plan:
                 # room), the bound its own marginal kept before it was drawn as an offset;
                 # rows within the range are unchanged
                 hi = float(np.nanmax(a)) if np.isfinite(a).any() else None
-                bx = o.get("base_expr", o["base"])
+                bx = offset_base_expr(o)
                 o["rule"]["expr"] = (f"{o['column']} = add_days({bx}, {o['offset']})" if hi is None else
                                      f"{o['column']} = add_days({bx}, minimum({o['offset']}, "
                                      f"{hi!r} - days({bx})))")
@@ -717,7 +769,7 @@ class Plan:
         (_orphan_tables), with the state of each foreign key; f keeps the other rows.  When
         no row is an orphan, the table is taken out of the model."""
         name = o["table"]
-        cols = [c for c in self.spec["tables"][name]["columns"] if c != self.ORPHAN_ROW]
+        cols = [c for c in self.spec["tables"][name]["columns"] if c != o["row"]]
         df = out.get(f, pd.DataFrame(columns=[k for k, _, _ in o["fks"]]))
         state, miss = {}, np.zeros(len(df), bool)
         src = {"rows": float(len(df)), "keys": {}}
@@ -739,9 +791,9 @@ class Plan:
             self._drop_orphan_table(f, o)
             return out
         orph = df[miss]
-        frame = {self.ORPHAN_ROW: np.arange(1, int(miss.sum()) + 1)}
+        frame = {o["row"]: np.arange(1, int(miss.sum()) + 1)}
         for c in cols:
-            ck = next((k for k, _, _ in o["fks"] if self.orphan_flag(k) == c), None)
+            ck = next((k for k, _, _ in o["fks"] if o["flags"][k] == c), None)
             frame[c] = state[ck][miss] if ck is not None else orph[c].to_numpy()
         out[name] = pd.DataFrame(frame)
         out[f] = df[~miss].reset_index(drop=True)
@@ -776,7 +828,7 @@ class Plan:
                 continue
             df, k = res[f], len(od)
             # each orphan row takes a fact row whose keys are set where its own are valid
-            need = np.column_stack([od[self.orphan_flag(ck)].astype(str).to_numpy() == "valid"
+            need = np.column_stack([od[o["flags"][ck]].astype(str).to_numpy() == "valid"
                                     for ck, _, _ in o["fks"]]) if o["fks"] else np.zeros((k, 0), bool)
             have = np.column_stack([df[ck].notna().to_numpy() for ck, _, _ in o["fks"]]) if o["fks"] \
                 else np.zeros((len(df), 0), bool)
@@ -789,11 +841,11 @@ class Plan:
                 pick[rows] = cand[rng.integers(0, len(cand), size=len(rows))]
             new = df.iloc[pick].reset_index(drop=True).copy()
             for c in od.columns:
-                if c in new.columns and c != self.ORPHAN_ROW:
+                if c in new.columns and c != o["row"]:
                     new[c] = od[c].to_numpy()
             dead = set()
             for ck, parent, pk in o["fks"]:
-                flag = od[self.orphan_flag(ck)].astype(str).to_numpy()
+                flag = od[o["flags"][ck]].astype(str).to_numpy()
                 col = new[ck].astype(object).to_numpy(copy=True)
                 col[flag == "null"] = None
                 mi = np.flatnonzero(flag == "missing")
@@ -806,7 +858,7 @@ class Plan:
                 if cs.get("type") == "lookup" and c in new.columns:
                     first = str(cs.get("lookup", "")).split(".")[0]
                     if first in dead:
-                        fc = od[self.orphan_flag(first)].astype(str).to_numpy()
+                        fc = od[o["flags"][first]].astype(str).to_numpy()
                         v = new[c].astype(object).to_numpy(copy=True)
                         v[fc != "valid"] = None
                         new[c] = v
@@ -816,7 +868,7 @@ class Plan:
                 if num.notna().all() and len(num):
                     new[pkc] = np.arange(int(num.max()) + 1, int(num.max()) + 1 + k)
                 else:
-                    new[pkc] = [f"O{i + 1}" for i in range(k)]
+                    new[pkc] = self._fresh_keys("O", k, set(df[pkc].dropna().astype(str)))
             new = new.drop(columns=[c for c in new.columns if c not in df.columns])
             res[f] = pd.concat([df, new], ignore_index=True)
         return res
@@ -833,7 +885,20 @@ class Plan:
         if pv is not None and len(pv) and pv.notna().all():
             start = int(pv.max()) + 1
             return (start + idx).astype(np.int64)
-        return np.array([f"missing-{i + 1}" for i in idx], dtype=object)
+        known = set(parent[pk].dropna().astype(str)) if parent is not None and pk in parent.columns else set()
+        names = Plan._fresh_keys("missing-", n_keys, known)
+        return np.array([names[i] for i in idx], dtype=object)
+
+    @staticmethod
+    def _fresh_keys(prefix, k, taken):
+        """k text keys prefix1, prefix2, ... skipping any value in taken."""
+        out, i = [], 0
+        while len(out) < k:
+            i += 1
+            v = f"{prefix}{i}"
+            if v not in taken:
+                out.append(v)
+        return out
 
     def unknown_external(self, res, rng, mode="draw"):
         """Unknown members back in the synthetic data: their rows copied, and each
