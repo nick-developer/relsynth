@@ -616,7 +616,8 @@ def test_bench_pins_numerics_before_numpy_loads():
            "os.environ.get('NPY_DISABLE_CPU_FEATURES'))"
     out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True).stdout
     if platform.machine().lower() in ("x86_64", "amd64"):
-        assert out.split()[0] == "Haswell" and "X86_V4" in out
+        # OpenBLAS keeps its own kernel choice (OPENBLAS_CORETYPE=Haswell crashed on Zen 4 runners)
+        assert out.split()[0] == "None" and "X86_V4" in out
     out = subprocess.run([sys.executable, "-c", code], env={**env, "RELSYNTH_BENCH_NATIVE_SIMD": "1"},
                          capture_output=True, text=True, check=True).stdout
     assert out.strip() == "None None"

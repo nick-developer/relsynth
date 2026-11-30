@@ -190,14 +190,16 @@ the floor of one check stops a baseline whose seeds all agree from flagging
 every single flip.
 
 Results depend slightly on the machine. NumPy runs its loops on AVX-512 where
-the CPU has it and OpenBLAS picks its kernel by CPU, and both change the last
-bits of floating-point results, which the engine's draws follow: GitHub's
-AVX2-only runners gave other synthetic data than its AVX-512 ones for the same
-commit and seed (Adult singling-out risk 0.0593 against 0.0286). `python -m
-bench` therefore pins both to their AVX2 code paths on x86-64
-(`NPY_DISABLE_CPU_FEATURES`, `OPENBLAS_CORETYPE=Haswell`, set in
-`bench/numerics.py` before NumPy loads and recorded under `machine.numerics`);
-`RELSYNTH_BENCH_NATIVE_SIMD=1` keeps the CPU's own. Thread counts and library
+the CPU has it, which changes the last bits of floating-point results, and the
+engine's draws follow them: GitHub's AVX2-only runners gave other synthetic
+data than its AVX-512 ones for the same commit and seed (Adult singling-out
+risk 0.0593 against 0.0286). `python -m bench` therefore pins NumPy to its
+AVX2 code paths on x86-64 (`NPY_DISABLE_CPU_FEATURES`, set in
+`bench/numerics.py` before NumPy loads and recorded under `machine.numerics`,
+with the CPU model in the run log); `RELSYNTH_BENCH_NATIVE_SIMD=1` keeps the
+CPU's own. OpenBLAS keeps its own kernel choice: forcing
+`OPENBLAS_CORETYPE=Haswell` crashed runs natively on AMD EPYC 9V74 runners,
+and it moved only a few compared values. Thread counts and library
 versions still matter, so compare records from the same kind of
 machine; the CI baseline and a laptop baseline can differ by an unstable check
 or two. Five seeds cannot show that a statistical item never fails: of the
