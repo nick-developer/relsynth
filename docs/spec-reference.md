@@ -471,7 +471,7 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `lookup` | fk.col path \| keyed lookup |  | For type lookup: the value of a parent's column, or {table, match, value} into a reference table. |
 | `map` | map |  | Lookup values mapped through a fixed table (country -> currency). |
 | `default` | any |  | Value for codes outside `map`. |
-| `offset_from` | column |  | This date/number = that column + a modelled gap (delivery = order + 0..7 days; an answer's last activity = its creation + a gap that is often 0). The column may be in a parent table, as a path through foreign keys (`fk.column`), and may itself be an offset; a cycle is refused. |
+| `offset_from` | column |  | This date/number = that column + a modelled gap (delivery = order + 0..7 days; an answer's last activity = its creation + a gap that is often 0). The column may be in a parent table, as a path through foreign keys (`fk.column`), and may itself be an offset; a cycle is refused. A date offset from an integer column reads it as a year and starts from 1 January of that year (an admission after the patient's anchor year, a sale in the model year). |
 | `ratio_of` | column \| fk.col |  | This number = that number x a modelled factor (unit price = list price x one of 16 factors). |
 | `ratio_same_as` | column |  | Use the factor of another ratio column (unit cost moves with unit price). |
 | `text` | text |  | Options of a text column. |
@@ -829,7 +829,7 @@ Rules and keyed lookups use a small, safe expression language over the columns o
 - arithmetic, comparisons, `and` / `or` / `not`, and `between`;
 - null handling: `isnull`, `notnull`, `coalesce`, `where(cond, a, b)`;
 - numbers: `abs`, `floor`, `ceil`, `sqrt`, `log`, `exp`, `round`, `minimum`, `maximum`;
-- dates: `days(date)`, `add_days(date, n)`, `years_between(start, end)`, `months_between(start, end)`;
+- dates: `days(date)`, `add_days(date, n)`, `years_between(start, end)`, `months_between(start, end)`, `year_start(year)` (the day of 1 January of a year column);
 - strings: `regex_replace`, `regex_match`, `substr`, `concat`, `upper`, `lower`, `strip`, `length`.
 
 Nulls follow SQL: a `check` fails only when it is false.

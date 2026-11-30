@@ -13,6 +13,10 @@
 # store times and datetimeevents values from charttime, endtime from starttime) and services transfertime from
 # the admission's admittime, as the tables pages describe them (99.6-99.9% of chart, output and datetime events
 # fall inside their stay): drawn apart from the stay, 88-93% of these rows broke the stay rules and were removed.
+# MIMIC-IV shifts every date of a patient by one offset so that they fall in the years after anchor_year (patients
+# page; 0-7 years in the demo): admittime, dod, omr, labevents and microbiologyevents dates are offsets from the
+# anchor year, and the other hospital dates from their admission (emar, poe, procedures, hcpcs; the ICU stay's
+# intime) or ICU stay; drawn apart, synthetic admissions fell 57 years before to 64 years after the anchor year.
 # Settings the documentation does not speak to (column types, offsets, date order rules,
 # fact roles) are relsynth introspect's draft.
 version: 1
@@ -33,11 +37,13 @@ tables:
         type: id
       admittime:
         type: datetime
+        offset_from: subject_id.anchor_year
       dischtime:
         type: datetime
         offset_from: admittime
       deathtime:
         type: datetime
+        offset_from: admittime
         description: present only if the patient died in hospital
       admission_type:
         type: categorical
@@ -58,6 +64,7 @@ tables:
         type: categorical
       edregtime:
         type: datetime
+        offset_from: admittime
       edouttime:
         type: datetime
         offset_from: edregtime
@@ -274,14 +281,17 @@ tables:
         type: id
       charttime:
         type: datetime
+        offset_from: hadm_id.admittime
       medication:
         type: categorical
       event_txt:
         type: categorical
       scheduletime:
         type: datetime
+        offset_from: charttime
       storetime:
         type: datetime
+        offset_from: charttime
     primary_key: emar_id
   emar_detail:
     role: fact
@@ -373,6 +383,7 @@ tables:
         type: id
       chartdate:
         type: date
+        offset_from: hadm_id.admittime
       hcpcs_cd:
         type: id
       seq_num:
@@ -401,6 +412,7 @@ tables:
         type: categorical
       intime:
         type: datetime
+        offset_from: hadm_id.admittime
       outtime:
         type: datetime
         offset_from: intime
@@ -423,11 +435,13 @@ tables:
         type: id
       starttime:
         type: datetime
+        offset_from: stay_id.intime
       endtime:
         type: datetime
         offset_from: starttime
       storetime:
         type: datetime
+        offset_from: starttime
       itemid:
         type: id
       amount:
@@ -485,11 +499,13 @@ tables:
         type: id
       starttime:
         type: datetime
+        offset_from: stay_id.intime
       endtime:
         type: datetime
         offset_from: starttime
       storetime:
         type: datetime
+        offset_from: starttime
       itemid:
         type: id
       amount:
@@ -565,6 +581,7 @@ tables:
         type: id
       charttime:
         type: datetime
+        offset_from: subject_id.anchor_year
       storetime:
         type: datetime
         offset_from: charttime
@@ -611,6 +628,7 @@ tables:
         type: id
       chartdate:
         type: date
+        offset_from: subject_id.anchor_year
         description: the date part of charttime
       charttime:
         type: datetime
@@ -676,6 +694,7 @@ tables:
         type: id
       chartdate:
         type: date
+        offset_from: subject_id.anchor_year
       seq_num:
         type: integer
       result_name:
@@ -735,6 +754,7 @@ tables:
         type: categorical
       dod:
         type: date
+        offset_from: anchor_year
         description: de-identified date of death, censored one year after the last discharge
     primary_key: subject_id
   pharmacy:
@@ -752,8 +772,10 @@ tables:
         type: id
       starttime:
         type: datetime
+        offset_from: poe_id.ordertime
       stoptime:
         type: datetime
+        offset_from: starttime
       medication:
         type: text
         text:
@@ -765,6 +787,7 @@ tables:
         type: categorical
       entertime:
         type: datetime
+        offset_from: starttime
       verifiedtime:
         type: datetime
         offset_from: entertime
@@ -815,6 +838,7 @@ tables:
         type: id
       ordertime:
         type: datetime
+        offset_from: hadm_id.admittime
       order_type:
         type: categorical
       order_subtype:
@@ -949,6 +973,7 @@ tables:
         offset_from: starttime
       storetime:
         type: datetime
+        offset_from: starttime
       itemid:
         type: id
       value:
@@ -1000,6 +1025,7 @@ tables:
         start: 1
       chartdate:
         type: date
+        offset_from: hadm_id.admittime
       icd_code:
         type: text
         text:

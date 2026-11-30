@@ -7028,6 +7028,7 @@ class Synthesizer:
         # a version date stored as an offset from another column (start = hire date +
         # gap): the hidden offset is set so that recomputing gives the new date
         from .expr import _days
+        from .transform import offset_base_days
         for o in self.plan.col_offsets:
             if o["table"] != t or o["column"] not in (vf, vt) or o["unit"] != "day":
                 continue
@@ -7041,7 +7042,7 @@ class Synthesizer:
                 base = df[o["base"]]
             else:
                 continue
-            off = _days(df[o["column"]].to_numpy(dtype=object)) - _days(np.asarray(base, dtype=object))
+            off = _days(df[o["column"]].to_numpy(dtype=object)) - offset_base_days(o, base)
             df[o["offset"]] = pd.array(np.where(np.isnan(off), np.nan, np.round(off)), dtype="Float64") \
                 .astype("Int64") if o["type"] == "integer" else off
         return df

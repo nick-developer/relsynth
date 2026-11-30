@@ -68,6 +68,30 @@ from .spec import SpecError, inherit_scale
 
 EPOCH = pd.Timestamp("1970-01-01")
 OFFSET_PREFIX = "__offset__"
+
+
+def _base_type(spec, table, base):
+    """Column type of an offset's base (a column of the table or a path through keys)."""
+    try:
+        if "." in base:
+            from .spec import resolve_path
+            _, (bt, bc) = resolve_path(spec, table, base)
+            cs = spec["tables"][bt]["columns"][bc]
+        else:
+            cs = spec["tables"][table]["columns"][base]
+    except (KeyError, SpecError, ValueError):
+        return None
+    return cs.get("type")
+
+
+def offset_base_days(o, base):
+    """Day numbers of a date offset's base values: the dates themselves, or 1 January
+    of each year for a year base."""
+    from .expr import _days, _year_start
+    if o.get("year_base"):
+        return _year_start(pd.to_numeric(pd.Series(np.asarray(base, dtype=object)), errors="coerce")
+                           .to_numpy(dtype=float))
+    return _days(np.asarray(base, dtype=object))
 RATIO_PREFIX = "__ratio__"
 HIDDEN_PREFIXES = (OFFSET_PREFIX, RATIO_PREFIX)
 
@@ -391,15 +415,20 @@ class Plan:
                 if base is None or cs["type"] == "lookup":
                     continue
                 unit = "day" if cs["type"] in ("date", "datetime") else "number"
+                # a date offset from a year column (an admission in the patient's anchor year,
+                # a sale in the model year) starts from 1 January of that year
+                year = unit == "day" and _base_type(s, t, str(base)) == "integer"
+                bexpr = f"year_start({base})" if year else str(base)
                 oc = OFFSET_PREFIX + c
                 T["columns"][oc] = {"type": "integer" if cs["type"] in ("date", "integer") else "float",
                                     "nullable": True}
-                rule = {"table": t, "type": "derive", "expr": f"{c} = add_days({base}, {oc})"
+                rule = {"table": t, "type": "derive", "expr": f"{c} = add_days({bexpr}, {oc})"
                         if unit == "day" else f"{c} = {base} + {oc}"}
                 s["rules"].append(rule)
                 cs.pop("offset_from")
                 self.col_offsets.append({"table": t, "column": c, "base": base, "offset": oc, "unit": unit,
-                                         "type": T["columns"][oc]["type"], "rule": rule})
+                                         "type": T["columns"][oc]["type"], "rule": rule, "year_base": year,
+                                         "base_expr": bexpr})
 
     def _ratios(self, s):
         for t, T in s["tables"].items():
@@ -593,7 +622,7 @@ class Plan:
                     else df[o["base"]])
             if o["unit"] == "day":
                 a = _days(np.asarray(df[o["column"]], dtype=object))
-                b = _days(np.asarray(base, dtype=object))
+                b = offset_base_days(o, base)
             else:
                 a = pd.to_numeric(df[o["column"]], errors="coerce").to_numpy(dtype=float)
                 b = pd.to_numeric(pd.Series(np.asarray(base, dtype=object)), errors="coerce").to_numpy(dtype=float)
@@ -604,9 +633,10 @@ class Plan:
                 # room), the bound its own marginal kept before it was drawn as an offset;
                 # rows within the range are unchanged
                 hi = float(np.nanmax(a)) if np.isfinite(a).any() else None
-                o["rule"]["expr"] = (f"{o['column']} = add_days({o['base']}, {o['offset']})" if hi is None else
-                                     f"{o['column']} = add_days({o['base']}, minimum({o['offset']}, "
-                                     f"{hi!r} - days({o['base']})))")
+                bx = o.get("base_expr", o["base"])
+                o["rule"]["expr"] = (f"{o['column']} = add_days({bx}, {o['offset']})" if hi is None else
+                                     f"{o['column']} = add_days({bx}, minimum({o['offset']}, "
+                                     f"{hi!r} - days({bx})))")
             if o["type"] == "integer":
                 off = pd.array(np.where(np.isfinite(off), np.round(off), np.nan), dtype="Float64").astype("Int64")
             df[o["offset"]] = off
