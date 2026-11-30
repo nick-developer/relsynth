@@ -78,3 +78,25 @@ def test_year_start():
     v = ev.eval("year_start(y)")
     assert v[:3].tolist() == [0.0, 10957.0, 65744.0] and np.isnan(v[3])
     assert pd.to_datetime(ev.eval("add_days(year_start(y), 31)")[2], unit="D") == pd.Timestamp("2150-02-01")
+
+
+def test_a_year_read_through_a_lookup_and_day_numbers_kept(tmp_path):
+    db = _db(tmp_path)
+    spec = _spec(db)
+    # the visit reads the patient's year through a lookup column of its own
+    spec["tables"]["visits"]["columns"]["vyear"] = {"type": "lookup", "lookup": "pid.anchor_year"}
+    spec["tables"]["visits"]["columns"]["vtime"] = {"type": "datetime", "offset_from": "vyear"}
+    out = rs.run(spec, write=False, privacy=False, seed=1, privacy_check=False).data
+    gv, _ = _years_after(out)
+    assert gv.between(0, 4).mean() > 0.97
+    # an integer base that holds day numbers (days since 1970) is not a year: it stays a day number
+    with sqlite3.connect(db) as con:
+        con.execute("alter table patients add column day0 integer")
+        con.execute("update patients set day0 = 19000 + pid")
+    spec = _spec(db)
+    spec["tables"]["patients"]["columns"]["day0"] = {"type": "integer"}
+    spec["tables"]["patients"]["columns"]["dod"] = {"type": "date"}
+    spec["tables"]["visits"]["columns"]["vtime"] = {"type": "datetime", "offset_from": "pid.day0"}
+    syn = rs.fit(spec, seed=1).synthesizer
+    o = next(o for o in syn.plan.col_offsets if o["column"] == "vtime")
+    assert not o["year_base"] and "year_start" not in o["rule"]["expr"]

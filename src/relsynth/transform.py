@@ -70,18 +70,28 @@ EPOCH = pd.Timestamp("1970-01-01")
 OFFSET_PREFIX = "__offset__"
 
 
-def _base_type(spec, table, base):
-    """Column type of an offset's base (a column of the table or a path through keys)."""
+def _base_type(spec, table, base, depth=0):
+    """Column type of an offset's base (a column of the table or a path through keys),
+    following lookup columns to the column they read; None when it cannot be resolved."""
+    from .spec import resolve_path
     try:
         if "." in base:
-            from .spec import resolve_path
             _, (bt, bc) = resolve_path(spec, table, base)
-            cs = spec["tables"][bt]["columns"][bc]
         else:
-            cs = spec["tables"][table]["columns"][base]
+            bt, bc = table, base
+        cs = spec["tables"][bt]["columns"][bc]
     except (KeyError, SpecError, ValueError):
         return None
+    if cs.get("type") == "lookup" and isinstance(cs.get("lookup"), str) and depth < 8:
+        return _base_type(spec, bt, cs["lookup"], depth + 1)
     return cs.get("type")
+
+
+def _looks_like_years(values) -> bool:
+    """Whole numbers between 1000 and 3000 (calendar years), at least one set."""
+    v = pd.to_numeric(pd.Series(np.asarray(values, dtype=object)), errors="coerce").to_numpy(dtype=float)
+    v = v[np.isfinite(v)]
+    return bool(len(v)) and bool(np.all(v == np.round(v))) and bool(((v >= 1000) & (v <= 3000)).all())
 
 
 def offset_base_days(o, base):
@@ -417,7 +427,8 @@ class Plan:
                 unit = "day" if cs["type"] in ("date", "datetime") else "number"
                 # a date offset from a year column (an admission in the patient's anchor year,
                 # a sale in the model year) starts from 1 January of that year
-                year = unit == "day" and _base_type(s, t, str(base)) == "integer"
+                # (a candidate here; to_internal keeps it only when the source values are years)
+                year = unit == "day" and _base_type(s, t, str(base)) in ("integer", "float")
                 bexpr = f"year_start({base})" if year else str(base)
                 oc = OFFSET_PREFIX + c
                 T["columns"][oc] = {"type": "integer" if cs["type"] in ("date", "integer") else "float",
@@ -621,6 +632,12 @@ class Plan:
             base = (make_resolver(self.spec, o["table"], df, out)(o["base"]) if "." in o["base"]
                     else df[o["base"]])
             if o["unit"] == "day":
+                if o.get("year_base") and not _looks_like_years(base):
+                    # a number base that holds no calendar years (day numbers, serial dates)
+                    # stays a day number, as before year bases were read
+                    o["year_base"], o["base_expr"] = False, o["base"]
+                elif o.get("year_base"):
+                    self.notes[f"{o['table']}.{o['column']}"] = {"offset_from_year": o["base"]}
                 a = _days(np.asarray(df[o["column"]], dtype=object))
                 b = offset_base_days(o, base)
             else:

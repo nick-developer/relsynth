@@ -73,13 +73,16 @@ def _same_value_pairs(df: pd.DataFrame, cols, min_share: float, kmin: int) -> di
     if not min_share or min_share <= 0 or len(cols) < 2 or not len(df):
         return {}
     n = len(df)
+    vc = {c: df[c].value_counts() / n for c in cols}
     cand = []
     for i, a in enumerate(cols):
-        pa = df[a].value_counts() / n
+        pa = vc[a]
         for b in cols[i + 1:]:
-            pb = df[b].value_counts() / n
+            pb = vc[b]
             common = pa.index.intersection(pb.index)
-            if len(common) < 2:
+            # the marker must not be a value of b; equal shares above min_share need the
+            # common codes to hold at least that share in both columns
+            if len(common) < 2 or SAME in pb.index or min(pa[common].sum(), pb[common].sum()) < min_share:
                 continue
             eq = _same_mask(df[a], df[b])
             share, chance = eq.mean(), float((pa[common] * pb[common]).sum())
@@ -102,13 +105,22 @@ def _same_encode(a: pd.Series, b: pd.Series) -> pd.Series:
     return out
 
 
-def same_decode(cols: dict, same_as: dict) -> None:
-    """Decoded columns: rows of b drawn as SAME take a's value (in place)."""
+def same_decode(cols: dict, same_as: dict, rng=None, marker=SAME) -> None:
+    """Decoded columns: rows of b drawn as the marker take a's value (in place).  The
+    marker stands only for rows where a is set, so where a was drawn null b takes a
+    value drawn from b's own rows instead (never a null the source does not have)."""
     for b, a in (same_as or {}).items():
         if b in cols and a in cols:
             v = np.asarray(cols[b], dtype=object).copy()
-            m = np.array([x == SAME if isinstance(x, str) else False for x in v], dtype=bool)
-            v[m] = np.asarray(cols[a], dtype=object)[m]
+            av = np.asarray(cols[a], dtype=object)
+            m = np.array([isinstance(x, str) and x == marker for x in v], dtype=bool)
+            anull = pd.isna(pd.Series(av)).to_numpy()
+            v[m & ~anull] = av[m & ~anull]
+            lost = np.flatnonzero(m & anull)
+            if len(lost):
+                own = v[~m & ~pd.isna(pd.Series(v)).to_numpy()]
+                rng = rng or np.random.default_rng(0)
+                v[lost] = own[rng.integers(0, len(own), len(lost))] if len(own) else None
             cols[b] = v
 
 
@@ -467,7 +479,7 @@ class TableModel:
                     cols[part.name] = vals
             else:
                 cols[cd.name] = cd.decode(v, rng).to_numpy()
-        same_decode(cols, self.same_as)
+        same_decode(cols, self.same_as, rng)
         return pd.DataFrame({c: cols[c] for c in self.out_cols})
 
     def features(self):

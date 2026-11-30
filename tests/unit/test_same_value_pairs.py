@@ -108,7 +108,7 @@ def test_default_off_and_detection():
 def test_same_decode():
     cols = {"a": np.array(["x", "y", None], dtype=object), "b": np.array([SAME, "z", SAME], dtype=object)}
     same_decode(cols, {"b": "a"})
-    assert list(cols["b"]) == ["x", "z", None]
+    assert list(cols["b"]) == ["x", "z", "z"]     # a null partner: b from its own rows
 
 
 def test_model_export_and_replica_keep_the_pair(tmp_path):
@@ -123,3 +123,20 @@ def test_model_export_and_replica_keep_the_pair(tmp_path):
     st = generate(model, seed=2)["stays"]
     assert SAME not in set(st.last_unit.astype(str))
     assert abs(_same(st) - _same(src)) < 0.05
+
+
+def test_a_null_partner_never_makes_a_null():
+    rng = np.random.default_rng(0)
+    cols = {"a": np.array(["x", None, None, "y"], dtype=object),
+            "b": np.array([SAME, SAME, "z", SAME], dtype=object)}
+    same_decode(cols, {"b": "a"}, rng)
+    assert cols["b"][0] == "x" and cols["b"][3] == "y" and cols["b"][1] == "z"
+
+
+def test_a_column_holding_the_marker_is_not_paired():
+    n = 200
+    a = np.array(list("ABCD") * (n // 4), dtype=object)
+    b = a.copy()
+    b[:10] = SAME
+    df = pd.DataFrame({"a": a, "b": b})
+    assert _same_value_pairs(df, ["a", "b"], 0.5, 5) == {}

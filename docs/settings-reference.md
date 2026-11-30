@@ -48,7 +48,7 @@ Generated from `relsynth.settings` (`python -m relsynth.settings > docs/settings
 | `marginals.fd_bf` | float | `100.0` | 1 … 1e+300 |  | Bayes factor to treat a categorical dependency as functional. |
 | `marginals.joint_max_levels` | int | `64` | 1 … 1e+07 | yes (log) | Largest joint of dependent categoricals. |
 | `marginals.joint_min_cramers_v` | float | `0.3` | 0 … 1 | yes | Association that joins two categoricals. |
-| `marginals.same_value_pairs` | float | `0.0` | 0 … 1 | yes | Share of rows with equal values above which two categoricals over the same codes are modelled as a pair (b equals a, or b's own value); 0 turns it off. |
+| `marginals.same_value_pairs` | float | `0.0` | 0 … 1 |  | Share of rows with equal values above which two categoricals over the same codes are modelled as a pair (b equals a, or b's own value); 0 turns it off. |
 | `marginals.discrete_int_max` | int | `30` | 0 … 1e+07 |  | Integer columns with at most this many distinct values are modelled as discrete. |
 | `marginals.max_obs` | int | `20000` | 10 … 1e+09 | yes (log) | Observations kept per continuous marginal (a seeded subsample above it). |
 | `marginals.fd_sample_rows` | int | `50000` | 100 … 1e+10 |  | Rows of the seeded subsample on which functional dependencies are tested. |
