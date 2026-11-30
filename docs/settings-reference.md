@@ -48,6 +48,7 @@ Generated from `relsynth.settings` (`python -m relsynth.settings > docs/settings
 | `marginals.fd_bf` | float | `100.0` | 1 … 1e+300 |  | Bayes factor to treat a categorical dependency as functional. |
 | `marginals.joint_max_levels` | int | `64` | 1 … 1e+07 | yes (log) | Largest joint of dependent categoricals. |
 | `marginals.joint_min_cramers_v` | float | `0.3` | 0 … 1 | yes | Association that joins two categoricals. |
+| `marginals.same_value_pairs` | float | `0.0` | 0 … 1 |  | Share of rows with equal values above which two categoricals over the same codes are modelled as a pair (b equals a, or b's own value); 0 turns it off. |
 | `marginals.discrete_int_max` | int | `30` | 0 … 1e+07 |  | Integer columns with at most this many distinct values are modelled as discrete. |
 | `marginals.max_obs` | int | `20000` | 10 … 1e+09 | yes (log) | Observations kept per continuous marginal (a seeded subsample above it). |
 | `marginals.fd_sample_rows` | int | `50000` | 100 … 1e+10 |  | Rows of the seeded subsample on which functional dependencies are tested. |
@@ -63,6 +64,8 @@ Generated from `relsynth.settings` (`python -m relsynth.settings > docs/settings
 | `facts.count_model_bf` | float | `100.0` | 1 … 1e+300 | yes (log) | Bayes factor for the Dirichlet-process count law. |
 | `facts.group_fallback` | choice | `auto` | auto, anchor, partner |  | Default of fact.group_fallback. |
 | `facts.link_degree` | choice | `auto` | auto, segment, dp | yes | Default of fact.link_degree. |
+| `facts.orphans` | choice | `drop` | drop, keep |  | Default of fact.orphans (drop: rows with a key that names no parent row are left out). |
+| `facts.orphans_min_rows` | int | `30` | 1 … 1e+09 |  | keep models a fact's orphan rows only when it has at least this many; fewer are dropped (a model of a handful of rows would reproduce them). |
 | `facts.link_degree_min_rows` | float | `50.0` | 0 … 1e+09 | yes (log) | auto gives a key a degree law only when each segment's links are spread over at least this many rows (Kish effective number, link-weighted); below it a few rows carry the links and attributes joined through the key would follow them. |
 | `facts.frailty_min_rows` | int | `30` | 2 … 1e+09 |  | Rows of a segment needed to estimate its dispersion (frailty). |
 | `facts.occupancy_z` | float | `-4.0` | -1000 … 0 |  | facts.pairs auto: a pair fact is an occupancy (each pair present or absent) when the z score of its pair repeats is below this ... |
@@ -84,6 +87,8 @@ Generated from `relsynth.settings` (`python -m relsynth.settings > docs/settings
 | `structure.inclusion_max_levels` | int | `50` | 1 … 1e+06 | yes (log) | A candidate column with at most this many values is tested level by level (more: only null against set); performance and readability, not evidence. |
 | `structure.inclusion_multiplicity` | choice | `bonferroni` | bonferroni, none | yes | bonferroni: each tested level needs inclusion_min_expected + log(levels tested for the link) expected references, so the chance of excluding any level by accident stays at exp(-inclusion_min_expected) however many levels are tested (Prop. 1786); none: inclusion_min_expected per level (2.2). |
 | `structure.participation` | choice | `auto` | auto, none | yes | auto \| none: hurdle on the share of parents without children. |
+| `structure.code_links` | choice | `segments` | attributes, segments | yes | attributes: a link of an entity to a small copied code list (a product's subcategory, a track's genre) is a categorical attribute of the row, drawn with its other attributes inside its segment, so the code keeps its dependence on them; segments: the link is chosen from the segment's share of each code row, independently of the row's attributes (1.0). |
+| `structure.code_links_max_levels` | int | `64` | 3 … 1e+06 | yes (log) | Largest code list (copied parent rows) whose links structure.code_links attributes draws with the row's attributes. |
 | `structure.link_affinity` | choice | `rows` | rows, share | yes | Default of link_affinity model (rows or share). |
 | `uniqueness.mh_sweeps` | int | `20` | 0 … 1e+06 | yes (log) | Sweeps of the unique-key sampler. |
 | `uniqueness.grain` | choice | `auto` | auto, none |  | auto \| none: unique keys of two foreign keys become grains. |

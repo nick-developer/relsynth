@@ -1349,6 +1349,10 @@ synthesis:
   seed: 7
   scale:
     default: 1.0
+  # a product's subcategory and an employee's sales territory are rows of small copied code lists: drawn
+  # with the row's own attributes, so a tyre keeps a tyre's cost and its share of sales (docs/spec-reference.md)
+  structure:
+    code_links: attributes
   # DimProduct (606 rows in 24 segments of 6-49 rows) sits near the distance limit at
   # the 2.1 fit; its segment marginals are shrunk by the empirical-Bayes prior
   # (docs/privacy.md, Small dimensions).  The other tables keep the default (off).

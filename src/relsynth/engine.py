@@ -585,7 +585,7 @@ class Synthesizer:
         series_src = {t: tables[t] for t in self.series_spec if t in tables}
         tables = {t: d for t, d in tables.items() if t not in self.series_spec}
         tables = self.plan.to_internal({t: df.copy() for t, df in tables.items()},
-                                       headers=self._pushed_headers(tables))
+                                       headers=self._pushed_headers(tables), sampled=set(self.fstats))
         for f, hl in self.plan.log.items():
             h = self.plan.headers[f]
             viol = "an unknown number of" if hl["header_violations"] is None else hl["header_violations"]
@@ -646,6 +646,8 @@ class Synthesizer:
                 self.fact_key_index[p] = ix
                 self.fact_key_cols[p] = nr["parent_key"]
         self.attr_strata = self._attribute_strata(tables)
+        # after the attribute strata: a code list that stratifies the entity keeps the link model
+        self.code_links = self._code_link_layout(tables)
         self.copied_per_row = self._copied_layout(tables)
         # stored precision of aggregate columns (a sum of prices is stored to the cent)
         self.agg_decimals = {}
@@ -704,6 +706,13 @@ class Synthesizer:
             rules_t = [r for r in self.spec.get("rules", []) if r.get("table") == t and r.get("type") == "check"]
             groups = [{c for c in names_in(r["expr"]) if "." not in c} for r in rules_t]
             src, tspec = tables[t], T[t]
+            if self.code_links.get(t):
+                # a link to a code list is a categorical attribute of the row (_code_link_layout); its
+                # values are the code rows' keys, as text so that 1 and 1.0 are one level
+                tspec = {**tspec, "columns": {**tspec["columns"],
+                                              **{c: {**tspec["columns"][c], "type": "categorical"}
+                                                 for c in self.code_links[t]}}}
+                src = src.assign(**{c: _keystr(src[c]) for c in self.code_links[t]})
             if self.match_flags.get(t):
                 src, tspec, groups = self._with_match_flags(t, tables, rules_t, groups)
             self.tm[t] = TableModel(t, tspec, src, table_config(cfg, t), exclude=excl, aux=aux,
@@ -1076,6 +1085,78 @@ class Synthesizer:
             restore_carried_state(r, st)
 
     # ------------------------------------------------------------------ layout
+    def _code_link_keys(self, e, df, out, rels=None):
+        """The code-link columns of entity e (_code_link_layout), modelled as text levels, as the keys of the
+        code rows they name (the parent's own key values and type); a level with no code row is null. Keys
+        already in the parent's type map to themselves, so the step can be repeated after redraws."""
+        cl = self.code_links.get(e, ())
+        for r in rels if rels is not None else [r for r in self.fk[e] if r["child_key"] in cl]:
+            c = r["child_key"]
+            if c not in df.columns:
+                continue
+            pk_ = out[r["parent"]][self.spec["tables"][r["parent"]]["primary_key"]]
+            back = dict(zip(_keystr(pk_), pk_.to_numpy(dtype=object)))
+            v = _keystr(df[c]).to_numpy(dtype=object)
+            df[c] = pd.array([back.get(x) if x is not None else None for x in v], dtype=object)
+        return df
+
+    def _code_link_layout(self, tables):
+        """Links of an entity to a small copied code list (a product's subcategory, a track's genre, an
+        employee's department) drawn with the entity's own attributes (structure.code_links:
+        attributes): the key is a categorical column of the entity's attribute model, so within a
+        segment it keeps its dependence on the other columns (a tyre's subcategory and its cost).
+        Drawn as a link (segments), the key is chosen from the segment's share of each code row,
+        independently of the row's attributes: a segment that mixes codes mixes their attributes too
+        (AdventureWorks bikes with the cost of gloves). The code rows are copied, so their keys are
+        values every dataset holds; the segment's law of the key is the link's own (phi), now with the
+        attributes' dependence. A link fixed by strata, anchored, part of a composite or self link, the
+        entity's primary key, or to a parent with more than structure.code_links_max_levels rows keeps
+        the link model."""
+        out = {}
+        if _setting(self, "structure", "code_links", "segments") != "attributes":
+            return out
+        maxlev = int(_setting(self, "structure", "code_links_max_levels", 64))
+        T = self.spec["tables"]
+        for e in self.entities:
+            if e in self.copied or e in self.grain or T[e].get("virtual_dimension_of"):
+                continue
+            keys = set()
+            for r in self.fk[e]:
+                p, ck = r["parent"], r["child_key"]
+                if p == e or p not in self.copied or r.get("composite") or r.get("anchor") or r.get("virtual") \
+                        or ck == T[e].get("primary_key") \
+                        or T[p].get("virtual_dimension_of") or ck not in tables[e].columns \
+                        or not (2 < len(tables[p]) <= maxlev):
+                    continue
+                if pd.Series(tables[e][ck]).nunique(dropna=True) < 2:
+                    continue
+                if self._stratifies(e, ck, len(tables[p])):
+                    continue        # its rows are the entity's strata (_strata): fixed by them
+                keys.add(ck)
+            if keys:
+                out[e] = keys
+                self.log["decisions"].setdefault(e, {})["code links as attributes"] = sorted(keys)
+        return out
+
+    def _stratifies(self, e, ck, levels):
+        """Whether the link ck of entity e to a copied parent of `levels` rows is one of its strata
+        (_strata): set by segments.stratify, or a small code list (stratify_max_levels) of an entity
+        without attribute strata. A larger list that _strata keeps on evidence is decided later; it is
+        then both a stratum and an attribute, and the stratum's key wins."""
+        sc = self.cfg["segments"]
+        mode = sc.get("stratify", "auto")
+        if mode in ("none", False, None) or e in getattr(self, "attr_strata", {}):
+            return False
+        if isinstance(mode, dict):
+            return ck in (mode.get(e) or ())
+        return levels <= sc.get("stratify_max_levels", 20)
+
+    def _fixed_links(self, t):
+        """Links the link samplers do not move: those fixed by strata and links to code lists drawn
+        with the row's attributes (_code_link_layout)."""
+        return set(getattr(self, "strata_info", {}).get(t, {}).get("by", [])) \
+            | set(getattr(self, "code_links", {}).get(t, set()))
+
     def _excluded(self, t):
         T = self.spec["tables"][t]
         ex = {T.get("primary_key")} | {r["child_key"] for r in self.fk[t]} | set(self.derived[t]) \
@@ -1087,6 +1168,7 @@ class Synthesizer:
                if cs["type"] in ("id", "text", "pii", "constant", "lookup", "binary", "sequence")}
         if t in getattr(self, "attr_strata", {}):
             ex.add(self.attr_strata[t])
+        ex -= getattr(self, "code_links", {}).get(t, set())     # links to code lists: modelled attributes
         if T["role"] == "fact":
             if T["fact"].get("time_column"):
                 ex.add(T["fact"]["time_column"])
@@ -2005,7 +2087,8 @@ class Synthesizer:
         if declared or (c.max(initial=1) <= 1 and mult == "auto" and model == "occupancy"):
             mult = "none"
         dec["model"], dec["multiplicity"] = model, mult
-        self.log["decisions"][f] = dec
+        # merged: the plan's notes on the fact (header rows, orphan rows) were logged before
+        self.log["decisions"][f] = {**self.log["decisions"].get(f, {}), **dec}
         return model, mult
 
     # ------------------------------------------------------------------ post-fit
@@ -2527,6 +2610,13 @@ class Synthesizer:
             if getattr(e, "fixed", False) or getattr(e, "copied", False) or not len(obs):
                 continue
             obs = np.asarray(obs).round().astype(np.int64)
+            if len(obs) >= 2 and obs.min() >= 1 and obs.min() == obs.max():
+                # every source row has the same number of links (4 suppliers per part, 80 parts
+                # per supplier): a fixed degree, structural at any size, so it is kept exactly
+                # rather than drawn from a law fitted to it (_fixed_degree_pairs)
+                info["link_degree"][side] = {"law": "fixed", "c": int(obs[0])}
+                dec[f"{key} degree_model"] = f"fixed ({int(obs[0])})"
+                continue
             groups = [obs[e.z == k] for k in range(e.K)]
             # links concentrated on a few rows of a segment (a handful of products
             # carry most sales): which synthetic rows get them is random under any
@@ -2576,12 +2666,15 @@ class Synthesizer:
             return u, v, blk
         K2 = rel.e2.K
         rng = self.rng
+        if skip is None and any(d["law"] == "fixed" and not (s == "anchor" and elig1 is not None)
+                                for s, d in ld.items()):
+            u, v, blk = self._fixed_degree_pairs(f, ld, rel, z1, z2, u, v, blk, elig1, elig2)
         sides = (("anchor", z1, u, blk // K2, elig1), ("partner", z2, v, blk % K2, elig2))
         out = {}
         for si, ((side, z, idx, seg, mask), (_, other_z, _, other_seg, _)) in enumerate(zip(sides, sides[::-1])):
             dp = ld.get(side)
             out[side] = idx
-            if dp is None or (side == "anchor" and mask is not None):
+            if dp is None or dp["law"] == "fixed" or (side == "anchor" and mask is not None):
                 continue
             new = idx.copy()
             order = np.argsort(seg, kind="stable")
@@ -2617,6 +2710,97 @@ class Synthesizer:
             if moved or dropped:
                 self.sample_log.setdefault("link_degree_repair", {})[f] = {"moved": moved, "dropped": dropped}
         return u, v, blk
+
+    def _fixed_degree_pairs(self, f, ld, rel, z1, z2, u, v, blk, elig1=None, elig2=None):
+        """Rows of a pair fact whose source gives every row of a side the same number of links
+        (_fit_link_degree: law fixed, degree c).  The block model draws the rows of each block
+        independently, so the totals R_k of an anchor segment are not c times its rows and no
+        degree law can make every degree c.  Here each fixed side's degrees are c (a side with
+        a law of its own keeps the draw's degrees for now and gets them redrawn by _link_degrees);
+        when both sides are fixed and c1 n1 differs from c2 n2 (a scale that does not divide), the
+        partner degrees take the difference one link at a time on uniformly chosen rows.  The
+        block totals are then the draw's totals fitted by iterative proportional fitting to the
+        segment totals the degrees give (only blocks the draw or the model allows), rounded to
+        integers that keep both margins, and each segment's stubs (row i repeated d_i times) are
+        dealt to its blocks in a uniformly random order, as in _link_degrees: the configuration
+        model within the blocks, with the degree sequences exact."""
+        rng = self.rng
+        K1, K2 = rel.e1.K, rel.e2.K
+        n1, n2 = len(z1), len(z2)
+        m1 = np.asarray(z1, np.int64) if elig1 is None else np.where(elig1, z1, -1)
+        m2 = np.asarray(z2, np.int64) if elig2 is None else np.where(elig2, z2, -1)
+        fa = ld.get("anchor", {}).get("law") == "fixed" and elig1 is None
+        fp = ld.get("partner", {}).get("law") == "fixed"
+        d1 = np.where(m1 >= 0, ld["anchor"]["c"], 0) if fa else np.bincount(u, minlength=n1)
+        d2 = np.where(m2 >= 0, ld["partner"]["c"], 0) if fp else np.bincount(v, minlength=n2)
+        d1, d2 = d1.astype(np.int64), d2.astype(np.int64)
+        if not d1.sum() or not d2.sum():
+            return u, v, blk
+        # the totals must agree: the side that is not fixed (or the partner) takes the difference
+        if fa:
+            d2 = self._match_total(d2, int(d1.sum()), m2 >= 0)
+        else:
+            d1 = self._match_total(d1, int(d2.sum()), m1 >= 0)
+        if d1.sum() != d2.sum():
+            return u, v, blk
+        R = np.bincount(m1[m1 >= 0], weights=d1[m1 >= 0], minlength=K1)
+        C = np.bincount(m2[m2 >= 0], weights=d2[m2 >= 0], minlength=K2)
+        drawn = np.bincount(blk, minlength=K1 * K2)[:K1 * K2].reshape(K1, K2).astype(float)
+        model = getattr(rel, "p", None)
+        model = getattr(rel, "eta", None) if model is None else model
+        allowed = drawn > 0
+        if model is not None and np.shape(model) == (K1, K2):
+            allowed |= np.asarray(model) > 0
+        for k in np.flatnonzero((R > 0) & ~allowed.any(1)):
+            allowed[k] = C > 0
+        for l in np.flatnonzero((C > 0) & ~allowed.any(0)):
+            allowed[:, l] = R > 0
+        X = np.where(allowed, drawn + 1e-3, 0.0)
+        for _ in range(500):
+            X *= np.divide(R, X.sum(1), out=np.zeros(K1), where=X.sum(1) > 0)[:, None]
+            X *= np.divide(C, X.sum(0), out=np.zeros(K2), where=X.sum(0) > 0)[None, :]
+            if np.abs(X.sum(1) - R).max(initial=0) < 1e-6:
+                break
+        N = _round_margins(X, R.astype(np.int64), C.astype(np.int64))
+        if (N < 0).any() or (N[~allowed] > 0).any() or not np.array_equal(N.sum(1), R.astype(np.int64)) \
+                or not np.array_equal(N.sum(0), C.astype(np.int64)):
+            # no integer table with both margins on the allowed blocks: the draw stays (logged)
+            self.sample_log.setdefault("fixed_degree", {})[f] = "margins not reachable: degrees as drawn"
+            return u, v, blk
+        us, vs, bl = [], [], []
+        a_chunks = {}
+        for k in range(K1):
+            rows = np.flatnonzero(m1 == k)
+            s = rng.permutation(np.repeat(rows, d1[rows]))
+            a_chunks[k] = np.split(s, np.cumsum(N[k])[:-1])
+        for l in range(K2):
+            rows = np.flatnonzero(m2 == l)
+            s = rng.permutation(np.repeat(rows, d2[rows]))
+            for k, part in enumerate(np.split(s, np.cumsum(N[:, l])[:-1])):
+                if len(part):
+                    us.append(a_chunks[k][l])
+                    vs.append(part)
+                    bl.append(np.full(len(part), k * K2 + l, np.int64))
+        if not us:
+            return u, v, blk
+        self.sample_log.setdefault("fixed_degree", {})[f] = {
+            s: ld[s]["c"] for s in ("anchor", "partner") if (fa if s == "anchor" else fp)}
+        return np.concatenate(us), np.concatenate(vs), np.concatenate(bl)
+
+    def _match_total(self, d, total, ok):
+        """Degrees d brought to the given total one link at a time: links added to, or taken
+        from, uniformly chosen eligible rows (taken only from rows that keep at least one)."""
+        d = d.copy()
+        diff = total - int(d.sum())
+        rows = np.flatnonzero(ok)
+        while diff and len(rows):
+            pool = rows if diff > 0 else rows[d[rows] > 1]
+            if not len(pool):
+                break
+            pick = self.rng.choice(pool, size=min(abs(diff), len(pool)), replace=False)
+            d[pick] += 1 if diff > 0 else -1
+            diff = total - int(d.sum())
+        return d
 
     def _cap_degrees(self, d, cap):
         """Degrees of unique pairs cannot exceed the partner rows a row can reach:
@@ -2893,7 +3077,7 @@ class Synthesizer:
                         "is set after the links (a derived, aggregated or generated column)")
             # links fixed by stratification are not moved by the link sampler: a rule that
             # reads only those links and the row's attributes is a rule on the attributes
-            fixed = set(getattr(self, "strata_info", {}).get(t, {}).get("by", [])) if T[t]["role"] == "entity" else set()
+            fixed = self._fixed_links(t) if T[t]["role"] == "entity" else set()
             krules, arules = [], []
             for r in spec["rules"]:
                 if r["table"] != t or r["type"] != "check":
@@ -3184,6 +3368,12 @@ class Synthesizer:
             if e in self.grain:
                 fixed_fk.update(gk)
             for r in self.fk[e]:
+                if r["child_key"] in self.code_links.get(e, ()) and r["child_key"] not in fixed_fk:
+                    # a link to a code list drawn with the row's attributes: its text value is a code row's key.
+                    # Its excluded parent levels still hold for participation repair
+                    self._edge_masks[r["name"]] = self._inclusion_mask(e, r, len(zs[r["parent"]]), out)
+                    df = self._code_link_keys(e, df, out, (r,))
+                    continue
                 if r["child_key"] in fixed_fk:
                     df[r["child_key"]] = fixed_fk[r["child_key"]]
                     if r.get("anchor") and r["anchor"] in df.columns:
@@ -3224,6 +3414,10 @@ class Synthesizer:
                     # SCD recomputation, so no redrawn value escapes the map; derives
                     # follow, violations counted
                     out[t] = scen.map_columns(t, out[t], self, out)
+                if self.code_links.get(t):
+                    # rule redraws and scenario maps draw a code link as the text level it was modelled
+                    # as: back to the code row's key, so the column keeps the parent key's type
+                    out[t] = self._code_link_keys(t, out[t], out)
                 if t in getattr(self, "seq", {}):
                     from .timeseries.hooks import apply_sequence
                     out[t] = apply_sequence(self, t, out[t], out, index)
@@ -3885,7 +4079,7 @@ class Synthesizer:
         if (not ukeys and not krules and not orels) or not len(df):
             return df
         t0 = time.time()
-        strat = set(self.strata_info.get(e, {}).get("by", []))
+        strat = self._fixed_links(e)
         need = {c for u in ukeys for c in u} | {r["offset_from"] for r in orels}
         for r in krules:
             for p in names_in(r["expr"]):
@@ -5450,6 +5644,10 @@ class Synthesizer:
                         df[c] = pd.Series(col, index=df.index).astype(df[c].dtype)
                     except (TypeError, ValueError):
                         df[c] = col
+                if self.code_links.get(t):
+                    # a redrawn code link is a text level: back to the code row's key before rules and
+                    # unique checks compare it with the kept rows' keys
+                    df = self._code_link_keys(t, df, out)
                 _mark_fresh(df, idx)
                 df = self._computed(t, df, out)
                 bad = attr_bad(df)
@@ -6442,8 +6640,11 @@ class Synthesizer:
                     continue
                 if self.spec["tables"][p].get("virtual_dimension_of"):
                     continue        # a code implied inside the table: drawn with its anchor, columns read from it
-                if r["child_key"] in getattr(self, "strata_info", {}).get(e, {}).get("by", []):
+                if r["child_key"] in set(getattr(self, "strata_info", {}).get(e, {}).get("by", [])):
                     continue        # a link fixed by stratification is not moved
+                # a link drawn as an attribute (structure.code_links) keeps the source's empty share of
+                # code rows too: the attribute law gives a rare code (one employee per sales territory)
+                # no row in many draws, so the few rows needed move to the empty code rows here
                 idx = self._lookup(p, tables[e][r["child_key"]])
                 deg = np.bincount(idx[idx >= 0], minlength=self.E[p].n)
                 z = np.asarray(self.E[p].z)
@@ -6835,20 +7036,21 @@ class Synthesizer:
         # a version date stored as an offset from another column (start = hire date +
         # gap): the hidden offset is set so that recomputing gives the new date
         from .expr import _days
+        from .transform import offset_days
         for o in self.plan.col_offsets:
             if o["table"] != t or o["column"] not in (vf, vt) or o["unit"] != "day":
                 continue
-            if "." in o["base"]:
+            paths = [o["base"]] + ([o["fallback"]] if o.get("fallback") else [])
+            if any("." in p for p in paths) and out is None:
+                continue
+            if any("." not in p and p not in df.columns for p in paths):
+                continue
+
+            def read(p, df=df, out=out):
                 # a base through foreign keys (start = the employer's founding date + gap):
                 # read from the parent rows, as the derive pass will
-                if out is None:
-                    continue
-                base = self._resolver(t, df, out)(o["base"])
-            elif o["base"] in df.columns:
-                base = df[o["base"]]
-            else:
-                continue
-            off = _days(df[o["column"]].to_numpy(dtype=object)) - _days(np.asarray(base, dtype=object))
+                return self._resolver(t, df, out)(p) if "." in p else df[p]
+            off = _days(df[o["column"]].to_numpy(dtype=object)) - offset_days(o, read)
             df[o["offset"]] = pd.array(np.where(np.isnan(off), np.nan, np.round(off)), dtype="Float64") \
                 .astype("Int64") if o["type"] == "integer" else off
         return df
@@ -7347,6 +7549,9 @@ class Synthesizer:
                             sub[c] = pd.Series(new[c].to_numpy(dtype=object), index=sub.index).astype(df[c].dtype)
                         except (TypeError, ValueError):
                             sub[c] = new[c].to_numpy(dtype=object)
+                    if self.code_links.get(t):
+                        # redrawn code-link levels back to the code rows' keys, as in the first draw
+                        sub = self._code_link_keys(t, sub, out)
                     rs = self._resolver(t, sub, out)
                     for c in self.lookups[t]:
                         sub[c] = lookup_column(self.spec, t, c, sub, out, rs)
@@ -7516,6 +7721,83 @@ def _unique_codes(gen, n, rng, rounds=50):
     out[dup] = [f"{v}-{i}" for i, v in enumerate(out[dup])]
     return out.to_numpy(dtype=object)
 
+
+def _round_margins(X, R, C):
+    """An integer matrix with row sums R and column sums C (sum R = sum C) near the real
+    matrix X that has those margins, zero wherever X is: each row rounded by largest
+    remainders, then single units moved within rows from a column over its total to one
+    under it, only onto cells X allows (_margin_path)."""
+    N = np.floor(X).astype(np.int64)
+    frac = X - N
+    for k in range(len(R)):
+        r = int(R[k] - N[k].sum())
+        if r > 0:
+            # largest remainders, among the cells X allows (all when none); a shortfall larger
+            # than the row (X off its margins) is spread evenly first
+            cells = np.flatnonzero(X[k] > 0)
+            cells = cells if len(cells) else np.arange(N.shape[1])
+            N[k, cells] += r // len(cells)
+            N[k, cells[np.argsort(-frac[k, cells], kind="stable")[: r % len(cells)]]] += 1
+            r = 0
+        while r < 0:
+            # a row whose floors exceed its total (X off its margins): units off the cells
+            # with the smallest remainders, never below zero
+            ks = np.flatnonzero(N[k] > 0)
+            if not len(ks):
+                break
+            take = ks[np.argsort(frac[k, ks], kind="stable")[: -r]]
+            N[k, take] -= 1
+            r += len(take)
+    allowed = X > 0
+    # each column over its total gives units to one under it along an augmenting path: row k moves
+    # a unit from column a, where it has one, to column b, which X allows in that row. Rows keep
+    # their sums, every unit stays on a cell X allows, and a path is found whenever one exists
+    for _ in range(int(np.abs(N.sum(0) - C).sum()) + 1):
+        e = N.sum(0) - C
+        over = np.flatnonzero(e > 0)
+        if not len(over) or not (e < 0).any():
+            break
+        path = _margin_path(N, allowed, X, over, e < 0)
+        if path is None:
+            break           # no move keeps the support: the caller checks the margins
+        for k, a, b in path:
+            N[k, a] -= 1
+            N[k, b] += 1
+    return N
+
+
+def _margin_path(N, allowed, X, over, under):
+    """Breadth-first search from the columns in `over` to a column marked in `under`: each step
+    (k, a, b) moves one unit of row k from column a (N[k, a] > 0) to column b (allowed[k, b]).
+    Among a column's rows the one furthest below X on the target cell is preferred. None when no
+    column under its total can be reached."""
+    K2 = N.shape[1]
+    prev = {int(a): None for a in over}
+    queue = [int(a) for a in over]
+    while queue:
+        nxt = []
+        for a in queue:
+            ks = np.flatnonzero(N[:, a] > 0)
+            if not len(ks):
+                continue
+            for b in range(K2):
+                if b in prev:
+                    continue
+                kb = ks[allowed[ks, b]]
+                if not len(kb):
+                    continue
+                k = int(kb[np.argmax(X[kb, b] - N[kb, b])])
+                prev[b] = (k, a)
+                if under[b]:
+                    path, c = [], b
+                    while prev[c] is not None:
+                        k_, a_ = prev[c]
+                        path.append((k_, a_, c))
+                        c = a_
+                    return path[::-1]
+                nxt.append(b)
+        queue = nxt
+    return None
 
 def _bernoulli_grid(A, J, p, rng):
     """All (i, j) in A x J with independent Bernoulli(p) inclusion; geometric

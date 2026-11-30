@@ -505,6 +505,17 @@ def _add_days(x, n):
     return _days(x) + _as_float(n)
 
 
+def _year_start(y):
+    """Day number of 1 January of year y (a year column as the base of a date:
+    a cohort, fiscal or anchor year); null where y is null."""
+    v = _as_float(y)
+    v = np.broadcast_to(np.asarray(v, dtype=float), np.shape(v))
+    ok = np.isfinite(v)
+    yrs = np.where(ok, np.round(v), 1970).astype(np.int64) - 1970
+    d = (np.datetime64("1970", "Y") + yrs.astype("timedelta64[Y]")).astype("datetime64[D]").astype(np.int64)
+    return np.where(ok, d.astype(float), np.nan)
+
+
 def _ymd(x):
     d = _days(np.asarray(x, dtype=object) if np.asarray(x).dtype == object else np.asarray(x, dtype=float))
     d = np.broadcast_to(np.asarray(d, dtype=float), np.shape(d))
@@ -558,6 +569,7 @@ _FUNCS = {
     "length": lambda x: np.array([np.nan if _isnull(v) else float(len(v)) for v in _str1(lambda s: s)(x)]),
     "days": _days,
     "add_days": _add_days,
+    "year_start": _year_start,
     "years_between": _years_between,
     "months_between": _months_between,
     "between": lambda x, lo, hi: _and(_compare(ast.GtE(), x, lo), _compare(ast.LtE(), x, hi)),

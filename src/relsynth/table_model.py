@@ -49,6 +49,96 @@ class JointCodec:
         return out
 
 
+SAME = "__SAME__"
+
+
+def _same_mask(a: pd.Series, b: pd.Series) -> np.ndarray:
+    """Rows whose two values are set and equal."""
+    a, b = a.reset_index(drop=True), b.reset_index(drop=True)
+    return (a.notna() & b.notna() & (a.astype(object) == b.astype(object))).to_numpy()
+
+
+def _same_value_pairs(df: pd.DataFrame, cols, min_share: float, kmin: int) -> dict:
+    """Pairs of categoricals over one set of codes that mostly hold the same value
+    in a row (first and last care unit, billing and shipping country, previous and
+    current status): {b: a}, b to be modelled through the pair.  A Gaussian copula
+    keeps their dependence only through a latent order of the levels, so neighbouring
+    levels swap and the equal share falls far below the source's (an ICU's first and
+    last unit agree in 92% of the source stays, 40-49% of the synthetic ones); the
+    joint categorical of the dependent-categorical join is refused for such pairs once
+    the two columns have more than about eight levels each.  A pair is kept when at
+    least min_share of the rows (0 turns this off) and at least kmin rows hold equal
+    values, and the equal share is at least twice the chance share sum_v p_a(v) p_b(v)
+    of independent columns; b is the later column, each column is in one pair at most."""
+    if not min_share or min_share <= 0 or len(cols) < 2 or not len(df):
+        return {}
+    n = len(df)
+    vc = {c: df[c].value_counts() / n for c in cols}
+    cand = []
+    for i, a in enumerate(cols):
+        pa = vc[a]
+        for b in cols[i + 1:]:
+            pb = vc[b]
+            common = pa.index.intersection(pb.index)
+            # the marker must not be a value of b; equal shares above min_share need the
+            # common codes to hold at least that share in both columns
+            if len(common) < 2 or SAME in pb.index or min(pa[common].sum(), pb[common].sum()) < min_share:
+                continue
+            eq = _same_mask(df[a], df[b])
+            share, chance = eq.mean(), float((pa[common] * pb[common]).sum())
+            if share >= min_share and eq.sum() >= kmin and share >= 2 * chance:
+                cand.append((-share, i, a, b))
+    pairs, used = {}, set()
+    for _s, _i, a, b in sorted(cand):
+        if a not in used and b not in used:
+            pairs[b] = a
+            used |= {a, b}
+    return pairs
+
+
+def _same_encode(a: pd.Series, b: pd.Series) -> pd.Series:
+    """b with the rows that hold a's value marked SAME (the copula then models the
+    share of equal rows with the other columns, and b's own value where they differ)."""
+    out = b.reset_index(drop=True).astype(object).copy()
+    out[_same_mask(a, b)] = SAME
+    out.index = b.index
+    return out
+
+
+def same_pool(b: pd.Series, kmin: int) -> list:
+    """b's source values held by at least kmin rows, with their shares: the fallback of
+    same_decode when a batch has no row of its own value to draw from."""
+    vc = b.dropna().value_counts()
+    vc = vc[vc.to_numpy() >= max(int(kmin), 1)]
+    return [vc.index.tolist(), (vc.to_numpy() / vc.sum()).tolist()] if len(vc) else [[], []]
+
+
+def same_decode(cols: dict, same_as: dict, rng=None, marker=SAME, pool=None) -> None:
+    """Decoded columns: rows of b drawn as the marker take a's value (in place).  The
+    marker stands only for rows where a is set, so where a was drawn null b takes a
+    value drawn from b's own rows instead (never a null the source does not have); a
+    batch with none of them draws from b's fitted values (same_pool)."""
+    for b, a in (same_as or {}).items():
+        if b in cols and a in cols:
+            v = np.asarray(cols[b], dtype=object).copy()
+            av = np.asarray(cols[a], dtype=object)
+            m = np.array([isinstance(x, str) and x == marker for x in v], dtype=bool)
+            anull = pd.isna(pd.Series(av)).to_numpy()
+            v[m & ~anull] = av[m & ~anull]
+            lost = np.flatnonzero(m & anull)
+            if len(lost):
+                own = v[~m & ~pd.isna(pd.Series(v)).to_numpy()]
+                rng = rng or np.random.default_rng(0)
+                lv, pr = (pool or {}).get(b) or ([], [])
+                if len(own):
+                    v[lost] = own[rng.integers(0, len(own), len(lost))]
+                elif len(lv):
+                    v[lost] = np.asarray(lv, dtype=object)[rng.choice(len(lv), size=len(lost), p=np.asarray(pr, float))]
+                else:
+                    v[lost] = None
+            cols[b] = v
+
+
 def _latent_draw(lo, hi, rng):
     """Z ~ N(0, 1) truncated to (lo, hi]: inverse cdf of a uniform on (Phi(lo), Phi(hi)]."""
     a, b = ndtr(lo), ndtr(hi)
@@ -114,6 +204,14 @@ class TableModel:
         self.cols = modelled_columns(tspec, exclude)
         mcfg = cfg["marginals"]
         kmin = cfg.get("privacy", {}).get("suppress_small_counts", 5)
+        self.same_as = _same_value_pairs(df, [c for c in self.cols if tspec["columns"][c]["type"] == "categorical"],
+                                         float(mcfg.get("same_value_pairs", 0.0) or 0.0), kmin)
+        self.same_pool = {}
+        if self.same_as:
+            df = df.copy()
+            for b, a in self.same_as.items():
+                self.same_pool[b] = same_pool(df[b], kmin)
+                df[b] = _same_encode(df[a], df[b])
         self.codecs = [Codec(c, tspec["columns"][c], df[c], max_levels=mcfg["max_levels"], tail_min=kmin,
                              discrete_int_max=int(mcfg.get("discrete_int_max", 30)))
                        for c in self.cols]
@@ -398,6 +496,7 @@ class TableModel:
                     cols[part.name] = vals
             else:
                 cols[cd.name] = cd.decode(v, rng).to_numpy()
+        same_decode(cols, self.same_as, rng, pool=getattr(self, "same_pool", None))
         return pd.DataFrame({c: cols[c] for c in self.out_cols})
 
     def features(self):

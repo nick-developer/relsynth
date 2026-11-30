@@ -221,6 +221,11 @@ S = {
                         "the block totals kept (unless its links sit on fewer than facts.link_degree_min_rows "
                         "effective rows). segment: rows spread within segments as in 1.0. dp: the DP law on "
                         "every modelled key."),
+        "orphans": ("drop | keep", "drop", "Rows whose foreign key names a row missing from its parent "
+                    "table (votes on deleted posts). drop: left out of the model and the output. keep: their "
+                    "attributes, and which of their keys are set, missing or null, are modelled as a table of "
+                    "their own, and the output has that share of rows with new keys that name no parent row "
+                    "(the source's dangling keys, with its rows per missing key)."),
         "joint_links": ("auto | off", "auto", "Extra links of the fact to the same parent table (a role-playing "
                         "dimension: payment and receiving currency, origin and destination) drawn jointly over "
                         "their observed combinations; combinations held by fewer than "
@@ -256,7 +261,14 @@ S = {
         "offset_from": ("column", None, "This date/number = that column + a modelled gap (delivery = order + 0..7 "
                         "days; an answer's last activity = its creation + a gap that is often 0). The column may be in a "
                         "parent table, as a path through foreign keys (`fk.column`), and may itself be an offset; a cycle "
-                        "is refused."),
+                        "is refused. A date offset from a number column reads it as a year (1 January of that year) "
+                        "when its values are whole numbers 1000-3000."),
+        "offset_base": ("auto | year | days", "auto", "Unit of a number `offset_from` base for a date: `year` "
+                        "(1 January of that year), `days` (a day number), or `auto` (years when every value is a "
+                        "whole number 1000-3000)."),
+        "offset_fallback": ("column | fk.col", None, "For a date with `offset_from`: the base of rows whose "
+                            "`offset_from` base is null (an event with no admission starts from the patient's anchor "
+                            "year); a number column is read as a year as for `offset_from`."),
         "ratio_of": ("column | fk.col", None, "This number = that number x a modelled factor (unit price = list "
                      "price x one of 16 factors)."),
         "ratio_same_as": ("column", None, "Use the factor of another ratio column (unit cost moves with unit "
@@ -496,6 +508,8 @@ SYNTH_DOC = {
                                     "segment keeps its location; with auto, a measures how far the segments' shapes "
                                     "differ).",
     "marginals.joint_min_cramers_v": "Association that joins two categoricals.",
+    "marginals.same_value_pairs": "Share of rows with equal values above which two categoricals over the same "
+                                  "codes are modelled as a pair (b equals a, or b's own value); 0 turns it off.",
     "facts.min_group_rows": "Rows below which a block borrows the coarser dimension's marginals.",
     "facts.frailty": "auto | on | off: heavy-tailed rows per parent (gamma frailty).",
     "facts.frailty_threshold": "Dispersion index above which frailty is used.",
@@ -512,6 +526,9 @@ SYNTH_DOC = {
                           "and, with push-down, rows absent from the push-down sample.",
     "structure.link_affinity": "Default of link_affinity model (rows or share).",
     "facts.link_degree": "Default of fact.link_degree.",
+    "facts.orphans": "Default of fact.orphans (drop: rows with a key that names no parent row are left out).",
+    "facts.orphans_min_rows": "keep models a fact's orphan rows only when it has at least this many; fewer are "
+                              "dropped (a model of a handful of rows would reproduce them).",
     "facts.joint_links": "Default of fact.joint_links.",
     "facts.joint_links_bf": "Bayes factor the joint table of role-playing links must reach against independent "
                             "links to be drawn jointly (fact.joint_links: auto).",
@@ -533,6 +550,13 @@ SYNTH_DOC = {
                                      "product subcategory never sold online), so links never reach a parent of a "
                                      "level the source never reaches through them, also one hop further (a product category through the "
                                      "subcategory key) (G4).",
+    "structure.code_links": "attributes: a link of an entity to a small copied code list (a product's subcategory, "
+                             "a track's genre) is a categorical attribute of the row, drawn with its other "
+                             "attributes inside its segment, so the code keeps its dependence on them; segments: the "
+                             "link is chosen from the segment's share of each code row, independently of the row's "
+                             "attributes (1.0).",
+    "structure.code_links_max_levels": "Largest code list (copied parent rows) whose links structure.code_links "
+                                       "attributes draws with the row's attributes.",
     "structure.inclusion_max_levels": "A candidate column with at most this many values is tested level by level "
                                       "(more: only null against set); performance and readability, not evidence.",
     "structure.inclusion_multiplicity": "bonferroni: each tested level needs inclusion_min_expected + log(levels "

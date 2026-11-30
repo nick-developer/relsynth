@@ -169,6 +169,13 @@ the seeds on which it failed. A new record regresses when
   a slow drift that no single pass or fail shows. Cost values depend on the
   machine and are only noted when they grow by more than 25%.
 
+**Marginal misses are warnings.** A calibrated statistical check whose value misses its limit by at
+most 5% of the limit (`regress.MARGIN`, the owner's rule of 2026-11-27) is listed under *Warnings* in
+the comparison instead of as an R1 regression: a miss that small is within the variation of the draws
+and of the machine. Exact checks (identities, limit 0), integrity items (`fk_integrity`, `tree_cycles`, goals) and privacy
+checks (the attack suite and the scorecard's `dcr_ratio`, `exact_match_rate` and `text_rare_*`) are never marginal, and R4
+keeps its own allowed drift.
+
 **Accepted drift.** A dataset's `accepted` entries in `bench/datasets.py` (a regular expression over
 check ids and the reason) list drift the owner accepted, such as the cost of a privacy setting in the
 spec. A failed check that matches is logged with its reason during the run, and the comparison reports
@@ -182,8 +189,18 @@ two standard deviations would be a 95% band if per-seed rates were normal, and
 the floor of one check stops a baseline whose seeds all agree from flagging
 every single flip.
 
-Results depend slightly on the machine (BLAS and thread counts change the
-order of floating-point sums), so compare records from the same kind of
+Results depend slightly on the machine. NumPy runs its loops on AVX-512 where
+the CPU has it, which changes the last bits of floating-point results, and the
+engine's draws follow them: GitHub's AVX2-only runners gave other synthetic
+data than its AVX-512 ones for the same commit and seed (Adult singling-out
+risk 0.0593 against 0.0286). `python -m bench` therefore pins NumPy to its
+AVX2 code paths on x86-64 (`NPY_DISABLE_CPU_FEATURES`, set in
+`bench/numerics.py` before NumPy loads and recorded under `machine.numerics`,
+with the CPU model in the run log); `RELSYNTH_BENCH_NATIVE_SIMD=1` keeps the
+CPU's own. OpenBLAS keeps its own kernel choice: forcing
+`OPENBLAS_CORETYPE=Haswell` crashed runs natively on AMD EPYC 9V74 runners,
+and it moved only a few compared values. Thread counts and library
+versions still matter, so compare records from the same kind of
 machine; the CI baseline and a laptop baseline can differ by an unstable check
 or two. Five seeds cannot show that a statistical item never fails: of the
 roughly 1,300 AdventureWorks items, a few pass five times by chance and then

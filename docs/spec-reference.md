@@ -436,6 +436,7 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `count_model` | auto \| poisson \| dp | `auto` | Rows per anchor: Poisson/negative binomial or a Dirichlet-process count law. |
 | `group_fallback` | auto \| anchor \| partner | `auto` | Which dimension's marginals a sparse block borrows. |
 | `link_degree` | auto \| segment \| dp | `auto` | Degree law of the two keys of a link table (bonds per atom as the second atom, actors per movie). auto: a key whose degrees prefer a Dirichlet-process or negative-binomial law by the count-model Bayes factor gets it, with the block totals kept (unless its links sit on fewer than facts.link_degree_min_rows effective rows). segment: rows spread within segments as in 1.0. dp: the DP law on every modelled key. |
+| `orphans` | drop \| keep | `drop` | Rows whose foreign key names a row missing from its parent table (votes on deleted posts). drop: left out of the model and the output. keep: their attributes, and which of their keys are set, missing or null, are modelled as a table of their own, and the output has that share of rows with new keys that name no parent row (the source's dangling keys, with its rows per missing key). Not applied to facts with an order header, composite links or offset keys, read through statistics, or with fewer orphan rows than facts.orphans_min_rows. |
 | `joint_links` | auto \| off | `auto` | Extra links of the fact to the same parent table (a role-playing dimension: payment and receiving currency, origin and destination) drawn jointly over their observed combinations; combinations held by fewer than privacy.suppress_small_counts rows are drawn as independent links. auto: when the joint table beats independence by facts.joint_links_bf. off: each link drawn on its own. |
 | `time_column` | column |  | Date column with a seasonal profile per segment. |
 | `time_bucket` | day \| week \| month \| quarter \| year | `month` | Bucket of the seasonal profile. |
@@ -470,7 +471,9 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `lookup` | fk.col path \| keyed lookup |  | For type lookup: the value of a parent's column, or {table, match, value} into a reference table. |
 | `map` | map |  | Lookup values mapped through a fixed table (country -> currency). |
 | `default` | any |  | Value for codes outside `map`. |
-| `offset_from` | column |  | This date/number = that column + a modelled gap (delivery = order + 0..7 days; an answer's last activity = its creation + a gap that is often 0). The column may be in a parent table, as a path through foreign keys (`fk.column`), and may itself be an offset; a cycle is refused. |
+| `offset_from` | column |  | This date/number = that column + a modelled gap (delivery = order + 0..7 days; an answer's last activity = its creation + a gap that is often 0). The column may be in a parent table, as a path through foreign keys (`fk.column`), and may itself be an offset; a cycle is refused. A date offset from an integer column reads it as a year and starts from 1 January of that year (an admission after the patient's anchor year, a sale in the model year). |
+| `offset_base` | auto \| year \| days | `auto` | Unit of a number `offset_from` base for a date: `year` (1 January of that year), `days` (a day number), or `auto` (years when every value is a whole number 1000-3000). |
+| `offset_fallback` | column \| fk.col |  | For a date with `offset_from`: the base of rows whose `offset_from` base is null (an event with no admission starts from the patient's anchor year); a number column is read as a year as for `offset_from`. |
 | `ratio_of` | column \| fk.col |  | This number = that number x a modelled factor (unit price = list price x one of 16 factors). |
 | `ratio_same_as` | column |  | Use the factor of another ratio column (unit cost moves with unit price). |
 | `text` | text |  | Options of a text column. |
@@ -707,6 +710,7 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `marginals.fd_bf` | `100.0` | Bayes factor to treat a categorical dependency as functional. |
 | `marginals.joint_max_levels` | `64` | Largest joint of dependent categoricals. |
 | `marginals.joint_min_cramers_v` | `0.3` | Association that joins two categoricals. |
+| `marginals.same_value_pairs` | `0.0` | Two categoricals over the same codes that hold equal values in at least this share of the rows (and at least twice the chance share) are modelled as a pair: the later column is drawn as "equals the other" or as its own value, so the equal share and its dependence on the other columns are kept (first and last care unit, billing and shipping country). 0 (default) turns it off; set it in the spec or per table, for example 0.5. |
 | `marginals.discrete_int_max` | `30` | Integer columns with at most this many distinct values are modelled as discrete. |
 | `marginals.max_obs` | `20000` | Observations kept per continuous marginal (a seeded subsample above it). |
 | `marginals.fd_sample_rows` | `50000` | Rows of the seeded subsample on which functional dependencies are tested. |
@@ -722,6 +726,8 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `facts.count_model_bf` | `100.0` | Bayes factor for the Dirichlet-process count law. |
 | `facts.group_fallback` | `auto` | Default of fact.group_fallback. |
 | `facts.link_degree` | `auto` | Default of fact.link_degree. |
+| `facts.orphans` | `drop` | Default of fact.orphans (drop: rows with a key that names no parent row are left out). |
+| `facts.orphans_min_rows` | `30` | keep models a fact's orphan rows only when it has at least this many; fewer are dropped (a model of a handful of rows would reproduce them). |
 | `facts.link_degree_min_rows` | `50.0` | auto gives a key a degree law only when each segment's links are spread over at least this many rows (Kish effective number, link-weighted); below it a few rows carry the links and attributes joined through the key would follow them. |
 | `facts.frailty_min_rows` | `30` | Rows of a segment needed to estimate its dispersion (frailty). |
 | `facts.occupancy_z` | `-4.0` | facts.pairs auto: a pair fact is an occupancy (each pair present or absent) when the z score of its pair repeats is below this ... |
@@ -741,6 +747,8 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `structure.inclusion_min_expected` | `10.0` | Expected references needed to call a level excluded (Bayes factor e^n). |
 | `structure.inclusion_fk_levels` | `True` | Also test the levels of the parent's own foreign keys with up to inclusion_max_levels values (a product subcategory never sold online), so links never reach a parent of a level the source never reaches through them, also one hop further (a product category through the subcategory key) (G4). |
 | `structure.inclusion_max_levels` | `50` | A candidate column with at most this many values is tested level by level (more: only null against set); performance and readability, not evidence. |
+| `structure.code_links` | `segments` | attributes: a link of an entity to a small copied code list (a product's subcategory, a track's genre) is a categorical attribute of the row, drawn with its other attributes inside its segment, so the code keeps its dependence on them; segments: the link is chosen from the segment's share of each code row, independently of the row's attributes (1.0). |
+| `structure.code_links_max_levels` | `64` | Largest code list (copied parent rows) whose links structure.code_links attributes draws with the row's attributes. |
 | `structure.inclusion_multiplicity` | `bonferroni` | bonferroni: each tested level needs inclusion_min_expected + log(levels tested for the link) expected references, so the chance of excluding any level by accident stays at exp(-inclusion_min_expected) however many levels are tested (Prop. 1786); none: inclusion_min_expected per level (2.2). |
 | `structure.participation` | `auto` | auto \| none: hurdle on the share of parents without children. |
 | `structure.link_affinity` | `rows` | Default of link_affinity model (rows or share). |
@@ -823,7 +831,7 @@ Rules and keyed lookups use a small, safe expression language over the columns o
 - arithmetic, comparisons, `and` / `or` / `not`, and `between`;
 - null handling: `isnull`, `notnull`, `coalesce`, `where(cond, a, b)`;
 - numbers: `abs`, `floor`, `ceil`, `sqrt`, `log`, `exp`, `round`, `minimum`, `maximum`;
-- dates: `days(date)`, `add_days(date, n)`, `years_between(start, end)`, `months_between(start, end)`;
+- dates: `days(date)`, `add_days(date, n)`, `years_between(start, end)`, `months_between(start, end)`, `year_start(year)` (the day of 1 January of a year column);
 - strings: `regex_replace`, `regex_match`, `substr`, `concat`, `upper`, `lower`, `strip`, `length`.
 
 Nulls follow SQL: a `check` fails only when it is false.

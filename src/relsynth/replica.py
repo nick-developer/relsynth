@@ -274,7 +274,35 @@ def sample_attributes(tm, th, groups, rng, given=None):
                 cols[part["name"]] = vals
         else:
             cols[cd["name"]] = dec
+    # categorical pairs modelled together (marginals.same_value_pairs): b drawn as
+    # the marker takes a's value
+    if tm.get("same_as"):
+        _same_decode(cols, tm["same_as"], rng, tm.get("same_marker", "__SAME__"), tm.get("same_pool"))
     return pd.DataFrame({c: cols[c] for c in tm["out_cols"] if c in cols})
+
+
+def _same_decode(cols, same_as, rng, marker, pool):
+    """Rows of b drawn as the marker take a's value (in place); where a is null b takes
+    a value of b's own rows, else one of its fitted values (same_pool).  Kept inline
+    (the engine's table_model.same_decode) so this file runs without relsynth."""
+    for b, a in (same_as or {}).items():
+        if b in cols and a in cols:
+            v = np.asarray(cols[b], dtype=object).copy()
+            av = np.asarray(cols[a], dtype=object)
+            m = np.array([isinstance(x, str) and x == marker for x in v], dtype=bool)
+            anull = pd.isna(pd.Series(av)).to_numpy()
+            v[m & ~anull] = av[m & ~anull]
+            lost = np.flatnonzero(m & anull)
+            if len(lost):
+                own = v[~m & ~pd.isna(pd.Series(v)).to_numpy()]
+                lv, pr = (pool or {}).get(b) or ([], [])
+                if len(own):
+                    v[lost] = own[rng.integers(0, len(own), len(lost))]
+                elif len(lv):
+                    v[lost] = np.asarray(lv, dtype=object)[rng.choice(len(lv), size=len(lost), p=np.asarray(pr, float))]
+                else:
+                    v[lost] = None
+            cols[b] = v
 
 
 # ====================================================================== links
@@ -615,6 +643,8 @@ def generate(model, draw="mean", seed=7, scale=1.0, reference=None):
     for e, E in S["entities"].items():
         for c, p in (E.get("strata") or {}).get("by_parent", {}).items():
             rels[e][c] = {"parent": p}
+        for c, p in (E.get("code_links") or {}).items():
+            rels[e][c] = {"parent": p}
     for e in S["entity_order"]:
         E = S["entities"][e]
         s = scale * E.get("scale", 1.0)
@@ -664,6 +694,10 @@ def generate(model, draw="mean", seed=7, scale=1.0, reference=None):
                 back = {keystr(k): k for k in keys[p]}
                 lab = np.array([back.get(l[pos]) for l in st["labels"]], dtype=object)
                 df[colname] = lab[ss]
+        for colname, p in (E.get("code_links") or {}).items():
+            # a link to a code list drawn with the attributes: its text value names a code row's key
+            back = {keystr(k): k for k in keys[p]}
+            df[colname] = pd.array([back.get(keystr(v)) if not pd.isna(v) else None for v in df[colname]], dtype=object)
         for name, lk in S["links"].items():
             if lk["child"] != e or lk["child_key"] in df.columns:
                 continue

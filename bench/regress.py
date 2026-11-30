@@ -25,6 +25,14 @@ A new record regresses on a dataset when
       (CPU seconds, memory) depend on the machine and are only noted when they
       grow by more than 25%.
 
+A failed R1 statistical check is *marginal* when its value misses its limit by at most MARGIN (5%) of
+the limit.  A marginal failure is reported as a warning, not a regression: such a miss is within the
+variation of the draws and of the machine (the 5% rule set by the owner on 2026-11-27).  Exact checks
+(identities, limit 0), integrity items (fk_integrity, tree_cycles, goals) and privacy checks (the
+attack suite and the scorecard's disclosure items: dcr_ratio, exact_match_rate, text_rare_*) are never
+marginal: an identity holds or not, and privacy is
+judged strictly (privacy first).  R4 keeps its own tolerance (the allowed drift below).
+
 Checks that failed on some baseline seed are "unstable": they count in R2 but
 cannot trigger R1, so a borderline statistical check flipping with the seed is
 not reported as a regression, while an identity or a check that always passed
@@ -44,6 +52,10 @@ from collections import defaultdict
 from pathlib import Path
 
 MIN_SEEDS_CALIBRATED = 3
+MARGIN = 0.05                       # a failure within 5% of its limit is a warning, not a regression
+
+
+ROUNDING = 1e-6     # the precision of the stored baseline means and spreads
 
 
 def error_summary(err: str, n: int = 300) -> str:
@@ -86,6 +98,41 @@ def tracked(r: dict) -> list[dict]:
 
 
 R4_FLOOR, COST_NOTE = 0.02, 0.25
+
+
+# Scorecard items that measure disclosure (the item name after "|"): judged strictly, like the attack suite.
+PRIVACY_ITEMS = ("dcr_ratio", "exact_match_rate", "text_rare_exact_copies", "text_rare_ngram_copies",
+                 "text_rare_token_leaks")
+# Items that hold or not (referential integrity, acyclic trees, goals): a near miss is still a broken key,
+# so they are never marginal whatever their limit.
+EXACT_ITEMS = ("fk_integrity", "tree_cycles")
+
+
+def _item(check_id: str) -> str:
+    return check_id.rsplit("|", 1)[-1] if "|" in check_id else ""
+
+
+def _privacy(check_id: str) -> bool:
+    return (check_id.startswith(("privacy", "metric:privacy", "goal:privacy"))
+            or _item(check_id) in PRIVACY_ITEMS)
+
+
+def _strict(check_id: str) -> bool:
+    return check_id.startswith("goal:") or _item(check_id) in EXACT_ITEMS
+
+
+def _within(value: float, limit: float) -> bool:
+    return abs(value - limit) <= MARGIN * abs(limit) + 1e-12
+
+
+def marginal(c: dict) -> bool:
+    """A failed statistical check whose value misses its limit by at most MARGIN of the limit."""
+    v, lim = c.get("value"), c.get("limit")
+    if exact(c) or _privacy(c["id"]) or _strict(c["id"]):
+        return False
+    if not all(isinstance(x, (int, float)) and math.isfinite(x) for x in (v, lim)):
+        return False
+    return _within(float(v), float(lim))
 
 
 def rate(r: dict) -> float:
@@ -220,7 +267,9 @@ def compare(baseline: dict, record: dict, full: bool = False,
         summary[ds] = {"seeds": [r.get("seed") for r in rs], "mean": round(mean, 6), "baseline_mean": b["mean"],
                        "spread": b["spread"], "passed": [sum(c["pass"] for c in judged(r)) for r in rs],
                        "judged": [len(judged(r)) for r in rs]}
-        if rates and b["mean"] is not None and mean < b["mean"] - b["spread"] - 1e-12:
+        # the baseline stores mean and spread to 6 decimals: up to 1e-6 of rounding is allowed, so one
+        # failed check more than the baseline (spread 1 / judged on one seed) stays within it
+        if rates and b["mean"] is not None and mean < b["mean"] - b["spread"] - ROUNDING:
             regressions.append(f"R2 {ds}: mean pass rate {mean:.4f} < baseline {b['mean']:.4f} - spread {b['spread']:.4f}")
         reg4, note4 = drift(b, rs)
         for x in reg4:
@@ -245,8 +294,16 @@ def compare(baseline: dict, record: dict, full: bool = False,
                     why = accepted_reason(accepted, ds, c["id"])
                     if why:
                         notes.append(f"{ds} seed {r.get('seed')}: accepted drift ({why}): {c['id']}{v}")
+                    elif marginal(c):
+                        notes.append(f"warning (marginal, within 5%): R1 {ds} seed {r.get('seed')}: {c['id']}{v}")
                     else:
                         regressions.append(f"R1 {ds} seed {r.get('seed')}: calibrated check failed: {c['id']}{v}")
+                elif bc and not bc["calibrated"] and not c["pass"] and _privacy(c["id"]):
+                    # a privacy check that already failed on some baseline seed is not gated, but its
+                    # failure is reported
+                    notes.append(f"{ds} seed {r.get('seed')}: privacy check {c['id']} failed (unstable in the "
+                                 f"baseline: passed {bc['passed']} of {bc['judged']} seeds; value {c.get('value')}, "
+                                 f"limit {c.get('limit')})")
                 elif bc and bc["calibrated"] and not c["pass"]:
                     notes.append(f"{ds} seed {r.get('seed')}: statistical check {c['id']} failed on "
                                  f"{failed_on[c['id']]} of {n_seeds} seeds (value {c.get('value')}, limit {c.get('limit')})")
@@ -274,8 +331,12 @@ def report(regressions: list[str], notes: list[str], summary: dict) -> str:
                      f"{s['spread']:.4f} |")
     lines += ["", f"**{'REGRESSION' if regressions else 'No regression'}**", ""]
     lines += [f"- {x}" for x in regressions]
-    if notes:
-        lines += ["", "Notes:", ""] + [f"- {x}" for x in notes]
+    warns = [x for x in notes if x.startswith("warning")]
+    if warns:
+        lines += ["", f"Warnings ({len(warns)}, marginal misses within 5% of the limit):", ""] + [f"- {x}" for x in warns]
+    rest = [x for x in notes if not x.startswith("warning")]
+    if rest:
+        lines += ["", "Notes:", ""] + [f"- {x}" for x in rest]
     return "\n".join(lines) + "\n"
 
 

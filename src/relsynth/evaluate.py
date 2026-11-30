@@ -673,11 +673,14 @@ def joined_view(spec, tables, fact, depth=3):
         return _joined_frame(spec, tables, fact, depth)
 
 
-def _kish(view, keycol, default):
-    """Kish effective sample size of the ancestor rows behind a joined column."""
+def _kish(view, keycol, default, mask=None):
+    """Kish effective sample size of the ancestor rows behind a joined column (on the rows
+    of mask only, when given)."""
     if keycol not in view.columns:
         return default
     col = view[keycol]
+    if mask is not None:
+        col = col[np.asarray(mask, bool)]
     if not col.isna().any() and (pd.api.types.is_integer_dtype(col.dtype) and not pd.api.types.is_bool_dtype(col.dtype)
                                  or pd.api.types.infer_dtype(col, skipna=False) == "string"):
         # integers or text without nulls: equal values <=> equal spellings, so the group
@@ -734,21 +737,44 @@ def join_metrics(spec, real, syn, fact):
             out[c] = {"ks": ks(xr, num(sv[c])), "crit": ks_crit(anc_rows, syn_rows, pp=True),
                       "n_eff": round(anc_rows, 1), "n_eff_syn": round(syn_rows, 1),
                       "n_real": int(np.isfinite(xr).sum())}
-        kish[c] = (anc_rows, syn_rows)
+        kish[c] = (len(real[tbl]), len(syn[tbl]), kc)
     # association between the fact's own measures and ancestor attributes
     own = [c for c, cs in T[fact]["columns"].items() if cs["type"] in ("integer", "float")]
     anc = list(out)
+    kmin = int(spec["synthesis"].get("privacy", {}).get("suppress_small_counts", 5))
     pairs = {}
     for a in own[:4]:
+        xr, xs = rv[a], sv[a]
         for b in anc[:12]:
             tb = _col_table(spec, fact, b)
-            cb = _is_cat(T[tb]["columns"][b.split(".")[-1]], rv[b])
-            ra = _assoc(rv[a], rv[b], False, cb)
-            sa = _assoc(sv[a], sv[b], False, cb)
+            yr, ys = rv[b], sv[b]
+            cb = _is_cat(T[tb]["columns"][b.split(".")[-1]], yr)
+            if cb and kmin > 1:
+                # levels seen with a measure in fewer than kmin real rows are left out on both
+                # sides, as in association_max_diff (_collapse_rare): a measure present on a few
+                # rows (a bounty amount) against a level per ancestor row (a post's tags) gives a
+                # correlation ratio near 1 from the levels' count alone
+                # Levels are compared in one spelling per value (_canon: 3, 3.0 and '3' are one
+                # level), and only the levels with at least kmin real rows are kept: a synthetic
+                # level that is rare or absent in the real rows is left out too (it has no real
+                # dependence to compare with)
+                vc = yr[xr.notna().to_numpy()].dropna().map(_canon).value_counts()
+                common = set(vc.index[vc.to_numpy() >= kmin])
+                if common and len(common) < len(vc):
+                    yr = yr.where(yr.map(_canon).isin(common))
+                    ys = ys.where(ys.map(_canon).isin(common))
+            ra = _assoc(xr, yr, False, cb)
+            sa = _assoc(xs, ys, False, cb)
             # standardise by the sampling sd, driven by the effective number of
             # ancestor rows behind the joined column on each side (Kish): fact rows
-            # concentrated on few ancestors carry few independent ancestor values
-            kr, ks_ = kish[b]
+            # concentrated on few ancestors carry few independent ancestor values;
+            # counted on the rows where both values are present (a measure set on few
+            # rows carries few pairs, whatever the ancestors behind the column)
+            # capped by the ancestor counts, not by the Kish size over all rows: rows without the
+            # measure (one parent with many of them) must not shrink the size of the measured ones
+            nr0, ns0, kc = kish[b]
+            kr = _kish(rv, kc, nr0, mask=(xr.notna() & yr.notna()).to_numpy())
+            ks_ = _kish(sv, kc, ns0, mask=(xs.notna() & ys.notna()).to_numpy())
             pairs[f"{a}~{b}"] = abs(ra - sa) / np.sqrt(_eff(kr, ks_))
     worst = max(pairs, key=pairs.get) if pairs else None
     return {"columns": out, "assoc_max_z": pairs[worst] if worst else 0.0, "assoc_worst": worst,
@@ -1313,6 +1339,12 @@ def evaluate(spec, real, syn, scale=None, privacy=True, sample_log=None, real_st
         d = cardinality(real[c], syn[c], fk, real[p], syn[p], pk, ratio,
                         real_counts=st.counts(fk) if st is not None else None)
         d["fk_integrity"] = fk_integrity(syn[c], fk, syn[p], pk)
+        if T[c]["role"] == "fact" and (T[c].get("fact") or {}).get(
+                "orphans", (spec["synthesis"].get("facts") or {}).get("orphans", "drop")) == "keep":
+            # fact.orphans: keep returns the source's rows whose key names no parent row, so the
+            # synthetic integrity is compared with the source's
+            d["fk_integrity_real"] = fk_integrity(real[c], fk, real[p], pk)
+            d["fk_set_real"], d["fk_set_syn"] = int(real[c][fk].notna().sum()), int(syn[c][fk].notna().sum())
         nulls_real = (st.n_rows - st.notnull(fk)) if st is not None else int(real[c][fk].isna().sum())
         d["null_fk_real"] = float(nulls_real / max(n_real(c), 1)) if n_real(c) else 0.0
         d["null_fk_syn"] = float(syn[c][fk].isna().mean())
@@ -1700,7 +1732,15 @@ def scorecard(rep, th=None):
             add(n, "join_assoc_max_z", d["assoc_max_z"], round(zl, 3), d["assoc_max_z"] <= zl,
                 1 - (1 - 2 * ndtr(-zl)) ** k if d.get("assoc_k") else None)
             continue
-        add(n, "fk_integrity", d["fk_integrity"], th["fk_integrity"], d["fk_integrity"] >= th["fk_integrity"])
+        lim, al = th["fk_integrity"], None
+        r0 = d.get("fk_integrity_real")
+        if r0 is not None and r0 < lim:
+            # kept orphan rows: the synthetic share of keys naming a parent row is a binomial
+            # estimate of the source's; three standard errors below it (one-sided)
+            sd = float(np.sqrt(r0 * (1 - r0) * _eff(d.get("fk_set_real", 1), d.get("fk_set_syn", 1))))
+            lim = round(max(0.0, r0 - 3 * sd), 6)
+            al = _z_alpha(r0 - lim, sd, two_sided=False) if sd else None
+        add(n, "fk_integrity", d["fk_integrity"], lim, d["fk_integrity"] >= lim, al)
         lim = round(max(th["card_ks"], d["ks_crit"]), 4)
         add(n, "cardinality_ks", d["ks_shape"], lim, d["ks_shape"] <= lim,
             _ks_alpha(lim, d["parents_real"], d["parents_syn"]),

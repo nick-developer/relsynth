@@ -94,9 +94,14 @@ def quality_checks(rep: dict) -> list[dict]:
     for c in rep["checks"]:
         by_metric.setdefault(c["metric"], []).append(c)
     # roadmap acceptance metrics (docs/acceptance-metrics.md)
-    fk = [c["value"] for c in by_metric.get("fk_integrity", []) if c["value"] is not None]
-    if fk:
-        out.append({"id": "goal:referential_integrity", "pass": min(fk) >= 1.0, "value": min(fk), "real": 1.0})
+    fkc = [c for c in by_metric.get("fk_integrity", []) if c["value"] is not None]
+    if fkc:
+        # every key names a parent row, except where the spec keeps the source's orphan rows
+        # (fact.orphans: keep): there each key's own check holds it to the source's share
+        lim = [1.0 if c.get("limit") is None else min(float(c["limit"]), 1.0) for c in fkc]
+        ok = all(c["value"] >= li for c, li in zip(fkc, lim))
+        out.append({"id": "goal:referential_integrity", "pass": ok, "value": min(c["value"] for c in fkc),
+                    "real": 1.0, **({"limit": min(lim)} if min(lim) < 1.0 else {})})
     hard = [c for c in by_metric.get("rule_violation_rate", []) if c["value"] is not None]
     if hard:
         # each rule's synthetic violation rate within max(0, the real data's own rate)

@@ -151,6 +151,50 @@ def test_offset_through_a_key_that_moves_to_the_order_header(tmp_path):
     assert len(s) > 0 and gap.between(1, 30).all()
 
 
+def test_offset_fallback_through_a_key_that_moves_to_the_order_header(tmp_path):
+    """offset_fallback through a header column (c_id moves to the virtual order header) is read
+    through the header key, as offset_from is: lines with no promotion date start from the
+    customer's start date."""
+    rng = np.random.default_rng(4)
+    nc, rows = 60, []
+    since = pd.Timestamp("2019-01-01") + pd.to_timedelta(rng.integers(0, 300, nc), unit="D")
+    cust = pd.DataFrame({"c_id": np.arange(1, nc + 1), "c_since": since.strftime("%Y-%m-%d")})
+    lid = 1
+    for order_no in range(1, 301):
+        c = int(rng.integers(1, nc + 1))
+        for ln in range(1, int(rng.integers(1, 4)) + 1):
+            promo = since[c - 1] + pd.Timedelta(days=int(rng.integers(100, 200)))
+            has = rng.random() < 0.6
+            d = (promo if has else since[c - 1]) + pd.Timedelta(days=int(rng.integers(1, 31)))
+            rows.append((lid, order_no, ln, c, promo.strftime("%Y-%m-%d") if has else None,
+                         d.strftime("%Y-%m-%d"), float(rng.gamma(2.0, 20.0))))
+            lid += 1
+    lines = pd.DataFrame(rows, columns=["l_id", "order_no", "line_no", "c_id", "promo", "l_date", "amount"])
+    db = tmp_path / "hdrfb.db"
+    with sqlite3.connect(db) as con:
+        cust.to_sql("customer", con, index=False)
+        lines.to_sql("sales", con, index=False)
+    spec = {"version": 1, "name": "hdrfb", "source": {"kind": "sqlite", "path": str(db)},
+            "tables": {
+                "customer": {"role": "entity", "primary_key": "c_id",
+                             "columns": {"c_id": {"type": "id"}, "c_since": {"type": "date"}}},
+                "sales": {"role": "fact", "primary_key": "l_id",
+                          "fact": {"header": {"key": "order_no", "columns": ["c_id"], "line_number": "line_no"}},
+                          "columns": {"l_id": {"type": "id"}, "order_no": {"type": "id"},
+                                      "line_no": {"type": "integer"}, "c_id": {"type": "id"},
+                                      "promo": {"type": "date", "nullable": True},
+                                      "l_date": {"type": "date", "offset_from": "promo",
+                                                 "offset_fallback": "c_id.c_since"},
+                                      "amount": {"type": "float"}}}},
+            "relationships": [{"child": "sales", "child_key": "c_id", "parent": "customer", "parent_key": "c_id"}]}
+    out = rs.run(spec, write=False, privacy=False, seed=2).data
+    s = out["sales"]
+    nop = s["promo"].isna()
+    assert nop.mean() > 0.2 and s["l_date"].notna().all()
+    base = pd.to_datetime(s["c_id"].map(out["customer"].set_index("c_id")["c_since"]))
+    gap = (pd.to_datetime(s["l_date"]) - base).dt.days[nop]
+    assert gap.between(1, 30).mean() > 0.95
+
 
 def test_pushed_down_fact_with_offsets_fits(tmp_path):
     """A sampled fact's GROUP BY statistics run in the database, which holds no hidden offset

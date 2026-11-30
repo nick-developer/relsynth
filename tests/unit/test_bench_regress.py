@@ -160,6 +160,14 @@ def test_quality_and_privacy_items():
     assert not q["area:utility"]["pass"] and q["area:utility"]["limit"] == 0
     assert q["goal:referential_integrity"]["pass"] and q["goal:distribution_match"]["pass"]
     assert not q["goal:utility_gap"]["pass"]
+    # kept orphan rows (fact.orphans: keep): the goal follows each key's own limit
+    orph = {**rep, "checks": rep["checks"] + [
+        {"id": "fk_integrity:v", "metric": "fk_integrity", "area": "integrity", "value": 0.9, "limit": 0.88,
+         "pass": True, "source": "scorecard-1.0"}]}
+    g = {c["id"]: c for c in quality_checks(orph)}["goal:referential_integrity"]
+    assert g["pass"] and g["value"] == 0.9 and g["limit"] == 0.88
+    orph["checks"][-1] = {**orph["checks"][-1], "value": 0.85, "pass": False}
+    assert not {c["id"]: c for c in quality_checks(orph)}["goal:referential_integrity"]["pass"]
     assert q["metric:cardinality_similarity_min"]["value"] == 0.8
     prep = {"release": {"dp": None}, "guards": {"dcr": {"ratio": 0.9}}, "contexts": {
         "internal": {"external": False, "verdict": "review", "checks": [
@@ -257,3 +265,73 @@ def test_aw_accepted_drift_matches_dimproduct_checks_only():
     assert hit("scorecard:FactInternetSales.joined:ProductKey.Weight|join_ks")
     assert not hit("scorecard:DimProductSubcategory|association_max_diff")
     assert not hit("scorecard:FactFinance: pairs (OrganizationKey, AccountKey)|pair_repeat_share_diff")
+
+
+def _near(seed, value, cid="c1", limit=0.2):
+    return {"dataset": "db", "seed": seed, "checks": [{"id": cid, "pass": value <= limit, "value": value, "limit": limit}]}
+
+
+@pytest.mark.parametrize("cid", ["scorecard:t.a|marginal_ks", "quality:js_distance:t:a"])
+def test_a_marginal_miss_is_a_warning_and_a_larger_one_a_regression(cid):
+    base = regress.build([{"runs": [_near(s, 0.1, cid) for s in range(1, 4)]}])
+    # 0.209 misses 0.2 by 4.5% of the limit: a warning, reported apart from the notes
+    reg, notes, summ = regress.compare(base, {"runs": [_near(s, 0.209, cid) for s in range(1, 4)]})
+    assert not [r for r in reg if r.startswith("R1")]
+    assert len([n for n in notes if n.startswith("warning (marginal") and cid in n]) == 3
+    assert "Warnings (3" in regress.report(reg, notes, summ)
+    # 0.211 misses it by 5.5%: a regression
+    reg, _, _ = regress.compare(base, {"runs": [_near(s, 0.211, cid) for s in range(1, 4)]})
+    assert len([r for r in reg if r.startswith("R1") and cid in r]) == 3
+
+
+def test_privacy_and_exact_checks_are_never_marginal():
+    base = regress.build([{"runs": [_near(s, 0.1, "privacy:dcr_ratio") for s in range(1, 4)]}])
+    reg, _, _ = regress.compare(base, {"runs": [_near(s, 0.201, "privacy:dcr_ratio") for s in range(1, 4)]})
+    assert len([r for r in reg if r.startswith("R1")]) == 3
+    assert not regress.marginal({"id": "scorecard:t|rule_violation_rate", "pass": False, "value": 0.0001, "limit": 0})
+    assert not regress.marginal({"id": "domain:T1", "pass": False, "value": 1, "real": 2})
+
+
+
+@pytest.mark.parametrize("cid", [
+    "scorecard:Badges|dcr_ratio", "scorecard:DimCustomer|exact_match_rate",
+    "scorecard:Album.Title|text_rare_exact_copies", "scorecard:Album.Title|text_rare_ngram_copies",
+    "scorecard:Album.Title|text_rare_token_leaks", "goal:privacy_internal", "goal:privacy_internal[cart]",
+    "privacy[cart]:membership|domias_auc",
+])
+def test_scorecard_disclosure_items_are_never_marginal(cid):
+    # ids as the scorecard writes them (bench/baseline.json): a near miss on a disclosure item is a regression
+    assert not regress.marginal({"id": cid, "pass": False, "value": 1.01, "limit": 1.0})
+
+
+@pytest.mark.parametrize("cid", [
+    "scorecard:Album.ArtistId->Artist|fk_integrity", "scorecard:Posts|tree_cycles", "goal:referential_integrity",
+])
+def test_integrity_items_are_never_marginal(cid):
+    assert not regress.marginal({"id": cid, "pass": False, "value": 0.999, "limit": 1.0})
+
+
+def test_a_fidelity_item_with_a_similar_name_stays_marginal():
+    assert regress.marginal({"id": "scorecard:Album.Title|marginal_tvd", "pass": False, "value": 0.102, "limit": 0.1})
+
+
+def test_r2_allows_one_more_failure_on_one_seed_despite_rounding():
+    # 5260 checks on one seed: spread = 1/5260, stored to 6 decimals like the mean
+    n = 5260
+    base = regress.build([{"runs": [_run("big", 1, fails={f"c{i}" for i in range(1019)}, n=n)]}])
+    one = regress.compare(base, {"runs": [_run("big", 1, fails={f"c{i}" for i in range(1020)}, n=n)]})[0]
+    two = regress.compare(base, {"runs": [_run("big", 1, fails={f"c{i}" for i in range(1021)}, n=n)]})[0]
+    assert not [r for r in one if r.startswith("R2")]
+    assert [r for r in two if r.startswith("R2")]
+
+
+def test_unstable_privacy_check_failure_is_a_note():
+    cid = "privacy[independent]:record_isolation|singling_out_multivariate"
+
+    def run(seed, ok):
+        return {"dataset": "db", "seed": seed, "checks": [{"id": cid, "pass": ok}, {"id": "x", "pass": True}]}
+    base = regress.build([{"runs": [run(s, s != 4) for s in range(1, 6)]}])
+    assert not base["datasets"]["db"]["checks"][cid]["calibrated"]
+    reg, notes, _ = regress.compare(base, {"runs": [run(1, False)]})
+    assert not [r for r in reg if r.startswith("R1")]
+    assert any("privacy check" in n and cid in n and "passed 4 of 5" in n for n in notes)

@@ -1,0 +1,3243 @@
+{
+ "schema": 1,
+ "relsynth": "2.2.0",
+ "git": {
+  "sha": "701945d34d4658dc2364c37e4f7f0730684d7865",
+  "branch": "claude/project-thread-ttjix4",
+  "dirty": false
+ },
+ "machine": {
+  "node": "runnervm3lb7s",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpus": 4,
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "scipy": "1.18.1",
+  "ci": true,
+  "numerics": {
+   "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR"
+  }
+ },
+ "started": "2026-11-30T06:35:54+00:00",
+ "label": "weekly",
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "suites": [
+  "scorecard",
+  "quality",
+  "privacy",
+  "repro"
+ ],
+ "runs": [
+  {
+   "dataset": "census_kdd",
+   "seed": 1,
+   "pushdown": "auto",
+   "spec_sha256": "4168db4e787393baf7115ba43da6ad3119907240e1ba8e5292b7a9b2c8b5faa4",
+   "seconds": 436.1,
+   "cost": {
+    "cpu_seconds": 554.4,
+    "peak_mib": 2774.0
+   },
+   "exit_code": 0,
+   "rows": {
+    "census": 299285
+   },
+   "pushed": [],
+   "scorecard": {
+    "passed": 86,
+    "total": 87
+   },
+   "privacy_check": {
+    "status": "pass",
+    "seconds": 45.08
+   },
+   "quality": {
+    "seconds": 217.0,
+    "cpu_seconds": 328.8,
+    "peak_mib": 1548.4
+   },
+   "checks": [
+    {
+     "id": "scorecard:census.age|marginal_ks",
+     "pass": true,
+     "value": 0.0199,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.age|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.class of worker|marginal_tvd",
+     "pass": true,
+     "value": 0.0025,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.class of worker|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.detailed industry recode|marginal_tvd",
+     "pass": true,
+     "value": 0.0046,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.detailed industry recode|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.detailed occupation recode|marginal_tvd",
+     "pass": true,
+     "value": 0.0053,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.detailed occupation recode|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.education|marginal_tvd",
+     "pass": true,
+     "value": 0.02,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.education|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.wage per hour|marginal_ks",
+     "pass": true,
+     "value": 0.0015,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.wage per hour|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.enroll in edu inst last wk|marginal_tvd",
+     "pass": true,
+     "value": 0.0019,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.enroll in edu inst last wk|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.marital stat|marginal_tvd",
+     "pass": true,
+     "value": 0.0133,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.marital stat|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.major industry code|marginal_tvd",
+     "pass": true,
+     "value": 0.0033,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.major industry code|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.major occupation code|marginal_tvd",
+     "pass": true,
+     "value": 0.0041,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.major occupation code|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.race|marginal_tvd",
+     "pass": true,
+     "value": 0.0004,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.race|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.hispanic origin|marginal_tvd",
+     "pass": true,
+     "value": 0.0013,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.hispanic origin|null_rate_diff",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.sex|marginal_tvd",
+     "pass": true,
+     "value": 0.0008,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.sex|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.member of a labor union|marginal_tvd",
+     "pass": true,
+     "value": 0.0015,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.member of a labor union|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.reason for unemployment|marginal_tvd",
+     "pass": true,
+     "value": 0.0006,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.reason for unemployment|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.full or part time employment stat|marginal_tvd",
+     "pass": true,
+     "value": 0.0068,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.full or part time employment stat|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.capital gains|marginal_ks",
+     "pass": true,
+     "value": 0.0013,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.capital gains|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.capital losses|marginal_ks",
+     "pass": true,
+     "value": 0.0014,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.capital losses|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.dividends from stocks|marginal_ks",
+     "pass": true,
+     "value": 0.0048,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.dividends from stocks|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.tax filer stat|marginal_tvd",
+     "pass": true,
+     "value": 0.0074,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.tax filer stat|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.region of previous residence|marginal_tvd",
+     "pass": true,
+     "value": 0.0012,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.region of previous residence|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.state of previous residence|marginal_tvd",
+     "pass": true,
+     "value": 0.0027,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.state of previous residence|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.detailed household and family stat|marginal_tvd",
+     "pass": true,
+     "value": 0.0068,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.detailed household and family stat|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.detailed household summary in household|marginal_tvd",
+     "pass": true,
+     "value": 0.002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.detailed household summary in household|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.migration code-change in msa|marginal_tvd",
+     "pass": true,
+     "value": 0.0014,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.migration code-change in msa|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.migration code-change in reg|marginal_tvd",
+     "pass": true,
+     "value": 0.0023,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.migration code-change in reg|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.migration code-move within reg|marginal_tvd",
+     "pass": true,
+     "value": 0.0023,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.migration code-move within reg|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.live in this house 1 year ago|marginal_tvd",
+     "pass": true,
+     "value": 0.0009,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.live in this house 1 year ago|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.migration prev res in sunbelt|marginal_tvd",
+     "pass": true,
+     "value": 0.0028,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.migration prev res in sunbelt|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.num persons worked for employer|marginal_tvd",
+     "pass": true,
+     "value": 0.0037,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.num persons worked for employer|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.family members under 18|marginal_tvd",
+     "pass": true,
+     "value": 0.0019,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.family members under 18|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.country of birth father|marginal_tvd",
+     "pass": true,
+     "value": 0.0029,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.country of birth father|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.country of birth mother|marginal_tvd",
+     "pass": true,
+     "value": 0.0034,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.country of birth mother|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.country of birth self|marginal_tvd",
+     "pass": true,
+     "value": 0.0022,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.country of birth self|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.citizenship|marginal_tvd",
+     "pass": true,
+     "value": 0.0013,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.citizenship|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.own business or self employed|marginal_tvd",
+     "pass": true,
+     "value": 0.0007,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.own business or self employed|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.fill inc questionnaire for veteran's admin|marginal_tvd",
+     "pass": true,
+     "value": 0.0013,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.fill inc questionnaire for veteran's admin|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.veterans benefits|marginal_tvd",
+     "pass": true,
+     "value": 0.0018,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.veterans benefits|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.weeks worked in year|marginal_ks",
+     "pass": true,
+     "value": 0.007,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.weeks worked in year|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.year|marginal_tvd",
+     "pass": true,
+     "value": 0.0024,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.year|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.label|marginal_tvd",
+     "pass": true,
+     "value": 0.001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.label|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census|association_max_diff",
+     "pass": false,
+     "value": 0.5944,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:census|discriminator_auc",
+     "pass": true,
+     "value": 0.5176,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:census|dcr_ratio",
+     "pass": true,
+     "value": 3.0175,
+     "limit": 0.5
+    },
+    {
+     "id": "scorecard:census|exact_match_rate",
+     "pass": true,
+     "value": 0.0273,
+     "limit": 0.1386
+    },
+    {
+     "id": "scorecard:census: (age < 15 and education == 'Children') or (age >= 15 and education != 'Children')|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "metric:privacy_check_domias_auc",
+     "pass": null,
+     "value": 0.494821,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:privacy_check_closest_distance_auc",
+     "pass": null,
+     "value": 0.523871,
+     "direction": "lower"
+    },
+    {
+     "id": "domain:X1 pk_duplicates|census",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|census",
+     "pass": null,
+     "value": 5e-06,
+     "real": null
+    },
+    {
+     "id": "domain:X5 rows_ratio",
+     "pass": null,
+     "value": 1.0,
+     "real": null
+    },
+    {
+     "id": "metric:cpu_seconds_per_million_rows",
+     "pass": null,
+     "kind": "cost",
+     "value": 1852.4,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:peak_memory_mib",
+     "pass": null,
+     "kind": "cost",
+     "value": 2774.0,
+     "direction": "lower"
+    },
+    {
+     "id": "quality:w1_raw_sd:census:age",
+     "pass": true,
+     "value": 0.028243,
+     "limit": 0.05,
+     "alpha": 0.000136
+    },
+    {
+     "id": "quality:w1_rank_normal:census:age",
+     "pass": true,
+     "value": 0.036532,
+     "limit": 0.05,
+     "alpha": 2.1e-05
+    },
+    {
+     "id": "quality:js_distance:census:age",
+     "pass": false,
+     "value": 0.052523,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:census:class of worker",
+     "pass": true,
+     "value": 0.009165,
+     "limit": 0.05,
+     "alpha": 8e-06
+    },
+    {
+     "id": "quality:js_distance:census:detailed industry recode",
+     "pass": true,
+     "value": 0.028404,
+     "limit": 0.05,
+     "alpha": 3.5e-05
+    },
+    {
+     "id": "quality:js_distance:census:detailed occupation recode",
+     "pass": true,
+     "value": 0.025312,
+     "limit": 0.05,
+     "alpha": 1.8e-05
+    },
+    {
+     "id": "quality:js_distance:census:education",
+     "pass": true,
+     "value": 0.026929,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:census:wage per hour",
+     "pass": true,
+     "value": 0.012176,
+     "limit": 0.05,
+     "alpha": 0.000626
+    },
+    {
+     "id": "quality:w1_rank_normal:census:wage per hour",
+     "pass": true,
+     "value": 0.002325,
+     "limit": 0.05,
+     "alpha": 4.5e-05
+    },
+    {
+     "id": "quality:js_distance:census:wage per hour",
+     "pass": true,
+     "value": 0.002252,
+     "limit": 0.05,
+     "alpha": 0.001554
+    },
+    {
+     "id": "quality:js_distance:census:enroll in edu inst last wk",
+     "pass": true,
+     "value": 0.006999,
+     "limit": 0.05,
+     "alpha": 0.000721
+    },
+    {
+     "id": "quality:js_distance:census:marital stat",
+     "pass": true,
+     "value": 0.015317,
+     "limit": 0.05,
+     "alpha": 4.4e-05
+    },
+    {
+     "id": "quality:js_distance:census:major industry code",
+     "pass": true,
+     "value": 0.020322,
+     "limit": 0.05,
+     "alpha": 5e-06
+    },
+    {
+     "id": "quality:js_distance:census:major occupation code",
+     "pass": true,
+     "value": 0.013347,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:census:race",
+     "pass": true,
+     "value": 0.00544,
+     "limit": 0.05,
+     "alpha": 9.3e-05
+    },
+    {
+     "id": "quality:js_distance:census:hispanic origin",
+     "pass": true,
+     "value": 0.012076,
+     "limit": 0.05,
+     "alpha": 7e-06
+    },
+    {
+     "id": "quality:js_distance:census:sex",
+     "pass": true,
+     "value": 0.000893,
+     "limit": 0.05,
+     "alpha": 0.000247
+    },
+    {
+     "id": "quality:js_distance:census:member of a labor union",
+     "pass": true,
+     "value": 0.006973,
+     "limit": 0.05,
+     "alpha": 6.9e-05
+    },
+    {
+     "id": "quality:js_distance:census:reason for unemployment",
+     "pass": true,
+     "value": 0.005757,
+     "limit": 0.05,
+     "alpha": 0.000374
+    },
+    {
+     "id": "quality:js_distance:census:full or part time employment stat",
+     "pass": true,
+     "value": 0.005956,
+     "limit": 0.05,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:census:capital gains",
+     "pass": true,
+     "value": 0.007903,
+     "limit": 0.05,
+     "alpha": 0.000507
+    },
+    {
+     "id": "quality:w1_rank_normal:census:capital gains",
+     "pass": true,
+     "value": 0.002079,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:js_distance:census:capital gains",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:w1_raw_sd:census:capital losses",
+     "pass": true,
+     "value": 0.006017,
+     "limit": 0.05,
+     "alpha": 0.009097
+    },
+    {
+     "id": "quality:w1_rank_normal:census:capital losses",
+     "pass": true,
+     "value": 0.00225,
+     "limit": 0.05,
+     "alpha": 0.001574
+    },
+    {
+     "id": "quality:js_distance:census:capital losses",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:w1_raw_sd:census:dividends from stocks",
+     "pass": true,
+     "value": 0.021036,
+     "limit": 0.05,
+     "alpha": 0.00148
+    },
+    {
+     "id": "quality:w1_rank_normal:census:dividends from stocks",
+     "pass": true,
+     "value": 0.008989,
+     "limit": 0.05,
+     "alpha": 6.4e-05
+    },
+    {
+     "id": "quality:js_distance:census:dividends from stocks",
+     "pass": true,
+     "value": 0.006537,
+     "limit": 0.05,
+     "alpha": 0.001232
+    },
+    {
+     "id": "quality:js_distance:census:tax filer stat",
+     "pass": true,
+     "value": 0.007419,
+     "limit": 0.05,
+     "alpha": 4e-05
+    },
+    {
+     "id": "quality:js_distance:census:region of previous residence",
+     "pass": true,
+     "value": 0.013956,
+     "limit": 0.05,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:js_distance:census:state of previous residence",
+     "pass": true,
+     "value": 0.031819,
+     "limit": 0.05,
+     "alpha": 7.6e-05
+    },
+    {
+     "id": "quality:js_distance:census:detailed household and family stat",
+     "pass": true,
+     "value": 0.029799,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:js_distance:census:detailed household summary in household",
+     "pass": true,
+     "value": 0.011664,
+     "limit": 0.05,
+     "alpha": 2.3e-05
+    },
+    {
+     "id": "quality:js_distance:census:migration code-change in msa",
+     "pass": true,
+     "value": 0.013341,
+     "limit": 0.05,
+     "alpha": 2e-06
+    },
+    {
+     "id": "quality:js_distance:census:migration code-change in reg",
+     "pass": true,
+     "value": 0.007611,
+     "limit": 0.05,
+     "alpha": 6.2e-05
+    },
+    {
+     "id": "quality:js_distance:census:migration code-move within reg",
+     "pass": true,
+     "value": 0.008414,
+     "limit": 0.05,
+     "alpha": 3.3e-05
+    },
+    {
+     "id": "quality:js_distance:census:live in this house 1 year ago",
+     "pass": true,
+     "value": 0.003404,
+     "limit": 0.05,
+     "alpha": 0.000137
+    },
+    {
+     "id": "quality:js_distance:census:migration prev res in sunbelt",
+     "pass": true,
+     "value": 0.005012,
+     "limit": 0.05,
+     "alpha": 0.001126
+    },
+    {
+     "id": "quality:js_distance:census:num persons worked for employer",
+     "pass": true,
+     "value": 0.00648,
+     "limit": 0.05,
+     "alpha": 9.6e-05
+    },
+    {
+     "id": "quality:js_distance:census:family members under 18",
+     "pass": true,
+     "value": 0.009892,
+     "limit": 0.05,
+     "alpha": 0.000139
+    },
+    {
+     "id": "quality:js_distance:census:country of birth father",
+     "pass": true,
+     "value": 0.023712,
+     "limit": 0.05,
+     "alpha": 3e-06
+    },
+    {
+     "id": "quality:js_distance:census:country of birth mother",
+     "pass": true,
+     "value": 0.024612,
+     "limit": 0.05,
+     "alpha": 2e-06
+    },
+    {
+     "id": "quality:js_distance:census:country of birth self",
+     "pass": true,
+     "value": 0.028378,
+     "limit": 0.05,
+     "alpha": 3e-06
+    },
+    {
+     "id": "quality:js_distance:census:citizenship",
+     "pass": true,
+     "value": 0.012132,
+     "limit": 0.05,
+     "alpha": 3.3e-05
+    },
+    {
+     "id": "quality:js_distance:census:own business or self employed",
+     "pass": true,
+     "value": 0.002429,
+     "limit": 0.05,
+     "alpha": 5.9e-05
+    },
+    {
+     "id": "quality:js_distance:census:fill inc questionnaire for veteran's admin",
+     "pass": true,
+     "value": 0.011696,
+     "limit": 0.05,
+     "alpha": 0.000242
+    },
+    {
+     "id": "quality:js_distance:census:veterans benefits",
+     "pass": true,
+     "value": 0.012184,
+     "limit": 0.05,
+     "alpha": 0.00018
+    },
+    {
+     "id": "quality:w1_raw_sd:census:weeks worked in year",
+     "pass": true,
+     "value": 0.016556,
+     "limit": 0.05,
+     "alpha": 0.000416
+    },
+    {
+     "id": "quality:w1_rank_normal:census:weeks worked in year",
+     "pass": true,
+     "value": 0.009158,
+     "limit": 0.05,
+     "alpha": 8e-05
+    },
+    {
+     "id": "quality:js_distance:census:weeks worked in year",
+     "pass": true,
+     "value": 0.014407,
+     "limit": 0.05,
+     "alpha": 1.7e-05
+    },
+    {
+     "id": "quality:js_distance:census:year",
+     "pass": true,
+     "value": 0.001656,
+     "limit": 0.05,
+     "alpha": 0.001326
+    },
+    {
+     "id": "quality:js_distance:census:label",
+     "pass": true,
+     "value": 0.006239,
+     "limit": 0.05,
+     "alpha": 0.000192
+    },
+    {
+     "id": "quality:kway2_tvd_mean:census",
+     "pass": true,
+     "value": 0.030586,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:kway2_tvd_max:census",
+     "pass": false,
+     "value": 0.36675,
+     "limit": 0.15
+    },
+    {
+     "id": "quality:kway3_tvd_mean:census",
+     "pass": true,
+     "value": 0.07,
+     "limit": 0.08
+    },
+    {
+     "id": "quality:alpha_precision_gap:census",
+     "pass": true,
+     "value": 0.017257,
+     "limit": 0.1,
+     "alpha": 3.1e-05
+    },
+    {
+     "id": "quality:beta_recall_gap:census",
+     "pass": false,
+     "value": 0.37832,
+     "limit": 0.115583,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:tstr_gap:census:year",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:trts_gap:census:year",
+     "pass": true,
+     "value": 0.000633,
+     "limit": 0.05
+    },
+    {
+     "id": "area:fidelity",
+     "pass": false,
+     "value": 0.9718,
+     "limit": 0
+    },
+    {
+     "id": "metric:fidelity_pass_rate",
+     "pass": null,
+     "value": 0.9718,
+     "direction": "higher"
+    },
+    {
+     "id": "area:utility",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:utility_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "area:integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:integrity_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "goal:business_rule_preservation",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0.99
+    },
+    {
+     "id": "goal:distribution_match",
+     "pass": false,
+     "value": 0.9718,
+     "limit": 0.95
+    },
+    {
+     "id": "goal:utility_gap",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "metric:utility_gap_max",
+     "pass": null,
+     "value": 0.0,
+     "direction": "lower"
+    }
+   ]
+  },
+  {
+   "dataset": "census_kdd",
+   "seed": 2,
+   "pushdown": "auto",
+   "spec_sha256": "4168db4e787393baf7115ba43da6ad3119907240e1ba8e5292b7a9b2c8b5faa4",
+   "seconds": 453.9,
+   "cost": {
+    "cpu_seconds": 594.7,
+    "peak_mib": 2771.8
+   },
+   "exit_code": 0,
+   "rows": {
+    "census": 299285
+   },
+   "pushed": [],
+   "scorecard": {
+    "passed": 86,
+    "total": 87
+   },
+   "privacy_check": {
+    "status": "pass",
+    "seconds": 46.44
+   },
+   "quality": {
+    "seconds": 216.2,
+    "cpu_seconds": 328.3,
+    "peak_mib": 1540.4
+   },
+   "checks": [
+    {
+     "id": "scorecard:census.age|marginal_ks",
+     "pass": true,
+     "value": 0.0124,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.age|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.class of worker|marginal_tvd",
+     "pass": true,
+     "value": 0.0018,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.class of worker|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.detailed industry recode|marginal_tvd",
+     "pass": true,
+     "value": 0.0046,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.detailed industry recode|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.detailed occupation recode|marginal_tvd",
+     "pass": true,
+     "value": 0.0047,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.detailed occupation recode|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.education|marginal_tvd",
+     "pass": true,
+     "value": 0.0084,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.education|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.wage per hour|marginal_ks",
+     "pass": true,
+     "value": 0.002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.wage per hour|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.enroll in edu inst last wk|marginal_tvd",
+     "pass": true,
+     "value": 0.0022,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.enroll in edu inst last wk|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.marital stat|marginal_tvd",
+     "pass": true,
+     "value": 0.0036,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.marital stat|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.major industry code|marginal_tvd",
+     "pass": true,
+     "value": 0.0033,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.major industry code|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.major occupation code|marginal_tvd",
+     "pass": true,
+     "value": 0.0023,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.major occupation code|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.race|marginal_tvd",
+     "pass": true,
+     "value": 0.0005,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.race|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.hispanic origin|marginal_tvd",
+     "pass": true,
+     "value": 0.0029,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.hispanic origin|null_rate_diff",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.sex|marginal_tvd",
+     "pass": true,
+     "value": 0.0014,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.sex|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.member of a labor union|marginal_tvd",
+     "pass": true,
+     "value": 0.0011,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.member of a labor union|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.reason for unemployment|marginal_tvd",
+     "pass": true,
+     "value": 0.0004,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.reason for unemployment|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.full or part time employment stat|marginal_tvd",
+     "pass": true,
+     "value": 0.0029,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.full or part time employment stat|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.capital gains|marginal_ks",
+     "pass": true,
+     "value": 0.0017,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.capital gains|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.capital losses|marginal_ks",
+     "pass": true,
+     "value": 0.0025,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.capital losses|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.dividends from stocks|marginal_ks",
+     "pass": true,
+     "value": 0.0019,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.dividends from stocks|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.tax filer stat|marginal_tvd",
+     "pass": true,
+     "value": 0.0014,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.tax filer stat|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.region of previous residence|marginal_tvd",
+     "pass": true,
+     "value": 0.0008,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.region of previous residence|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.state of previous residence|marginal_tvd",
+     "pass": true,
+     "value": 0.0021,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.state of previous residence|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.detailed household and family stat|marginal_tvd",
+     "pass": true,
+     "value": 0.003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.detailed household and family stat|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.detailed household summary in household|marginal_tvd",
+     "pass": true,
+     "value": 0.0018,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.detailed household summary in household|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.migration code-change in msa|marginal_tvd",
+     "pass": true,
+     "value": 0.0028,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.migration code-change in msa|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.migration code-change in reg|marginal_tvd",
+     "pass": true,
+     "value": 0.0018,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.migration code-change in reg|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.migration code-move within reg|marginal_tvd",
+     "pass": true,
+     "value": 0.002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.migration code-move within reg|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.live in this house 1 year ago|marginal_tvd",
+     "pass": true,
+     "value": 0.0027,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.live in this house 1 year ago|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.migration prev res in sunbelt|marginal_tvd",
+     "pass": true,
+     "value": 0.002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.migration prev res in sunbelt|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.num persons worked for employer|marginal_tvd",
+     "pass": true,
+     "value": 0.001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.num persons worked for employer|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.family members under 18|marginal_tvd",
+     "pass": true,
+     "value": 0.0021,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.family members under 18|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.country of birth father|marginal_tvd",
+     "pass": true,
+     "value": 0.0026,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.country of birth father|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.country of birth mother|marginal_tvd",
+     "pass": true,
+     "value": 0.0019,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.country of birth mother|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.country of birth self|marginal_tvd",
+     "pass": true,
+     "value": 0.0025,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.country of birth self|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.citizenship|marginal_tvd",
+     "pass": true,
+     "value": 0.0008,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.citizenship|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.own business or self employed|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.own business or self employed|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.fill inc questionnaire for veteran's admin|marginal_tvd",
+     "pass": true,
+     "value": 0.0004,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.fill inc questionnaire for veteran's admin|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.veterans benefits|marginal_tvd",
+     "pass": true,
+     "value": 0.0039,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.veterans benefits|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.weeks worked in year|marginal_ks",
+     "pass": true,
+     "value": 0.0048,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.weeks worked in year|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.year|marginal_tvd",
+     "pass": true,
+     "value": 0.0012,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.year|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.label|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.label|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census|association_max_diff",
+     "pass": false,
+     "value": 0.5311,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:census|discriminator_auc",
+     "pass": true,
+     "value": 0.5016,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:census|dcr_ratio",
+     "pass": true,
+     "value": 2.7667,
+     "limit": 0.5
+    },
+    {
+     "id": "scorecard:census|exact_match_rate",
+     "pass": true,
+     "value": 0.0767,
+     "limit": 0.1386
+    },
+    {
+     "id": "scorecard:census: (age < 15 and education == 'Children') or (age >= 15 and education != 'Children')|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "metric:privacy_check_domias_auc",
+     "pass": null,
+     "value": 0.510896,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:privacy_check_closest_distance_auc",
+     "pass": null,
+     "value": 0.520826,
+     "direction": "lower"
+    },
+    {
+     "id": "domain:X1 pk_duplicates|census",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|census",
+     "pass": null,
+     "value": 2e-06,
+     "real": null
+    },
+    {
+     "id": "domain:X5 rows_ratio",
+     "pass": null,
+     "value": 1.0,
+     "real": null
+    },
+    {
+     "id": "metric:cpu_seconds_per_million_rows",
+     "pass": null,
+     "kind": "cost",
+     "value": 1987.1,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:peak_memory_mib",
+     "pass": null,
+     "kind": "cost",
+     "value": 2771.8,
+     "direction": "lower"
+    },
+    {
+     "id": "quality:w1_raw_sd:census:age",
+     "pass": true,
+     "value": 0.017456,
+     "limit": 0.05,
+     "alpha": 0.000136
+    },
+    {
+     "id": "quality:w1_rank_normal:census:age",
+     "pass": true,
+     "value": 0.021437,
+     "limit": 0.05,
+     "alpha": 2.1e-05
+    },
+    {
+     "id": "quality:js_distance:census:age",
+     "pass": true,
+     "value": 0.02993,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:census:class of worker",
+     "pass": true,
+     "value": 0.007722,
+     "limit": 0.05,
+     "alpha": 8e-06
+    },
+    {
+     "id": "quality:js_distance:census:detailed industry recode",
+     "pass": true,
+     "value": 0.029057,
+     "limit": 0.05,
+     "alpha": 3.5e-05
+    },
+    {
+     "id": "quality:js_distance:census:detailed occupation recode",
+     "pass": true,
+     "value": 0.024684,
+     "limit": 0.05,
+     "alpha": 1.8e-05
+    },
+    {
+     "id": "quality:js_distance:census:education",
+     "pass": true,
+     "value": 0.028753,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:census:wage per hour",
+     "pass": true,
+     "value": 0.023116,
+     "limit": 0.05,
+     "alpha": 0.000626
+    },
+    {
+     "id": "quality:w1_rank_normal:census:wage per hour",
+     "pass": true,
+     "value": 0.007654,
+     "limit": 0.05,
+     "alpha": 4.5e-05
+    },
+    {
+     "id": "quality:js_distance:census:wage per hour",
+     "pass": true,
+     "value": 0.001165,
+     "limit": 0.05,
+     "alpha": 0.001554
+    },
+    {
+     "id": "quality:js_distance:census:enroll in edu inst last wk",
+     "pass": true,
+     "value": 0.008239,
+     "limit": 0.05,
+     "alpha": 0.000721
+    },
+    {
+     "id": "quality:js_distance:census:marital stat",
+     "pass": true,
+     "value": 0.009486,
+     "limit": 0.05,
+     "alpha": 4.4e-05
+    },
+    {
+     "id": "quality:js_distance:census:major industry code",
+     "pass": true,
+     "value": 0.018817,
+     "limit": 0.05,
+     "alpha": 5e-06
+    },
+    {
+     "id": "quality:js_distance:census:major occupation code",
+     "pass": true,
+     "value": 0.015105,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:census:race",
+     "pass": true,
+     "value": 0.00828,
+     "limit": 0.05,
+     "alpha": 9.3e-05
+    },
+    {
+     "id": "quality:js_distance:census:hispanic origin",
+     "pass": true,
+     "value": 0.016487,
+     "limit": 0.05,
+     "alpha": 7e-06
+    },
+    {
+     "id": "quality:js_distance:census:sex",
+     "pass": true,
+     "value": 0.005355,
+     "limit": 0.05,
+     "alpha": 0.000247
+    },
+    {
+     "id": "quality:js_distance:census:member of a labor union",
+     "pass": true,
+     "value": 0.006875,
+     "limit": 0.05,
+     "alpha": 6.9e-05
+    },
+    {
+     "id": "quality:js_distance:census:reason for unemployment",
+     "pass": true,
+     "value": 0.009897,
+     "limit": 0.05,
+     "alpha": 0.000374
+    },
+    {
+     "id": "quality:js_distance:census:full or part time employment stat",
+     "pass": true,
+     "value": 0.008901,
+     "limit": 0.05,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:census:capital gains",
+     "pass": true,
+     "value": 0.016552,
+     "limit": 0.05,
+     "alpha": 0.000507
+    },
+    {
+     "id": "quality:w1_rank_normal:census:capital gains",
+     "pass": true,
+     "value": 0.006435,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:js_distance:census:capital gains",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:w1_raw_sd:census:capital losses",
+     "pass": true,
+     "value": 0.018346,
+     "limit": 0.05,
+     "alpha": 0.009097
+    },
+    {
+     "id": "quality:w1_rank_normal:census:capital losses",
+     "pass": true,
+     "value": 0.01064,
+     "limit": 0.05,
+     "alpha": 0.001574
+    },
+    {
+     "id": "quality:js_distance:census:capital losses",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:w1_raw_sd:census:dividends from stocks",
+     "pass": true,
+     "value": 0.037431,
+     "limit": 0.05,
+     "alpha": 0.00148
+    },
+    {
+     "id": "quality:w1_rank_normal:census:dividends from stocks",
+     "pass": true,
+     "value": 0.004239,
+     "limit": 0.05,
+     "alpha": 6.4e-05
+    },
+    {
+     "id": "quality:js_distance:census:dividends from stocks",
+     "pass": true,
+     "value": 0.00207,
+     "limit": 0.05,
+     "alpha": 0.001232
+    },
+    {
+     "id": "quality:js_distance:census:tax filer stat",
+     "pass": true,
+     "value": 0.006459,
+     "limit": 0.05,
+     "alpha": 4e-05
+    },
+    {
+     "id": "quality:js_distance:census:region of previous residence",
+     "pass": true,
+     "value": 0.010685,
+     "limit": 0.05,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:js_distance:census:state of previous residence",
+     "pass": true,
+     "value": 0.033769,
+     "limit": 0.05,
+     "alpha": 7.6e-05
+    },
+    {
+     "id": "quality:js_distance:census:detailed household and family stat",
+     "pass": true,
+     "value": 0.023262,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:js_distance:census:detailed household summary in household",
+     "pass": true,
+     "value": 0.012767,
+     "limit": 0.05,
+     "alpha": 2.3e-05
+    },
+    {
+     "id": "quality:js_distance:census:migration code-change in msa",
+     "pass": true,
+     "value": 0.012113,
+     "limit": 0.05,
+     "alpha": 2e-06
+    },
+    {
+     "id": "quality:js_distance:census:migration code-change in reg",
+     "pass": true,
+     "value": 0.01328,
+     "limit": 0.05,
+     "alpha": 6.2e-05
+    },
+    {
+     "id": "quality:js_distance:census:migration code-move within reg",
+     "pass": true,
+     "value": 0.014542,
+     "limit": 0.05,
+     "alpha": 3.3e-05
+    },
+    {
+     "id": "quality:js_distance:census:live in this house 1 year ago",
+     "pass": true,
+     "value": 0.009169,
+     "limit": 0.05,
+     "alpha": 0.000137
+    },
+    {
+     "id": "quality:js_distance:census:migration prev res in sunbelt",
+     "pass": true,
+     "value": 0.008765,
+     "limit": 0.05,
+     "alpha": 0.001126
+    },
+    {
+     "id": "quality:js_distance:census:num persons worked for employer",
+     "pass": true,
+     "value": 0.003571,
+     "limit": 0.05,
+     "alpha": 9.6e-05
+    },
+    {
+     "id": "quality:js_distance:census:family members under 18",
+     "pass": true,
+     "value": 0.012334,
+     "limit": 0.05,
+     "alpha": 0.000139
+    },
+    {
+     "id": "quality:js_distance:census:country of birth father",
+     "pass": true,
+     "value": 0.021031,
+     "limit": 0.05,
+     "alpha": 3e-06
+    },
+    {
+     "id": "quality:js_distance:census:country of birth mother",
+     "pass": true,
+     "value": 0.022101,
+     "limit": 0.05,
+     "alpha": 2e-06
+    },
+    {
+     "id": "quality:js_distance:census:country of birth self",
+     "pass": true,
+     "value": 0.023434,
+     "limit": 0.05,
+     "alpha": 3e-06
+    },
+    {
+     "id": "quality:js_distance:census:citizenship",
+     "pass": true,
+     "value": 0.002685,
+     "limit": 0.05,
+     "alpha": 3.3e-05
+    },
+    {
+     "id": "quality:js_distance:census:own business or self employed",
+     "pass": true,
+     "value": 0.004597,
+     "limit": 0.05,
+     "alpha": 5.9e-05
+    },
+    {
+     "id": "quality:js_distance:census:fill inc questionnaire for veteran's admin",
+     "pass": true,
+     "value": 0.003341,
+     "limit": 0.05,
+     "alpha": 0.000242
+    },
+    {
+     "id": "quality:js_distance:census:veterans benefits",
+     "pass": true,
+     "value": 0.012428,
+     "limit": 0.05,
+     "alpha": 0.00018
+    },
+    {
+     "id": "quality:w1_raw_sd:census:weeks worked in year",
+     "pass": true,
+     "value": 0.003776,
+     "limit": 0.05,
+     "alpha": 0.000416
+    },
+    {
+     "id": "quality:w1_rank_normal:census:weeks worked in year",
+     "pass": true,
+     "value": 0.002543,
+     "limit": 0.05,
+     "alpha": 8e-05
+    },
+    {
+     "id": "quality:js_distance:census:weeks worked in year",
+     "pass": true,
+     "value": 0.004457,
+     "limit": 0.05,
+     "alpha": 1.7e-05
+    },
+    {
+     "id": "quality:js_distance:census:year",
+     "pass": true,
+     "value": 0.001656,
+     "limit": 0.05,
+     "alpha": 0.001326
+    },
+    {
+     "id": "quality:js_distance:census:label",
+     "pass": true,
+     "value": 0.001384,
+     "limit": 0.05,
+     "alpha": 0.000192
+    },
+    {
+     "id": "quality:kway2_tvd_mean:census",
+     "pass": true,
+     "value": 0.026577,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:kway2_tvd_max:census",
+     "pass": false,
+     "value": 0.3061,
+     "limit": 0.15
+    },
+    {
+     "id": "quality:kway3_tvd_mean:census",
+     "pass": true,
+     "value": 0.059637,
+     "limit": 0.08
+    },
+    {
+     "id": "quality:alpha_precision_gap:census",
+     "pass": true,
+     "value": 0.016363,
+     "limit": 0.1,
+     "alpha": 3.1e-05
+    },
+    {
+     "id": "quality:beta_recall_gap:census",
+     "pass": false,
+     "value": 0.21874,
+     "limit": 0.115583,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:tstr_gap:census:year",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:trts_gap:census:year",
+     "pass": true,
+     "value": 0.000274,
+     "limit": 0.05
+    },
+    {
+     "id": "area:fidelity",
+     "pass": false,
+     "value": 0.9789,
+     "limit": 0
+    },
+    {
+     "id": "metric:fidelity_pass_rate",
+     "pass": null,
+     "value": 0.9789,
+     "direction": "higher"
+    },
+    {
+     "id": "area:utility",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:utility_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "area:integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:integrity_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "goal:business_rule_preservation",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0.99
+    },
+    {
+     "id": "goal:distribution_match",
+     "pass": false,
+     "value": 0.9789,
+     "limit": 0.95
+    },
+    {
+     "id": "goal:utility_gap",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "metric:utility_gap_max",
+     "pass": null,
+     "value": 0.0,
+     "direction": "lower"
+    }
+   ]
+  },
+  {
+   "dataset": "census_kdd",
+   "seed": 3,
+   "pushdown": "auto",
+   "spec_sha256": "4168db4e787393baf7115ba43da6ad3119907240e1ba8e5292b7a9b2c8b5faa4",
+   "seconds": 450.4,
+   "cost": {
+    "cpu_seconds": 572.1,
+    "peak_mib": 2775.0
+   },
+   "exit_code": 0,
+   "rows": {
+    "census": 299285
+   },
+   "pushed": [],
+   "scorecard": {
+    "passed": 86,
+    "total": 87
+   },
+   "privacy_check": {
+    "status": "pass",
+    "seconds": 46.41
+   },
+   "quality": {
+    "seconds": 216.2,
+    "cpu_seconds": 321.8,
+    "peak_mib": 1542.6
+   },
+   "checks": [
+    {
+     "id": "scorecard:census.age|marginal_ks",
+     "pass": true,
+     "value": 0.0236,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.age|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.class of worker|marginal_tvd",
+     "pass": true,
+     "value": 0.0028,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.class of worker|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.detailed industry recode|marginal_tvd",
+     "pass": true,
+     "value": 0.005,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.detailed industry recode|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.detailed occupation recode|marginal_tvd",
+     "pass": true,
+     "value": 0.0045,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.detailed occupation recode|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.education|marginal_tvd",
+     "pass": true,
+     "value": 0.0191,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.education|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.wage per hour|marginal_ks",
+     "pass": true,
+     "value": 0.0042,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.wage per hour|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.enroll in edu inst last wk|marginal_tvd",
+     "pass": true,
+     "value": 0.001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.enroll in edu inst last wk|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.marital stat|marginal_tvd",
+     "pass": true,
+     "value": 0.0075,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.marital stat|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.major industry code|marginal_tvd",
+     "pass": true,
+     "value": 0.0035,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.major industry code|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.major occupation code|marginal_tvd",
+     "pass": true,
+     "value": 0.0026,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.major occupation code|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.race|marginal_tvd",
+     "pass": true,
+     "value": 0.0017,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.race|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.hispanic origin|marginal_tvd",
+     "pass": true,
+     "value": 0.0014,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.hispanic origin|null_rate_diff",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.sex|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.sex|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.member of a labor union|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.member of a labor union|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.reason for unemployment|marginal_tvd",
+     "pass": true,
+     "value": 0.0007,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.reason for unemployment|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.full or part time employment stat|marginal_tvd",
+     "pass": true,
+     "value": 0.005,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.full or part time employment stat|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.capital gains|marginal_ks",
+     "pass": true,
+     "value": 0.0028,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.capital gains|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.capital losses|marginal_ks",
+     "pass": true,
+     "value": 0.0018,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.capital losses|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.dividends from stocks|marginal_ks",
+     "pass": true,
+     "value": 0.0016,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.dividends from stocks|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.tax filer stat|marginal_tvd",
+     "pass": true,
+     "value": 0.0046,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.tax filer stat|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.region of previous residence|marginal_tvd",
+     "pass": true,
+     "value": 0.0006,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.region of previous residence|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.state of previous residence|marginal_tvd",
+     "pass": true,
+     "value": 0.0022,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.state of previous residence|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.detailed household and family stat|marginal_tvd",
+     "pass": true,
+     "value": 0.0066,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.detailed household and family stat|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.detailed household summary in household|marginal_tvd",
+     "pass": true,
+     "value": 0.0016,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.detailed household summary in household|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.migration code-change in msa|marginal_tvd",
+     "pass": true,
+     "value": 0.0009,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.migration code-change in msa|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.migration code-change in reg|marginal_tvd",
+     "pass": true,
+     "value": 0.0014,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.migration code-change in reg|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.migration code-move within reg|marginal_tvd",
+     "pass": true,
+     "value": 0.0015,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.migration code-move within reg|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.live in this house 1 year ago|marginal_tvd",
+     "pass": true,
+     "value": 0.0007,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.live in this house 1 year ago|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.migration prev res in sunbelt|marginal_tvd",
+     "pass": true,
+     "value": 0.0013,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.migration prev res in sunbelt|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.num persons worked for employer|marginal_tvd",
+     "pass": true,
+     "value": 0.0012,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.num persons worked for employer|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.family members under 18|marginal_tvd",
+     "pass": true,
+     "value": 0.0012,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.family members under 18|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.country of birth father|marginal_tvd",
+     "pass": true,
+     "value": 0.0033,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.country of birth father|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.country of birth mother|marginal_tvd",
+     "pass": true,
+     "value": 0.003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.country of birth mother|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.country of birth self|marginal_tvd",
+     "pass": true,
+     "value": 0.0023,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.country of birth self|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.citizenship|marginal_tvd",
+     "pass": true,
+     "value": 0.0007,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.citizenship|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.own business or self employed|marginal_tvd",
+     "pass": true,
+     "value": 0.0007,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.own business or self employed|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.fill inc questionnaire for veteran's admin|marginal_tvd",
+     "pass": true,
+     "value": 0.0012,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.fill inc questionnaire for veteran's admin|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.veterans benefits|marginal_tvd",
+     "pass": true,
+     "value": 0.0054,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.veterans benefits|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.weeks worked in year|marginal_ks",
+     "pass": true,
+     "value": 0.0033,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.weeks worked in year|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.year|marginal_tvd",
+     "pass": true,
+     "value": 0.0013,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.year|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census.label|marginal_tvd",
+     "pass": true,
+     "value": 0.0005,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:census.label|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:census|association_max_diff",
+     "pass": false,
+     "value": 0.5664,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:census|discriminator_auc",
+     "pass": true,
+     "value": 0.5231,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:census|dcr_ratio",
+     "pass": true,
+     "value": 3.0677,
+     "limit": 0.5
+    },
+    {
+     "id": "scorecard:census|exact_match_rate",
+     "pass": true,
+     "value": 0.0293,
+     "limit": 0.1386
+    },
+    {
+     "id": "scorecard:census: (age < 15 and education == 'Children') or (age >= 15 and education != 'Children')|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "metric:privacy_check_domias_auc",
+     "pass": null,
+     "value": 0.517467,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:privacy_check_closest_distance_auc",
+     "pass": null,
+     "value": 0.502578,
+     "direction": "lower"
+    },
+    {
+     "id": "domain:X1 pk_duplicates|census",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|census",
+     "pass": null,
+     "value": 5e-06,
+     "real": null
+    },
+    {
+     "id": "domain:X5 rows_ratio",
+     "pass": null,
+     "value": 1.0,
+     "real": null
+    },
+    {
+     "id": "metric:cpu_seconds_per_million_rows",
+     "pass": null,
+     "kind": "cost",
+     "value": 1911.6,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:peak_memory_mib",
+     "pass": null,
+     "kind": "cost",
+     "value": 2775.0,
+     "direction": "lower"
+    },
+    {
+     "id": "quality:w1_raw_sd:census:age",
+     "pass": true,
+     "value": 0.043083,
+     "limit": 0.05,
+     "alpha": 0.000136
+    },
+    {
+     "id": "quality:w1_rank_normal:census:age",
+     "pass": false,
+     "value": 0.053446,
+     "limit": 0.05,
+     "alpha": 2.1e-05
+    },
+    {
+     "id": "quality:js_distance:census:age",
+     "pass": false,
+     "value": 0.063827,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:census:class of worker",
+     "pass": true,
+     "value": 0.004276,
+     "limit": 0.05,
+     "alpha": 8e-06
+    },
+    {
+     "id": "quality:js_distance:census:detailed industry recode",
+     "pass": true,
+     "value": 0.02909,
+     "limit": 0.05,
+     "alpha": 3.5e-05
+    },
+    {
+     "id": "quality:js_distance:census:detailed occupation recode",
+     "pass": true,
+     "value": 0.024574,
+     "limit": 0.05,
+     "alpha": 1.8e-05
+    },
+    {
+     "id": "quality:js_distance:census:education",
+     "pass": true,
+     "value": 0.038468,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:census:wage per hour",
+     "pass": true,
+     "value": 0.018936,
+     "limit": 0.05,
+     "alpha": 0.000626
+    },
+    {
+     "id": "quality:w1_rank_normal:census:wage per hour",
+     "pass": true,
+     "value": 0.009374,
+     "limit": 0.05,
+     "alpha": 4.5e-05
+    },
+    {
+     "id": "quality:js_distance:census:wage per hour",
+     "pass": true,
+     "value": 0.002035,
+     "limit": 0.05,
+     "alpha": 0.001554
+    },
+    {
+     "id": "quality:js_distance:census:enroll in edu inst last wk",
+     "pass": true,
+     "value": 0.008048,
+     "limit": 0.05,
+     "alpha": 0.000721
+    },
+    {
+     "id": "quality:js_distance:census:marital stat",
+     "pass": true,
+     "value": 0.010901,
+     "limit": 0.05,
+     "alpha": 4.4e-05
+    },
+    {
+     "id": "quality:js_distance:census:major industry code",
+     "pass": true,
+     "value": 0.022015,
+     "limit": 0.05,
+     "alpha": 5e-06
+    },
+    {
+     "id": "quality:js_distance:census:major occupation code",
+     "pass": true,
+     "value": 0.017053,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:census:race",
+     "pass": true,
+     "value": 0.010706,
+     "limit": 0.05,
+     "alpha": 9.3e-05
+    },
+    {
+     "id": "quality:js_distance:census:hispanic origin",
+     "pass": true,
+     "value": 0.015096,
+     "limit": 0.05,
+     "alpha": 7e-06
+    },
+    {
+     "id": "quality:js_distance:census:sex",
+     "pass": true,
+     "value": 0.004207,
+     "limit": 0.05,
+     "alpha": 0.000247
+    },
+    {
+     "id": "quality:js_distance:census:member of a labor union",
+     "pass": true,
+     "value": 0.005051,
+     "limit": 0.05,
+     "alpha": 6.9e-05
+    },
+    {
+     "id": "quality:js_distance:census:reason for unemployment",
+     "pass": true,
+     "value": 0.009032,
+     "limit": 0.05,
+     "alpha": 0.000374
+    },
+    {
+     "id": "quality:js_distance:census:full or part time employment stat",
+     "pass": true,
+     "value": 0.012952,
+     "limit": 0.05,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:census:capital gains",
+     "pass": true,
+     "value": 0.015136,
+     "limit": 0.05,
+     "alpha": 0.000507
+    },
+    {
+     "id": "quality:w1_rank_normal:census:capital gains",
+     "pass": true,
+     "value": 0.003053,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:js_distance:census:capital gains",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:w1_raw_sd:census:capital losses",
+     "pass": true,
+     "value": 0.008289,
+     "limit": 0.05,
+     "alpha": 0.009097
+    },
+    {
+     "id": "quality:w1_rank_normal:census:capital losses",
+     "pass": true,
+     "value": 0.00769,
+     "limit": 0.05,
+     "alpha": 0.001574
+    },
+    {
+     "id": "quality:js_distance:census:capital losses",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:w1_raw_sd:census:dividends from stocks",
+     "pass": true,
+     "value": 0.038956,
+     "limit": 0.05,
+     "alpha": 0.00148
+    },
+    {
+     "id": "quality:w1_rank_normal:census:dividends from stocks",
+     "pass": true,
+     "value": 0.002875,
+     "limit": 0.05,
+     "alpha": 6.4e-05
+    },
+    {
+     "id": "quality:js_distance:census:dividends from stocks",
+     "pass": true,
+     "value": 0.005006,
+     "limit": 0.05,
+     "alpha": 0.001232
+    },
+    {
+     "id": "quality:js_distance:census:tax filer stat",
+     "pass": true,
+     "value": 0.01471,
+     "limit": 0.05,
+     "alpha": 4e-05
+    },
+    {
+     "id": "quality:js_distance:census:region of previous residence",
+     "pass": true,
+     "value": 0.010583,
+     "limit": 0.05,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:js_distance:census:state of previous residence",
+     "pass": true,
+     "value": 0.039843,
+     "limit": 0.05,
+     "alpha": 7.6e-05
+    },
+    {
+     "id": "quality:js_distance:census:detailed household and family stat",
+     "pass": true,
+     "value": 0.027753,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:js_distance:census:detailed household summary in household",
+     "pass": true,
+     "value": 0.017305,
+     "limit": 0.05,
+     "alpha": 2.3e-05
+    },
+    {
+     "id": "quality:js_distance:census:migration code-change in msa",
+     "pass": true,
+     "value": 0.009968,
+     "limit": 0.05,
+     "alpha": 2e-06
+    },
+    {
+     "id": "quality:js_distance:census:migration code-change in reg",
+     "pass": true,
+     "value": 0.011465,
+     "limit": 0.05,
+     "alpha": 6.2e-05
+    },
+    {
+     "id": "quality:js_distance:census:migration code-move within reg",
+     "pass": true,
+     "value": 0.011468,
+     "limit": 0.05,
+     "alpha": 3.3e-05
+    },
+    {
+     "id": "quality:js_distance:census:live in this house 1 year ago",
+     "pass": true,
+     "value": 0.00398,
+     "limit": 0.05,
+     "alpha": 0.000137
+    },
+    {
+     "id": "quality:js_distance:census:migration prev res in sunbelt",
+     "pass": true,
+     "value": 0.003591,
+     "limit": 0.05,
+     "alpha": 0.001126
+    },
+    {
+     "id": "quality:js_distance:census:num persons worked for employer",
+     "pass": true,
+     "value": 0.007726,
+     "limit": 0.05,
+     "alpha": 9.6e-05
+    },
+    {
+     "id": "quality:js_distance:census:family members under 18",
+     "pass": true,
+     "value": 0.01517,
+     "limit": 0.05,
+     "alpha": 0.000139
+    },
+    {
+     "id": "quality:js_distance:census:country of birth father",
+     "pass": true,
+     "value": 0.028334,
+     "limit": 0.05,
+     "alpha": 3e-06
+    },
+    {
+     "id": "quality:js_distance:census:country of birth mother",
+     "pass": true,
+     "value": 0.024575,
+     "limit": 0.05,
+     "alpha": 2e-06
+    },
+    {
+     "id": "quality:js_distance:census:country of birth self",
+     "pass": true,
+     "value": 0.03293,
+     "limit": 0.05,
+     "alpha": 3e-06
+    },
+    {
+     "id": "quality:js_distance:census:citizenship",
+     "pass": true,
+     "value": 0.003278,
+     "limit": 0.05,
+     "alpha": 3.3e-05
+    },
+    {
+     "id": "quality:js_distance:census:own business or self employed",
+     "pass": true,
+     "value": 0.005274,
+     "limit": 0.05,
+     "alpha": 5.9e-05
+    },
+    {
+     "id": "quality:js_distance:census:fill inc questionnaire for veteran's admin",
+     "pass": true,
+     "value": 0.013463,
+     "limit": 0.05,
+     "alpha": 0.000242
+    },
+    {
+     "id": "quality:js_distance:census:veterans benefits",
+     "pass": true,
+     "value": 0.020673,
+     "limit": 0.05,
+     "alpha": 0.00018
+    },
+    {
+     "id": "quality:w1_raw_sd:census:weeks worked in year",
+     "pass": true,
+     "value": 0.011809,
+     "limit": 0.05,
+     "alpha": 0.000416
+    },
+    {
+     "id": "quality:w1_rank_normal:census:weeks worked in year",
+     "pass": true,
+     "value": 0.008689,
+     "limit": 0.05,
+     "alpha": 8e-05
+    },
+    {
+     "id": "quality:js_distance:census:weeks worked in year",
+     "pass": true,
+     "value": 0.012781,
+     "limit": 0.05,
+     "alpha": 1.7e-05
+    },
+    {
+     "id": "quality:js_distance:census:year",
+     "pass": true,
+     "value": 0.001911,
+     "limit": 0.05,
+     "alpha": 0.001326
+    },
+    {
+     "id": "quality:js_distance:census:label",
+     "pass": true,
+     "value": 0.008206,
+     "limit": 0.05,
+     "alpha": 0.000192
+    },
+    {
+     "id": "quality:kway2_tvd_mean:census",
+     "pass": true,
+     "value": 0.032462,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:kway2_tvd_max:census",
+     "pass": false,
+     "value": 0.35145,
+     "limit": 0.15
+    },
+    {
+     "id": "quality:kway3_tvd_mean:census",
+     "pass": true,
+     "value": 0.072956,
+     "limit": 0.08
+    },
+    {
+     "id": "quality:alpha_precision_gap:census",
+     "pass": true,
+     "value": 0.025006,
+     "limit": 0.1,
+     "alpha": 3.1e-05
+    },
+    {
+     "id": "quality:beta_recall_gap:census",
+     "pass": false,
+     "value": 0.37152,
+     "limit": 0.115583,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:tstr_gap:census:year",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:trts_gap:census:year",
+     "pass": true,
+     "value": 0.000722,
+     "limit": 0.05
+    },
+    {
+     "id": "area:fidelity",
+     "pass": false,
+     "value": 0.9648,
+     "limit": 0
+    },
+    {
+     "id": "metric:fidelity_pass_rate",
+     "pass": null,
+     "value": 0.9648,
+     "direction": "higher"
+    },
+    {
+     "id": "area:utility",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:utility_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "area:integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:integrity_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "goal:business_rule_preservation",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0.99
+    },
+    {
+     "id": "goal:distribution_match",
+     "pass": false,
+     "value": 0.9648,
+     "limit": 0.95
+    },
+    {
+     "id": "goal:utility_gap",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "metric:utility_gap_max",
+     "pass": null,
+     "value": 0.0,
+     "direction": "lower"
+    }
+   ]
+  }
+ ],
+ "finished": "2026-11-30T07:09:42+00:00"
+}

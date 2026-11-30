@@ -25,6 +25,7 @@ from pathlib import Path
 import defusedxml.ElementTree as ET  # XML without entity expansion or external entities
 
 from . import regress
+from .numerics import NUMERICS_KEYS
 from .datasets import DATASETS, INTROSPECT_MAX_GIB, _rss_gib, available, is_private, private_store, say
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,7 +45,8 @@ def machine() -> dict:
     return {"node": os.environ.get("RELSYNTH_BENCH_MACHINE") or platform.node(), "platform": platform.platform(),
             "cpu": cpu, "cpus": os.cpu_count(), "python": platform.python_version(),
             "numpy": numpy.__version__, "pandas": pandas.__version__, "scipy": scipy.__version__,
-            "ci": bool(os.environ.get("CI"))}
+            "ci": bool(os.environ.get("CI")),
+            "numerics": {k: os.environ[k] for k in NUMERICS_KEYS if os.environ.get(k)}}
 
 
 def git() -> dict:

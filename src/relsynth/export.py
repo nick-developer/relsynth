@@ -142,7 +142,8 @@ def structure(syn):
     scope = []
     sc = syn.plan.scale(cfg["scale"])
     hidden = sorted({h["table"] for h in syn.plan.headers.values()}
-                    | {d["table"] for ds in syn.plan.dims.values() for d in ds})
+                    | {d["table"] for ds in syn.plan.dims.values() for d in ds}
+                    | {o["table"] for o in getattr(syn.plan, "orphans", {}).values()})
     S = {"format_version": FORMAT_VERSION, "name": spec.get("name"), "seed": cfg["seed"],
          "tables": {}, "entity_order": list(syn.order), "entities": {}, "trees": {}, "attributes": {},
          "links": {}, "fact_order": [], "facts": {}, "table_order": list(syn.all_order),
@@ -197,6 +198,10 @@ def structure(syn):
                            "by": list(st["by"]), "attr": st.get("attr"),
                            "by_parent": {c: next(r["parent"] for r in syn.fk[e] if r["child_key"] == c)
                                          for c in st["by"]}}
+        cl = getattr(syn, "code_links", {}).get(e)
+        if cl:
+            # links to code lists drawn with the attributes: the column holds a code row's key as text
+            d["code_links"] = {c: next(r["parent"] for r in syn.fk[e] if r["child_key"] == c) for c in sorted(cl)}
         if T[e].get("key_order"):
             scope.append(f"{e}: keys numbered in the order of {T[e]['key_order']} (engine only)")
         S["entities"][e] = d
@@ -221,9 +226,15 @@ def structure(syn):
             continue
         S["attributes"][t] = {"codecs": [codec_dict(c) for c in tm.codecs], "out_cols": list(tm.out_cols),
                               "aux": list(tm.aux), "independent": list(getattr(tm.generator, "independent", []))}
+        if getattr(tm, "same_as", None):
+            from .table_model import SAME
+            S["attributes"][t]["same_as"] = dict(tm.same_as)
+            S["attributes"][t]["same_marker"] = SAME
+            S["attributes"][t]["same_pool"] = {b: [[_js(x) for x in lv], [float(q) for q in pr]]
+                                               for b, (lv, pr) in getattr(tm, "same_pool", {}).items()}
     # ---- links between entities
     for e in syn.order:
-        fixed = set((syn.strata_info.get(e) or {}).get("by", []))
+        fixed = syn._fixed_links(e) if hasattr(syn, "_fixed_links") else set((syn.strata_info.get(e) or {}).get("by", []))
         for r in syn.fk[e]:
             if r["child_key"] in fixed:
                 continue
@@ -330,6 +341,8 @@ def structure(syn):
         scope.append(f"views {', '.join(syn.plan.views)} (engine only)")
     if syn.plan.unknown_rows:
         scope.append("unknown members (engine only)")
+    if getattr(syn.plan, "orphans", None):
+        scope.append(f"orphan rows of {', '.join(syn.plan.orphans)} (engine only; the replica leaves them out)")
     if syn.plan.headers:
         scope.append("order headers: generated as hidden tables and joined back by lookups")
     return S, scope

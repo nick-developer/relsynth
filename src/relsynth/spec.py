@@ -49,12 +49,13 @@ DEFAULT_SYNTHESIS = {
                "mh_steps": 15, "mcse_z": 0.01},
     "marginals": {"bayesian_bootstrap": True, "dirichlet_prior": 0.25,
                   "max_levels": 200, "tail_trim": 0.0, "point_mass_knots": False, "min_dependence_rows": 5, "fd_bf": 100.0,
-                  "joint_max_levels": 64, "joint_min_cramers_v": 0.3, "discrete_int_max": 30, "max_obs": 20000,
+                  "joint_max_levels": 64, "joint_min_cramers_v": 0.3, "same_value_pairs": 0.0,
+                  "discrete_int_max": 30, "max_obs": 20000,
                   "fd_sample_rows": 50000, "segment_prior_rows": SEGMENT_PRIOR_ROWS,
                   "segment_floor_rows": SEGMENT_FLOOR_ROWS, "segment_prior_mode": "shape"},
     "facts": {"min_group_rows": 30, "frailty": "auto", "frailty_threshold": 1.5,
               "pairs": "auto", "multiplicity": "auto", "count_model": "auto", "count_model_bf": 100.0,
-              "group_fallback": "auto", "link_degree": "auto",
+              "group_fallback": "auto", "link_degree": "auto", "orphans": "drop", "orphans_min_rows": 30,
               "link_degree_min_rows": 50.0, "frailty_min_rows": 30, "occupancy_z": -4.0, "occupancy_min_expected": 10.0,
               "dp_count_sweeps": 30,
               # G4: parent-segment totals of a count-model link follow the count law (Prop. 1783)
@@ -67,6 +68,8 @@ DEFAULT_SYNTHESIS = {
                   "conditional_inclusion": "auto", "inclusion_min_expected": 10.0, "inclusion_fk_levels": True,
                   "inclusion_max_levels": 50, "inclusion_multiplicity": "bonferroni",
                   "participation": "auto",
+                  # links to small copied code lists drawn with the row's attributes or by segment
+                  "code_links": "segments", "code_links_max_levels": 64,
                   # link_affinity matches as a hidden row attribute (Prop. 1871) or a share reached afterwards
                   "link_affinity": "rows"},
     "uniqueness": {"mh_sweeps": 20, "grain": "auto", "rake_rounds": 3, "free_parent_repair": "auto"},
@@ -601,6 +604,26 @@ def validate(spec: dict, keys: bool = True) -> list[str]:
                                                                          "lookup"):
                     errs.append(f"{tname}.{cname}: offset_from {of} must be another date or number column of "
                                 f"{tname} or a path 'fk.column' to one in a parent table")
+            if c.get("offset_fallback") is not None:
+                fb = str(c["offset_fallback"])
+                fcol = None
+                try:
+                    if "." in fb:
+                        _, (ft, fc) = resolve_path(spec, tname, fb)
+                        fcol = spec["tables"][ft]["columns"][fc]
+                    else:
+                        fcol = t["columns"].get(fb)
+                except (SpecError, KeyError):
+                    fcol = None
+                if c.get("offset_from") is None or c.get("type") not in ("date", "datetime"):
+                    errs.append(f"{tname}.{cname}: offset_fallback needs a date or datetime column with offset_from")
+                elif fb == cname or fcol is None or fcol.get("type") not in ("date", "datetime", "integer", "float",
+                                                                              "lookup"):
+                    errs.append(f"{tname}.{cname}: offset_fallback {fb} must be another date or number column of "
+                                f"{tname} or a path 'fk.column' to one in a parent table")
+            if c.get("offset_base") is not None and (c.get("offset_base") not in ("auto", "year", "days")
+                                                     or c.get("offset_from") is None):
+                errs.append(f"{tname}.{cname}: offset_base must be auto, year or days, on a column with offset_from")
             if c.get("ratio_of") is not None:
                 if c.get("type") not in ("float", "integer"):
                     errs.append(f"{tname}.{cname}: ratio_of needs a number column")
@@ -663,7 +686,8 @@ def validate(spec: dict, keys: bool = True) -> list[str]:
                                ("count_model", ("auto", "poisson", "dp")),
                                ("group_fallback", ("auto", "anchor", "partner")),
                                ("link_degree", ("auto", "segment", "dp")),
-                               ("joint_links", ("auto", "off"))):
+                               ("joint_links", ("auto", "off")),
+                               ("orphans", ("drop", "keep"))):
                 if k in f and f[k] not in allowed:
                     errs.append(f"{tname}: fact.{k} must be one of {list(allowed)}")
     seen_fk = set()
@@ -1205,6 +1229,9 @@ def computed_inputs(spec) -> dict:
             if of is not None:
                 # an offset reads its base (a column of the table or a parent's, through keys)
                 deps[f"{t}.{c}"] = path_cols(t, str(of)) if "." in str(of) else {f"{t}.{of}"}
+                fb = cs.get("offset_fallback")
+                if fb is not None:
+                    deps[f"{t}.{c}"] |= path_cols(t, str(fb)) if "." in str(fb) else {f"{t}.{fb}"}
     for r in spec.get("rules", []):
         if r.get("type") == "derive":
             lhs, rhs = split_assignment(r["expr"])
