@@ -618,7 +618,8 @@ def test_bench_pins_numerics_before_numpy_loads():
     out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True).stdout
     if platform.machine().lower() in ("x86_64", "amd64"):
         # OpenBLAS keeps its own kernel choice (OPENBLAS_CORETYPE=Haswell crashed on Zen 4 runners)
-        assert out.split()[0] == "None" and "X86_V4" in out
+        # X86_V4 on NumPy 2.4+, the per-target names before; AVX512_SPR is in both
+        assert out.split()[0] == "None" and "AVX512_SPR" in out
     out = subprocess.run([sys.executable, "-c", code], env={**env, "RELSYNTH_BENCH_NATIVE_SIMD": "1"},
                          capture_output=True, text=True, check=True).stdout
     assert out.strip() == "None None"
