@@ -5652,6 +5652,11 @@ class Synthesizer:
                 df = self._computed(t, df, out)
                 bad = attr_bad(df)
                 rounds += 1
+            if bad.any() and tm.out_cols:
+                # the rows the rejection rounds left breaking a rule: a categorical level that
+                # makes them valid (Prop. 1890; synthesis.rules.categorical_repair)
+                df = self._categorical_repair(t, df, out, arules + xrules, groups, tm, akeys, ncg)
+                bad = attr_bad(df, nc=False)
             if ncg is not None and has_fb.any():
                 back = np.flatnonzero(attr_bad(df, nc=False) & has_fb)
                 if len(back):
@@ -5889,6 +5894,117 @@ class Synthesizer:
             if r["table"] == t and r["type"] == "check" and {n.split(".")[0] for n in names_in(r["expr"])} & changed:
                 bad += int((~check_mask(df, r["expr"], res)).sum())
         return df, redone, bad
+
+    def _categorical_repair(self, t, df, out, rules, groups, tm, akeys=(), ncg=None):
+        """Rows still breaking a check rule after synthesis.rules.max_rejection_rounds (Prop. 1890).
+
+        Rejection draws each row from Q(row | rules) but stops after a fixed number of rounds, so a
+        row whose conditional gives the valid region a small mass can end the budget invalid: a
+        status or flag set by a threshold on a date or amount (a return flag once the receipt date
+        passes a cut-off, a status from an age) that the model reaches only through its segments.
+        For such a row, a categorical column the broken rule reads and the table's model draws is
+        given, among the levels the table's other rows hold, one that makes every attribute rule
+        hold. The level is drawn with the frequencies it has among the valid rows of the row's own
+        segment (all valid rows when the segment has none of the allowed levels): Q(level | segment,
+        valid) with the other columns held, a Gibbs step on that column for the few rows the
+        rejection could not place.  Columns in a unique key over attributes, with more than
+        rules.rake_max_levels levels, or whose change makes the row a near copy are not used;
+        rows that no single level makes valid keep their values and stay counted in
+        rule_violations.  The sample log counts the rows under categorical_repair."""
+        if not rules or str(self.cfg["rules"].get("categorical_repair", "on")) != "on":
+            return df
+        C = self.spec["tables"][t]["columns"]
+        in_keys = {c for u in akeys for c in u}
+        derives = [r for r in self.spec["rules"] if r["table"] == t and r["type"] == "derive"]
+
+        def failing(frame):
+            res_ = self._resolver(t, frame, out)
+            ok = np.ones(len(frame), bool)
+            for r_ in rules:
+                ok &= check_mask(frame, r_["expr"], res_)
+            return ~ok
+
+        def recompute(sub):
+            # the values computed from the row (lookups, derived columns), as the late redraw does
+            rs = self._resolver(t, sub, out)
+            for c in self.lookups[t]:
+                sub[c] = lookup_column(self.spec, t, c, sub, out, rs)
+            for r_ in derives:
+                sub = self._apply_derive(t, sub, r_, out)
+            return sub
+
+        bad = failing(df)
+        if not bad.any():
+            return df
+        first = int(bad.sum())
+        maxl = int(self.cfg["rules"].get("rake_max_levels", 50))
+        used = set().union(*(names_in(r_["expr"]) for r_ in rules))
+        cand = [c for c in tm.out_cols if c in used and c not in in_keys and c in df.columns
+                and (C.get(c) or {}).get("type") in ("categorical", "boolean")]
+        groups = np.asarray(groups)
+        rng = self.rng
+        for c in cand:
+            idx = np.flatnonzero(bad)
+            if not len(idx):
+                break
+            good = ~bad
+            vals = df[c].to_numpy(dtype=object)
+            levels = pd.unique(pd.Series(vals[good]).dropna())
+            if not len(levels) or len(levels) > maxl:
+                continue
+            valid = np.zeros((len(idx), len(levels)), bool)
+            subs = []
+            for j, lv in enumerate(levels):
+                sub = df.iloc[idx].copy()
+                col_ = pd.Series([lv] * len(idx), index=sub.index, dtype=object)
+                try:
+                    sub[c] = col_.astype(df[c].dtype)
+                except (TypeError, ValueError):
+                    sub[c] = col_
+                sub = recompute(sub)
+                ok = ~failing(sub)
+                if ncg is not None and ok.any():
+                    ok[ok] &= ~ncg.near_copies(sub.iloc[np.flatnonzero(ok)])
+                valid[:, j] = ok
+                subs.append(sub)
+            rows = np.flatnonzero(valid.any(1))
+            if not len(rows):
+                continue
+            # weights: each level's count among the valid rows of the row's segment, else of all valid rows
+            code = pd.Index(levels).get_indexer(pd.Series(vals[good], dtype=object))
+            gg = groups[good]
+            keep = code >= 0
+            marg = np.bincount(code[keep], minlength=len(levels)).astype(float)
+            need = groups[idx[rows]]
+            m = keep & np.isin(gg, need)
+            seg = {}
+            for (g, k), n_ in pd.Series(1, index=pd.MultiIndex.from_arrays([gg[m], code[m]])).groupby(level=[0, 1]).sum().items():
+                seg.setdefault(g, np.zeros(len(levels)))[k] = n_
+            pick = np.empty(len(rows), np.int64)
+            for i, r in enumerate(rows):
+                w = seg.get(groups[idx[r]], np.zeros(len(levels))) * valid[r]
+                if w.sum() <= 0:
+                    w = marg * valid[r]
+                if w.sum() <= 0:
+                    w = valid[r].astype(float)
+                pick[i] = rng.choice(len(levels), p=w / w.sum())
+            for j in np.unique(pick):
+                at = rows[pick == j]
+                src = subs[j]
+                for col in src.columns:
+                    if col not in df.columns:
+                        continue
+                    arr = df[col].to_numpy(dtype=object, copy=True)
+                    arr[idx[at]] = src[col].to_numpy(dtype=object)[at]
+                    try:
+                        df[col] = pd.Series(arr, index=df.index).astype(df[col].dtype)
+                    except (TypeError, ValueError):
+                        df[col] = arr
+            bad[idx[rows]] = False
+        left = int(bad.sum())
+        if left < first:
+            self.sample_log.setdefault("categorical_repair", {})[t] = {"rows": first, "repaired": first - left}
+        return df
 
     def _apply_derive(self, t, df, rule, out):
         lhs, _ = split_assignment(rule["expr"])
