@@ -14,6 +14,7 @@ import sqlite3
 
 import numpy as np
 import pandas as pd
+import pytest
 
 import relsynth as rs
 
@@ -152,7 +153,7 @@ def test_no_residual_no_change(tmp_path):
     spec, rule = _claims(tmp_path)
     m_off, b = _run(spec, "off", rounds=2000)
     if m_off.synthesizer.sample_log["rule_violations"]["claim"][rule]:
-        return
+        pytest.skip("violations remain after 2000 rounds: the no-residual case is not reached on this data")
     m_on, a = _run(spec, "on", rounds=2000)
     assert "categorical_repair" not in m_on.synthesizer.sample_log
     for t in a:
