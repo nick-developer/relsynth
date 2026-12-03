@@ -5656,7 +5656,6 @@ class Synthesizer:
                 # the rows the rejection rounds left breaking a rule: a categorical level that
                 # makes them valid (Prop. 1890; synthesis.rules.categorical_repair)
                 df = self._categorical_repair(t, df, out, arules + xrules, groups, tm, akeys, ncg)
-                bad = attr_bad(df, nc=False)
             if ncg is not None and has_fb.any():
                 back = np.flatnonzero(attr_bad(df, nc=False) & has_fb)
                 if len(back):
