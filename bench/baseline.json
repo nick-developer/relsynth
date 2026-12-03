@@ -77,8 +77,7 @@
   "stress_m-20261130T152933-cf77df0-runnervm3lb7s.json",
   "synthea_1k-20261130T152944-cf77df0-runnervm3lb7s.json",
   "tpcds_sf1-20261130T153019-cf77df0-runnervm3lb7s.json",
-  "tpch_sf1-20261130T152941-cf77df0-runnervm3lb7s.json",
-  "20261203T165513-b78dd20-ip-10-0-132-21.json"
+  "tpch_sf1-20261130T152941-cf77df0-runnervm3lb7s.json"
  ],
  "relsynth": [
   "2.1.0",
@@ -90,7 +89,6 @@
   "8ccdda044d77",
   "9983ff0154c7",
   "a70b34336e5c",
-  "b78dd2090870",
   "cf77df092805",
   "e32cf9196dfb"
  ],
@@ -100,7 +98,6 @@
   "ip-10-0-130-67",
   "ip-10-0-131-125",
   "ip-10-0-131-227",
-  "ip-10-0-132-21",
   "ip-10-0-132-23",
   "ip-10-0-140-144",
   "ip-10-0-143-26",
@@ -146516,7 +146513,7 @@
   },
   "tpch_sf1": {
    "seeds": [
-    2
+    1
    ],
    "pass_rates": [
     0.910811
@@ -146531,7 +146528,7 @@
    "sd": 0.0,
    "spread": 0.002703,
    "seconds": [
-    11508.5
+    14638.6
    ],
    "checks": {
     "area:fidelity": {
@@ -146539,7 +146536,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "area:integrity": {
@@ -146547,7 +146544,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "area:utility": {
@@ -146555,7 +146552,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "domain:X1 pk_duplicates|customer": {
@@ -146638,7 +146635,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "goal:distribution_match": {
@@ -146646,7 +146643,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "goal:referential_integrity": {
@@ -146659,7 +146656,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:alpha_precision_gap:customer": {
@@ -146737,7 +146734,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:dda_accuracy:part:logistic": {
@@ -146745,7 +146742,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:dda_accuracy:supplier:logistic": {
@@ -146753,7 +146750,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:fanout2_w1_rel:customer.c_nationkey->nation | orders.o_custkey->customer": {
@@ -146806,7 +146803,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:fanout_dispersion_log_ratio:nation.n_regionkey->region": {
@@ -146939,7 +146936,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:hop_trend_gap:lineitem.l_partkey->part:1": {
@@ -146947,7 +146944,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:hop_trend_gap:lineitem.l_suppkey->supplier:1": {
@@ -146980,7 +146977,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:hop_trend_gap:partsupp.ps_partkey->part:1": {
@@ -146988,7 +146985,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:hop_trend_gap:partsupp.ps_suppkey->supplier:1": {
@@ -147026,7 +147023,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:hop_trend_worst_gap:lineitem.l_partkey->part:1": {
@@ -147034,7 +147031,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:hop_trend_worst_gap:lineitem.l_suppkey->supplier:1": {
@@ -147067,7 +147064,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:hop_trend_worst_gap:partsupp.ps_partkey->part:1": {
@@ -147075,7 +147072,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:hop_trend_worst_gap:partsupp.ps_suppkey->supplier:1": {
@@ -147333,7 +147330,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:mt_tstr_gap:supplier:s_acctbal": {
@@ -147341,7 +147338,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:trts_gap:customer:c_mktsegment": {
@@ -147414,7 +147411,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:w1_rank_normal:lineitem:l_quantity": {
@@ -147422,7 +147419,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:w1_rank_normal:lineitem:l_receiptdate": {
@@ -147495,7 +147492,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:w1_raw_sd:lineitem:l_quantity": {
@@ -147503,7 +147500,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "quality:w1_raw_sd:lineitem:l_receiptdate": {
@@ -147711,7 +147708,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "scorecard:lineitem.l_comment|text_rare_exact_copies": {
@@ -147874,7 +147871,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "scorecard:lineitem.l_suppkey->supplier|cardinality_mean_rel_err": {
@@ -147907,7 +147904,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "scorecard:lineitem: between(days(l_commitdate) - days(l_orderkey.o_orderdate), 30, 90)|rule_violation_rate": {
@@ -147970,7 +147967,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "scorecard:nation.n_comment|text_rare_ngram_copies": {
@@ -147978,7 +147975,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "scorecard:nation.n_comment|text_rare_token_leaks": {
@@ -147986,7 +147983,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "scorecard:nation.n_name|marginal_tvd": {
@@ -148394,7 +148391,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "scorecard:region.r_comment|text_rare_ngram_copies": {
@@ -148402,7 +148399,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "scorecard:region.r_comment|text_rare_token_leaks": {
@@ -148410,7 +148407,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      2
+      1
      ]
     },
     "scorecard:region.r_name|marginal_tvd": {
@@ -148493,19 +148490,19 @@
      "direction": "lower"
     },
     "metric:cardinality_similarity_mean": {
-     "mean": 0.923096,
+     "mean": 0.920923,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:cardinality_similarity_min": {
-     "mean": 0.7153,
+     "mean": 0.6965,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:cpu_seconds_per_million_rows": {
-     "mean": 1506.6,
+     "mean": 1822.6,
      "sd": 0.0,
      "n": 1,
      "direction": "lower",
@@ -148524,26 +148521,26 @@
      "direction": "higher"
     },
     "metric:k_hop_trend_1-hop": {
-     "mean": 0.951569,
+     "mean": 0.952742,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:k_hop_trend_2-hop": {
-     "mean": 0.940536,
+     "mean": 0.941464,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:peak_memory_mib": {
-     "mean": 10233.8,
+     "mean": 10076.2,
      "sd": 0.0,
      "n": 1,
      "direction": "lower",
      "kind": "cost"
     },
     "metric:utility_gap_max": {
-     "mean": 2.557512,
+     "mean": 2.607937,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
@@ -148558,24 +148555,9 @@
   }
  },
  "kept": [
-  "acs",
   "adult",
-  "adventureworks",
-  "berka",
-  "census_kdd",
   "chinook",
-  "contoso_parquet",
-  "covtype",
-  "electricity",
-  "fake",
-  "mimic_demo",
   "mongodb_samples",
-  "nyc_tlc_1m",
-  "online_retail_ii",
-  "stackexchange",
-  "stress_m",
-  "stress_s",
-  "synthea_1k",
-  "tpcds_sf1"
+  "stress_s"
  ]
 }
