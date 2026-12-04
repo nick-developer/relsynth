@@ -23,7 +23,17 @@ updates:
     commit-message: { prefix: "build" }
   # base images are pinned by digest; these updates move the digests
   - package-ecosystem: docker
-    directories: ["/", "/deploy/docker"]
+    directory: /deploy/docker
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     commit-message: { prefix: "build" }
+  # the CLI image installs relsynth[all]: pyiceberg needs zstandard, which has no CPython 3.15
+  # wheel yet, and the slim image has no compiler (#58). Lift once zstandard ships 3.15 wheels.
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: "build" }
+    ignore:
+      - dependency-name: python
+        versions: [">=3.15"]

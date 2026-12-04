@@ -102,10 +102,16 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           bad=0
           for c in $(git rev-list --no-merges "$BASE..$HEAD"); do
             email=$(git log -1 --format=%ae "$c")
+            # Dependabot cannot sign off; its own commits on its own pull requests are exempt
+            # (the pull request author is set by GitHub, the commit email alone could be forged)
+            if [ "$PR_AUTHOR" = "dependabot[bot]" ] && [ "$email" = "49699333+dependabot[bot]@users.noreply.github.com" ]; then
+              continue
+            fi
             if ! git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$c" | grep -Fqi "<$email>"; then
               echo "::error::commit $(git log -1 --format='%h %s' "$c") has no Signed-off-by line for $email"
               bad=1
