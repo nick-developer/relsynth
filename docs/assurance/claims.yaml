@@ -34,6 +34,8 @@ scope:
   - docs/connectors.md
   - docs/lakehouse.md
   - docs/timeseries.md
+  - docs/scenarios.md
+  - docs/pushdown.md
 
 claims:
 
@@ -3238,6 +3240,215 @@ claims:
       - check: C1204
       - test: tests/science/test_timeseries_checks.py::test_C1204_calibrated_limits_keep_their_level
 
+  # ------------------------------------------------------------------ docs/scenarios.md (simulation)
+
+  - id: SCN-01
+    doc: docs/scenarios.md
+    area: structure
+    quote:
+      - "The fitted parameters are not touched: the same model gives the baseline and every scenario, and each dataset's sample log records what the scenario did."
+      - "synthesis.scenario in the spec applies that scenario to every dataset, so leave it unset (or null) when the default datasets should be the baseline; model.sample(dataset=0, scenario=False) gives the baseline either way (relsynth verify samples its posterior-predictive copies that way)."
+      - "Every intervention has an optional note (free text, kept in the logs)."
+      - "- The model log (FittedModel.log[\"scenarios\"], the diagnostics bundle) lists every scenario with its interventions."
+    status: supported
+    evidence:
+      - prop: prop:simscenbase
+      - test: tests/unit/test_scenarios.py::test_no_active_scenario_changes_nothing
+      - test: tests/unit/test_scenarios.py::test_scenario_false_gives_the_baseline_and_shares_with_a_window_is_refused
+      - test: tests/unit/test_scenarios.py::test_api_and_run_select_a_scenario
+
+  - id: SCN-02
+    doc: docs/scenarios.md
+    area: structure
+    quote: "Nothing in the engine is tuned to a dataset; every change is a key of the scenario."
+    status: supported
+    evidence:
+      - test: tests/unit/test_scenarios.py::test_validation_errors
+      - test: tests/unit/test_scenarios.py::test_api_and_run_select_a_scenario
+    note: "The tests show every intervention is set by spec keys; the absence of dataset-specific code is a review property."
+
+  - id: SCN-03
+    doc: docs/scenarios.md
+    area: statistics
+    quote:
+      - "scale resizes entities exactly as synthesis.scale does."
+      - "On a fact the rows are drawn as ceil(factor) independent copies of the fitted count process and thinned with probability factor / copies: for the engine's Poisson count laws this is exactly the process with the rate multiplied (superposition and thinning)."
+      - "On an occupancy fact with a multiplicity law the rows of every copy are kept (multiplicities add)."
+      - "An occupancy fact without one has unique pairs, each present or not, which copies cannot be superposed into without changing the presence law (also outside a window), so a factor above 1 on it stops the run with a spec error; factors at most 1 (thinning) are exact."
+      - "When every anchor must have a row (mandatory participation), an anchor that thinning leaves empty keeps one of its rows, so the rule holds and the rate falls a little less."
+      - "The rows' times come from the model, so this is exactly the event rate multiplied on the window, and the total rises or falls with it."
+    status: supported
+    evidence:
+      - prop: prop:simrate
+      - test: tests/unit/test_scenarios.py::test_scale_resizes_entities_and_children_follow
+      - test: tests/unit/test_scenarios.py::test_fact_rate_superposition_and_thinning
+      - test: tests/unit/test_scenarios.py::test_raised_rate_on_unique_pairs_is_refused
+      - test: tests/unit/test_scenarios.py::test_thinning_keeps_mandatory_participation
+      - test: tests/unit/test_scenarios.py::test_intensity_window_on_a_fact_date_column
+      - test: tests/unit/test_scenarios.py::test_intensity_window_on_a_sequence_table
+
+  - id: SCN-04
+    doc: docs/scenarios.md
+    area: statistics
+    quote:
+      - "| shares | table, column, factors or shares | Tilts an entity table's rows by a categorical column: factors: {level: f} multiplies each level's weight (other levels 1) and keeps the row count; shares: {level: s} sets target shares exactly (levels not named share the rest in proportion to the model). |"
+      - "The accepted rows follow the model tilted by w, which is the change closest to the model (in Kullback–Leibler divergence) with those shares: every other column keeps its law given the tilted column, and each row keeps its segment, so its children (a Gov customer's orders) follow it."
+      - "The acceptance bound is the largest weight among the named levels (and 1 when a level not named is drawn; if such a level first appears after the first batch, the rows accepted so far are discarded and drawing restarts with the new bound), so equal factors on every level change nothing."
+      - "Target shares that sum to less than 1 need a level not named to take the rest (otherwise the run stops with a spec error), and they cannot be combined with another tilt (factors or a date window) of the same table."
+      - "At most 50 rows are drawn per target row; a shortfall is recorded (it only happens for a level the model almost never draws, which the scenario should then not ask for)."
+    status: supported
+    evidence:
+      - prop: prop:simtilt
+      - test: tests/unit/test_scenarios.py::test_target_shares_are_exact_and_conditionals_kept
+      - test: tests/unit/test_scenarios.py::test_share_factors_tilt_and_keep_the_total
+      - test: tests/unit/test_scenarios.py::test_share_tilts_are_scale_free_and_shares_must_be_allocatable
+      - test: tests/unit/test_scenarios.py::test_scenario_false_gives_the_baseline_and_shares_with_a_window_is_refused
+
+  - id: SCN-05
+    doc: docs/scenarios.md
+    area: statistics
+    quote:
+      - "Ranks, and so the dependence with every other column (the copula), are kept, and the other columns use the same random numbers as the baseline, so the baseline and the scenario differ only in this column."
+      - "The weak order is always kept; exact ranks are kept when the map neither merges nor splits values."
+      - "The derive and cumulative rules (running balances) that read the mapped column are computed again, and the rows that break a check rule reading it are counted in the record (rule_violations): a scenario may push values past a bound the source respected, and the record says how often."
+    status: supported
+    evidence:
+      - prop: prop:simmap
+      - test: tests/unit/test_scenarios.py::test_marginal_map_keeps_ranks
+      - test: tests/unit/test_scenarios.py::test_marginal_map_on_a_derived_column
+      - test: tests/unit/test_scenarios.py::test_marginal_map_recomputes_running_balances
+      - test: tests/unit/test_scenarios.py::test_marginal_map_follows_the_rule_redraws
+
+  - id: SCN-06
+    doc: docs/scenarios.md
+    area: statistics
+    quote: "When the key's degrees follow a fitted link-degree law (fact.link_degree: dp or a negative binomial), rows are dealt by that count law and not by the weights, so concentration cannot act; the record says so (set fact.link_degree: segment on the fact to temper it)."
+    status: supported
+    evidence:
+      - prop: prop:simdegree
+      - test: tests/unit/test_scenarios.py::test_concentration_under_a_link_degree_law_is_reported
+      - test: tests/unit/test_scenarios.py::test_degree_concentration_tempers_parent_weights
+
+  - id: SCN-07
+    doc: docs/scenarios.md
+    area: privacy-formal
+    quote:
+      - "A scenario reads only the fitted model and the rows it is sampling, never the source."
+      - "It is post-processing, so a model fitted in DP mode keeps its guarantee: relsynth run --dp --scenario NAME applies the scenario in stage 2 (the ordinary engine fitted to the DP seed)."
+    status: partial
+    evidence:
+      - test: tests/unit/test_scenarios.py::test_a_scenario_reads_the_model_and_never_the_source
+      - claim: DP-06
+    note: "Post-processing invariance is the DP claim it cites; a DP run with a scenario is not tested on its own."
+
+  - id: SCN-08
+    doc: docs/scenarios.md
+    area: scope
+    quote: "Shares on fact tables (use intensity or degree), shares or an entity window on a column the table model does not draw with the row (a dimensions: group's columns, lookups and expressions; the run stops with a spec error), degree tempering of anchored links (links chosen through another table's key), continuing Hawkes or status-chain histories with relsynth extend (it refuses them), tilting tree (self-referencing) and grain tables, and scenarios on tables generated by the DP decoder in stage 1."
+    status: limitation
+    evidence:
+      - test: tests/unit/test_scenarios.py::test_validation_errors
+      - test: tests/unit/test_scenarios.py::test_marginal_on_the_sequence_time_is_rejected
+
+  # ------------------------------------------------------------------ docs/pushdown.md (v1.0)
+
+  - id: PD-01
+    doc: docs/pushdown.md
+    area: statistics
+    quote:
+      - "A data warehouse's fact tables can hold billions of rows, while its dimensions are usually small. relsynth therefore fits large facts from statistics that the database computes, and loads only what the model needs row by row."
+      - "| mode: on | Push down every eligible fact, whatever its size |"
+      - "| mode: off | Load every table (the v0.9 behaviour) |"
+    status: supported
+    evidence:
+      - prop: prop:pdeligible
+      - test: tests/unit/test_pushdown.py::test_plan_modes
+      - test: tests/unit/test_pushdown.py::test_ineligible_reasons
+
+  - id: PD-02
+    doc: docs/pushdown.md
+    area: statistics
+    quote:
+      - "COUNT() grouped by every key tuple the model uses, such as the pair of linked dimensions or the composite key with its links."
+      - "For order headers, the first row of every document key in primary-key order (ROW_NUMBER()) and the number of cells that differ from it."
+      - "For running balances, the first row of every group in the rule's order, the non-null count and the minimum."
+      - "Proposition 100 in proofs/relsynth-proofs.pdf shows that items 1–4 are everything the relational model needs from the fact."
+      - "| The SQL statistics equal the in-memory ones (counts exact; score sums within 1e-8) | 100, 102 | test_counts_and_scores_match, test_statistics_match_the_in_memory_reference[postgresql, mssql, oracle] |"
+      - "| Text statistics are exact under case-insensitive collations (MySQL, MariaDB) | 100 | test_text_is_compared_exactly_under_a_case_insensitive_collation[...] |"
+      - "Filters on another table's keys use a semi-join, so the database never receives a long literal list."
+    status: supported
+    evidence:
+      - prop: prop:pdsuff
+      - prop: prop:acklam
+      - test: tests/unit/test_sqlfuncs_stats.py::test_counts_and_scores_match
+      - test: tests/unit/test_sqlfuncs_stats.py::test_first_rows_and_minmax
+      - test: tests/unit/test_sqlfuncs_stats.py::test_require_semi_join_values_and_late_filter
+      - test: tests/integration/test_servers.py::test_statistics_match_the_in_memory_reference
+      - test: tests/integration/test_mysql.py::test_text_is_compared_exactly_under_a_case_insensitive_collation
+
+  - id: PD-03
+    doc: docs/pushdown.md
+    area: statistics
+    quote:
+      - "Proposition 104 shows that the column models fitted on the sample are an exact posterior given the sampled rows, because the sample's inclusion does not depend on the values."
+      - "Synthetic table sizes follow the exact row count, not the sample's."
+      - "| A sampled fit keeps the scorecard and uses exact counts on the real side | 104 | test_sampled_pushdown_keeps_quality_and_memory_bound |"
+    status: supported
+    evidence:
+      - prop: prop:pdsample
+      - prop: prop:hashsample
+      - test: tests/unit/test_pushdown.py::test_sampled_pushdown_keeps_quality_and_memory_bound
+      - test: tests/unit/test_pushdown.py::test_sampled_pushdown_is_reproducible
+
+  - id: PD-04
+    doc: docs/pushdown.md
+    area: statistics
+    quote:
+      - "| SQL Server | Acklam | HASHBYTES('SHA2_256', ...) | the seed and algorithm are inlined as literals: HASHBYTES returns NULL for some bound parameters |"
+      - "| SQLite | exact (scipy.special.ndtri, registered function) | BLAKE2b (registered function) | |"
+      - "| CSV, Parquet (engine: duckdb, the default) | exact (scipy.special.ndtri as a vectorised DuckDB function) | first 32 bits of SHA-256, as on MySQL | DuckDB runs the same SQL over views of the files and reads only the columns a query needs. CSV columns are typed by the pandas reader's rule. First rows follow the file order |"
+      - "| Iceberg, Delta Lake | exact, as for folders | first 32 bits of SHA-256, as on MySQL | DuckDB runs the same SQL over the Arrow dataset of the version read (its Parquet files and partition columns). Versions with delete files or deletion vectors are read through PyIceberg or delta-rs first. See lakehouse.md |"
+      - "| CSV, Parquet (engine: pandas) | exact, in pandas | a seeded Bernoulli draw while streaming | the 1.0 path: only the key and measure columns are read, one statistic at a time |"
+    status: supported
+    evidence:
+      - prop: prop:acklam
+      - prop: prop:hashsample
+      - test: tests/unit/test_sqlfuncs_stats.py::test_acklam_error_bound
+      - test: tests/unit/test_sqlfuncs_stats.py::test_sqlite_hash_matches_python
+      - test: tests/unit/test_sqlfuncs_stats.py::test_sha256_hash_is_uniform_and_seeded
+      - test: tests/unit/test_duckfiles.py::test_statistics_equal_the_in_memory_reference
+      - test: tests/unit/test_duckfiles.py::test_first_rows_follow_file_order
+      - test: tests/unit/test_duckfiles.py::test_csv_typing_matches_the_pandas_reader
+      - test: tests/unit/test_lakehouse.py::test_statistics_equal_the_in_memory_reference
+      - test: tests/unit/test_connectors.py::test_file_sample_is_seeded_and_streams
+      - test: tests/integration/test_servers.py::test_statistics_match_the_in_memory_reference
+
+  - id: PD-05
+    doc: docs/pushdown.md
+    area: statistics
+    quote:
+      - "| A sample of every row gives exactly the in-memory synthetic database (plain, nested, header-split, view base, running balance) | 101 | test_full_sample_pushdown_equals_in_memory[...] |"
+      - "With a sample of every row, both engines give a synthetic database identical to the in-memory one, table by table (Proposition 101)."
+    status: supported
+    evidence:
+      - prop: prop:pdexact
+      - test: tests/unit/test_pushdown.py::test_full_sample_pushdown_equals_in_memory
+      - test: tests/unit/test_duckfiles.py::test_full_sample_pushdown_over_files_equals_in_memory
+      - test: tests/integration/test_servers.py::test_full_sample_pushdown_matches_sqlite_in_memory
+
+  - id: PD-06
+    doc: docs/pushdown.md
+    area: statistics
+    quote:
+      - "Each database was run twice with the final v1.0 code and the same seed: once with every table loaded, once with every eligible fact pushed down (mode: on, min_rows: 0)."
+      - "| EBA COREP reporting (bi) | CSV, 68 k rows (8 tables) | FACT_ReportedValue (65,272 rows; 40,000-row sample) | 177/178 | 178/178 | B1–B8 identical; B6 median per-cell KS 0.10 in memory, 0.13 pushed |"
+      - "- AdventureWorks (57 in memory): 22 are combinations of reference keys that never occur together in the source (a currency with a product subcategory, a territory with a reseller's geography); the rest are dependence and join checks (the finance and sales-quota facts, wide product and customer dimensions), two repeated-pair shares, four rows-per-parent checks and one unique key (DimProduct alternate key with start date, 5% duplicates)."
+    status: partial
+    evidence:
+      - test: tests/unit/test_pushdown.py::test_full_sample_pushdown_equals_in_memory
+      - test: tests/unit/test_pushdown.py::test_sampled_pushdown_keeps_quality_and_memory_bound
+    note: "The real-database runs were made once for release 1.0 and are not repeated; the tests repeat the method on fake scenarios."
+
 not_claims:
   - {doc: docs/privacy.md, quote: "Every key is optional.", reason: "describes the configuration file format"}
   - {doc: docs/privacy.md, quote: "Viswanath, The composition theorem for differential privacy, ICML 2015.", reason: "bibliography entry"}
@@ -3273,3 +3484,5 @@ not_claims:
   - {doc: docs/service/tenancy.md, quote: "The metadata store holds no secrets or source values, but should still sit on encrypted volumes (the database's or the storage class's encryption).", reason: "advice to the operator (the stored contents are SVC-06)"}
   - {doc: docs/connectors.md, quote: "Passwords never belong in a spec file or on a command line, where they end up in shell history, CI logs and process lists.", reason: "advice to the operator (the enforced part is CON-01 and RM-14)"}
   - {doc: docs/timeseries.md, quote: "The design is in ADR 0004, and the proofs are Propositions 1200-1206 in docs/proofs (section \"Time series and event sequences\").", reason: "points to the design record and the proofs"}
+  - {doc: docs/scenarios.md, quote: "The proofs are Propositions 1824–1828 in docs/proofs (section \"Simulation: event processes and scenarios\").", reason: "points to the proofs"}
+  - {doc: docs/pushdown.md, quote: "| --no-privacy | skips the distance-to-closest-record checks, which compare every synthetic row with the source (the slowest part of evaluation on wide tables) |", reason: "describes a command-line option"}
