@@ -484,6 +484,7 @@ class PairRel:
     # set by the engine on a foreign-key edge (read with getattr)
     null_mask: np.ndarray
     child_only: bool
+    scope: np.ndarray | None        # rows an on_null_path link is fitted on (None: all rows)
 
     def __init__(self, name, kind, e1, e2, u, v, c, S=None, Q2=None, table=None):
         self.name, self.kind, self.e1, self.e2 = name, kind, e1, e2
