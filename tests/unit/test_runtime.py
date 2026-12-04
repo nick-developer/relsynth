@@ -17,7 +17,7 @@ from conftest import scenario, write_scenario
 
 import relsynth as rs
 from relsynth.engine import Synthesizer
-from relsynth.runtime import (KeyedRunCache, ProcessExecutor, blocks_for, make_executor, partition_rule,
+from relsynth.runtime import (KeyedRunCache, LocalExecutor, ProcessExecutor, blocks_for, make_executor, partition_rule,
                               sample_partitioned, stream, stream_key)
 from relsynth.runtime.partitioned import PARTITION, STRUCTURE, WHOLE, blocks_by_rows
 from relsynth.spec import load_spec
@@ -177,3 +177,37 @@ def test_spark_executor_gives_the_same_output(shop):
         assert _digest(got) == _digest(ref)
     finally:
         ex.close()
+
+
+class _Recording(LocalExecutor):
+    """Runs the tasks here, but serialises the shared object as the spark executor broadcasts it."""
+    name = "recording"
+
+    def __init__(self):
+        self.blobs = []
+
+    def map(self, fn, items, shared=None):
+        from relsynth.runtime.executors import dumps
+        self.blobs.append(dumps(shared))
+        return super().map(fn, items, shared)
+
+
+def test_workers_get_no_source_or_target_location():
+    """The shared object sent to other processes or machines (Spark broadcasts it to every
+    executor) holds no source or target URL, path or secret name; the output is unchanged."""
+    t, s, _ = scenario("S9_small_shop")
+    s = copy.deepcopy(s)
+    secret = "pw-9f3c1e7a"
+    s["source"] = {"kind": "postgresql", "url": f"postgresql://reader:{secret}@db.internal.example/shop",
+                   "password_env": "SHOP_DB_PASSWORD_9f3c"}
+    s["target"] = {"kind": "csv", "path": "/srv/out-9f3c1e7a"}
+    syn = Synthesizer(load_spec(s)).fit(t)
+    ref, _ = sample_partitioned(syn, index=0, executor="local", partition_rows=300)
+    ex = _Recording()
+    got, _ = sample_partitioned(syn, index=0, executor=ex, partition_rows=300)
+    assert ex.blobs, "no fact was partitioned"
+    for blob in ex.blobs:
+        for leaked in (secret.encode(), b"db.internal.example", b"SHOP_DB_PASSWORD_9f3c", b"out-9f3c1e7a"):
+            assert leaked not in blob
+    assert _digest(got) == _digest(ref)
+    assert syn.spec["source"]["url"].endswith("/shop") and syn.user_spec["target"]["path"] == "/srv/out-9f3c1e7a"

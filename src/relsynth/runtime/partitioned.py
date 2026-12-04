@@ -44,6 +44,47 @@ log = logging.getLogger("relsynth.runtime")
 
 DEFAULT_PARTITION_ROWS = 1_000_000
 
+# spec sections that say where the data lives; the partition tasks never read them
+_CONNECTION_SECTIONS = ("source", "target")
+
+
+def _without_connection(spec):
+    """A copy of a spec dict whose source and target sections keep only their kind."""
+    if not isinstance(spec, dict) or not any(k in spec for k in _CONNECTION_SECTIONS):
+        return spec
+    out = dict(spec)
+    for k in _CONNECTION_SECTIONS:
+        if isinstance(out.get(k), dict):
+            out[k] = {"kind": out[k].get("kind")}
+        elif k in out:
+            out[k] = None
+    return out
+
+
+def for_workers(syn):
+    """The fitted model as the partition tasks of another process or machine get it.
+
+    A worker needs the fitted parameters, not where the data came from or goes to,
+    so the source and target sections of every spec the model holds (with a database
+    URL, a file path or a secret's name) are reduced to their kind.  Spark broadcasts
+    the shared object to every executor of the cluster and may spill it to their
+    local disks, so this keeps connection details on the driver.  A shallow copy: the
+    fitted state is shared, the driver's model is not changed."""
+    import copy
+
+    out = copy.copy(syn)
+    for attr in ("user_spec", "spec", "series_spec"):
+        if hasattr(out, attr):
+            setattr(out, attr, _without_connection(getattr(out, attr)))
+    plan = getattr(syn, "plan", None)
+    if plan is not None:
+        plan = copy.copy(plan)
+        for attr in ("user", "spec"):
+            if hasattr(plan, attr):
+                setattr(plan, attr, _without_connection(getattr(plan, attr)))
+        out.plan = plan
+    return out
+
 
 @dataclass
 class FactPlan:
@@ -317,6 +358,8 @@ def sample_partitioned(syn, scale=None, index=None, executor: Executor | dict | 
         else:
             blocks = [(0, 0, n1)]
         if len(blocks) > 1:
+            if ex.name != "local":       # copied here, after the driver set this fact's state on the model
+                shared["syn"] = for_workers(syn)
             parts = ex.map(_task, blocks, shared)
         else:
             parts = [_task(shared, blocks[0])]

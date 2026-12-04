@@ -4,6 +4,10 @@ All notable user-visible changes are recorded here, following [Keep a Changelog 
 
 ## Unreleased
 
+### Security
+
+- **The partitioned runtime no longer sends the source location to its workers** (`synthesis.runtime`, executors `process` and `spark`). The fitted model the workers receive held the user's spec, so a `spark` run broadcast the source URL (with its password unless it came from `url_env`/`password_env`), file paths and secret names to every executor of the cluster, which may spill broadcasts to local disk. The source and target sections of every spec in the model are now reduced to their kind before the model is sent; the driver keeps them. Output is unchanged (Prop. 950 tests pass with the `process` executor). Test `test_workers_get_no_source_or_target_location`.
+
 ### Added
 
 - **Date offsets with a fallback base and an explicit base unit** (`offset_fallback`, `offset_base`; docs/spec-reference.md). `offset_fallback` names the base of rows whose `offset_from` base is null (an event recorded outside an admission starts from the patient's anchor year): before, such rows lost their date. `offset_base: year | days` states the unit of a number base when its values could be either (day numbers 1000-3000 look like years); `auto` (default) keeps the detection.

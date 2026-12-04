@@ -895,6 +895,18 @@ claims:
       - prop: prop:pdsuff
     note: Measured on SQLite only. The test hooks sqlite3's trace callback on every connection to the source, so it sees statements sent through SQLAlchemy and straight on the DBAPI cursor, during introspect, profile, run (pushdown off and on) and verify; all are SELECT, PRAGMAs that only read (schema reflection, the isolation level) or the connection's PRAGMA foreign_keys=ON, and the source file is unchanged. The server dialects share the connector code but their statements (MySQL SHOW and SET time_zone included) are not recorded, hence partial.
 
+  - id: SEC-18
+    doc: docs/security.md
+    area: security
+    quote:
+      - "The partitioned runtime sends the fitted model to its workers (to each `process` worker, inherited by fork or pickled, and as a broadcast to every executor of a `spark` cluster, which may spill it to their local disks)."
+      - "Before it is sent, the source and target sections of every spec the model holds are reduced to their kind, so no URL, file path or secret name leaves the driver; the `local` executor keeps the model as it is."
+    status: supported
+    evidence:
+      - test: tests/unit/test_runtime.py::test_workers_get_no_source_or_target_location
+      - code: src/relsynth/runtime/partitioned.py::for_workers
+    note: The test serialises the shared object exactly as the spark executor broadcasts it (relsynth.runtime.executors.dumps) and finds no part of the source URL, the password variable's name or the target path in the bytes, and the same output as the local executor.
+
   # ------------------------------------------------------------------ docs/governance/guide.md (T08)
 
   - id: GOV-01
