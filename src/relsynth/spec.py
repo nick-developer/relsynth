@@ -238,6 +238,9 @@ def normalise(raw: dict) -> dict:
     gsm = spec["synthesis"].get("generator_selection")
     if isinstance(gsm, dict) and gsm.get("mode") is False:
         gsm["mode"] = "off"                          # the same YAML 1.1 reading of an unquoted off
+    sr = spec["synthesis"].get("rules")
+    if isinstance(sr, dict) and isinstance(sr.get("categorical_repair"), bool):
+        sr["categorical_repair"] = "on" if sr["categorical_repair"] else "off"   # unquoted on / off
     sf = spec["synthesis"].get("facts")
     if isinstance(sf, dict) and sf.get("joint_links") is False:
         sf["joint_links"] = "off"

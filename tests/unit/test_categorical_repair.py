@@ -149,12 +149,32 @@ def test_repair_off_keeps_rows_and_counts(tmp_path):
 
 
 def test_no_residual_no_change(tmp_path):
-    """Enough rounds for every row: the repair never runs, so the output is unchanged."""
-    spec, rule = _claims(tmp_path)
-    m_off, b = _run(spec, "off", rounds=2000)
-    if m_off.synthesizer.sample_log["rule_violations"]["claim"][rule]:
-        pytest.skip("violations remain after 2000 rounds: the no-residual case is not reached on this data")
-    m_on, a = _run(spec, "on", rounds=2000)
+    """A rule every drawn row already meets: the repair never runs, so the output is unchanged."""
+    spec, _ = _claims(tmp_path)
+    spec["rules"] = [{"table": "claim", "type": "check", "expr": "days_open >= 0"}]
+    m_off, b = _run(spec, "off")
+    assert sum(m_off.synthesizer.sample_log["rule_violations"]["claim"].values()) == 0
+    m_on, a = _run(spec, "on")
     assert "categorical_repair" not in m_on.synthesizer.sample_log
     for t in a:
         pd.testing.assert_frame_equal(a[t], b[t])
+
+
+def test_fact_unique_key_columns_not_repaired(tmp_path):
+    """A column in a fact's unique key is never repaired, so the key cannot gain duplicates."""
+    spec, rule = _claims(tmp_path)
+    spec["tables"]["claim"]["unique"] = [["policy_id", "track", "days_open"]]
+    m, out = _run(spec, "on")
+    log = m.synthesizer.sample_log
+    assert log["rule_violations"]["claim"][rule] > 0
+    assert "categorical_repair" not in log
+    assert not out["claim"].duplicated(["policy_id", "track", "days_open"]).any()
+
+
+@pytest.mark.parametrize(("value", "expect"), [(True, "on"), (False, "off")])
+def test_unquoted_yaml_on_off(value, expect):
+    """YAML 1.1 reads an unquoted on / off as true / false: both mean the same choice."""
+    from relsynth.spec import normalise
+    spec = normalise({"version": 1, "name": "x", "source": {"kind": "csv", "path": "."}, "tables": {},
+                      "relationships": [], "synthesis": {"rules": {"categorical_repair": value}}})
+    assert spec["synthesis"]["rules"]["categorical_repair"] == expect

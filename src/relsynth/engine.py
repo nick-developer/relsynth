@@ -5656,12 +5656,18 @@ class Synthesizer:
                 # the rows the rejection rounds left breaking a rule: a categorical level that
                 # makes them valid (Prop. 1890; synthesis.rules.categorical_repair)
                 n_bad = int(bad.sum())
+                before = attr_bad(df, nc=False)
                 df, rep, old_vals = self._categorical_repair(t, df, out, arules + xrules, seg, tm, akeys, ncg)
                 if len(rep):
                     # the whole table recomputed (soft rules, group effects); a repaired row that
-                    # then breaks a rule or a unique key gets its earlier values back
+                    # then breaks a rule or a unique key gets its earlier values back, and if a
+                    # row valid before the repair breaks one through a group effect of the
+                    # repaired rows, every repair is undone (the table is left as rejection left it)
                     df = self._computed(t, df, out)
-                    back = rep[attr_bad(df, nc=False)[rep]]
+                    after = attr_bad(df, nc=False)
+                    peers = after & ~before
+                    peers[rep] = False
+                    back = rep if peers.any() else rep[after[rep]]
                     if len(back):
                         df = self._computed(t, self._undo_repair(df, back, old_vals), out)
                     kept = np.setdiff1d(rep, back)
@@ -5918,16 +5924,22 @@ class Synthesizer:
         hold. The level is drawn with the frequencies it has among the valid rows of the row's own
         segment (all valid rows when the segment has none of the allowed levels): Q(level | segment,
         valid) with the other columns held, a Gibbs step on that column for the few rows the
-        rejection could not place.  Columns in a unique key over attributes or the anchor of a
-        link, with more than rules.rake_max_levels levels, or whose change makes the row a near
+        rejection could not place.  Columns in a unique key (of an entity or a fact) or the anchor of
+        a link, with more than rules.rake_max_levels levels, or whose change makes the row a near
         copy are not used.  Returns the frame, the positions of the changed rows and their earlier
         values of the changed columns (the caller recomputes the table and puts back a row that
         then breaks a rule or key)."""
         none = (df, np.zeros(0, np.int64), {})
-        if not rules or str(self.cfg["rules"].get("categorical_repair", "on")) != "on":
+        mode = self.cfg["rules"].get("categorical_repair", "on")
+        if not rules or ({True: "on", False: "off"}.get(mode, mode) if isinstance(mode, bool) else str(mode)) != "on":
             return none
-        C = self.spec["tables"][t]["columns"]
+        T = self.spec["tables"][t]
+        C = T["columns"]
+        # columns of any unique key (entity keys over attributes, and a fact's own unique and
+        # partial unique keys, which _refill enforces before this step) and link anchors stay
         blocked = {c for u in akeys for c in u} | {r["anchor"] for r in self.fk[t] if r.get("anchor")}
+        blocked |= {c for u in T.get("unique", []) or [] for c in u}
+        blocked |= {c for p_ in T.get("partial_unique", []) or [] for c in p_.get("columns", [])}
         derives = [r for r in self.spec["rules"] if r["table"] == t and r["type"] == "derive"
                    and split_assignment(r["expr"])[0] not in self.late[t]]
         computed = [c for c in self.lookups[t] if c in df.columns] + \
