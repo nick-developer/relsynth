@@ -332,6 +332,34 @@ def normalise(raw: dict) -> dict:
     return spec
 
 
+def null_path_link(spec, t, c):
+    """The relationship that draws lookup key t.c on rows whose path key is null
+    (`on_null_path: link`), or None."""
+    cs = spec["tables"][t]["columns"].get(c) or {}
+    if cs.get("type") != "lookup" or cs.get("on_null_path") != "link" or not isinstance(cs.get("lookup"), str):
+        return None
+    return next((r for r in spec.get("relationships", []) if r.get("child") == t and r.get("child_key") == c
+                 and r.get("kind", "many_to_one") == "many_to_one" and not r.get("composite")), None)
+
+
+def _validate_on_null_path(spec, tname, cname, c):
+    v = c.get("on_null_path")
+    if v is None or v == "null":
+        return []
+    where = f"{tname}.{cname}: on_null_path"
+    if v != "link":
+        return [f"{where} must be null or link"]
+    if c.get("type") != "lookup" or not isinstance(c.get("lookup"), str):
+        return [f"{where} needs a lookup column with a path 'fk.col' (not a keyed lookup)"]
+    if c.get("map") is not None:
+        return [f"{where} cannot be used with map (mapped values are not keys of a parent)"]
+    if null_path_link(spec, tname, cname) is None:
+        return [f"{where} link needs a relationship from {tname}.{cname} to the table its keys point at"]
+    if str(c["lookup"]).split(".")[0] == cname:
+        return [f"{where}: the lookup path cannot start at the column itself"]
+    return []
+
+
 def simple_fks(spec, t):
     """Single-column many-to-one relationships of table t."""
     return [r for r in spec.get("relationships", [])
@@ -578,6 +606,7 @@ def validate(spec: dict, keys: bool = True) -> list[str]:
                     except SpecError as e:
                         errs.append(f"{tname}.{cname}: {e}")
         for cname, c in t["columns"].items():
+            errs += _validate_on_null_path(spec, tname, cname, c)
             if c.get("map") is not None and (c.get("type") != "lookup" or not isinstance(c["map"], dict)):
                 errs.append(f"{tname}.{cname}: map needs a lookup column and a mapping {{value: mapped value}}")
             if c.get("offset_from") is not None:

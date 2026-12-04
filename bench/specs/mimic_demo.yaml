@@ -264,6 +264,9 @@ tables:
       subject_id:
         type: lookup
         lookup: hadm_id.subject_id
+        # 1,006 rows (2.8%) are given outside an admission (hadm_id null) and still name the patient:
+        # there the patient is drawn as an ordinary link, learned from those rows.
+        on_null_path: link
       hadm_id:
         type: id
       emar_id:
@@ -281,11 +284,9 @@ tables:
         type: id
       charttime:
         type: datetime
-        # Rows given outside an admission (3%) have no base and so no charttime (nor scheduletime, storetime):
-        # their subject_id is a lookup through hadm_id (as on main), so they have no patient either, and an
-        # offset_fallback to subject_id.anchor_year has nothing to read. Known gap: it needs a lookup key that
-        # is drawn on its own where its path is null.
+        # Rows given outside an admission start from the patient's anchor year (0-9 years after it in the demo).
         offset_from: hadm_id.admittime
+        offset_fallback: subject_id.anchor_year
       medication:
         type: categorical
       event_txt:
@@ -770,6 +771,8 @@ tables:
       hadm_id:
         type: lookup
         lookup: poe_id.hadm_id
+        # 86 orders (0.6%) have no provider order entry (poe_id null) and still name the admission
+        on_null_path: link
       pharmacy_id:
         type: id
       poe_id:
@@ -777,6 +780,8 @@ tables:
       starttime:
         type: datetime
         offset_from: poe_id.ordertime
+        # orders with no POE start within their admission (0-19 days after admittime in the demo)
+        offset_fallback: hadm_id.admittime
       stoptime:
         type: datetime
         offset_from: starttime

@@ -1,0 +1,178 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Lookup keys read through an optional link (`on_null_path: link`, Prop. 1900): the class of tables
+where a key is a function of another key when that key is set and is its own link when it is not (a
+medication given outside any admission still belongs to a patient; an online order with no store
+still belongs to a sales region; a payment with no invoice still belongs to a customer).  Read
+through the path alone, those rows lost the key (and every date offset from it)."""
+from __future__ import annotations
+
+import copy
+import sqlite3
+
+import numpy as np
+import pandas as pd
+import pytest
+
+import relsynth as rs
+from relsynth.spec import SpecError, load_spec
+
+
+def _hospital(tmp_path, n=240, seed=5):
+    """Patients, admissions, medications given in an admission or outside one (a quarter, by a
+    few patients), and lab results (a fact anchored on the lab item) with the same optional
+    admission."""
+    rng = np.random.default_rng(seed)
+    year = rng.integers(2120, 2180, n)
+    pats = pd.DataFrame({"pid": np.arange(1, n + 1), "anchor_year": year, "sex": rng.choice(["F", "M"], n)})
+    adm = []
+    for p, y in zip(pats.pid, year):
+        for _ in range(int(rng.integers(1, 4))):
+            t = pd.Timestamp(f"{y}-01-01") + pd.Timedelta(days=float(rng.uniform(0, 5 * 365)))
+            adm.append((len(adm) + 1, p, t.strftime("%Y-%m-%d %H:%M:%S"), rng.choice(["ER", "ELECTIVE"])))
+    adm = pd.DataFrame(adm, columns=["aid", "pid", "atime", "kind"])
+    outpat = rng.choice(pats.pid, size=n // 6, replace=False)       # the patients treated outside admissions
+    meds, labs = [], []
+    for a, p, t in zip(adm.aid, adm.pid, adm.atime):
+        for _ in range(int(rng.integers(2, 6))):
+            mt = pd.Timestamp(t) + pd.Timedelta(hours=float(rng.uniform(0, 72)))
+            meds.append((len(meds) + 1, a, p, mt.strftime("%Y-%m-%d %H:%M:%S"), rng.choice(["iv", "po"]),
+                         float(rng.gamma(2, 5))))
+        for _ in range(int(rng.integers(1, 4))):
+            labs.append((len(labs) + 1, int(rng.integers(1, 9)), a, p, float(rng.normal(5, 1))))
+    for p in outpat:
+        y = int(pats.anchor_year[pats.pid == p].iloc[0])
+        for _ in range(int(rng.integers(8, 20))):
+            mt = pd.Timestamp(f"{y}-01-01") + pd.Timedelta(days=float(rng.uniform(0, 5 * 365)))
+            meds.append((len(meds) + 1, None, p, mt.strftime("%Y-%m-%d %H:%M:%S"), "po", float(rng.gamma(2, 2))))
+        for _ in range(int(rng.integers(2, 6))):
+            labs.append((len(labs) + 1, int(rng.integers(1, 9)), None, p, float(rng.normal(4, 1))))
+    meds = pd.DataFrame(meds, columns=["mid", "aid", "pid", "mtime", "route", "dose"])
+    labs = pd.DataFrame(labs, columns=["lid", "item", "aid", "pid", "value"])
+    items = pd.DataFrame({"item": np.arange(1, 9), "label": [f"test{i}" for i in range(1, 9)]})
+    db = tmp_path / "hospital.db"
+    with sqlite3.connect(db) as con:
+        for name, d in [("patients", pats), ("admissions", adm), ("meds", meds), ("labs", labs), ("items", items)]:
+            d.to_sql(name, con, index=False)
+    return db
+
+
+def _spec(db, link=True):
+    on = {"on_null_path": "link"} if link else {}
+    return {
+        "version": 1, "name": "hospital", "source": {"kind": "sqlite", "path": str(db)},
+        "tables": {
+            "patients": {"role": "entity", "primary_key": "pid",
+                         "columns": {"pid": {"type": "id"}, "anchor_year": {"type": "integer"},
+                                     "sex": {"type": "categorical"}}},
+            "admissions": {"role": "entity", "primary_key": "aid",
+                           "columns": {"aid": {"type": "id"}, "pid": {"type": "id"},
+                                       "atime": {"type": "datetime", "offset_from": "pid.anchor_year"},
+                                       "kind": {"type": "categorical"}}},
+            "meds": {"role": "entity", "primary_key": "mid",
+                     "columns": {"mid": {"type": "id"}, "aid": {"type": "id", "nullable": True},
+                                 "pid": {"type": "lookup", "lookup": "aid.pid", **on},
+                                 "mtime": {"type": "datetime", "offset_from": "aid.atime",
+                                           "offset_fallback": "pid.anchor_year"},
+                                 "route": {"type": "categorical"}, "dose": {"type": "float"}}},
+            "items": {"role": "entity", "mode": "copy", "primary_key": "item",
+                      "columns": {"item": {"type": "id"}, "label": {"type": "categorical"}}},
+            "labs": {"role": "fact", "primary_key": "lid", "fact": {"anchor": "item"},
+                     "columns": {"lid": {"type": "id"}, "item": {"type": "id"},
+                                 "aid": {"type": "id", "nullable": True},
+                                 "pid": {"type": "lookup", "lookup": "aid.pid", **on},
+                                 "value": {"type": "float"}}},
+        },
+        "relationships": [
+            {"child": "admissions", "child_key": "pid", "parent": "patients", "parent_key": "pid"},
+            {"child": "meds", "child_key": "aid", "parent": "admissions", "parent_key": "aid"},
+            {"child": "meds", "child_key": "pid", "parent": "patients", "parent_key": "pid"},
+            {"child": "labs", "child_key": "item", "parent": "items", "parent_key": "item"},
+            {"child": "labs", "child_key": "aid", "parent": "admissions", "parent_key": "aid"},
+            {"child": "labs", "child_key": "pid", "parent": "patients", "parent_key": "pid"},
+        ],
+    }
+
+
+def _consistent(out, t):
+    d = out[t].merge(out["admissions"][["aid", "pid"]].rename(columns={"pid": "apid"}), on="aid", how="left")
+    has = d["aid"].notna()
+    return bool((d.loc[has, "pid"].astype("Int64") == d.loc[has, "apid"].astype("Int64")).all())
+
+
+@pytest.mark.slow
+def test_lookup_key_drawn_where_its_path_is_null(tmp_path):
+    db = _hospital(tmp_path)
+    with sqlite3.connect(db) as con:
+        src = {t: pd.read_sql(f"select * from {t}", con) for t in ("meds", "labs")}
+    out = rs.run(_spec(db), write=False, privacy=False, seed=1, privacy_check=False).data
+    pids = set(out["patients"]["pid"])
+    for t in ("meds", "labs"):
+        d, nopath = out[t], out[t]["aid"].isna()
+        # the rows without an admission are kept at about the source share, and each has a patient
+        assert abs(nopath.mean() - src[t]["aid"].isna().mean()) < 0.08, t
+        assert nopath.any() and d.loc[nopath, "pid"].notna().all(), t
+        assert set(d["pid"].dropna()) <= pids, t                     # referential integrity
+        assert _consistent(out, t), t                                # rows with an admission: its patient
+    m = out["meds"]
+    assert m["mtime"].notna().all()                                  # the offset_fallback now has a base
+    # concentrated on a few patients, as in the source (40 of 240 patients, 8-19 rows each)
+    nopath = m["aid"].isna()
+    per = nopath.sum() / m.loc[nopath, "pid"].nunique()
+    src_per = src["meds"]["aid"].isna().sum() / src["meds"].loc[src["meds"]["aid"].isna(), "pid"].nunique()
+    assert per > 0.5 * src_per
+
+
+@pytest.mark.slow
+def test_default_leaves_the_key_null_as_before(tmp_path):
+    db = _hospital(tmp_path)
+    out = rs.run(_spec(db, link=False), write=False, privacy=False, seed=1, privacy_check=False).data
+    m = out["meds"]
+    assert m.loc[m["aid"].isna(), "pid"].isna().all()
+    assert m.loc[m["aid"].isna(), "mtime"].isna().all()
+
+
+def test_source_audit_counts_only_rows_with_a_path():
+    from relsynth.prepare import lookup_column
+    spec = {"tables": {"p": {"primary_key": "pid", "columns": {"pid": {"type": "id"}}},
+                       "a": {"primary_key": "aid", "columns": {"aid": {"type": "id"}, "pid": {"type": "id"}}},
+                       "m": {"columns": {"aid": {"type": "id"},
+                                         "pid": {"type": "lookup", "lookup": "aid.pid", "on_null_path": "link"}}}},
+            "relationships": [{"child": "a", "child_key": "pid", "parent": "p", "parent_key": "pid",
+                               "kind": "many_to_one", "name": "a.pid"},
+                              {"child": "m", "child_key": "aid", "parent": "a", "parent_key": "aid",
+                               "kind": "many_to_one", "name": "m.aid"},
+                              {"child": "m", "child_key": "pid", "parent": "p", "parent_key": "pid",
+                               "kind": "many_to_one", "name": "m.pid"}]}
+    out = {"p": pd.DataFrame({"pid": [1, 2, 3]}), "a": pd.DataFrame({"aid": [10, 20], "pid": [1, 2]})}
+    m = pd.DataFrame({"aid": [10, None, 20, None], "pid": [9, 3, 9, None]})
+    out["m"] = m
+    v = lookup_column(spec, "m", "pid", m, out)
+    assert list(v[[0, 2]]) == [1, 2]              # read through the admission, whatever the row held
+    assert v[1] == 3 and pd.isna(v[3])            # kept where the admission is null
+    spec["tables"]["m"]["columns"]["pid"].pop("on_null_path")
+    v0 = lookup_column(spec, "m", "pid", m, out)
+    assert pd.isna(v0[1]) and pd.isna(v0[3])
+
+
+@pytest.mark.parametrize("change, msg", [
+    (lambda c, s: c.update(on_null_path="draw"), "must be null or link"),
+    (lambda c, s: c.update(type="id"), "needs a lookup column"),
+    (lambda c, s: c.update(map={"1": "x"}), "cannot be used with map"),
+    (lambda c, s: s["relationships"].pop(2), "needs a relationship"),
+])
+def test_on_null_path_is_validated(tmp_path, change, msg):
+    spec = copy.deepcopy(_spec(tmp_path / "x.db"))
+    change(spec["tables"]["meds"]["columns"]["pid"], spec)
+    with pytest.raises(SpecError) as e:
+        load_spec(spec)
+    assert msg in str(e.value)
+
+
+@pytest.mark.slow
+def test_run_warns_when_the_source_holds_keys_on_null_paths(tmp_path):
+    db = _hospital(tmp_path)
+    log = rs.run(_spec(db, link=False), write=False, privacy=False, seed=1, privacy_check=False).model.synthesizer.log
+    warn = [w for w in log["warnings"] if "on_null_path: link" in w]
+    assert any(w.startswith("meds.pid:") for w in warn) and any(w.startswith("labs.pid:") for w in warn)
+    log1 = rs.run(_spec(db), write=False, privacy=False, seed=1, privacy_check=False).model.synthesizer.log
+    assert not [w for w in log1["warnings"] if "on_null_path: link" in w]

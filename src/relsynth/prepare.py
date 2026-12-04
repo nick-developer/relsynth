@@ -199,6 +199,16 @@ def lookup_column(spec, t, c, df, out, resolve=None):
     v = (keyed_lookup(lk, df, res, out) if isinstance(lk, dict) else res(lk)).to_numpy(dtype=object)
     if cs.get("map") is not None:
         v = map_values(v, cs)
+    if cs.get("on_null_path") == "link" and isinstance(lk, str) and c in df.columns:
+        # a key read through an optional link (a patient through the admission): rows whose
+        # path key is null keep the key they hold, drawn as an ordinary link to the
+        # column's parent (Prop. 1900); in the source, the stored key
+        head = lk.split(".")[0]
+        if head in df.columns:
+            own = pd.isna(df[head]).to_numpy(dtype=bool)
+            if own.any():
+                v = v.copy()
+                v[own] = df[c].to_numpy(dtype=object)[own]
     return v
 
 

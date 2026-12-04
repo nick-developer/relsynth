@@ -256,6 +256,10 @@ S = {
         "decimals": ("int", "from the source", "Stored precision of a number column."),
         "lookup": ("fk.col path | keyed lookup", None, "For type lookup: the value of a parent's column, or "
                    "{table, match, value} into a reference table."),
+        "on_null_path": ("null | link", "null", "For a lookup key `fk.col` that is also a link: what rows whose "
+                         "`fk` is null get. `null` (default) leaves the key null. `link` draws the key as an ordinary "
+                         "link to its parent on those rows, so a medication given outside any admission still "
+                         "belongs to a patient; rows with an `fk` keep the value read through it."),
         "map": ("map", None, "Lookup values mapped through a fixed table (country -> currency)."),
         "default": ("any", None, "Value for codes outside `map`."),
         "offset_from": ("column", None, "This date/number = that column + a modelled gap (delivery = order + 0..7 "
