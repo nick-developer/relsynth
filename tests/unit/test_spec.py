@@ -116,3 +116,9 @@ def test_load_spec_accepts_spec_like_inputs(tmp_path):
     assert rs.Spec.coerce(rs.Spec.from_dict(BASE)).tables == ["c"]
     with pytest.raises(TypeError):
         rs.Spec.coerce(42)
+
+
+def test_a_misspelt_key_is_refused_with_a_suggestion():
+    raw = {"tables": {"t": {"primay_key": "id", "columns": {"id": "id"}}}, "relationships": []}
+    with pytest.raises(SpecError, match="primary_key"):
+        load_spec(raw)

@@ -38,6 +38,7 @@ scope:
   - docs/pushdown.md
   - docs/warehouses.md
   - docs/generators.md
+  - docs/user-guide.md
 
 claims:
 
@@ -3677,6 +3678,115 @@ claims:
       - test: tests/unit/test_generators.py::test_a_name_declared_by_two_packages_is_refused
     note: "The tests cover another generator, a corrupt payload and another contract at registration; a changed model version is checked in code, not by a test."
 
+  # ------------------------------------------------------------------ docs/user-guide.md (v1.0 walk-through)
+
+  - id: UG-01
+    doc: docs/user-guide.md
+    area: scope
+    quote:
+      - "Every output shown is real: it comes from running relsynth 1.0.0 on the example database shipped in examples/quickstart/."
+      - "It was generated from a known model, so you can run every step in a few seconds."
+    status: partial
+    evidence:
+      - test: tests/e2e/test_quickstart.py::test_rules_and_keys_hold_in_the_synthetic_database
+    note: "The outputs were captured from 1.0.0; the test reruns the walk-through on every pull request and checks its promises, not the printed numbers, which later releases change."
+
+  - id: UG-02
+    doc: docs/user-guide.md
+    area: structure
+    quote:
+      - "Each finding is kept only when it is unlikely by chance: the proofs give the tests, for example the propositions \"Inclusion by chance\" for links and \"Chance of a forest\" for hierarchies."
+      - "Its last section, review:, lists every decision that only you can confirm."
+    status: supported
+    evidence:
+      - prop: prop:inclchance
+      - prop: prop:forest
+      - check: C70
+      - check: C71
+      - test: tests/e2e/test_cli.py::test_introspect_check_plan
+
+  - id: UG-03
+    doc: docs/user-guide.md
+    area: structure
+    quote: "The spec is validated strictly: a misspelt key is refused with a suggestion."
+    status: supported
+    evidence:
+      - test: tests/unit/test_spec.py::test_a_misspelt_key_is_refused_with_a_suggestion
+      - test: tests/unit/test_settings.py::test_validation_errors
+
+  - id: UG-04
+    doc: docs/user-guide.md
+    area: structure
+    quote:
+      - "2. fitted the Bayesian model: latent segments for every entity row, a copula per table, rates and multiplicities for every link;"
+      - "In synthetic.db, every key resolves, the manager hierarchy has no cycles, invoice.total equals the sum of its lines, every line's unit_price is its track's price, every city sits in its own state and country, and every track's genre is its album's genre."
+      - "| R5 | Foreign keys resolve and hierarchies have no cycles |"
+      - "A declared rule holds on every synthetic row."
+    status: supported
+    evidence:
+      - test: tests/e2e/test_quickstart.py::test_rules_and_keys_hold_in_the_synthetic_database
+      - test: tests/e2e/test_cli.py::test_run_writes_data_bundle_and_report
+      - check: C04
+
+  - id: UG-05
+    doc: docs/user-guide.md
+    area: privacy-measured
+    quote:
+      - "6. wrote diagnostics_bundle.json, which holds aggregates only and no rows."
+      - "The export holds aggregates and parameters only."
+      - "| spec.yaml | The spec, with passwords masked |"
+      - "| replicate.py | A standalone sampler that needs only numpy, pandas and scipy (with relsynth_expr.py beside it) and never touches the source |"
+    status: supported
+    evidence:
+      - test: tests/e2e/test_quickstart.py::test_bundle_holds_aggregates_only
+      - test: tests/unit/test_security.py::test_bundles_verify_reports_and_profiles_hold_no_rows
+      - test: tests/unit/test_security.py::test_bundle_holds_no_password
+      - test: tests/unit/test_api.py::test_export_model
+      - test: tests/unit/test_same_value_pairs.py::test_exported_replicate_script_runs_standalone_on_a_pair
+
+  - id: UG-06
+    doc: docs/user-guide.md
+    area: statistics
+    quote:
+      - "scorecard.md lists every failed check, and the bundle holds all of them."
+      - "| Rules | Violation rates of every rule |"
+      - "Each limit is calibrated: it is the larger of a fixed tolerance and the sampling limit of the statistic for a correct posterior predictive draw."
+    status: supported
+    evidence:
+      - test: tests/e2e/test_cli.py::test_run_writes_data_bundle_and_report
+      - test: tests/science/test_quality_calibration.py::test_c79_null_false_failure_rate
+      - test: tests/science/test_quality_calibration.py::test_c81_power_against_planted_defects
+
+  - id: UG-07
+    doc: docs/user-guide.md
+    area: governance
+    quote: "--apply writes a new spec and never changes yours. tune keeps the best spec it finds."
+    status: supported
+    evidence:
+      - test: tests/e2e/test_cli.py::test_doctor_reports_and_applies_patches
+      - test: tests/e2e/test_cli.py::test_tune
+
+  - id: UG-08
+    doc: docs/user-guide.md
+    area: privacy-measured
+    quote:
+      - "No row is copied, except in tables you mark (or introspect drafts) as mode: copy, which are reference lists such as genres."
+      - "Every other row is drawn from the model."
+      - "The privacy checks measure each synthetic row's distance to its closest real row against the real data's own spacing, and text is generated so that rare source phrases cannot be reproduced."
+    status: supported
+    evidence:
+      - claim: RM-06
+      - claim: RM-07
+      - test: tests/e2e/test_quickstart.py::test_only_copy_tables_hold_source_rows
+
+  - id: UG-09
+    doc: docs/user-guide.md
+    area: scope
+    quote: "Entities are always loaded, so a dimension of tens of millions of rows needs memory for its rows."
+    status: limitation
+    evidence:
+      - test: tests/unit/test_pushdown.py::test_plan_modes
+
 not_claims:
   - {doc: docs/privacy.md, quote: "Every key is optional.", reason: "describes the configuration file format"}
   - {doc: docs/privacy.md, quote: "Viswanath, The composition theorem for differential privacy, ICML 2015.", reason: "bibliography entry"}
@@ -3724,3 +3834,8 @@ not_claims:
   - {doc: docs/generators.md, quote: "Draw every random number from the rng you are given, or from generators seeded from it.", reason: "instruction to plug-in authors"}
   - {doc: docs/generators.md, quote: "Never use global state or wall-clock seeds.", reason: "instruction to plug-in authors"}
   - {doc: docs/generators.md, quote: "Never write files or open connections during fit or sample.", reason: "instruction to plug-in authors"}
+  - {doc: docs/user-guide.md, quote: "| Table | Rows | What it holds |", reason: "table header"}
+  - {doc: docs/user-guide.md, quote: "Every option is documented in spec-reference.md.", reason: "points to the reference"}
+  - {doc: docs/user-guide.md, quote: "Here every table is small, so all are loaded.", reason: "describes the example's plan output"}
+  - {doc: docs/user-guide.md, quote: "In the source, each of the 12 playlists holds tracks of about two genres and five albums: playlists are themed.", reason: "describes the example data"}
+  - {doc: docs/user-guide.md, quote: "The API reference lists every class and function.", reason: "points to the API reference"}
