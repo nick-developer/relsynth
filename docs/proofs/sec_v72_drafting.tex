@@ -1,5 +1,5 @@
 %=====================================================================
-\section{Reproducible drafting and optional partner links}\label{sec:v72drafting}
+\section{Reproducible drafting and optional partner links (v2.3)}\label{sec:v72drafting}
 % numbered from 1840; the shared counter is restored at the end
 \newcounter{savedpropdraft}\setcounter{savedpropdraft}{\value{proposition}}
 The weekly benchmark drafts a specification with \texttt{relsynth introspect} for each dataset and synthesises from the draft unedited. On the MIMIC-IV demo the drafts differed from run to run, and so did the failed checks. Three causes were found, each a class of data rather than one dataset: tables without a primary or unique key were sampled with \texttt{ORDER BY random()}; ratio columns were drafted for code columns that depend only weakly on a parent number; and composite keys were drafted that were not minimal. This section states the three remedies (code \texttt{relsynth/source.py}, \texttt{relsynth/discovery.py}, \texttt{relsynth/introspect.py}). Each proposition is tested by a check in \texttt{tests/science/test\_drafting\_checks.py} (C1840--C1842).

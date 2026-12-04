@@ -2,6 +2,8 @@
 
 **Bayesian synthetic data for whole relational databases.** relsynth reads a database (Oracle, SQL Server, PostgreSQL, MySQL, MariaDB, SQLite), a cloud warehouse (Databricks SQL, Microsoft Fabric, Snowflake, BigQuery), a lakehouse table (Apache Iceberg, Delta Lake) or a folder of CSV or Parquet files. It identifies the tables, keys, links and business rules, fits one Bayesian model of the whole schema, and writes a synthetic database with the same table structure. Every primary and foreign key resolves, every rule holds, and the statistics match the source. Each statement the engine relies on is a numbered proposition with a proof ([docs/proofs/relsynth-proofs.pdf](docs/proofs/relsynth-proofs.pdf)) and a test that checks it.
 
+Release 2.3 adds **neural generators** (`tvae`, `ddpm` and the family generator `ctvae`, opt-in), **what-if scenarios** with self-exciting event histories and status chains, **generator selection** by rules or by trial, **DP stage 1 inside the source database**, spec-driven **segment shrinkage** for small tables, many fidelity fixes in the engine (count laws, sequences, role-playing links, late rules, unique keys, categorical repair) and a **benchmark matrix** of 30 datasets in PR, weekly and monthly tiers. Draws change for the same seed where these fixes apply; see the [changelog](CHANGELOG.md#230-2026-12-04) for the list and the setting that restores each.
+
 Release 2.2 closes privacy gaps found by a roadmap audit: **several privacy units** in one DP run with composite keys followed and generated, a **quick privacy check** at the end of `relsynth run` by default (not in DP mode), an opt-in **privacy margin for small dimension tables** (segment shrinkage and a near-copy guard), privacy benchmarks for **every built-in generator**, and `cart` smoothing continuous values by default. See the [changelog](CHANGELOG.md#220-2026-11-13) for the other skip conditions.
 
 Release 2.1 adds **document databases** (MongoDB, Cosmos DB, DynamoDB, Couchbase, JSON), **row-conditioned synthetic text** with differentially private methods, a PII layer and a leakage audit, **agents** that draft and explain while people decide, **two-way marginals** (MST, AIM) in DP mode, a **claim register and assurance case** for privacy, legal and audit teams, and wider **security scanning** with fixes for every finding. See the [changelog](CHANGELOG.md#210-2026-11-07).
@@ -102,6 +104,7 @@ pip install "relsynth[service]"            # the REST API, workers and web UI (r
 pip install "relsynth[service-otel]"       # + OpenTelemetry traces and metrics for the service
 pip install "relsynth[documents]"          # document databases: MongoDB, Cosmos DB, DynamoDB (relsynth docs)
 pip install "relsynth[couchbase]"          # + Couchbase
+pip install "relsynth[neural]"            # optional: neural generators tvae, ddpm and ctvae (PyTorch)
 pip install "relsynth[speed]"              # optional numba kernels (same output, faster on large schemas)
 pip install "relsynth[spark]"              # optional: the spark executor of the partitioned runtime (PySpark; needs Java)
 pip install "relsynth[text-lm]"            # optional: local language models for text (PyTorch, transformers, peft)
@@ -111,15 +114,15 @@ pip install "relsynth[text-pii]"           # optional: Presidio, spaCy and GLiNE
 From a checkout or a wheel file:
 
 ```bash
-pip install .                   # or: pip install relsynth-2.2.0-py3-none-any.whl
+pip install .                   # or: pip install relsynth-2.3.0-py3-none-any.whl
 relsynth version                # versions of relsynth and its main dependencies
 ```
 
 A container image is described in the [Dockerfile](Dockerfile) (all drivers and ODBC Driver 18 included):
 
 ```bash
-docker build -t relsynth:2.2.0 .
-docker run --rm -v "$PWD:/work" -e PGPASSWORD relsynth:2.2.0 run /work/spec.yaml --json
+docker build -t relsynth:2.3.0 .
+docker run --rm -v "$PWD:/work" -e PGPASSWORD relsynth:2.3.0 run /work/spec.yaml --json
 ```
 
 ## Quick start (command line)
@@ -321,7 +324,7 @@ A job that refreshes a test database every night and fails when quality drops:
 
 ```yaml
 # .github/workflows/synthetic-data.yml (excerpt)
-- run: pip install "relsynth[postgres]==2.2.0"
+- run: pip install "relsynth[postgres]==2.3.0"
 - run: relsynth check spec.yaml --connect --json
 - run: relsynth run spec.yaml --target-url-env TEST_DB_URL --fail-under 0.98 --json > run.json
   env:
@@ -372,8 +375,9 @@ The relational part of the model is unchanged: Proposition 100 proves it, and a 
 - **Time series** ([docs/timeseries.md](docs/timeseries.md)). `tables.<t>.sequence` redraws the times of an entity's events from a point-process model (calendar in operational time, life-time copula, gamma renewal gaps), keeping keys, counts and rules. `tables.<t>.series` synthesises regular readings with daily, weekly and yearly profiles. `relsynth extend` adds the events after a dataset day by day; a stepwise run equals one long run. TimescaleDB hypertables are read and created. `sequence.process: hawkes` makes self-exciting clusters of events and `sequence.states` orders a status column along each history as a semi-Markov chain.
 - **Scenarios** ([docs/scenarios.md](docs/scenarios.md)). `synthesis.scenarios` declares what-if interventions applied while a dataset is sampled: resize tables, change a segment mix, map a column's distribution, multiply the event rate in a date window, reshape link degrees. Every intervention and its effect is logged; `relsynth run --scenario NAME` picks one.
 - **Generator plug-ins** ([docs/generators.md](docs/generators.md), [docs/compute.md](docs/compute.md)). `tables.<t>.generator` picks the model of a table's columns; the engine keeps keys, links, segments, counts and rules whatever the generator. Third-party generators install through the `relsynth.generators` entry point; `compute.yaml` presets control GPUs.
-- **Neural generators** ([docs/neural.md](docs/neural.md), `relsynth[neural]`). `tvae` (a conditional tabular VAE) and `ddpm` (TabDDPM-style diffusion, conditioned on the row's segment like ClavaDDPM) model a table's columns through relsynth's Bayesian marginals, on the CPU or a GPU. Optional DP-SGD reports its epsilon for the network weights; DP mode remains the formal guarantee.
-- **Engine settings and autotune** ([docs/settings.md](docs/settings.md), [docs/autotune.md](docs/autotune.md)). 101 settings with type, range and the checks they affect, from defaults, a settings file, presets (`fast`, `thorough`), the spec or `--set`. Adding the settings changed no output: their defaults reproduce the earlier engine byte for byte. Release 2.2.0 kept that output (its small-dimension settings were off by default); the next release keeps them off and adds `marginals.segment_prior_rows: auto`, segment shrinkage with its strength estimated from the data, which a spec turns on per table. `relsynth autotune` separates systematic failures from noise over several seeds and changes settings until your objectives hold, or says why they cannot.
+- **Neural generators** ([docs/neural.md](docs/neural.md), `relsynth[neural]`). `tvae` (a conditional tabular VAE) and `ddpm` (TabDDPM-style diffusion, conditioned on the row's segment like ClavaDDPM) model a table's columns through relsynth's Bayesian marginals, on the CPU or a GPU. `ctvae` draws the rows that share an anchor row (the lines of an invoice, an account's transactions) jointly, with a transformer prior over the rows of a family. Optional DP-SGD reports its epsilon for the network weights; DP mode remains the formal guarantee.
+- **Generator selection** ([docs/generators.md](docs/generators.md), `synthesis.generator_selection`). `off` (the default) keeps the spec's generator; `auto` picks each table's generator by rules on its size, column kinds and compute; `trial` fits every installed candidate and keeps the one with the fewest failed privacy items, then the best scorecard. The choice and its reasons are in the diagnostics bundle.
+- **Engine settings and autotune** ([docs/settings.md](docs/settings.md), [docs/autotune.md](docs/autotune.md)). 143 settings with type, range and the checks they affect, from defaults, a settings file, presets (`fast`, `thorough`), the spec or `--set`. Adding the settings changed no output: their defaults reproduce the earlier engine byte for byte. Release 2.2.0 kept that output (its small-dimension settings were off by default); release 2.3.0 keeps them off and adds `marginals.segment_prior_rows: auto`, segment shrinkage with its strength estimated from the data, which a spec turns on per table. `relsynth autotune` separates systematic failures from noise over several seeds and changes settings until your objectives hold, or says why they cannot.
 - **Partitioned generation** ([docs/runtime.md](docs/runtime.md)). `synthesis.runtime` runs fact rows in partitions on the `local`, `process` or `spark` executor. Each partition draws from a Philox stream keyed by seed, dataset, fact and partition, so the output is the same for 1, 8 or 64 workers and for Spark (Prop. 950).
 - **IR 2.0** ([docs/ir-guide.md](docs/ir-guide.md)). One versioned document describes a data estate: entities with shapes (record, document, node, edge, event), nested arrays, keys, references, hierarchies, time and versioning, partitions, rules and the privacy unit. 1.0 specs convert without loss (same synthetic data); ODCS v3 data contracts and OpenLineage are exported and checked.
 
@@ -449,6 +453,8 @@ Tuning knobs and measurements: [docs/pushdown.md](docs/pushdown.md#performance).
 
 ## Validation
 
+**Release 2.3.** The check suite adds C1760–C1764 (DP stage 1 in the database), C1780–C1788 (engine fidelity and binary columns) and C1840–C1844 (reproducible drafts), with the neural, scenario, family, role-playing link, late-rule and categorical-repair propositions tested in the unit suite: 192 science tests in four CI shards, next to about 1,360 unit, end-to-end, security and live-server tests. The benchmark runs 30 datasets in three automated tiers (PR, weekly, monthly), with specs written from each dataset's documentation and drift checked against a stored baseline. Draws change for the same seed where the fidelity fixes apply, as listed in the [changelog](CHANGELOG.md#230-2026-12-04).
+
 **Release 2.2.** The check suite adds C1700–C1706 (privacy units), C1720–C1723 (small dimensions) and C1740–C1741 (quick privacy check): 162 science tests in four CI shards, next to about 990 unit, end-to-end, security and live-server tests. The benchmark's privacy suite now attacks the copula, cart and independent generators on ACS and Berka. Without DP, the default (copula) output is byte-identical to 2.1.0; `cart` output and DP-mode output change for the same seed, as listed in the [changelog](CHANGELOG.md#220-2026-11-13).
 
 **Release 2.1.** The check suite adds C1300–C1306 (DP two-way marginals), C1400–C1405 (document databases), C1500–C1507 (synthetic text) and C1600–C1604 (agents): 141 science tests in four CI shards, next to about 930 unit, end-to-end, security and live-server integration tests. New CI jobs measure the agents (122 of 124 review answers correct on four real databases), the document pipeline against a MongoDB 7 server and real dumps, and DP two-way marginals against smartnoise-synth on ACS (`dp-eval`). Draws for the same seed are unchanged with default settings.
@@ -477,7 +483,7 @@ In both modes, every key resolves, every unique key but one holds (an AdventureW
 The method is described in two papers shipped with the package:
 
 - [docs/proofs/algorithms.pdf](docs/proofs/algorithms.pdf): the layer 1 algorithms, with complexity and proofs. It covers the Bayesian Gaussian copula, latent segments from in-database sufficient statistics, the merge step and differential privacy on summaries.
-- [docs/proofs/relsynth-proofs.pdf](docs/proofs/relsynth-proofs.pdf): 189 propositions with proofs, each tied to a numbered check. They are grouped as follows:
+- [docs/proofs/relsynth-proofs.pdf](docs/proofs/relsynth-proofs.pdf): 235 propositions with proofs, each tied to a numbered check. They are grouped as follows:
 
 | Area | Propositions (examples) |
 |---|---|
@@ -500,6 +506,11 @@ The method is described in two papers shipped with the package:
 | Privacy units (v2.2) | **1700–1704** ownership is the union over all paths, composite links included; real composite keys in the DP seed; several units with one account each; governed multi-unit runs |
 | Small dimensions (v2.2, v2.3) | **1720–1726** segment shrinkage toward the table's marginal, its strength estimated by empirical Bayes, an optional privacy floor; the near-copy guard only redraws rows and keeps keys and rules |
 | Quick privacy check (v2.2) | **1740–1741** false alarms of the quick check are bounded under no membership signal; the check leaves the release unchanged |
+| DP in the database (v2.3) | **1760–1763** contribution bounding in SQL is stable; histograms and row-level sums from frequency tables equal the in-memory ones; chunked reads keep the guarantee |
+| Engine fidelity (v2.3) | **1780–1781** binary placeholder content releases no source bytes and changes no other column; **1782–1788** count laws given parent totals, pooled calendars by Bayes factor, multi-hot set arrays, inclusion tests with multiplicity control, running-balance floors, ordered dates as a base plus a gap |
+| Neural and families (v2.3) | **1800–1805** decoding through the Bayesian marginals, null-token back-off, DP-SGD accounting, reproducible CPU runs; **1860–1863** family conditioning and entity-level DP-SGD for `ctvae` |
+| Scenarios and event processes (v2.3) | **1820–1828** Hawkes fit and histories given their count, status chains and semi-Markov bridges; scenarios leave the baseline unchanged and keep DP |
+| Drafting, selection and rules (v2.3) | **1840–1845** reproducible drafts, partner-less rows, set anchors, generator selection; **1870–1871** joint role-playing links and match affinity; **1880–1881** unique keys on free parents, late rules; **1890** categorical repair |
 
 [docs/theory.md](docs/theory.md) gives a readable summary of the model and of the six v1.0 propositions, with the proofs in full.
 
@@ -557,7 +568,8 @@ What each test module covers is in [docs/testing.md](docs/testing.md).
 | [docs/timeseries.md](docs/timeseries.md) | Event sequences (renewal, Hawkes, status chains), regular series, incremental runs, TimescaleDB |
 | [docs/scenarios.md](docs/scenarios.md) | What-if scenarios: scale, shares, marginal maps, date-window intensity, link degrees |
 | [docs/generators.md](docs/generators.md) | Generator plug-ins and how to write one ([compute presets](docs/compute.md)) |
-| [docs/neural.md](docs/neural.md) | Neural generators `tvae` and `ddpm`: model, options, DP-SGD and its scope |
+| [docs/neural.md](docs/neural.md) | Neural generators `tvae`, `ddpm` and `ctvae`: model, options, DP-SGD and its scope |
+| [docs/binary.md](docs/binary.md) | Binary columns: placeholder content by MIME type, lengths, privacy |
 | [docs/privacy.md](docs/privacy.md) | Privacy attacks per person and the report per release context |
 | [docs/governance/guide.md](docs/governance/guide.md) | Registry, signed manifests, policy, budget ledger, approvals ([design](docs/governance/design.md)) |
 | [docs/service/](docs/service/README.md) | The service: API, UI, SSO, tenancy, deployment, operations, security |
