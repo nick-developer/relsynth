@@ -1,0 +1,81 @@
+name: build-release
+
+# The release build, as a reusable workflow (SLSA Build Level 3).
+#
+# pypi_upload.yml calls this workflow to build the wheel and sdist, write the
+# CycloneDX SBOM, sign everything with Sigstore and record the GitHub artifact
+# attestations. Running the build in a reusable workflow isolates it from the
+# caller: the steps of the calling workflow cannot touch this job's runner, and
+# the signing identity of the Sigstore certificates and of the SLSA provenance is
+# this file (job_workflow_ref), not the caller. A consumer can therefore require
+# that an artefact was built by exactly this workflow:
+#
+#   gh attestation verify relsynth-X.Y.Z-py3-none-any.whl --repo nick-developer/relsynth \
+#     --signer-workflow nick-developer/relsynth/.github/workflows/build-release.yml
+#
+# GitHub documents this pattern as the way artifact attestations reach SLSA v1.0
+# Build Level 3 (docs/development/supply-chain.md). Uploading to PyPI stays in
+# pypi_upload.yml, the workflow named in the PyPI trusted-publisher configuration.
+
+on:
+  workflow_call:
+    inputs:
+      attest:
+        description: "Record the GitHub artifact attestations (SLSA provenance and SBOM)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write            # Sigstore signing and attestations
+      attestations: write        # GitHub artifact attestations (SLSA provenance, SBOM)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - run: pip install build twine cyclonedx-bom==7.5.0 sigstore==4.5.1
+      - name: Build the wheel and sdist
+        run: rm -rf dist && python -m build && twine check dist/*
+      - name: CycloneDX SBOM of the wheel installed with the [all] extra (connectors)
+        run: |
+          python -m venv /tmp/v && /tmp/v/bin/pip install "$(ls dist/*.whl)[all]"
+          /tmp/v/bin/relsynth version --json
+          mkdir -p meta
+          cyclonedx-py environment --pyproject pyproject.toml --mc-type library --output-reproducible \
+            --of JSON -o meta/relsynth.cdx.json /tmp/v/bin/python
+          python tools/sbom_serial.py meta/relsynth.cdx.json "$(ls dist/*.whl)"
+      - name: Sigstore signatures
+        # The certificate names this reusable workflow at the caller's ref (a local
+        # reusable workflow runs from the same commit and ref as its caller).
+        env:
+          SIGNER: https://github.com/${{ github.repository }}/.github/workflows/build-release.yml@${{ github.ref }}
+        run: |
+          python -m sigstore sign dist/*.whl dist/*.tar.gz meta/relsynth.cdx.json
+          python -m sigstore verify identity --cert-identity "$SIGNER" \
+            --cert-oidc-issuer https://token.actions.githubusercontent.com \
+            dist/*.whl dist/*.tar.gz meta/relsynth.cdx.json
+          mv dist/*.sigstore.json meta/
+      - name: SLSA build provenance
+        if: inputs.attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: "dist/*"
+      - name: SBOM attestation
+        if: inputs.attest
+        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
+        with:
+          subject-path: "dist/*.whl"
+          sbom-path: meta/relsynth.cdx.json
+      - name: SHA-256 sums
+        run: (cd dist && sha256sum *) > meta/SHA256SUMS && cat meta/SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: release-dist, path: dist/ }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: release-meta, path: meta/ }

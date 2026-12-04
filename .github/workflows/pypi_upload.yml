@@ -5,10 +5,11 @@ name: pypi_upload
 # check suite and the wheel smoke test) passes for the released commit.
 #
 # Supply chain (docs/development/supply-chain.md):
-#   * the wheel and sdist are built once, in the `build` job below;
+#   * the wheel and sdist are built once, in the reusable workflow build-release.yml
+#     (SLSA Build Level 3: an isolated build whose identity signs the provenance);
 #   * a CycloneDX SBOM is generated from a clean install of that wheel;
 #   * the wheel, sdist and SBOM are signed with Sigstore (keyless, this
-#     workflow's GitHub OIDC identity) and the bundles attached to the release;
+#     identity of build-release.yml) and the bundles attached to the release;
 #   * GitHub artifact attestations record SLSA v1 build provenance for the
 #     artefacts and link the SBOM to the wheel (verify with `gh attestation verify`);
 #   * PyPI trusted publishing uploads the same files with PEP 740 attestations.
@@ -56,52 +57,17 @@ jobs:
         run: python3 tools/release.py check --release
 
   build:
+    # The build runs in a reusable workflow (SLSA Build Level 3): its runner is isolated
+    # from this workflow's steps, and the Sigstore certificates and the provenance name
+    # build-release.yml as the signer.
     needs: [ci, check-version]
-    runs-on: ubuntu-latest
+    uses: ./.github/workflows/build-release.yml
     permissions:
       contents: read
       id-token: write            # Sigstore signing and attestations
       attestations: write        # GitHub artifact attestations (SLSA provenance, SBOM)
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with: { python-version: "3.12" }
-      - run: pip install build twine cyclonedx-bom==7.5.0 sigstore==4.5.1
-      - name: Build the wheel and sdist
-        run: rm -rf dist && python -m build && twine check dist/*
-      - name: CycloneDX SBOM of the wheel installed with the [all] extra (connectors)
-        run: |
-          python -m venv /tmp/v && /tmp/v/bin/pip install "$(ls dist/*.whl)[all]"
-          /tmp/v/bin/relsynth version --json
-          mkdir -p meta
-          cyclonedx-py environment --pyproject pyproject.toml --mc-type library --output-reproducible \
-            --of JSON -o meta/relsynth.cdx.json /tmp/v/bin/python
-          python tools/sbom_serial.py meta/relsynth.cdx.json "$(ls dist/*.whl)"
-      - name: Sigstore signatures
-        env:
-          WORKFLOW_REF: ${{ github.workflow_ref }}
-        run: |
-          python -m sigstore sign dist/*.whl dist/*.tar.gz meta/relsynth.cdx.json
-          python -m sigstore verify identity --cert-identity "https://github.com/${WORKFLOW_REF}" \
-            --cert-oidc-issuer https://token.actions.githubusercontent.com \
-            dist/*.whl dist/*.tar.gz meta/relsynth.cdx.json
-          mv dist/*.sigstore.json meta/
-      - name: SLSA build provenance
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: "dist/*"
-      - name: SBOM attestation
-        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
-        with:
-          subject-path: "dist/*.whl"
-          sbom-path: meta/relsynth.cdx.json
-      - name: SHA-256 sums
-        run: (cd dist && sha256sum *) > meta/SHA256SUMS && cat meta/SHA256SUMS
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: release-dist, path: dist/ }
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: release-meta, path: meta/ }
+    with:
+      attest: true
 
   release-assets:
     needs: build

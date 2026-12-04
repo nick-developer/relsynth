@@ -56,6 +56,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--out", default="mutation.json")
     ap.add_argument("--max-children", default="4")
+    ap.add_argument("--modules", default="", help="comma-separated modules to run (default: all)")
+    ap.add_argument("--show-survivors", action="store_true",
+                    help="print each survivor's diff (mutmut show) after the table, for triage")
     a = ap.parse_args(argv)
     allm = results()
     if not allm:                                   # generate the mutants (and run nothing) first
@@ -66,6 +69,9 @@ def main(argv: list[str]) -> int:
         by_mod[name.split(".")[1]].append(name)
     rng = random.Random(a.seed)
     sample = {m: sorted(rng.sample(names, min(a.per_module, len(names)))) for m, names in by_mod.items()}
+    if a.modules:                                  # same seeded sample per module, only these run
+        keep = {m.strip() for m in a.modules.split(",") if m.strip()}
+        sample = {m: v for m, v in sample.items() if m in keep}
     todo = [n for names in sample.values() for n in names if allm[n] == "not checked"]
     for i in range(0, len(todo), 200):
         mutmut("run", *todo[i:i + 200], "--max-children", a.max_children)
@@ -83,6 +89,12 @@ def main(argv: list[str]) -> int:
     for m, r in report["modules"].items():
         print(f"| {m} | {r['mutants_total']} | {r['sampled']} | {r['killed']} | {r['survived']} | {r['score']:.2f} | "
               f"{r['ci95'][0]:.2f}–{r['ci95'][1]:.2f} |")
+    if a.show_survivors:
+        for m, r in report["modules"].items():
+            print(f"\n<details><summary>{m}: {len(r['survivors'])} survivors</summary>\n\n```diff")
+            for n in r["survivors"]:
+                print(f"# {n}\n{mutmut('show', n).strip()}\n")
+            print("```\n</details>")
     return 0
 
 
