@@ -39,6 +39,7 @@ scope:
   - docs/warehouses.md
   - docs/generators.md
   - docs/user-guide.md
+  - docs/theory.md
 
 claims:
 
@@ -3787,6 +3788,203 @@ claims:
     evidence:
       - test: tests/unit/test_pushdown.py::test_plan_modes
 
+  # ------------------------------------------------------------------ docs/theory.md (model summary and v1.0 propositions)
+
+  - id: TH-01
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "This page summarises the statistical model behind relsynth and states, with proofs, the six propositions added in v1.0 for fitting inside the database."
+      - "The complete treatment numbers every proposition (235 in release 2.3) and gives each its proof and the check that tests it."
+    status: supported
+    evidence:
+      - test: tests/unit/test_assurance.py::test_proposition_numbers_follow_latex_counters
+      - report: docs/proofs/relsynth-proofs.pdf
+      - report: docs/proofs/results_table.tex
+    note: "The count is the one tools/claims_check.py computes from the proofs (235)."
+
+  - id: TH-02
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "Every row $i$ of an entity table $e$ (a dimension, or any table other tables reference) has a latent segment $z_i \\in \\{1..K_e\\}$."
+      - "- the marginals are exact (empirical or Dirichlet-process; Props. 1, 2);"
+      - "Rules are imposed by exact conditioning:"
+      - "- computed columns that hold exactly (Prop. 16);"
+      - "- calibrated link draws (Props. 62, 63);"
+    status: supported
+    evidence:
+      - prop: prop:pit
+      - prop: prop:dp
+      - prop: prop:computed
+      - prop: prop:crossrules
+      - prop: prop:rake
+      - check: C01
+      - check: C15
+
+  - id: TH-03
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "Dataset $m$ draws every parameter once from its posterior with the stream of dataset $m$, then the rows (Props. 30, 66)."
+      - "The exported model's draw $m$ is the parameter set of dataset $m$ (Prop. 83, checked byte for byte)."
+    status: supported
+    evidence:
+      - prop: prop:ppc
+      - prop: prop:postpred
+      - prop: prop:exportdraw
+      - check: C33
+      - test: tests/unit/test_api.py::test_exported_run_model_reproduces_run
+
+  - id: TH-04
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "Evaluation is calibrated."
+      - "Every scorecard limit is the larger of a fixed tolerance and the sampling limit of its statistic, under the null that the synthetic data is a posterior predictive draw of the real data's law (Prop. 98)."
+    status: supported
+    evidence:
+      - prop: prop:ppnull
+      - check: C79
+      - test: tests/science/test_quality_calibration.py::test_c79_null_false_failure_rate
+
+  - id: TH-05
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "Its rows never leave the database whole."
+      - "The engine reads exact aggregates computed with GROUP BY and window functions, plus a uniform sample of at most sample_rows rows."
+      - "The next sections show that this changes nothing in the relational model, and that the column models fitted on the sample are an exact posterior given the sampled rows."
+      - "Given the loaded tables (entities and non-pushed facts), the full conditional of every latent quantity of the relational model that involves a pushed fact $F$ depends on the rows of $F$ only through the following statistics."
+      - "For an order header, the first row of every document key in primary-key order, and the number of cells that differ from it."
+      - "For a running balance, the first row of every group in the rule's order, the number of non-null values and the minimum."
+      - "The counts over (composite key, links) therefore give the parent row and the dimension rows of every group, with $n(u)$ as the group's weight."
+      - "Its split is lossless exactly when no cell differs from that row, which is what item 3 counts."
+      - "Proposition 100 makes the relational blocks depend on all rows through exact statistics."
+    status: supported
+    evidence:
+      - claim: PD-02
+      - prop: prop:pdsuff
+      - test: tests/unit/test_pushdown.py::test_header_split_without_unique_key_agrees
+
+  - id: TH-06
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "Let the loaded rows of every table be put in a canonical order: by primary key, or by a hash of the row's values when there is none."
+      - "If the sample of a pushed fact holds all its rows, the fitted model and every synthetic dataset are identical, value for value, to those of fitting the whole table in memory with the same seed."
+      - "The synthetic tables are compared cell by cell, and they are identical in two settings:"
+    status: supported
+    evidence:
+      - claim: PD-05
+      - claim: CON-03
+      - prop: prop:pdexact
+
+  - id: TH-07
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "SQLite registers the exact function (scipy.special.ndtri)."
+      - "The error bound of the approximation is Acklam's (2003)."
+      - "Bernoulli$(q)$ and independent of every column value, so the sample is a uniform random subset with $|S|\\sim\\mathrm{Bin}(N,q)$;"
+      - "2. the same seed gives the same sample on every run;"
+      - "The exact binomial tails, computed for $N$ from 10 to $10^9$ and $q\\in[10^{-6},1-10^{-6}]$, are at most $1.24\\times10^{-15}$."
+    status: supported
+    evidence:
+      - claim: PD-04
+      - prop: prop:acklam
+      - prop: prop:hashsample
+      - test: tests/unit/test_sqlfuncs_stats.py::test_sample_is_uniform_reproducible_and_sized
+
+  - id: TH-08
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "is the exact posterior given the observed data: the sampling mechanism is ignorable."
+      - "Their sizes follow the exact $N$."
+      - "The sizes use $N$ because the scale rule is applied to the exact counts. ∎"
+      - "The scorecard's real side therefore uses exact statistics where they exist: row counts, null keys, cardinalities, duplicate rates and pair multiplicities."
+    status: supported
+    evidence:
+      - claim: PD-03
+      - prop: prop:pdsample
+
+  - id: TH-09
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "A table cannot be fitted from aggregates alone when any of the following holds:"
+      - "Every other fact is eligible, including nested facts, facts split into order headers, bases of views and facts with running balances."
+    status: supported
+    evidence:
+      - prop: prop:pdeligible
+      - test: tests/unit/test_pushdown.py::test_ineligible_reasons
+      - test: tests/unit/test_pushdown.py::test_full_sample_pushdown_equals_in_memory
+
+  - id: TH-10
+    doc: docs/theory.md
+    area: statistics
+    quote: "Peak memory fell from 2.1 GiB to 1.6 GiB with 30,000-row samples, and the scorecard and every domain check (amount identities, order headers, running balances, date offsets) agreed with the in-memory run."
+    status: partial
+    evidence:
+      - claim: PD-06
+    note: "Measured once on AdventureWorks DW for release 1.0; not repeated."
+
+  - id: TH-11
+    doc: docs/theory.md
+    area: structure
+    quote:
+      - "Propositions 700–706 state what still holds."
+      - "For any generator that returns exactly its table's own attribute columns:"
+      - "Computed rules (derive, aggregate, cumulative, computed columns) hold exactly."
+      - "The engine refuses generator output with other columns."
+      - "The redraws are independent draws from the same conditional, so the standard rejection-sampling argument applies. ∎ Checked: test_reference_generators_keep_keys_links_and_rules, and integrity 100% on every suite for every generator (T03 report)."
+      - "If a generator draws all its randomness from the generator it is handed, the model and every dataset are deterministic functions of the spec, the data and the seed. ∎ Checked: test_reference_generators_are_seeded_and_have_a_posterior."
+      - "With the default generator, the output is byte-identical to 1.0."
+      - "SHA-256 of every output file."
+      - "- copula and independent are exact for their models."
+      - "Proof: the law of total covariance. ∎ Checked: test_parent_conditioning_carries_within_group_dependence."
+      - "Proof: exchangeability, and the Dirichlet aggregation property. ∎ Checked: test_cart_leaf_weights_are_a_bayesian_bootstrap."
+    status: supported
+    evidence:
+      - claim: GEN-01
+      - claim: GEN-02
+      - prop: prop:genpost
+      - prop: prop:gencond
+      - prop: prop:genind
+      - prop: prop:cartbb
+      - test: tests/unit/test_generators.py::test_capability_check_refuses_unsupported_columns
+      - test: tests/unit/test_generators.py::test_parent_conditioning_carries_within_group_dependence
+      - test: tests/unit/test_generators.py::test_independent_columns_are_independent_within_a_group
+      - test: tests/unit/test_generators.py::test_cart_leaf_weights_are_a_bayesian_bootstrap
+
+  - id: TH-12
+    doc: docs/theory.md
+    area: structure
+    quote:
+      - "For every 1.0 spec $s$ the 1.0 key schema accepts, $\\nu(\\lambda(\\ell(s)))=\\nu(s)$, so the IR document and the spec give the same model and the same synthetic data for the same seed."
+      - "Proof sketch. $\\ell$ and $\\lambda$ are field-by-field inverses on the 1.0 keys (the table in ir/v1.py); fields that $\\ell$ derives are values $\\nu$ fills in the same way; order is kept."
+      - "If the reference graph is acyclic and no hierarchy or excluded reference points into an owned record, removing a set of units with all their owned records leaves every non-null reference resolvable."
+    status: supported
+    evidence:
+      - prop: prop:irround
+      - prop: prop:irremove
+      - test: tests/unit/test_ir.py::test_real_specs_round_trip
+      - test: tests/unit/test_ir.py::test_ir_document_gives_identical_synthetic_data
+      - test: tests/unit/test_ir.py::test_removing_a_unit_keeps_referential_integrity
+
+  - id: TH-13
+    doc: docs/theory.md
+    area: privacy-formal
+    quote:
+      - "A text column can be released with user-level differential privacy (guide text.md, proofs in section \"Synthetic text (v2.1)\" of proofs/)."
+      - "DP-GD clips each person's gradient and adds Gaussian noise on full batches, so its zCDP cost is exactly T/(2σ²) (Prop. 1502)."
+    status: supported
+    evidence:
+      - prop: prop:txdpgd
+      - test: tests/science/test_text_checks.py::test_C1502_dpgd_noise_and_clipping
+      - test: tests/unit/test_textgen.py::test_dp_ngram_charges_stay_in_budget
+
 not_claims:
   - {doc: docs/privacy.md, quote: "Every key is optional.", reason: "describes the configuration file format"}
   - {doc: docs/privacy.md, quote: "Viswanath, The composition theorem for differential privacy, ICML 2015.", reason: "bibliography entry"}
@@ -3839,3 +4037,14 @@ not_claims:
   - {doc: docs/user-guide.md, quote: "Here every table is small, so all are loaded.", reason: "describes the example's plan output"}
   - {doc: docs/user-guide.md, quote: "In the source, each of the 12 playlists holds tracks of about two genres and five albums: playlists are themed.", reason: "describes the example data"}
   - {doc: docs/user-guide.md, quote: "The API reference lists every class and function.", reason: "points to the API reference"}
+  - {doc: docs/theory.md, quote: "It is in proofs/relsynth-proofs.pdf, with the LaTeX source alongside.", reason: "points to the proofs"}
+  - {doc: docs/theory.md, quote: "The algorithms, their complexity and the layer 1 derivations are in proofs/algorithms.pdf.", reason: "points to the algorithms paper"}
+  - {doc: docs/theory.md, quote: "Proposition numbers below refer to relsynth-proofs.pdf.", reason: "reading note"}
+  - {doc: docs/theory.md, quote: "Proof.", reason: "heading of a proof"}
+  - {doc: docs/theory.md, quote: "Proof sketch.", reason: "heading of a proof"}
+  - {doc: docs/theory.md, quote: "Then two things hold:", reason: "introduces a list (TH-06)"}
+  - {doc: docs/theory.md, quote: "The full proofs are in docs/proofs/sec_v20_generators.tex, and the checks are in tests/unit/test_generators.py.", reason: "points to the proofs and tests"}
+  - {doc: docs/theory.md, quote: "Full proofs are in proofs/sec_v20_ir.tex.", reason: "points to the proofs"}
+  - {doc: docs/theory.md, quote: "PrivLava: synthesizing relational data with foreign keys under differential privacy.", reason: "bibliography entry"}
+  - {doc: docs/theory.md, quote: "How to DP-fy your data: a practical guide to generating synthetic data with differential privacy.", reason: "bibliography entry"}
+  - {doc: docs/theory.md, quote: "- Further references are in the proofs and the algorithms paper.", reason: "points to the references"}
