@@ -161,14 +161,17 @@ def test_no_residual_no_change(tmp_path):
 
 
 def test_fact_unique_key_columns_not_repaired(tmp_path):
-    """A column in a fact's unique key is never repaired, so the key cannot gain duplicates."""
+    """A column in a fact's unique key is never repaired, so the repair cannot add duplicates of the key:
+    with the only rule-read categorical column in the key, the output is the one drawn without repair."""
     spec, rule = _claims(tmp_path)
     spec["tables"]["claim"]["unique"] = [["policy_id", "track", "days_open"]]
     m, out = _run(spec, "on")
     log = m.synthesizer.sample_log
     assert log["rule_violations"]["claim"][rule] > 0
     assert "categorical_repair" not in log
-    assert not out["claim"].duplicated(["policy_id", "track", "days_open"]).any()
+    _, off = _run(spec, "off")
+    for t in out:
+        pd.testing.assert_frame_equal(out[t], off[t])
 
 
 @pytest.mark.parametrize(("value", "expect"), [(True, "on"), (False, "off")])
