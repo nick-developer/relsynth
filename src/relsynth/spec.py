@@ -302,6 +302,9 @@ def normalise(raw: dict) -> dict:
                                 **({"anchor": d["anchor"]} if d.get("anchor") else {})} for d in t["dimensions"]]
     for r in spec["relationships"]:
         r.setdefault("kind", "self_reference" if r.get("child") == r.get("parent") else "many_to_one")
+        if isinstance(r.get("within"), str):
+            # the parent row belongs to the row's own key: {own column: parent column}
+            r["within"] = {r["within"]: r["within"]}
         ck = r.get("child_key")
         if isinstance(ck, (list, tuple)):
             r["child_key"] = list(ck)
@@ -358,6 +361,28 @@ def _validate_on_null_path(spec, tname, cname, c):
     if str(c["lookup"]).split(".")[0] == cname:
         return [f"{where}: the lookup path cannot start at the column itself"]
     return []
+
+
+def _validate_within(spec, tname):
+    errs = []
+    for r in spec.get("relationships", []):
+        w = r.get("within")
+        if r.get("child") != tname or w is None:
+            continue
+        where = f"{r.get('name', tname)}: within"
+        if not isinstance(w, dict) or len(w) != 1:
+            errs.append(f"{where} must be a column of {tname} or one {{column: parent column}} pair")
+            continue
+        if r.get("composite") or r.get("kind") != "many_to_one":
+            errs.append(f"{where} needs a single-column many-to-one link")
+            continue
+        (own, pcol), = w.items()
+        pt = spec["tables"].get(r.get("parent"), {}).get("columns", {})
+        if own not in spec["tables"][tname]["columns"] or own == r.get("child_key"):
+            errs.append(f"{where}: {own} is not another column of {tname}")
+        elif pcol not in pt:
+            errs.append(f"{where}: {pcol} is not a column of {r.get('parent')}")
+    return errs
 
 
 def simple_fks(spec, t):
@@ -605,6 +630,7 @@ def validate(spec: dict, keys: bool = True) -> list[str]:
                         resolve_path(spec, tname, c["lookup"])
                     except SpecError as e:
                         errs.append(f"{tname}.{cname}: {e}")
+        errs += _validate_within(spec, tname)
         for cname, c in t["columns"].items():
             errs += _validate_on_null_path(spec, tname, cname, c)
             if c.get("map") is not None and (c.get("type") != "lookup" or not isinstance(c["map"], dict)):

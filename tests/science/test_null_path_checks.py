@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Check C1900: lookup keys drawn where their path is null (docs/proofs/sec_v78_nullpaths.tex,
-Prop. 1900), tested on the shipped code over five seeds.
+"""Checks C1900-C1901: lookup keys drawn where their path is null and links within the row's own key
+(docs/proofs/sec_v78_nullpaths.tex, Props. 1900-1901), tested on the shipped code over five seeds.
 
     pytest -m science tests/science/test_null_path_checks.py
 """
@@ -17,7 +17,7 @@ import pytest
 pytestmark = [pytest.mark.science]
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from unit.test_null_path_links import _hospital, _spec  # noqa: E402
+from unit.test_null_path_links import _hospital, _spec, _within_spec  # noqa: E402
 
 import relsynth as rs  # noqa: E402
 
@@ -48,3 +48,21 @@ def test_c1900_null_path_keys_exact_valid_and_from_the_null_path_law(tmp_path):
     se = np.sqrt(share_src * (1 - share_src) / len(src))
     assert abs(np.mean(shares) - share_src) < 4 * se + 0.02
     assert all(0.5 * per_src < p < 2 * per_src for p in pers), (per_src, pers)
+
+
+def test_c1901_within_links_match_their_own_key_and_keep_the_null_share(tmp_path):
+    db = _hospital(tmp_path)
+    with sqlite3.connect(db) as con:
+        src = pd.read_sql("select * from labs", con)
+    null_src = src["aid"].isna().mean()
+    nulls = []
+    for seed in range(1, 6):
+        out = rs.run(_within_spec(db), write=False, privacy=False, seed=seed, privacy_check=False).data
+        labs, adm = out["labs"], out["admissions"].set_index("aid")["pid"]
+        has = labs["aid"].notna()
+        assert (labs.loc[has, "pid"].to_numpy() == adm.reindex(labs.loc[has, "aid"]).to_numpy()).all()
+        # a row loses its parent only when its own key has none: every null row added is such a row
+        no_parent = ~labs["pid"].isin(adm.to_numpy())
+        nulls.append((labs["aid"].isna() & ~no_parent).mean())
+    se = np.sqrt(null_src * (1 - null_src) / len(src))
+    assert abs(np.mean(nulls) - null_src) < 4 * se + 0.03, (null_src, nulls)

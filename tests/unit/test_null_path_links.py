@@ -176,3 +176,70 @@ def test_run_warns_when_the_source_holds_keys_on_null_paths(tmp_path):
     assert any(w.startswith("meds.pid:") for w in warn) and any(w.startswith("labs.pid:") for w in warn)
     log1 = rs.run(_spec(db), write=False, privacy=False, seed=1, privacy_check=False).model.synthesizer.log
     assert not [w for w in log1["warnings"] if "on_null_path: link" in w]
+
+
+# ---- links within the row's own key (`within`, Prop. 1901): the class of rows that hang from one
+# parent and name an optional second parent that must belong to the first (a lab result's
+# admission among its patient's admissions, an order's delivery address among its customer's
+# addresses, a claim's policy among its holder's policies)
+
+def _within_spec(db, within=True):
+    s = _spec(db, link=False)
+    labs = s["tables"]["labs"]
+    labs["fact"] = {"anchor": "pid", "partner": "item"}
+    labs["columns"]["pid"] = {"type": "id"}
+    for r in s["relationships"]:
+        if r["child"] == "labs" and r["child_key"] == "aid" and within:
+            r["within"] = "pid"
+    return s
+
+
+@pytest.mark.slow
+def test_within_keeps_the_parent_among_the_rows_own_key(tmp_path):
+    db = _hospital(tmp_path)
+    with sqlite3.connect(db) as con:
+        src = pd.read_sql("select * from labs", con)
+    out = rs.run(_within_spec(db, within=False), write=False, privacy=False, seed=1, privacy_check=False).data
+    assert not _consistent(out, "labs")                    # drawn independently, most rows mismatch
+    run = rs.run(_within_spec(db), write=False, privacy=False, seed=1, privacy_check=False)
+    out = run.data
+    assert _consistent(out, "labs")
+    labs = out["labs"]
+    assert labs["aid"].isna().any() and labs["aid"].notna().mean() > 0.5
+    assert abs(labs["aid"].isna().mean() - src["aid"].isna().mean()) < 0.15
+    assert set(labs["aid"].dropna()) <= set(out["admissions"]["aid"])
+
+
+def test_within_redraw_is_idempotent_and_nulls_keys_without_parents():
+    from types import SimpleNamespace
+
+    from relsynth.engine import Synthesizer
+    fake = SimpleNamespace(
+        spec={"tables": {"a": {"primary_key": "aid"}},
+              "relationships": [{"child": "f", "child_key": "aid", "parent": "a", "name": "f.aid",
+                                 "within": {"pid": "pid"}}]},
+        rng=np.random.default_rng(0), sample_log={})
+    out = {"a": pd.DataFrame({"aid": [10, 11, 20], "pid": [1, 1, 2]})}
+    df = pd.DataFrame({"pid": [1, 1, 2, 3, 2], "aid": [10, 20, 11, 10, None]})
+    got = Synthesizer._within_links(fake, "f", df.copy(), out)
+    assert got["aid"].iloc[0] == 10                                   # matching rows are kept
+    assert got["aid"].iloc[1] in (10, 11) and got["aid"].iloc[2] == 20  # moved into their own key
+    assert pd.isna(got["aid"].iloc[3]) and pd.isna(got["aid"].iloc[4])  # no parent of key 3; null kept
+    assert fake.sample_log["within_redrawn"]["f.aid"] == 3
+    again = Synthesizer._within_links(fake, "f", got.copy(), out)
+    assert [None if pd.isna(x) else x for x in again["aid"]] == [None if pd.isna(x) else x for x in got["aid"]]
+    assert fake.sample_log["within_redrawn"]["f.aid"] == 3            # nothing redrawn the second time
+
+
+@pytest.mark.parametrize("within, msg", [
+    ("nope", "is not another column"),
+    ("aid", "is not another column"),
+    ({"pid": "nope"}, "is not a column of admissions"),
+    ({"pid": "pid", "item": "item"}, "one {column: parent column} pair"),
+])
+def test_within_is_validated(tmp_path, within, msg):
+    spec = _within_spec(tmp_path / "x.db")
+    next(r for r in spec["relationships"] if r["child"] == "labs" and r["child_key"] == "aid")["within"] = within
+    with pytest.raises(SpecError) as e:
+        load_spec(spec)
+    assert msg in str(e.value)

@@ -415,6 +415,11 @@ S = {
         "offset_from": ("column", None, "Another key into the same ordered parent (ship date from order date): "
                         "the gap is modelled."),
         "order_by": ("column", None, "Parent column that orders it (the calendar's date)."),
+        "within": ("column | {column: parent column}", None, "The parent row must belong to the row's own key: "
+                   "`within: subject_id` keeps a lab result's admission among its patient's admissions "
+                   "(admissions.subject_id = labevents.subject_id). A link drawn outside is drawn again among the "
+                   "parent rows that match, and left null when there are none. A mapping names a parent column "
+                   "with another name."),
     },
     "rule": {
         "table": ("table", None, "Table the rule is on."),

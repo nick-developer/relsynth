@@ -641,6 +641,7 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `name` | str | `child.key->parent` | Name used in messages, `via` and `fact.anchor`. |
 | `offset_from` | column |  | Another key into the same ordered parent (ship date from order date): the gap is modelled. |
 | `order_by` | column |  | Parent column that orders it (the calendar's date). |
+| `within` | column \| {column: parent column} |  | The parent row must belong to the row's own key: `within: subject_id` keeps a lab result's admission among its patient's admissions (admissions.subject_id = labevents.subject_id). A link drawn outside is drawn again among the parent rows that match, and left null when there are none. A mapping names a parent column with another name. |
 
 ### `rules[]`
 

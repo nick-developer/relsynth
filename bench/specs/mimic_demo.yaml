@@ -1234,6 +1234,8 @@ relationships:
 - child: labevents
   child_key: hadm_id
   parent: admissions
+  # the admission is one of the row's own patient's (100% in the source)
+  within: subject_id
 - child: labevents
   child_key: itemid
   parent: d_labitems
@@ -1246,6 +1248,8 @@ relationships:
 - child: microbiologyevents
   child_key: hadm_id
   parent: admissions
+  # the admission is one of the row's own patient's (100% in the source)
+  within: subject_id
 - child: microbiologyevents
   child_key: order_provider_id
   parent: provider

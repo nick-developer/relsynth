@@ -1554,6 +1554,60 @@ class Synthesizer:
                 self.aux_map[f].append((name, r["child_key"], p, c))
         return out
 
+    def _within_links(self, t, df, out):
+        """Links that must point at a parent row belonging to the row's own key (`within`:
+        a lab result's admission is one of its patient's admissions, Prop. 1901).  A row whose
+        drawn parent belongs to another key gets a parent among those of its own key, chosen in
+        proportion to 1 + the rows already pointing at each (a Polya urn over the matching
+        parents), or null when its key has none.  Rows that match, and null links, are kept, so
+        the step is idempotent and draws nothing when every row matches."""
+        for r in self.spec["relationships"]:
+            w = r.get("within")
+            if r.get("child") != t or not w or r.get("composite"):
+                continue
+            (own, pcol), = w.items()
+            a, p = r["child_key"], r["parent"]
+            par = out.get(p)
+            if par is None or a not in df.columns or own not in df.columns or pcol not in par.columns or not len(df):
+                continue
+            pk = self.spec["tables"][p]["primary_key"]
+            pkeys = _keystr(par[pk]).to_numpy(dtype=object)
+            powner = _keystr(par[pcol]).to_numpy(dtype=object)
+            owner_of = dict(zip(pkeys, powner))
+            cur = _keystr(df[a]).to_numpy(dtype=object)
+            mine = _keystr(df[own]).to_numpy(dtype=object)
+            set_ = pd.notna(df[a]).to_numpy(dtype=bool)
+            bad = np.flatnonzero(set_ & np.array([owner_of.get(k) != m for k, m in zip(cur, mine)], dtype=bool))
+            if not len(bad):
+                continue
+            # the parent rows of each key, and how many rows already point at each
+            by_owner: dict = {}
+            for j, o in enumerate(powner):
+                if o is not None:
+                    by_owner.setdefault(o, []).append(j)
+            good = np.ones(len(df), dtype=bool)
+            good[bad] = False
+            deg = pd.Series(cur[good & set_]).value_counts()
+            praw = par[pk].to_numpy(dtype=object)
+            newv = df[a].to_numpy(dtype=object).copy()
+            rng = self.rng
+            mb = mine[bad]
+            for o in pd.unique(mb):
+                rows = bad[mb == o] if o is not None else bad[pd.isna(mb)]
+                cand = by_owner.get(o) if o is not None else None
+                if not cand:
+                    newv[rows] = None
+                    continue
+                cand = np.asarray(cand)
+                wts = 1.0 + deg.reindex(pkeys[cand]).fillna(0).to_numpy(dtype=float)
+                newv[rows] = praw[cand[rng.choice(len(cand), size=len(rows), p=wts / wts.sum())]]
+            df[a] = newv
+            log = getattr(self, "sample_log", None)
+            if log is not None:
+                log.setdefault("within_redrawn", {})
+                log["within_redrawn"][r["name"]] = log["within_redrawn"].get(r["name"], 0) + int(len(bad))
+        return df
+
     def _warn_null_paths(self, spec, tables):
         """A lookup key that is also a link and holds keys in the source on rows whose path key
         is null (a medication with no admission but a patient): without on_null_path: link the
@@ -6123,6 +6177,7 @@ class Synthesizer:
                     if strict:
                         raise
 
+        df = self._within_links(t, df, out)
         # keys offset from a header key read their base after the header lookups; a lookup
         # through such a key (the ship date's year) is read once the key is set
         late = {r["child_key"] for r in self.derived_keys.get(t, []) if r.get("via_header")}
