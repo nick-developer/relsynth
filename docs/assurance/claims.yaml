@@ -36,6 +36,8 @@ scope:
   - docs/timeseries.md
   - docs/scenarios.md
   - docs/pushdown.md
+  - docs/warehouses.md
+  - docs/generators.md
 
 claims:
 
@@ -3449,6 +3451,232 @@ claims:
       - test: tests/unit/test_pushdown.py::test_sampled_pushdown_keeps_quality_and_memory_bound
     note: "The real-database runs were made once for release 1.0 and are not repeated; the tests repeat the method on fake scenarios."
 
+  # ------------------------------------------------------------------ docs/warehouses.md (T18)
+
+  - id: WH-01
+    doc: docs/warehouses.md
+    area: structure
+    quote: "Each is a connector built on the connector guide, so everything in connectors.md and pushdown.md applies: reading, writing in every mode, clone-schema, and fitting large facts inside the warehouse."
+    status: partial
+    evidence:
+      - test: tests/integration/test_servers.py::test_full_sample_pushdown_matches_sqlite_in_memory
+      - test: tests/integration/test_databricks.py::test_values_round_trip_exactly
+      - test: tests/integration/test_snowflake.py::test_values_round_trip_exactly
+    note: "Databricks, Fabric (as SQL Server) and Snowflake run the shared suite against emulators; BigQuery has unit tests of what is sent and no live test."
+
+  - id: WH-02
+    doc: docs/warehouses.md
+    area: security
+    quote:
+      - "| auth | How to sign in. The secret itself is never in the file: auth names the method and the environment variables (or key files) that hold the secrets |"
+      - "- A secret written directly into auth (token: dapi...) is refused with a message that says which _env key to use."
+      - "- An error about a missing variable names the variable, never a value."
+      - "- The connector does not keep resolved secrets as attributes. location(), ping(), logs, saved specs, bundles and error messages never show them. tests/unit/test_warehouses.py and the shared test_profile_and_masked_errors check this."
+      - "| external-account | config_file | A workload identity federation configuration (AWS, Azure, OIDC). The file holds no secret |"
+      - "A token is requested for each new connection and handed to the driver directly (SQL_COPT_SS_ACCESS_TOKEN), so it is renewed when it expires and is never part of a connection string."
+    status: supported
+    evidence:
+      - test: tests/unit/test_warehouses.py::test_auth_comes_from_the_environment_never_the_spec
+      - test: tests/unit/test_warehouses.py::test_databricks_token_reaches_the_driver_only
+      - test: tests/unit/test_snowflake_connector.py::test_secrets_stay_out_of_location_and_errors
+      - test: tests/unit/test_bigquery.py::test_auth_methods
+      - test: tests/unit/test_fabric_connector.py::test_entra_token_reaches_the_driver_per_connection
+      - test: tests/integration/test_servers.py::test_profile_and_masked_errors
+
+  - id: WH-03
+    doc: docs/warehouses.md
+    area: governance
+    quote:
+      - "Every query a warehouse runs costs money, by bytes scanned (BigQuery on demand) or by compute time (Databricks, Fabric, Snowflake)."
+      - "| query_tag | Every statement is tagged, so its cost can be found and charged back in the warehouse's query history. Databricks and Fabric: a leading comment / <tag> /. Snowflake: the session's QUERY_TAG. BigQuery: the job label relsynth |"
+      - "| max_bytes | A read, a sample or the in-warehouse statistics of a table whose estimated scan exceeds the guard stop before they run. The estimate is BigQuery's dry run where it exists, and otherwise the stored size of the table (Delta sizeInBytes, Snowflake BYTES). For columnar storage that is an upper bound, because a query reads only the columns it needs |"
+      - "relsynth plan (and connector.cost_report(tables, pushed) in Python) lists the stored bytes of every table, and how many scans a pushed-down fact costs: at most 12, one per statistics statement."
+      - "| Cost | Capacity units of the Fabric capacity; no stored table size in the catalog | query_tag and max_rows work; max_bytes cannot be checked before a query, and relsynth plan says so |"
+      - "| Query tag | QUERY_TAG session parameter | Every session carries the tag, so its queries can be found in QUERY_HISTORY and ACCOUNT_USAGE.QUERY_HISTORY. A session_parameters entry in connect_args replaces it |"
+      - "| Cost | Credits per second of a running virtual warehouse, by size | max_bytes uses INFORMATION_SCHEMA.TABLES.BYTES, the compressed storage, an upper bound of a scan |"
+      - "| max_bytes | Set as maximum_bytes_billed on every query job, so BigQuery itself refuses a larger query (and charges nothing for it). Before a read, a sample or the statistics of a table, a dry run (free) gives the bytes the whole-table read would process, and a larger value stops with a CostGuardError |"
+      - "Clustering and partitioning do not reduce what relsynth scans: the statistics read every row of the columns they need."
+    status: supported
+    evidence:
+      - test: tests/unit/test_warehouses.py::test_cost_guards
+      - test: tests/unit/test_warehouses.py::test_query_tag_is_a_comment_on_every_statement
+      - test: tests/unit/test_snowflake_connector.py::test_query_tag_is_a_session_parameter
+      - test: tests/unit/test_bigquery.py::test_dry_run_guard
+      - test: tests/unit/test_bigquery.py::test_label_values
+      - test: tests/unit/test_fabric_connector.py::test_cost_report_says_max_bytes_cannot_be_checked
+      - test: tests/integration/test_databricks.py::test_cost_guards_use_the_delta_size
+      - test: tests/integration/test_databricks.py::test_query_tag_reaches_the_warehouse
+
+  - id: WH-04
+    doc: docs/warehouses.md
+    area: structure
+    quote:
+      - "| Text | STRING, compared byte by byte (UTF8_BINARY) | Text columns are STRING whatever their declared length. No collation is needed for exact statistics |"
+      - "| Keys | Primary and foreign keys are informational (never enforced) and exist only in Unity Catalog. UNIQUE and indexes do not exist | On a Unity Catalog schema, primary keys and foreign keys to a primary key are declared, and identity columns are created GENERATED BY DEFAULT AS IDENTITY, so keys can be loaded. In hive_metastore (and on open-source Spark) no keys are declared, and key columns stay NOT NULL. introspect finds keys from the values either way |"
+    status: supported
+    evidence:
+      - test: tests/unit/test_warehouses.py::test_databricks_declares_only_what_it_supports
+      - test: tests/unit/test_warehouses.py::test_databricks_created_types_keep_values
+      - test: tests/integration/test_databricks.py::test_values_round_trip_exactly
+
+  - id: WH-05
+    doc: docs/warehouses.md
+    area: structure
+    quote:
+      - "| Text | No NVARCHAR, NCHAR or TEXT. VARCHAR(n) counts bytes, in a UTF-8 collation | Text columns are VARCHAR(4 × characters), or VARCHAR(MAX) beyond 8,000 bytes, so every UTF-8 value fits |"
+      - "| Keys | Primary, unique and foreign keys exist only as NOT ENFORCED (and NONCLUSTERED). No indexes. No identity columns by default | Keys are added after each table as NOT ENFORCED constraints; no indexes, identity columns or defaults are created. Fabric never rejects a row, so write targets do not rely on it |"
+      - "NOT ENFORCED keys, Entra ID sign-in and COPY INTO exist only on Fabric; the first two have unit tests of what is sent, and none has a live test yet."
+      - "- Primary, foreign and unique keys in Fabric Data Warehouse (NOT ENFORCED only)."
+    status: partial
+    evidence:
+      - test: tests/unit/test_fabric_connector.py::test_fabric_types
+      - test: tests/unit/test_fabric_connector.py::test_constraints_are_not_enforced_on_fabric
+      - test: tests/unit/test_fabric_connector.py::test_copy_into_stages_parquet_in_adls
+      - test: tests/unit/test_fabric_connector.py::test_entra_token_reaches_the_driver_per_connection
+    note: "Unit tests check the statements sent; no live Fabric run (G6)."
+
+  - id: WH-06
+    doc: docs/warehouses.md
+    area: structure
+    quote:
+      - "| Types | FLOAT is double precision, VARCHAR holds 16 MB | Generic types keep the data. Date-times are TIMESTAMP_NTZ, stored as given whatever the session time zone |"
+      - "| Keys | Primary, unique and foreign keys are declared but never enforced (only NOT NULL is). Standard tables have no indexes | Keys are declared; identity columns and indexes are not created. Write targets do not rely on the database rejecting rows |"
+      - "- Constraints (not enforced, except NOT NULL), identifier resolution."
+    status: supported
+    evidence:
+      - test: tests/unit/test_snowflake_connector.py::test_types_and_declared_keys
+      - test: tests/integration/test_snowflake.py::test_values_round_trip_exactly
+      - test: tests/integration/test_snowflake.py::test_mixed_case_names_keep_their_case
+
+  - id: WH-07
+    doc: docs/warehouses.md
+    area: structure
+    quote:
+      - "| Types | FLOAT64, STRING, DATETIME (microseconds, no time zone), BYTES | Created columns use them. STRING(n) is not used, so longer values are never refused |"
+      - "| Keys | Primary and foreign keys exist only NOT ENFORCED; no unique keys or indexes | Keys are added after each table with ALTER TABLE ... ADD PRIMARY KEY (...) NOT ENFORCED. Unique keys are not declared |"
+      - "- Primary and foreign keys (NOT ENFORCED), data types, SHA256 and conversion rules (hexadecimal strings to INT64)."
+    status: partial
+    evidence:
+      - test: tests/unit/test_bigquery.py::test_types_and_not_enforced_keys
+      - test: tests/unit/test_bigquery.py::test_sample_hash_sql
+    note: "Unit tests check the statements sent; BigQuery needs a live sandbox (G6)."
+
+  - id: WH-08
+    doc: docs/warehouses.md
+    area: scope
+    quote:
+      - "The tests run the real Databricks SQL connector and dialect against Apache Spark 3.5.8 with Delta Lake 3.2.1, through a small proxy that adapts the protocol: tests/emulators/databricks (its README lists what it can and cannot check)."
+      - "The tests run the real Snowflake connector and dialect against fakesnow 0.12 in server mode, which speaks Snowflake's REST protocol over DuckDB (tests/emulators/snowflake; its README lists what it can and cannot check)."
+    status: limitation
+    evidence:
+      - report: tests/emulators/databricks/README.md
+      - report: tests/emulators/snowflake/README.md
+      - test: tests/integration/test_databricks.py::test_values_round_trip_exactly
+      - test: tests/integration/test_snowflake.py::test_values_round_trip_exactly
+
+  # ------------------------------------------------------------------ docs/generators.md (T03)
+
+  - id: GEN-01
+    doc: docs/generators.md
+    area: structure
+    quote:
+      - "- The relational skeleton is always relsynth's: which rows exist, their keys, the links between tables, each row's latent segment, row counts and scaling, hard rules, uniqueness and the random streams."
+      - "A generator is fitted once per table and then asked, for every synthetic row, for attribute values given the row's context."
+      - "| Derive, aggregate and cumulative rules; computed columns | engine | Prop. 700. Recomputed from the generated values, so exact. |"
+    status: supported
+    evidence:
+      - prop: prop:genskeleton
+      - test: tests/unit/test_generators.py::test_reference_generators_keep_keys_links_and_rules
+      - test: tests/unit/test_generators.py::test_generators_mix_per_table
+
+  - id: GEN-02
+    doc: docs/generators.md
+    area: structure
+    quote:
+      - "The default generator, copula, is relsynth 1.0's Bayesian Gaussian copula; with it, relsynth gives byte-identical output to 1.0 for the same seed (Prop. 702)."
+      - "| Same seed, same data → same dataset | both | Prop. 701. The engine passes its seeded generator; the plug-in must draw every random number from it and be deterministic on its device. |"
+    status: supported
+    evidence:
+      - prop: prop:gencopula
+      - prop: prop:genseed
+      - test: tests/unit/test_generators.py::test_copula_is_the_default_and_naming_it_changes_nothing
+      - test: tests/unit/test_generators.py::test_reference_generators_are_seeded_and_have_a_posterior
+
+  - id: GEN-03
+    doc: docs/generators.md
+    area: governance
+    quote: "The fit log (model.log[\"decisions\"][\"generators\"]) and the model summary record every non-default choice: the generator, its model version, its package and package version, its options and its device."
+    status: supported
+    evidence:
+      - test: tests/unit/test_generators.py::test_third_party_plugin_from_its_own_package
+      - test: tests/unit/test_generators.py::test_generators_mix_per_table
+
+  - id: GEN-04
+    doc: docs/generators.md
+    area: privacy-measured
+    quote:
+      - "synthesis.generator_selection asks the engine to choose the generator of every table whose spec names none."
+      - "- auto applies rules to each table's traits, in this order, and skips a rule whose generator is not installed or cannot model the table:"
+      - "- trial fits, samples and scores every candidate on the real data, with seeds seeds (the spec's seed and the next ones), and keeps the best for every selectable table. \"Best\" is privacy first: the fewest failed privacy items of the scorecard (distance to closest record, exact matches, rare-text copies), then the highest mean share of passed scorecard items, then the spec's own generator, then the registry's order (Prop. 1845)."
+      - "The privacy items are computed for every candidate even when the run itself skips privacy evaluation (--no-privacy)."
+      - "A candidate that cannot model some tables is tried on the others, which keep the spec's generator."
+      - "Every path that fits a model applies the same selection: relsynth run and verify, relsynth.fit and relsynth.sample in Python, and the model export; the attacks of a governed relsynth run --assess fit the chosen generators too."
+      - "The choice and its reasons go into the diagnostics bundle (generator_selection: the generator per table, why, and in trial mode every candidate's score, failed privacy items and time) and into the --json output of relsynth run."
+      - "Selection reads the real data, so it is refused in differential privacy mode (synthesis.privacy.dp): name the generator there."
+    status: supported
+    evidence:
+      - prop: prop:trialselect
+      - test: tests/unit/test_generator_selection.py::test_auto_rules
+      - test: tests/unit/test_generator_selection.py::test_auto_keeps_the_users_choice_and_skips_copied_tables
+      - test: tests/unit/test_generator_selection.py::test_trial_ranks_privacy_first_then_fidelity
+      - test: tests/unit/test_generator_selection.py::test_trial_ties_go_to_the_specs_own_generator
+      - test: tests/unit/test_generator_selection.py::test_trial_scores_privacy_even_when_the_run_skips_it
+      - test: tests/unit/test_generator_selection.py::test_trial_tries_a_candidate_on_the_tables_it_can_model
+      - test: tests/unit/test_generator_selection.py::test_every_fit_path_applies_the_selection
+      - test: tests/unit/test_generator_selection.py::test_trial_end_to_end_is_paired_with_the_release
+      - test: tests/unit/test_generator_selection.py::test_refused_in_differential_privacy_mode
+
+  - id: GEN-05
+    doc: docs/generators.md
+    area: privacy-measured
+    quote: "None of the built-in generators gives a formal privacy guarantee (privacy_cost().dp is false). cart smooths the continuous values it draws by default (not discrete ones); with smoothing: none it releases observed values of each column, as synthpop's CART does by default, and on the ACS benchmark a number seen once (such as the largest one) was then singled out (univariate singling-out risk 0.53 against a limit of 0.10; 0.003 with smoothing, docs/assurance/evidence/G5/cart_acs.json)."
+    status: supported
+    evidence:
+      - test: tests/unit/test_generators.py::test_cart_smooths_numbers_by_default
+      - test: tests/unit/test_generators.py::test_builtins_are_registered_with_capabilities
+      - report: docs/assurance/evidence/G5/cart_acs.json
+
+  - id: GEN-06
+    doc: docs/generators.md
+    area: structure
+    quote:
+      - "conditioning.groups holds one group per row to draw."
+      - "At fit, context.family holds each row's anchor row (-1 for none), and context.order holds its order key, the fact's time column in seconds (None when the fact has no time column)."
+      - "At sampling, conditioning.family and conditioning.order hold the synthetic anchor rows and dates."
+      - "When the engine redraws some rows of a family (a rule or key rejection), conditioning.siblings holds the family's kept rows: the attribute columns plus __family__, __order__ and, where known, __group__."
+    status: supported
+    evidence:
+      - prop: prop:gencond
+      - test: tests/unit/test_generators.py::test_parent_conditioning_carries_within_group_dependence
+      - test: tests/unit/test_ctvae.py::test_families_group_rows_by_anchor_and_sort_by_order
+      - test: tests/unit/test_ctvae.py::test_redraw_is_given_the_kept_siblings
+
+  - id: GEN-07
+    doc: docs/generators.md
+    area: security
+    quote:
+      - "The header holds the generator, its model version, the contract version and a SHA-256 of the payload."
+      - "Class.load(blob, trusted=True) reads it back and refuses a file from another generator, another model version, another contract major version, or a corrupt file."
+      - "A plug-in cannot replace a built-in name."
+      - "A name declared by two packages is refused until one of them is uninstalled."
+    status: supported
+    evidence:
+      - test: tests/unit/test_generators.py::test_serialize_and_load
+      - test: tests/unit/test_generators.py::test_registration_checks_the_class
+      - test: tests/unit/test_generators.py::test_broken_plugin_is_reported_not_fatal
+      - test: tests/unit/test_generators.py::test_a_name_declared_by_two_packages_is_refused
+    note: "The tests cover another generator, a corrupt payload and another contract at registration; a changed model version is checked in code, not by a test."
+
 not_claims:
   - {doc: docs/privacy.md, quote: "Every key is optional.", reason: "describes the configuration file format"}
   - {doc: docs/privacy.md, quote: "Viswanath, The composition theorem for differential privacy, ICML 2015.", reason: "bibliography entry"}
@@ -3486,3 +3714,13 @@ not_claims:
   - {doc: docs/timeseries.md, quote: "The design is in ADR 0004, and the proofs are Propositions 1200-1206 in docs/proofs (section \"Time series and event sequences\").", reason: "points to the design record and the proofs"}
   - {doc: docs/scenarios.md, quote: "The proofs are Propositions 1824–1828 in docs/proofs (section \"Simulation: event processes and scenarios\").", reason: "points to the proofs"}
   - {doc: docs/pushdown.md, quote: "| --no-privacy | skips the distance-to-closest-record checks, which compare every synthetic row with the source (the slowest part of evaluation on wide tables) |", reason: "describes a command-line option"}
+  - {doc: docs/generators.md, quote: "This page covers choosing a generator in a spec, the built-in generators, what the engine still guarantees, and how to write a plug-in.", reason: "says what the page covers"}
+  - {doc: docs/generators.md, quote: "The propositions are in theory.md and docs/proofs/sec_v20_generators.tex.", reason: "points to the proofs"}
+  - {doc: docs/generators.md, quote: "The rules are a summary of published comparisons, not a guarantee for one dataset.", reason: "states what the rules are not"}
+  - {doc: docs/generators.md, quote: "Measure every release with the privacy attacks (relsynth.privacy).", reason: "advice to the user"}
+  - {doc: docs/generators.md, quote: "Differential privacy comes with T07: a generator then declares dp: input or dp: output and is given a budget.", reason: "describes the DP contract (the DP claims are in docs/dp.md)"}
+  - {doc: docs/generators.md, quote: "context (FitContext) holds:", reason: "introduces a list"}
+  - {doc: docs/generators.md, quote: "Return exactly data.out_cols and n rows.", reason: "instruction to plug-in authors"}
+  - {doc: docs/generators.md, quote: "Draw every random number from the rng you are given, or from generators seeded from it.", reason: "instruction to plug-in authors"}
+  - {doc: docs/generators.md, quote: "Never use global state or wall-clock seeds.", reason: "instruction to plug-in authors"}
+  - {doc: docs/generators.md, quote: "Never write files or open connections during fit or sample.", reason: "instruction to plug-in authors"}
