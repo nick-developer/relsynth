@@ -31,6 +31,9 @@ scope:
   - docs/service/identity.md
   - docs/service/operations.md
   - docs/service/tenancy.md
+  - docs/connectors.md
+  - docs/lakehouse.md
+  - docs/timeseries.md
 
 claims:
 
@@ -2991,6 +2994,250 @@ claims:
       - test: tests/unit/service/test_service_api.py::test_security_headers_and_health
     note: "The test covers HSTS on responses; the rest is deployment advice."
 
+  # ------------------------------------------------------------------ docs/connectors.md (T04)
+
+  - id: CON-01
+    doc: docs/connectors.md
+    area: security
+    quote:
+      - "| password_env: PGPASSWORD | --source-password-env PGPASSWORD | The variable holds the password; the URL has none |"
+      - "| url_env: SOURCE_URL | --source-url-env SOURCE_URL | The variable holds the whole URL |"
+      - "The masked file can be committed, and the run then reads the real URL from that variable."
+    status: supported
+    evidence:
+      - test: tests/unit/test_connectors.py::test_password_env_completes_the_url
+      - test: tests/unit/test_security.py::test_saved_spec_moves_password_to_environment
+      - test: tests/unit/test_security.py::test_spec_urls_masked_everywhere
+
+  - id: CON-02
+    doc: docs/connectors.md
+    area: security
+    quote: "A name that needs quotes, such as one with spaces, quotes or ;, works on every database: identifiers are always quoted by the dialect, never pasted into SQL text."
+    status: supported
+    evidence:
+      - test: tests/unit/test_connectors.py::test_hostile_table_and_column_names_are_quoted
+      - test: tests/integration/test_servers.py::test_hostile_identifiers_on_server
+      - test: tests/unit/test_lakehouse.py::test_hostile_table_names
+
+  - id: CON-03
+    doc: docs/connectors.md
+    area: structure
+    quote: "Every loaded table is put in a canonical order: by primary key, or by a hash of the row's values when there is none."
+    status: supported
+    evidence:
+      - test: tests/unit/test_connectors.py::test_rows_get_a_canonical_order_from_their_values
+      - test: tests/unit/test_lakehouse.py::test_scenario_in_a_lakehouse_gives_the_same_synthetic_database
+      - test: tests/integration/test_servers.py::test_full_sample_pushdown_matches_sqlite_in_memory
+
+  - id: CON-04
+    doc: docs/connectors.md
+    area: structure
+    quote:
+      - "Tables are loaded parents first, so foreign keys hold after every table."
+      - "| SQLite | executemany in one transaction; foreign keys enforced |"
+    status: supported
+    evidence:
+      - test: tests/unit/test_connectors.py::test_parents_are_loaded_first_and_foreign_keys_hold
+      - test: tests/unit/test_connectors.py::test_sqlite_write_modes
+      - test: tests/integration/test_servers.py::test_write_synthetic_to_server_in_every_mode
+
+  - id: CON-05
+    doc: docs/connectors.md
+    area: structure
+    quote:
+      - "On the same engine the source type is kept exactly."
+      - "On MySQL and MariaDB, text columns get the character set utf8mb4 and a binary collation without trailing-space padding (utf8mb4_0900_bin on MySQL, utf8mb4_nopad_bin on MariaDB), so a unique key holds on the exact values, as on the other engines."
+    status: supported
+    evidence:
+      - test: tests/unit/test_connectors.py::test_clone_structure_between_sqlite_files
+      - test: tests/integration/test_servers.py::test_clone_schema_from_sqlite_and_back
+      - test: tests/unit/test_sqlfuncs_stats.py::test_mysql_urls_pick_a_driver_and_utf8mb4
+      - test: tests/integration/test_mysql.py::test_text_is_compared_exactly_under_a_case_insensitive_collation
+
+  - id: CON-06
+    doc: docs/connectors.md
+    area: structure
+    quote:
+      - "auto takes the source's hypertables and every table whose series, sequence or fact time column is a date or datetime."
+      - "A table with a primary or unique key that leaves out the time column stays a plain table (TimescaleDB enforces keys per chunk) and the run logs a warning."
+    status: supported
+    evidence:
+      - test: tests/unit/test_timescale_plan.py::test_auto_takes_series_sequence_and_fact_time_columns_that_are_dates
+      - test: tests/unit/test_timescale_plan.py::test_auto_adds_the_source_hypertables
+      - test: tests/unit/test_timescale_plan.py::test_a_key_without_the_time_column_keeps_a_plain_table
+      - test: tests/integration/test_timescale.py::test_hypertables_in_and_out
+
+  - id: CON-07
+    doc: docs/connectors.md
+    area: structure
+    quote: "All fields are read as text, only the null tokens become nulls, and a column is a number when every value parses as one and none has a leading zero."
+    status: supported
+    evidence:
+      - test: tests/unit/test_connectors.py::test_csv_columns_are_numbers_only_when_every_value_parses_without_a_leading_zero
+      - test: tests/unit/test_connectors.py::test_csv_null_values
+      - test: tests/unit/test_duckfiles.py::test_csv_typing_matches_the_pandas_reader
+
+  - id: CON-08
+    doc: docs/connectors.md
+    area: security
+    quote: "Names with /, \\, .., NUL or an absolute path are refused, and so is a name whose file resolves outside the folder (a symbolic link)."
+    status: supported
+    evidence:
+      - test: tests/unit/test_connectors.py::test_file_table_names_cannot_escape_the_folder
+      - test: tests/unit/test_security.py::test_symlinked_table_cannot_escape
+      - test: tests/unit/test_security.py::test_inside_refuses_non_plain_names
+
+  - id: CON-09
+    doc: docs/connectors.md
+    area: security
+    quote:
+      - "ping reports the server version and the number of tables it can see; it never raises, so a script can read its JSON (ok: false with the error, password masked). profile reports row, null and distinct counts per column, computed in the database."
+      - "| Exit code 3 | Connection, permission or file error; the message names the location with its password masked |"
+    status: supported
+    evidence:
+      - test: tests/unit/test_security.py::test_failed_connection_logs_no_password
+      - test: tests/unit/test_connectors.py::test_cli_connection_errors_exit_3_with_the_password_masked
+      - test: tests/unit/test_connectors.py::test_sqlite_catalog_and_reads
+      - test: tests/integration/test_servers.py::test_profile_and_masked_errors
+
+  # ------------------------------------------------------------------ docs/lakehouse.md (T10)
+
+  - id: LAKE-01
+    doc: docs/lakehouse.md
+    area: structure
+    quote: "A lakehouse table is a set of Parquet data files plus a transaction log that says which files make up each version (Armbrust et al., Delta Lake, PVLDB 2020; Armbrust et al., Lakehouse, CIDR 2021). relsynth reads one version of every table and writes each synthetic table as one new version."
+    status: supported
+    evidence:
+      - test: tests/unit/test_lakehouse.py::test_write_read_and_catalog
+      - test: tests/unit/test_lakehouse.py::test_versions_pin_and_time_travel
+      - test: tests/unit/test_lakehouse.py::test_write_modes
+
+  - id: LAKE-02
+    doc: docs/lakehouse.md
+    area: security
+    quote:
+      - "storage holds storage options without secrets:"
+      - "Secrets never go into a spec."
+      - "name the variable that holds an option in storage_env:"
+    status: supported
+    evidence:
+      - test: tests/unit/test_lakehouse.py::test_helpers_and_validation
+
+  - id: LAKE-03
+    doc: docs/lakehouse.md
+    area: structure
+    quote:
+      - "| snapshot: 123 or snapshot: {Sales: 123, Customer: 7} | Iceberg snapshot id or Delta version, for every table or per table |"
+      - "| as_of: \"2026-10-01T00:00:00Z\" | The version current at that time, the same instant for every table (a consistent cut of the lake) |"
+      - "Every version relsynth writes carries relsynth.version and relsynth.seed in its commit (Iceberg snapshot summary, Delta commit info), and connector.history(table) lists them."
+    status: supported
+    evidence:
+      - test: tests/unit/test_lakehouse.py::test_versions_pin_and_time_travel
+
+  - id: LAKE-04
+    doc: docs/lakehouse.md
+    area: structure
+    quote: "Neither format enforces keys. relsynth records the primary key, unique keys and foreign keys of the tables it writes:"
+    status: supported
+    evidence:
+      - test: tests/unit/test_lakehouse.py::test_write_read_and_catalog
+      - test: tests/unit/test_lakehouse.py::test_synthetic_lake_introspects_with_its_keys
+
+  - id: LAKE-05
+    doc: docs/lakehouse.md
+    area: scope
+    quote: "That path holds the table in memory; compact the table first to keep large facts streaming."
+    status: limitation
+    evidence:
+      - test: tests/integration/test_lakehouse_stores.py::test_same_synthetic_database_from_object_storage
+      - code: src/relsynth/connectors/lakehouse.py
+    note: "States a memory limit of the delete-file path; no memory is measured."
+
+  - id: LAKE-06
+    doc: docs/lakehouse.md
+    area: structure
+    quote: "| Same data, same synthetic database | tests/unit/test_lakehouse.py, roadmap/reports/T10/scripts/lake_equivalence.py | Chinook (in memory, full-sample and sampled pushdown) and Contoso: identical cell by cell to SQLite on Iceberg and Delta |"
+    status: supported
+    evidence:
+      - test: tests/unit/test_lakehouse.py::test_scenario_in_a_lakehouse_gives_the_same_synthetic_database
+      - test: tests/integration/test_lakehouse_stores.py::test_same_synthetic_database_from_object_storage
+    note: "Chinook and Contoso were compared by the T10 script once; the tests compare a fake scenario on every run."
+
+  # ------------------------------------------------------------------ docs/timeseries.md (T12, simulation)
+
+  - id: TS-01
+    doc: docs/timeseries.md
+    area: structure
+    quote:
+      - "Both are switched on per table in the spec and leave every other table as it was."
+      - "Guarantees: keys, counts, links and the other tables are identical with and without sequence, and no check rule that held before is broken (Prop. 1203)."
+    status: supported
+    evidence:
+      - prop: prop:tshook
+      - check: C1203
+      - test: tests/unit/test_timeseries.py::test_engine_sequence_keeps_rules_and_other_tables
+      - test: tests/unit/test_timeseries.py::test_series_table_through_engine
+      - test: tests/unit/test_event_processes.py::test_engine_hawkes_keeps_every_other_column
+
+  - id: TS-02
+    doc: docs/timeseries.md
+    area: statistics
+    quote:
+      - "Without sequence, every order date is drawn on its own from the seasonal profile of the customer's segment."
+      - "The renewal bridge treats the gaps as independent, so it cannot make clusters."
+    status: supported
+    evidence:
+      - prop: prop:tsbridge
+      - check: C1201
+      - test: tests/unit/test_timeseries.py::test_bridge_is_gamma_renewal_given_endpoints
+      - test: tests/unit/test_event_processes.py::test_sequence_model_with_hawkes_fits_clustered_histories
+
+  - id: TS-03
+    doc: docs/timeseries.md
+    area: statistics
+    quote:
+      - "- Fit. eta and beta per segment by maximum a posteriori of the Hawkes likelihood with each entity's baseline profiled out, a prior centred on the pooled fit (strength shrinkage) and a Laplace posterior, so every dataset draws its own parameters (Prop. 1820)."
+      - "The fit log (sequence decisions and SequenceModel.summary()) gives eta, beta and residual_ks, the distance of the time-rescaled gaps from Exp(1), a diagnostic (small: the model fits; the fitted parameters and short histories shift it, so it is not a calibrated test)."
+    status: supported
+    evidence:
+      - prop: prop:simhawkesfit
+      - test: tests/unit/test_event_processes.py::test_hawkes_fit_recovers_branching_ratio_and_decay
+      - test: tests/unit/test_event_processes.py::test_profile_mu_solves_the_score_equation
+      - test: tests/unit/test_event_processes.py::test_hawkes_posterior_draws_move_and_mean_mode_is_the_mode
+
+  - id: TS-04
+    doc: docs/timeseries.md
+    area: statistics
+    quote:
+      - "- the gap after an event depends on its status (semi-Markov): the gap shares of the span are Dirichlet with shape alpha_i exp(delta_status), the exact law of gamma holding times with a common scale, so a status with delta > 0 holds longer and more regularly (Prop. 1823)."
+      - "states uses the renewal bridge with status-dependent shapes, so it cannot be combined with process: hawkes."
+    status: supported
+    evidence:
+      - prop: prop:simsemimarkov
+      - test: tests/unit/test_event_processes.py::test_state_chain_and_holding_shapes_are_recovered
+      - test: tests/unit/test_event_processes.py::test_spec_errors_for_processes_and_states
+
+  - id: TS-05
+    doc: docs/timeseries.md
+    area: structure
+    quote:
+      - "A PostgreSQL target with the TimescaleDB extension creates hypertables on load (create_hypertable(..., if_not_exists => TRUE)) for the source's hypertables and for every table whose series, sequence or fact time column is a date or datetime. target.timescale.hypertables can be none or an explicit {table: time column} map, and target.timescale.chunk_interval sets the chunk size (e.g. 7 days)."
+      - "Tables whose key does not include the time column stay plain tables (TimescaleDB requires the time column in every unique index)."
+    status: supported
+    evidence:
+      - claim: CON-06
+      - test: tests/unit/test_timescale_plan.py::test_none_explicit_and_no_extension
+
+  - id: TS-06
+    doc: docs/timeseries.md
+    area: statistics
+    quote: "Limits are calibrated at 99% on splits of the real entities (Prop. 1204)."
+    status: supported
+    evidence:
+      - prop: prop:tscalib
+      - check: C1204
+      - test: tests/science/test_timeseries_checks.py::test_C1204_calibrated_limits_keep_their_level
+
 not_claims:
   - {doc: docs/privacy.md, quote: "Every key is optional.", reason: "describes the configuration file format"}
   - {doc: docs/privacy.md, quote: "Viswanath, The composition theorem for differential privacy, ICML 2015.", reason: "bibliography entry"}
@@ -3024,3 +3271,5 @@ not_claims:
   - {doc: docs/service/operations.md, quote: "Test the restore every quarter (control mapping:", reason: "advice to the operator"}
   - {doc: docs/service/operations.md, quote: "| Runs fail with \"cannot prepare the job\" | secret reference, SECRET_PREFIX_, mounted secret | fix the connection's secret_ref or the mount |", reason: "troubleshooting table"}
   - {doc: docs/service/tenancy.md, quote: "The metadata store holds no secrets or source values, but should still sit on encrypted volumes (the database's or the storage class's encryption).", reason: "advice to the operator (the stored contents are SVC-06)"}
+  - {doc: docs/connectors.md, quote: "Passwords never belong in a spec file or on a command line, where they end up in shell history, CI logs and process lists.", reason: "advice to the operator (the enforced part is CON-01 and RM-14)"}
+  - {doc: docs/timeseries.md, quote: "The design is in ADR 0004, and the proofs are Propositions 1200-1206 in docs/proofs (section \"Time series and event sequences\").", reason: "points to the design record and the proofs"}
