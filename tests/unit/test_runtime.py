@@ -127,6 +127,9 @@ def test_keys_and_links_hold_across_partitions(dw):
     sales = out["fact_sales"]
     assert not sales.duplicated(["order_number", "line_number"]).any()       # the declared key, across partitions
     assert sum(len(p.blocks) for p in run.facts) > 2
+    report = dw.sample_log["runtime"]["facts"]           # the run report: every structure and whole fact says why
+    assert {d["mode"] for d in report} >= {PARTITION, STRUCTURE}
+    assert all(d["reason"] for d in report if d["mode"] != PARTITION), report
 
 
 def test_partitioned_law_matches_the_whole_sampler(tmp_path):

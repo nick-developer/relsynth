@@ -66,3 +66,40 @@ def test_bump_rewrites_pins_and_dates_the_changelog(tmp_path, monkeypatch):
 def test_proofs_structure_and_unique_numbers():
     proofs = _load("check_proofs")
     assert proofs.main() == 0
+
+
+def test_airgap_bundle_holds_wheels_compose_docs_and_checksums(tmp_path, monkeypatch):
+    """make_airgap_bundle.py lays out the offline install (pip, docker and helm stubbed:
+    no network), and SHA256SUMS lists every other file with its digest."""
+    import hashlib
+    import shutil
+
+    bundle = _load("make_airgap_bundle")
+    v = bundle.version()
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        if "build" in cmd and "--wheel" in cmd:
+            out = Path(cmd[cmd.index("--outdir") + 1])
+            (out / f"relsynth-{v}-py3-none-any.whl").write_bytes(b"wheel")
+        elif "download" in cmd:
+            Path(cmd[cmd.index("--dest") + 1], "dep-1.0-py3-none-any.whl").write_bytes(b"dep")
+
+    monkeypatch.setattr(bundle, "run", fake_run)
+    monkeypatch.setattr(shutil, "which", lambda name: None)
+    out = tmp_path / "airgap"
+    assert bundle.main(["--out", str(out)]) == 0
+    downloads = [c for c in calls if "download" in c]
+    assert downloads and all("--only-binary=:all:" in c for c in downloads)           # wheels, never sdists to build
+    assert {p.name for p in (out / "wheels").iterdir()} == {f"relsynth-{v}-py3-none-any.whl", "dep-1.0-py3-none-any.whl"}
+    assert (out / "deploy" / "compose" / "docker-compose.yml").is_file()
+    assert (out / "deploy" / "helm" / "relsynth" / "Chart.yaml").is_file() or (out / "helm").is_dir()
+    assert (out / "docs" / "deployment.md").is_file() and (out / "INSTALL.md").is_file()
+    assert not list(out.rglob(".env")) and not list(out.rglob("secrets"))
+    lines = (out / "SHA256SUMS").read_text().splitlines()
+    files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file() and p.name != "SHA256SUMS")
+    assert sorted(line.split("  ", 1)[1] for line in lines) == files
+    for line in lines:
+        digest, name = line.split("  ", 1)
+        assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest

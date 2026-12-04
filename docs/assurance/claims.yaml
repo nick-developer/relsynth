@@ -24,6 +24,13 @@ scope:
   - docs/documents.md
   - docs/agents.md
   - docs/neural.md
+  - docs/runtime.md
+  - docs/binary.md
+  - docs/service/README.md
+  - docs/service/deployment.md
+  - docs/service/identity.md
+  - docs/service/operations.md
+  - docs/service/tenancy.md
 
 claims:
 
@@ -2619,6 +2626,371 @@ claims:
     evidence:
       - report: docs/research/small-dimensions.md
 
+  # ------------------------------------------------------------------ docs/runtime.md (partitioned runtime, T10)
+
+  - id: RT-01
+    doc: docs/runtime.md
+    area: structure
+    quote: "The output depends on the seed, the dataset index and partition_rows, and never on the executor or the number of workers."
+    status: supported
+    evidence:
+      - prop: prop:rtdet
+      - test: tests/unit/test_runtime.py::test_same_output_with_any_number_of_workers
+      - test: tests/unit/test_runtime.py::test_spark_executor_gives_the_same_output
+      - test: tests/unit/test_runtime.py::test_blocks_are_fixed_by_the_model_not_the_workers
+
+  - id: RT-02
+    doc: docs/runtime.md
+    area: statistics
+    quote:
+      - "The posterior draw of the parameters, then every entity (dimension) with its segments and rules, as in 1.0."
+      - "In structure mode the joins are drawn exactly as in one process; the rest is per row."
+    status: supported
+    evidence:
+      - prop: prop:rtlaw
+      - prop: prop:rtstructure
+      - test: tests/unit/test_runtime.py::test_partitioned_law_matches_the_whole_sampler
+
+  - id: RT-03
+    doc: docs/runtime.md
+    area: structure
+    quote: "The reason of every structure and whole fact is in the run report."
+    status: supported
+    evidence:
+      - test: tests/unit/test_runtime.py::test_keys_and_links_hold_across_partitions
+      - test: tests/unit/test_runtime.py::test_partition_rules
+
+  - id: RT-04
+    doc: docs/runtime.md
+    area: structure
+    quote: "Primary keys are unique and foreign keys resolve in the joined tables; unique keys and rules that contain the anchor key hold because an anchor's rows are never split; the others make the fact whole."
+    status: supported
+    evidence:
+      - prop: prop:rtkeys
+      - test: tests/unit/test_runtime.py::test_keys_and_links_hold_across_partitions
+      - test: tests/unit/test_runtime.py::test_partition_rules
+
+  - id: RT-05
+    doc: docs/runtime.md
+    area: structure
+    quote: "With executor: none (the default) the sampler and its output are those of 1.0, byte for byte."
+    status: partial
+    evidence:
+      - test: tests/unit/test_runtime.py::test_default_runtime_keeps_the_1_0_sampler
+    note: "The test shows the default run does not enter the partitioned runtime and repeats byte for byte; identity with the 1.0 release's own output is not compared."
+
+  - id: RT-06
+    doc: docs/runtime.md
+    area: statistics
+    quote: "A lake table partitioned by time can hold a law that drifts from month to month, which one law averages out. partition_drift tells you before the fit:"
+    status: supported
+    evidence:
+      - prop: prop:rtdrift
+      - test: tests/unit/test_drift.py::test_drift_on_a_partitioned_lake_table
+      - test: tests/unit/test_drift.py::test_prop_954_family_wise_error_and_power
+
+  - id: RT-07
+    doc: docs/runtime.md
+    area: scope
+    quote: "The driver holds the joined tables, so a dataset must fit in the driver's memory."
+    status: limitation
+    evidence:
+      - test: tests/unit/test_runtime.py::test_keys_and_links_hold_across_partitions
+      - code: src/relsynth/runtime/partitioned.py::sample_partitioned
+    note: "The test shows the joined tables are returned to the driver as in-memory frames; no memory limit is measured."
+
+  # ------------------------------------------------------------------ docs/binary.md (binary columns, G4)
+
+  - id: BIN-03
+    doc: docs/binary.md
+    area: privacy-measured
+    quote: "Since gap plan G4 they can get synthetic content that never contains a byte of the source, by default (placeholder; none restores 2.1)."
+    status: supported
+    evidence:
+      - prop: prop:binrelease
+      - check: C1781
+      - test: tests/unit/test_binary.py::test_settings_and_schema
+      - test: tests/unit/test_binary.py::test_placeholders_are_valid_files
+
+  - id: BIN-04
+    doc: docs/binary.md
+    area: privacy-measured
+    quote: "| length | a length shared by at least privacy.suppress_small_counts values of a type is kept exactly (a repeated \"no image\" file); every other length is released only as its power-of-two bin [2^b, 2^(b+1)) and drawn log-uniformly in it, truncated below the privacy.suppress_small_counts-th longest source value (below the top bin's lower edge when fewer values are set), so every drawn value fits the column's declared length (a varbinary(100) target) and the longest value of one record is never released |"
+    status: supported
+    evidence:
+      - prop: prop:binrelease
+      - check: C1781
+      - test: tests/unit/test_binary.py::test_length_law_keeps_repeated_lengths_and_bins_the_rest
+      - test: tests/unit/test_binary.py::test_rare_lengths_and_types_are_not_released_exactly
+      - test: tests/unit/test_binary.py::test_drawn_lengths_never_pass_the_longest_source_value
+
+  - id: BIN-05
+    doc: docs/binary.md
+    area: structure
+    quote: "Each dataset draws the null share and the cell shares once (posterior.mode: draw) or uses their means (mean), with the dataset's other parameters and before any partition runs, so every partition of a partitioned run uses the same values."
+    status: supported
+    evidence:
+      - test: tests/unit/test_binary.py::test_dataset_parameters_are_shared_by_every_partition
+
+  - id: BIN-06
+    doc: docs/binary.md
+    area: structure
+    quote: "Values are drawn from a stream keyed by the data stream's state and the column, without drawing from the data stream, so every other column of the dataset is byte-identical whether the generator is on or off (Prop. 1780)."
+    status: supported
+    evidence:
+      - prop: prop:binstream
+      - check: C1780
+      - test: tests/unit/test_binary.py::test_stream_does_not_advance_the_data_stream
+      - test: tests/unit/test_binary.py::test_pipeline_fills_binary_columns_and_changes_nothing_else
+
+  # ------------------------------------------------------------------ docs/service/*.md (service platform, T09)
+
+  - id: SVC-01
+    doc: docs/service/deployment.md
+    area: security
+    quote: "Nothing calls home, and every artefact can be carried into an air-gapped network."
+    status: partial
+    evidence:
+      - test: tests/unit/service/test_service_operations.py::test_only_operator_configured_endpoints_are_contacted
+      - test: tests/unit/test_release_tools.py::test_airgap_bundle_holds_wheels_compose_docs_and_checksums
+    note: "The bundle test stubs pip, docker and helm; saving the images and loading them on an offline cluster is not tested."
+
+  - id: SVC-02
+    doc: docs/service/deployment.md
+    area: security
+    quote: "The workflow .github/workflows/service-e2e.yml runs this on a kind cluster, and the docker compose test, whenever the service, the chart or the images change, and weekly. kind's default network plugin does not enforce NetworkPolicy, so that test does not prove the policy; it does check the chart against Pod Security restricted with a server-side dry run."
+    status: limitation
+    evidence:
+      - report: .github/workflows/service-e2e.yml
+      - test: tests/unit/service/test_service_api.py::test_tenant_isolation_on_every_route
+
+  - id: SVC-03
+    doc: docs/service/deployment.md
+    area: security
+    quote: "The bundle has every wheel (relsynth and dependencies for Linux x86_64), the service image built offline from those wheels, the PostgreSQL and Keycloak images, the packaged Helm chart, the compose files, these docs and SHA256SUMS."
+    status: partial
+    evidence:
+      - test: tests/unit/test_release_tools.py::test_airgap_bundle_holds_wheels_compose_docs_and_checksums
+    note: "Wheels, compose files, docs, the chart folder and SHA256SUMS are tested; the images (--images) and the packaged chart need docker or helm and are not."
+
+  - id: SVC-04
+    doc: docs/service/deployment.md
+    area: security
+    quote: "The OIDC JWKS can come from a file (OIDC_JWKS_FILE) when the pods cannot reach the IdP's discovery URL."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_auth.py::test_valid_token_gives_roles_per_tenant
+
+  - id: SVC-05
+    doc: docs/service/README.md
+    area: security
+    quote: "Everything is audited, and each tenant's data and metadata are isolated from every other tenant's."
+    status: supported
+    evidence:
+      - claim: SVC-20
+      - test: tests/unit/service/test_service_api.py::test_full_flow_with_approval_and_download
+      - test: tests/unit/service/test_service_store.py::test_rows_are_invisible_across_tenants
+      - test: tests/unit/service/test_service_crypto_policy.py::test_other_tenant_cannot_read_or_unwrap
+
+  - id: SVC-06
+    doc: docs/service/README.md
+    area: security
+    quote:
+      - "- The metadata store holds tenants, projects, connections (locations and secret references, never passwords), spec versions, runs, approvals, service accounts and the hash-chained audit log."
+      - "- Source rows are never persisted."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_roles_and_refusals
+      - test: tests/unit/service/test_service_api.py::test_no_source_row_is_persisted
+      - test: tests/unit/service/test_service_store.py::test_audit_chain_verifies_and_detects_tampering
+
+  - id: SVC-07
+    doc: docs/service/README.md
+    area: security
+    quote: "- Workers lease jobs from the store, run each attempt in a separate process with its own limits, encrypt the outputs into the tenant's storage, and delete every plaintext file."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_no_source_row_is_persisted
+      - test: tests/unit/service/test_service_worker.py::test_run_survives_worker_kill
+      - test: tests/unit/service/test_service_store.py::test_claims_are_exclusive_under_contention
+
+  - id: SVC-08
+    doc: docs/service/README.md
+    area: governance
+    quote: "Runs for an external context (data leaving the organisation) are refused until the DP engine (T07) and the governance build (T08) are installed, because the organisation decided that every external release needs differential privacy."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_roles_and_refusals
+
+  - id: SVC-09
+    doc: docs/service/README.md
+    area: security
+    quote: "The service refuses to start with unsafe combinations (for example dev sign-in without ALLOW_DEV_AUTH)."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_operations.py::test_unsafe_settings_refuse_to_start
+      - test: tests/unit/service/test_service_auth.py::test_missing_token_and_dev_header_without_dev_mode
+
+  - id: SVC-23
+    doc: docs/service/identity.md
+    area: security
+    quote: "The service refuses to start in dev mode without the second flag, and the Helm chart never sets it."
+    status: supported
+    evidence:
+      - claim: SVC-09
+      - test: tests/unit/service/test_service_operations.py::test_helm_chart_never_enables_dev_sign_in
+
+  - id: SVC-24
+    doc: docs/service/tenancy.md
+    area: security
+    quote: "Isolation is enforced in layers, so that a mistake in one layer does not expose data."
+    status: supported
+    evidence:
+      - claim: SVC-19
+      - claim: SVC-20
+
+  - id: SVC-10
+    doc: docs/service/README.md
+    area: security
+    quote: "| ABAC | false | Enforce connection classification against the user's clearance attribute. |"
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_auth.py::test_abac_clearance_order
+
+  - id: SVC-11
+    doc: docs/service/identity.md
+    area: security
+    quote: "- the algorithm, against an allow-list of asymmetric algorithms (RS256, ES256, PS256, EdDSA). none and HMAC algorithms are refused and cannot be configured, which rules out the key-confusion attacks of RFC 8725 §2.1–2.2;"
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_auth.py::test_alg_none_and_hmac_confusion_are_refused
+      - test: tests/unit/service/test_service_auth.py::test_hmac_algorithms_cannot_be_configured
+
+  - id: SVC-12
+    doc: docs/service/identity.md
+    area: governance
+    quote:
+      - "Nobody approves a run they started, even when they hold both roles (SEPARATION_OF_DUTIES=true, governance decision D4)."
+      - "A rejection or revocation voids every earlier approval."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_full_flow_with_approval_and_download
+      - test: tests/unit/service/test_service_operations.py::test_a_rejection_or_revocation_voids_every_earlier_approval
+
+  - id: SVC-13
+    doc: docs/service/identity.md
+    area: security
+    quote: "They never see connections, specs or privacy assessments."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_roles_and_refusals
+      - test: tests/unit/service/test_service_api.py::test_full_flow_with_approval_and_download
+
+  - id: SVC-14
+    doc: docs/service/identity.md
+    area: security
+    quote:
+      - "A tenant admin creates one with a set of roles (tenant_admin cannot be delegated); the API returns the token once (rss_<id>_<256-bit secret>) and stores only its SHA-256."
+      - "Tokens are revoked with DELETE /service-accounts/{id} and every use is audited as service:<id>."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_auth.py::test_service_account_token_lifecycle
+      - test: tests/unit/service/test_service_api.py::test_service_account_runs_but_cannot_approve
+
+  - id: SVC-15
+    doc: docs/service/identity.md
+    area: security
+    quote:
+      - "It holds that role only, whatever other roles the request lists, and OIDC tokens cannot claim it."
+      - "It may read projects, specs, runs, reports and proposals and ask for agent reviews and explanations; every other request is refused and the refusal is audited."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_agents.py::test_oidc_tokens_cannot_claim_the_agent_role
+      - test: tests/unit/service/test_service_agents.py::test_agent_account_reads_and_proposes_and_nothing_else
+      - test: tests/unit/service/test_service_agents.py::test_agent_cannot_approve_and_explains_only_what_the_caller_may_read
+
+  - id: SVC-16
+    doc: docs/service/operations.md
+    area: security
+    quote:
+      - "Every response carries X-Request-Id (taken from the request when it is a safe token, otherwise generated), so a user's report can be matched to the log."
+      - "Logs never contain tokens, secrets, spec bodies or data values; unhandled errors log a stack trace server-side and return only the request id."
+      - "Labels never carry tenant ids or user ids."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_operations.py::test_request_id_is_kept_when_safe_and_replaced_otherwise
+      - test: tests/unit/service/test_service_operations.py::test_unhandled_error_returns_only_the_request_id
+      - test: tests/unit/service/test_service_operations.py::test_logs_and_metrics_carry_no_tokens_values_or_ids
+      - test: tests/unit/service/test_service_api.py::test_audit_log_lines_cannot_be_forged
+    note: "The log test covers the API process; the worker subprocess logs are not captured."
+
+  - id: SVC-17
+    doc: docs/service/operations.md
+    area: governance
+    quote:
+      - "Every change and every refusal is an entry in the tenant's audit log: seq, ts, actor (user:<sub> or service:<id>), action (for example run.queued, approval.approve, data.downloaded, access.denied, download.refused), target, outcome, detail, prev_hash, hash."
+      - "Truncating the newest entries cannot be seen from the chain alone."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_full_flow_with_approval_and_download
+      - test: tests/unit/service/test_service_store.py::test_audit_chain_verifies_and_detects_tampering
+      - test: tests/unit/service/test_service_store.py::test_audit_detects_deletion_and_reordering
+      - test: tests/unit/service/test_service_store.py::test_concurrent_audit_appends_keep_one_chain
+
+  - id: SVC-18
+    doc: docs/service/operations.md
+    area: structure
+    quote:
+      - "- Leases: a worker owns a job for LEASE_S (60 s) and renews it every HEARTBEAT_S (10 s)."
+      - "Only the current lease holder can record an outcome, so a slow or partitioned worker cannot overwrite the new attempt."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_store.py::test_expired_lease_is_reclaimed_and_old_owner_cannot_finish
+      - test: tests/unit/service/test_service_store.py::test_claims_are_exclusive_under_contention
+      - test: tests/unit/service/test_service_operations.py::test_unsafe_settings_refuse_to_start
+
+  - id: SVC-19
+    doc: docs/service/tenancy.md
+    area: security
+    quote: "| API | Every tenant route is /api/v1/t/{tenant}/...; a caller without a role in {tenant} gets 404 for every id, the same answer as for an id that does not exist, so ids cannot be probed. | test_tenant_isolation_on_every_route (19 routes, both tenants' paths); deploy/e2e/e2e_flow.py on compose and Kubernetes |"
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_tenant_isolation_on_every_route
+
+  - id: SVC-20
+    doc: docs/service/tenancy.md
+    area: security
+    quote:
+      - "| Store | Every read and write takes the tenant id and filters on it (Store._get/_list/_update); handlers have no unscoped accessor. | test_rows_are_invisible_across_tenants |"
+      - "| Keys | Each artefact has its own data key, wrapped by the tenant's key-encryption key (HKDF of the master key with the tenant id, or a KMS with the tenant as encryption context). A file copied into another tenant's folder cannot be decrypted with that tenant's key. | test_other_tenant_cannot_read_or_unwrap, test_tampering_is_detected |"
+      - "| Sources | File sources must resolve (after symlinks and ..) below <file root>/<tenant>; secret references can be confined to a per-tenant prefix (RELSYNTH_SVC_SECRET_PREFIX_VAULT=vault:kv/data/relsynth/{tenant}/); database hosts can be allow-listed. | test_source_policy, test_secret_refs |"
+      - "| Specs | A spec is a tenant's text, so it may not name files on the service: internal keys (_base_dir), a synthesis.settings_file other than a built-in preset:NAME, and synthesis.compute.file are refused when the spec is saved and again when a job runs (service.policy.spec_refusals). | test_spec_cannot_name_service_files |"
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_store.py::test_rows_are_invisible_across_tenants
+      - test: tests/unit/service/test_service_crypto_policy.py::test_other_tenant_cannot_read_or_unwrap
+      - test: tests/unit/service/test_service_crypto_policy.py::test_tampering_is_detected
+      - test: tests/unit/service/test_service_crypto_policy.py::test_source_policy
+      - test: tests/unit/service/test_service_crypto_policy.py::test_secret_refs
+      - test: tests/unit/service/test_service_api.py::test_spec_cannot_name_service_files
+
+  - id: SVC-21
+    doc: docs/service/tenancy.md
+    area: privacy-measured
+    quote: "Not kept: source rows, samples, the diagnostics bundle, tracebacks (only the exception message, cut to 1,000 characters), and the job's work folder (deleted after every attempt; an emptyDir in Kubernetes). test_no_source_row_is_persisted runs a synthesis on a source whose every customer name contains a marker string and then searches the metadata store, every decrypted artefact and every file on disk for it."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_no_source_row_is_persisted
+
+  - id: SVC-22
+    doc: docs/service/tenancy.md
+    area: security
+    quote: "TLS terminates at the ingress or route (HSTS is sent on every response); inside the cluster, use a service mesh with mTLS or the ingress controller's re-encryption, and sslmode=verify-full (or the driver's equivalent) for the metadata and source databases."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_security_headers_and_health
+    note: "The test covers HSTS on responses; the rest is deployment advice."
+
 not_claims:
   - {doc: docs/privacy.md, quote: "Every key is optional.", reason: "describes the configuration file format"}
   - {doc: docs/privacy.md, quote: "Viswanath, The composition theorem for differential privacy, ICML 2015.", reason: "bibliography entry"}
@@ -2643,3 +3015,12 @@ not_claims:
   - {doc: docs/neural.md, quote: "Rényi differential privacy of the sampled Gaussian mechanism. arXiv:1908.10530.", reason: "bibliography entry"}
   - {doc: docs/neural.md, quote: "The discrete Gaussian for differential privacy.", reason: "bibliography entry"}
   - {doc: docs/neural.md, quote: "On significance of the least significant bits for differential privacy.", reason: "bibliography entry"}
+  - {doc: docs/binary.md, quote: "Binary columns hold images, documents and other files (varbinary, BLOB, bytea, image, Parquet binary, 0x-hex text in CSV exports). relsynth 2.1 wrote them as NULL.", reason: "says what the columns are and what the earlier release did"}
+  - {doc: docs/service/README.md, quote: "Every setting is an environment variable RELSYNTH_SVC_<NAME>, or a key of the YAML file named by RELSYNTH_SVC_CONFIG.", reason: "describes the configuration format"}
+  - {doc: docs/service/operations.md, quote: "Export the head hash on a schedule to append-only storage (S3 Object Lock, WORM share, SIEM); the governance build (T08) adds signed checkpoints for this (Prop. 803).", reason: "advice to the operator (the checkpoints are GOV claims)"}
+  - {doc: docs/service/operations.md, quote: "In Kubernetes the pod's limits bound all jobs of a worker.", reason: "describes Kubernetes resource limits"}
+  - {doc: docs/service/operations.md, quote: "It holds specs, runs, approvals and the audit log.", reason: "names what the backup contains"}
+  - {doc: docs/service/operations.md, quote: "Losing it loses every artefact; store it in two places with separate access (for example Vault and an offline envelope).", reason: "advice to the operator"}
+  - {doc: docs/service/operations.md, quote: "Test the restore every quarter (control mapping:", reason: "advice to the operator"}
+  - {doc: docs/service/operations.md, quote: "| Runs fail with \"cannot prepare the job\" | secret reference, SECRET_PREFIX_, mounted secret | fix the connection's secret_ref or the mount |", reason: "troubleshooting table"}
+  - {doc: docs/service/tenancy.md, quote: "The metadata store holds no secrets or source values, but should still sit on encrypted volumes (the database's or the storage class's encryption).", reason: "advice to the operator (the stored contents are SVC-06)"}
