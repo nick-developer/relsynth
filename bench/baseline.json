@@ -60,7 +60,8 @@
   "online_retail_ii-20261130T063543-701945d-runnervm3lb7s.json",
   "stackexchange-20261130T063536-701945d-runnervm3lb7s.json",
   "synthea_1k-20261130T063540-701945d-runnervm3lb7s.json",
-  "tpch_sf1-20261130T063548-701945d-ip-10-0-129-160.json"
+  "tpch_sf1-20261130T063548-701945d-ip-10-0-129-160.json",
+  "20261204T004235-88367e6-runnervm5g69j.json"
  ],
  "relsynth": [
   "2.1.0",
@@ -69,6 +70,7 @@
  "git": [
   "625a4bdc14cd",
   "701945d34d46",
+  "88367e656f3f",
   "8ccdda044d77",
   "9983ff0154c7",
   "a70b34336e5c",
@@ -84,6 +86,7 @@
   "ip-10-0-140-144",
   "ip-10-0-143-26",
   "runnervm3lb7s",
+  "runnervm5g69j",
   "runnervm8axu0"
  ],
  "datasets": {
@@ -146503,19 +146506,19 @@
     1
    ],
    "pass_rates": [
-    0.924324
+    0.918919
    ],
    "passed": [
-    342
+    340
    ],
    "judged": [
     370
    ],
-   "mean": 0.924324,
+   "mean": 0.918919,
    "sd": 0.0,
    "spread": 0.002703,
    "seconds": [
-    11261.6
+    15112.9
    ],
    "checks": {
     "area:fidelity": {
@@ -146532,9 +146535,12 @@
      "calibrated": false
     },
     "area:utility": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "domain:X1 pk_duplicates|customer": {
      "passed": 1,
@@ -147304,9 +147310,12 @@
      "calibrated": false
     },
     "quality:mt_tstr_gap:part:p_mfgr": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:mt_tstr_gap:supplier:s_acctbal": {
      "passed": 0,
@@ -148462,19 +148471,19 @@
      "direction": "lower"
     },
     "metric:cardinality_similarity_mean": {
-     "mean": 0.920733,
+     "mean": 0.920923,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:cardinality_similarity_min": {
-     "mean": 0.693,
+     "mean": 0.6965,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:cpu_seconds_per_million_rows": {
-     "mean": 1474.5,
+     "mean": 1969.2,
      "sd": 0.0,
      "n": 1,
      "direction": "lower",
@@ -148493,32 +148502,32 @@
      "direction": "higher"
     },
     "metric:k_hop_trend_1-hop": {
-     "mean": 0.952538,
+     "mean": 0.952742,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:k_hop_trend_2-hop": {
-     "mean": 0.94114,
+     "mean": 0.941464,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:peak_memory_mib": {
-     "mean": 10067.2,
+     "mean": 10088.0,
      "sd": 0.0,
      "n": 1,
      "direction": "lower",
      "kind": "cost"
     },
     "metric:utility_gap_max": {
-     "mean": 2.555752,
+     "mean": 2.607937,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:utility_pass_rate": {
-     "mean": 0.9444,
+     "mean": 0.8889,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
@@ -148527,9 +148536,24 @@
   }
  },
  "kept": [
+  "acs",
   "adult",
+  "adventureworks",
+  "berka",
+  "census_kdd",
   "chinook",
+  "contoso_parquet",
+  "covtype",
+  "electricity",
+  "fake",
+  "mimic_demo",
   "mongodb_samples",
-  "stress_s"
+  "nyc_tlc_1m",
+  "online_retail_ii",
+  "stackexchange",
+  "stress_m",
+  "stress_s",
+  "synthea_1k",
+  "tpcds_sf1"
  ]
 }
