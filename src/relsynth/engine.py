@@ -2162,7 +2162,8 @@ class Synthesizer:
             # a link drawn only where a lookup path is null: its null share among those rows
             nk = c.counts() if scope is None else np.bincount(c.z[scope], minlength=c.K)
             nullk = np.bincount(c.z[nm], minlength=c.K)
-            info["p_null"] = rng.beta(nullk + 0.5 * (nm.mean() if nm.any() else 0) + 1e-3,
+            share0 = (nm.mean() if scope is None else nm[scope].mean()) if nm.any() else 0
+            info["p_null"] = rng.beta(nullk + 0.5 * share0 + 1e-3,
                                       nk - nullk + 1) if nm.any() else np.zeros(c.K)
             fan = np.bincount(rel.v, minlength=p.n).astype(float)
             alpha, D = dispersion_alpha(fan, p.z, p.K, None, self.cfg["facts"]["frailty_threshold"],
