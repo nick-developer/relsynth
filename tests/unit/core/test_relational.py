@@ -188,3 +188,41 @@ def test_star_schema_end_to_end(fitted_star):
         c = d["sales"]["customer_id"].value_counts().reindex(d["customer"]["customer_id"], fill_value=0)
         return stats.spearmanr(d["customer"]["income"], c.to_numpy()).statistic
     assert corr(out) == pytest.approx(corr(real), abs=0.15)
+
+
+def test_zoib_weights_without_exposure_are_the_fixed_prior():
+    rng = np.random.default_rng(0)
+    w = R.zoib_weights(np.zeros((4, 3)), np.zeros((4, 3)), 1.0, 1.0, 0.4, rng)
+    np.testing.assert_allclose(w, [0.2, 0.2, 0.6])
+
+
+def test_zoib_weights_learn_the_structure_of_single_rows():
+    rng = np.random.default_rng(1)
+    S, T = np.zeros((60, 1)), np.full((60, 1), 8.0)
+    S[:6] = 3.0                                              # 54 empty blocks, 6 partly filled
+    w = np.mean([R.zoib_weights(S, T, 1.0, 1.0, 0.4, rng, kappa=2.0) for _ in range(50)], axis=0)
+    assert w[0] > 0.6 and w[1] < 0.05 and w.sum() == pytest.approx(1.0)
+
+
+def test_zoib_weights_survive_likelihoods_far_below_float_range():
+    """Blocks with thousands of trials and a split outcome: only the free component is
+    possible and its log marginal is far below the float range."""
+    rng = np.random.default_rng(2)
+    S, T = np.full((20, 1), 1000.0), np.full((20, 1), 2000.0)
+    w = R.zoib_weights(S, T, 1.0, 1.0, 0.4, rng)
+    assert np.isfinite(w).all() and w[2] > 0.8
+
+
+def test_zoib_weights_decide_on_group_columns_not_rows():
+    """In each group one row is empty and the others full: as single rows they look
+    like zeros and ones, as a group-column only the free component fits."""
+    rng = np.random.default_rng(3)
+    K = 60
+    S = np.zeros((K, 2))
+    S[np.arange(K) % 3 != 0, 0] = 10.0
+    T = np.zeros((K, 2))
+    T[:, 0] = 10.0                                          # column 1 has no exposure anywhere
+    groups = np.repeat(np.arange(K // 3), 3)                # more rows per group than columns
+    grouped = np.mean([R.zoib_weights(S, T, 1.0, 1.0, 0.4, rng, kappa=2.0, groups=groups) for _ in range(40)], 0)
+    single = np.mean([R.zoib_weights(S, T, 1.0, 1.0, 0.4, rng, kappa=2.0) for _ in range(40)], 0)
+    assert grouped[2] > 0.8 and single[2] < 0.5
