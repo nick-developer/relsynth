@@ -61,7 +61,7 @@ jobs:
     # from this workflow's steps, and the Sigstore certificates and the provenance name
     # build-release.yml as the signer.
     needs: [ci, check-version]
-    uses: ./.github/workflows/build-release.yml
+    uses: $/.github/workflows/build-release.yml
     permissions:
       contents: read
       id-token: write            # Sigstore signing and attestations

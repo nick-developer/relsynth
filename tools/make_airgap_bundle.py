@@ -109,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
         with open(f, "rb") as fh:
             for chunk in iter(lambda: fh.read(1 << 20), b""):
                 h.update(chunk)
-        sums.append(f"{h.hexdigest()}  {f.relative_to(out)}")
+        sums.append(f"{h.hexdigest()}  {f.relative_to(out).as_posix()}")  # sha256sum -c reads / paths
     (out / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="utf-8")
     print(f"bundle: {out} ({len(sums)} files)")
     return 0
