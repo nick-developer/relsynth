@@ -915,13 +915,22 @@ claims:
     doc: docs/security.md
     area: security
     quote:
-      - "The partitioned runtime sends the fitted model to its workers (to each `process` worker, inherited by fork or pickled, and as a broadcast to every executor of a `spark` cluster, which may spill it to their local disks)."
-      - "Before it is sent, the source and target sections of every spec the model holds are reduced to their kind, so no URL, file path or secret name leaves the driver; the `local` executor keeps the model as it is."
+      - "The partitioned runtime pickles the fitted model for workers in other processes and machines (spawned `process` workers, and a broadcast to every executor of a `spark` cluster, which may spill it to their local disks)."
+      - "Before it is pickled, the source and target sections of every spec the model holds are reduced to their kind, so no source or target URL, file path or secret name is sent."
     status: supported
     evidence:
       - test: tests/unit/test_runtime.py::test_workers_get_no_source_or_target_location
       - code: src/relsynth/runtime/partitioned.py::for_workers
     note: The test serialises the shared object exactly as the spark executor broadcasts it (relsynth.runtime.executors.dumps) and finds no part of the source URL, the password variable's name or the target path in the bytes, and the same output as the local executor.
+  - id: SEC-19
+    doc: docs/security.md
+    area: scope
+    quote:
+      - "The fitted model itself is sent: it holds source rows where the model keeps them (copy tables, reference frames, the prepared tables), so run `spark` only on a cluster trusted with the source data."
+    status: limitation
+    evidence:
+      - code: src/relsynth/runtime/partitioned.py::for_workers
+      - test: tests/unit/test_runtime.py::test_workers_get_no_source_or_target_location
 
   # ------------------------------------------------------------------ docs/governance/guide.md (T08)
 

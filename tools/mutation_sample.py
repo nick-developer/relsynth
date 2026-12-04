@@ -71,6 +71,9 @@ def main(argv: list[str]) -> int:
     sample = {m: sorted(rng.sample(names, min(a.per_module, len(names)))) for m, names in by_mod.items()}
     if a.modules:                                  # same seeded sample per module, only these run
         keep = {m.strip() for m in a.modules.split(",") if m.strip()}
+        unknown = sorted(keep - set(sample))
+        if unknown:
+            ap.error(f"unknown module(s) {', '.join(unknown)}; known: {', '.join(sorted(sample))}")
         sample = {m: v for m, v in sample.items() if m in keep}
     todo = [n for names in sample.values() for n in names if allm[n] == "not checked"]
     for i in range(0, len(todo), 200):

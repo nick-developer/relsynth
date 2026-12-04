@@ -15,18 +15,18 @@ The release workflow is [`pypi_upload.yml`](../../.github/workflows/pypi_upload.
 ## Verifying a release
 
 ```bash
-pip download relsynth==2.0.0 --no-deps -d dl && cd dl
+V=2.3.0   # a release built by build-release.yml; for earlier releases (2.2.0 and before) write pypi_upload.yml
+pip download "relsynth==$V" --no-deps -d dl && cd dl
 # 1. the Sigstore signature, made by this repository's release build workflow
-#    (releases built before build-release.yml existed name .github/workflows/pypi_upload.yml)
 python -m pip install sigstore
-python -m sigstore verify identity relsynth-2.0.0-py3-none-any.whl \
-  --bundle relsynth-2.0.0-py3-none-any.whl.sigstore.json \
-  --cert-identity "https://github.com/nick-developer/relsynth/.github/workflows/build-release.yml@refs/tags/v2.0.0" \
+python -m sigstore verify identity "relsynth-$V-py3-none-any.whl" \
+  --bundle "relsynth-$V-py3-none-any.whl.sigstore.json" \
+  --cert-identity "https://github.com/nick-developer/relsynth/.github/workflows/build-release.yml@refs/tags/v$V" \
   --cert-oidc-issuer https://token.actions.githubusercontent.com
 # 2. the SLSA build provenance and the SBOM attestation, pinned to the build workflow (SLSA Build L3)
-gh attestation verify relsynth-2.0.0-py3-none-any.whl --repo nick-developer/relsynth \
+gh attestation verify "relsynth-$V-py3-none-any.whl" --repo nick-developer/relsynth \
   --signer-workflow nick-developer/relsynth/.github/workflows/build-release.yml
-gh attestation verify relsynth-2.0.0-py3-none-any.whl --repo nick-developer/relsynth \
+gh attestation verify "relsynth-$V-py3-none-any.whl" --repo nick-developer/relsynth \
   --signer-workflow nick-developer/relsynth/.github/workflows/build-release.yml \
   --predicate-type https://cyclonedx.org/bom
 ```

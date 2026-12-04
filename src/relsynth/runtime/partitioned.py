@@ -67,13 +67,16 @@ def for_workers(syn):
     A worker needs the fitted parameters, not where the data came from or goes to,
     so the source and target sections of every spec the model holds (with a database
     URL, a file path or a secret's name) are reduced to their kind.  Spark broadcasts
-    the shared object to every executor of the cluster and may spill it to their
-    local disks, so this keeps connection details on the driver.  A shallow copy: the
-    fitted state is shared, the driver's model is not changed."""
+    the shared object to every executor of the cluster and may spill it to their local
+    disks, so this keeps connection details on the driver.  The rest is sent as it
+    is: the synthesis block (the cluster's own master URL, settings and compute file
+    names) and the fitted state, which holds source rows where the model keeps them
+    (copy tables, reference frames, prepared tables).  A shallow copy: the fitted
+    state is shared, the driver's model is not changed."""
     import copy
 
     out = copy.copy(syn)
-    for attr in ("user_spec", "spec", "series_spec"):
+    for attr in ("user_spec", "spec"):              # series_spec is keyed by table name
         if hasattr(out, attr):
             setattr(out, attr, _without_connection(getattr(out, attr)))
     plan = getattr(syn, "plan", None)
