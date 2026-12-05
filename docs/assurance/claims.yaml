@@ -3881,13 +3881,13 @@ claims:
     area: statistics
     quote:
       - "This page summarises the statistical model behind relsynth and states, with proofs, the six propositions added in v1.0 for fitting inside the database."
-      - "The complete treatment numbers every proposition (235 in release 2.3) and gives each its proof and the check that tests it."
+      - "The complete treatment numbers every proposition (237 in release 2.3) and gives each its proof and the check that tests it."
     status: supported
     evidence:
       - test: tests/unit/test_assurance.py::test_proposition_numbers_follow_latex_counters
       - report: docs/proofs/relsynth-proofs.pdf
       - report: docs/proofs/results_table.tex
-    note: "The count is the one tools/claims_check.py computes from the proofs (235)."
+    note: "The count is the one tools/claims_check.py computes from the proofs (237)."
 
   - id: TH-02
     doc: docs/theory.md

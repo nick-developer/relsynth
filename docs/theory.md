@@ -1,6 +1,6 @@
 # Theory: the model, its guarantees and the v1.0 propositions
 
-This page summarises the statistical model behind relsynth and states, with proofs, the six propositions added in v1.0 for fitting inside the database. The complete treatment numbers every proposition (235 in release 2.3) and gives each its proof and the check that tests it. It is in [proofs/relsynth-proofs.pdf](proofs/relsynth-proofs.pdf), with the LaTeX source alongside. The algorithms, their complexity and the layer 1 derivations are in [proofs/algorithms.pdf](proofs/algorithms.pdf). Proposition numbers below refer to relsynth-proofs.pdf.
+This page summarises the statistical model behind relsynth and states, with proofs, the six propositions added in v1.0 for fitting inside the database. The complete treatment numbers every proposition (237 in release 2.3) and gives each its proof and the check that tests it. It is in [proofs/relsynth-proofs.pdf](proofs/relsynth-proofs.pdf), with the LaTeX source alongside. The algorithms, their complexity and the layer 1 derivations are in [proofs/algorithms.pdf](proofs/algorithms.pdf). Proposition numbers below refer to relsynth-proofs.pdf.
 
 ## 1. The model in brief
 
