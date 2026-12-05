@@ -52,7 +52,11 @@ spark = ["pyspark>=3.5.8,!=4.0.0", "cloudpickle>=3.0"]   # cloudpickle: the fitt
 benchmark = ["xgboost>=2.0"]
 ir = ["jsonschema>=4.18"]                  # JSON Schema check of IR documents (relsynth ir validate)
 # the service: REST API, workers, OIDC, encryption at rest (docs/service/README.md)
-service = ["fastapi>=0.110", "uvicorn>=0.29", "PyJWT[crypto]>=2.15", "cryptography>=49"]
+# opentelemetry-api 1.46.0 made get_logger() keyword-only; fastapi 0.165.1's built-in telemetry still passes
+# positional arguments, so every request fails. 1.46.1 restores them, so only 1.46.0 is excluded; the floor
+# keeps the fix for CVE-2026-114603 (1.45.1).
+service = ["fastapi>=0.110", "uvicorn>=0.29", "PyJWT[crypto]>=2.15", "cryptography>=49",
+           "opentelemetry-api>=1.45.1,!=1.46.0"]
 service-otel = ["relsynth[service]", "opentelemetry-sdk>=1.45.1", "opentelemetry-exporter-otlp-proto-http>=1.45.1"]
 gov = ["cryptography>=49", "jsonschema>=4.18"]   # signed manifests, registry, policy (relsynth gov)
 dp = ["opendp>=0.12,<0.17"]                         # differential privacy mode (relsynth run --dp; MIT)

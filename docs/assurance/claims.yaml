@@ -2148,6 +2148,28 @@ claims:
       - test: tests/unit/test_scenarios.py::test_scale_resizes_entities_and_children_follow
       - test: tests/unit/test_scenarios.py::test_api_and_run_select_a_scenario
 
+  - id: RM-71
+    doc: README.md
+    area: structure
+    quote: "A lookup key read through an optional link can be drawn as its own link where that link is null (`on_null_path: link`: a medication given outside any admission still belongs to a patient, Prop. 1900)."
+    status: supported
+    evidence:
+      - prop: prop:nullpath
+      - check: C1900
+      - test: tests/unit/test_null_path_links.py::test_lookup_key_drawn_where_its_path_is_null
+      - test: tests/unit/test_null_path_links.py::test_default_leaves_the_key_null_as_before
+
+  - id: RM-72
+    doc: README.md
+    area: structure
+    quote: "A link can be kept among the parent rows that belong to the row's own key (`within`: a lab result's admission is one of its patient's admissions, Prop. 1901)."
+    status: supported
+    evidence:
+      - prop: prop:within
+      - check: C1901
+      - test: tests/unit/test_null_path_links.py::test_within_keeps_the_parent_among_the_rows_own_key
+      - test: tests/unit/test_null_path_links.py::test_within_redraw_is_idempotent_and_nulls_keys_without_parents
+
   # ------------------------------------------------------------------ docs/privacy.md, small dimensions (G3)
 
   - id: PRV-20

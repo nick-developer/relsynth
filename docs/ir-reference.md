@@ -153,6 +153,7 @@ How relsynth's engine produces the values (1.0 column options).
 | `offset_from` | string |  | This date/number = that attribute + a modelled gap. |
 | `ratio_of` | string |  | This number = that number x a modelled factor (attribute or fk.col path). |
 | `ratio_same_as` | string |  | Use the factor of another ratio attribute. |
+| `on_null_path` | `null` \| `link` |  | A lookup key on rows whose path key is null: null (default) or link (drawn as its own link; 1.0 `on_null_path`). |
 
 ## Key
 
@@ -390,6 +391,7 @@ A reference between entities: a foreign key (composite allowed), a hierarchy ins
 | `cardinality` | `many_to_one` \| `one_to_one` \| `many_to_many` | `"many_to_one"` | many_to_one, one_to_one (the referencing attributes are a key) or many_to_many (through `via`). |
 | `optional` | boolean |  | A record may have no parent (null reference); learned when absent. |
 | `offset` | [Offset](#offset) |  | Gap-modelled second reference into an ordered parent. |
+| `within` | mapping |  | Keep the parent among those of the record's own key: {own attribute: parent attribute} (1.0 `within`). |
 | `via` | [Via](#via) |  | For many_to_many: the bridge. |
 | `description` | string |  | Free text. |
 

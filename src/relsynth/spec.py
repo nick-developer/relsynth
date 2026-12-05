@@ -302,6 +302,9 @@ def normalise(raw: dict) -> dict:
                                 **({"anchor": d["anchor"]} if d.get("anchor") else {})} for d in t["dimensions"]]
     for r in spec["relationships"]:
         r.setdefault("kind", "self_reference" if r.get("child") == r.get("parent") else "many_to_one")
+        if isinstance(r.get("within"), str):
+            # the parent row belongs to the row's own key: {own column: parent column}
+            r["within"] = {r["within"]: r["within"]}
         ck = r.get("child_key")
         if isinstance(ck, (list, tuple)):
             r["child_key"] = list(ck)
@@ -330,6 +333,93 @@ def normalise(raw: dict) -> dict:
             if r is not None:
                 f[k], f[f"{k}_key"] = r["parent"], r["child_key"]
     return spec
+
+
+def null_path_link(spec, t, c):
+    """The relationship that draws lookup key t.c on rows whose path key is null
+    (`on_null_path: link`), or None."""
+    cs = spec["tables"][t]["columns"].get(c) or {}
+    if cs.get("type") != "lookup" or cs.get("on_null_path") != "link" or not isinstance(cs.get("lookup"), str):
+        return None
+    return next((r for r in spec.get("relationships", []) if r.get("child") == t and r.get("child_key") == c
+                 and r.get("kind", "many_to_one") == "many_to_one" and not r.get("composite")), None)
+
+
+def _validate_on_null_path(spec, tname, cname, c):
+    v = c.get("on_null_path")
+    if v is None or v == "null":
+        return []
+    where = f"{tname}.{cname}: on_null_path"
+    if v != "link":
+        return [f"{where} must be null or link"]
+    if c.get("type") != "lookup" or not isinstance(c.get("lookup"), str):
+        return [f"{where} needs a lookup column with a path 'fk.col' (not a keyed lookup)"]
+    if c.get("map") is not None:
+        return [f"{where} cannot be used with map (mapped values are not keys of a parent)"]
+    if null_path_link(spec, tname, cname) is None:
+        return [f"{where} link needs a relationship from {tname}.{cname} to the table its keys point at"]
+    if str(c["lookup"]).split(".")[0] == cname:
+        return [f"{where}: the lookup path cannot start at the column itself"]
+    return []
+
+
+def _validate_within(spec, tname):
+    errs = []
+    for r in spec.get("relationships", []):
+        w = r.get("within")
+        if r.get("child") != tname or w is None:
+            continue
+        where = f"{r.get('name', tname)}: within"
+        if not isinstance(w, dict) or len(w) != 1:
+            errs.append(f"{where} must be a column of {tname} or one {{column: parent column}} pair")
+            continue
+        if r.get("composite") or r.get("kind") != "many_to_one":
+            errs.append(f"{where} needs a single-column many-to-one link")
+            continue
+        (own, pcol), = w.items()
+        if not isinstance(own, str) or not isinstance(pcol, str):
+            errs.append(f"{where}: both sides of the pair must be column names")
+            continue
+        pt = spec["tables"].get(r.get("parent"), {}).get("columns", {})
+        if own not in spec["tables"][tname]["columns"] or own == r.get("child_key"):
+            errs.append(f"{where}: {own} is not another column of {tname}")
+        elif pcol not in pt:
+            errs.append(f"{where}: {pcol} is not a column of {r.get('parent')}")
+        else:
+            # the redraw runs before keys are derived: a key computed from others would undo it
+            # (a lookup or an offset key), and a computed own key would be compared stale
+            cols = spec["tables"][tname]["columns"]
+            for c, what in ((r["child_key"], "link"), (own, "own key")):
+                cs = cols.get(c)
+                if isinstance(cs, dict) and cs.get("type") == "lookup" or isinstance(cs, str) and cs.startswith("lookup"):
+                    errs.append(f"{where}: the {what} {c} is a lookup column; within needs columns drawn as links")
+            if r.get("offset_from") is not None:
+                errs.append(f"{where}: {r['child_key']} is an offset key (offset_from); within cannot move it")
+            # targets of derive rules (the left side of 'col = expr'; a malformed rule is reported elsewhere)
+            derived = {x["expr"].split("=", 1)[0].strip() for x in spec.get("rules", [])
+                       if x.get("table") == tname and x.get("type") == "derive" and isinstance(x.get("expr"), str)
+                       and "=" in x["expr"]}
+            for c, what in ((r["child_key"], "link"), (own, "own key")):
+                cs = cols.get(c)
+                if c in derived or isinstance(cs, dict) and any(cs.get(k) for k in ("offset_from", "ratio_of")):
+                    errs.append(f"{where}: the {what} {c} is computed (derive rule, offset_from or ratio_of); "
+                                "within needs columns drawn as links")
+            # another within link of the table moves the own key after this one is checked
+            if any(x is not r and x.get("child") == tname and x.get("within") and x.get("child_key") == own
+                   for x in spec.get("relationships", [])):
+                errs.append(f"{where}: the own key {own} is itself moved by another within link; chained "
+                            "within links are not supported")
+            uq = spec["tables"][tname].get("unique") or []
+            uq = [uq] if uq and all(isinstance(x, str) for x in uq) else uq
+            if any(isinstance(k, (list, tuple)) and r["child_key"] in k for k in uq):
+                errs.append(f"{where}: {r['child_key']} is part of a unique key, which the redraw could break")
+            h = (spec["tables"][tname].get("fact") or {}).get("header")
+            if isinstance(h, dict):
+                hc = set(h.get("columns") or []) | {h.get("key")}
+                if (r["child_key"] in hc) != (own in hc):
+                    errs.append(f"{where}: {r['child_key']} and {own} must both be fact.header columns or both "
+                                "line columns")
+    return errs
 
 
 def simple_fks(spec, t):
@@ -577,7 +667,9 @@ def validate(spec: dict, keys: bool = True) -> list[str]:
                         resolve_path(spec, tname, c["lookup"])
                     except SpecError as e:
                         errs.append(f"{tname}.{cname}: {e}")
+        errs += _validate_within(spec, tname)
         for cname, c in t["columns"].items():
+            errs += _validate_on_null_path(spec, tname, cname, c)
             if c.get("map") is not None and (c.get("type") != "lookup" or not isinstance(c["map"], dict)):
                 errs.append(f"{tname}.{cname}: map needs a lookup column and a mapping {{value: mapped value}}")
             if c.get("offset_from") is not None:
