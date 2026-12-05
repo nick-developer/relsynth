@@ -24,6 +24,23 @@ scope:
   - docs/documents.md
   - docs/agents.md
   - docs/neural.md
+  - docs/runtime.md
+  - docs/binary.md
+  - docs/service/README.md
+  - docs/service/deployment.md
+  - docs/service/identity.md
+  - docs/service/operations.md
+  - docs/service/tenancy.md
+  - docs/connectors.md
+  - docs/lakehouse.md
+  - docs/timeseries.md
+  - docs/scenarios.md
+  - docs/pushdown.md
+  - docs/warehouses.md
+  - docs/generators.md
+  - docs/user-guide.md
+  - docs/theory.md
+  - docs/development/supply-chain.md
 
 claims:
 
@@ -894,6 +911,27 @@ claims:
       - test: tests/unit/test_security.py::test_only_select_is_issued_against_a_source
       - prop: prop:pdsuff
     note: Measured on SQLite only. The test hooks sqlite3's trace callback on every connection to the source, so it sees statements sent through SQLAlchemy and straight on the DBAPI cursor, during introspect, profile, run (pushdown off and on) and verify; all are SELECT, PRAGMAs that only read (schema reflection, the isolation level) or the connection's PRAGMA foreign_keys=ON, and the source file is unchanged. The server dialects share the connector code but their statements (MySQL SHOW and SET time_zone included) are not recorded, hence partial.
+
+  - id: SEC-18
+    doc: docs/security.md
+    area: security
+    quote:
+      - "The partitioned runtime pickles the fitted model for workers in other processes and machines (spawned `process` workers, and a broadcast to every executor of a `spark` cluster, which may spill it to their local disks)."
+      - "Before it is pickled, the source and target sections of every spec the model holds are reduced to their kind, so no source or target URL, file path or secret name is sent."
+    status: supported
+    evidence:
+      - test: tests/unit/test_runtime.py::test_workers_get_no_source_or_target_location
+      - code: src/relsynth/runtime/partitioned.py::for_workers
+    note: The test serialises the shared object exactly as the spark executor broadcasts it (relsynth.runtime.executors.dumps) and finds no part of the source URL, the password variable's name or the target path in the bytes, and the same output as the local executor.
+  - id: SEC-19
+    doc: docs/security.md
+    area: scope
+    quote:
+      - "The fitted model itself is sent: it holds source rows where the model keeps them (copy tables, reference frames, the prepared tables), so run `spark` only on a cluster trusted with the source data."
+    status: limitation
+    evidence:
+      - code: src/relsynth/runtime/partitioned.py::for_workers
+      - test: tests/unit/test_runtime.py::test_workers_get_no_source_or_target_location
 
   # ------------------------------------------------------------------ docs/governance/guide.md (T08)
 
@@ -2656,6 +2694,1411 @@ claims:
     evidence:
       - report: docs/research/small-dimensions.md
 
+  # ------------------------------------------------------------------ docs/runtime.md (partitioned runtime, T10)
+
+  - id: RT-01
+    doc: docs/runtime.md
+    area: structure
+    quote: "The output depends on the seed, the dataset index and partition_rows, and never on the executor or the number of workers."
+    status: supported
+    evidence:
+      - prop: prop:rtdet
+      - test: tests/unit/test_runtime.py::test_same_output_with_any_number_of_workers
+      - test: tests/unit/test_runtime.py::test_spark_executor_gives_the_same_output
+      - test: tests/unit/test_runtime.py::test_blocks_are_fixed_by_the_model_not_the_workers
+
+  - id: RT-02
+    doc: docs/runtime.md
+    area: statistics
+    quote:
+      - "The posterior draw of the parameters, then every entity (dimension) with its segments and rules, as in 1.0."
+      - "In structure mode the joins are drawn exactly as in one process; the rest is per row."
+    status: supported
+    evidence:
+      - prop: prop:rtlaw
+      - prop: prop:rtstructure
+      - test: tests/unit/test_runtime.py::test_partitioned_law_matches_the_whole_sampler
+
+  - id: RT-03
+    doc: docs/runtime.md
+    area: structure
+    quote: "The reason of every structure and whole fact is in the run report."
+    status: supported
+    evidence:
+      - test: tests/unit/test_runtime.py::test_keys_and_links_hold_across_partitions
+      - test: tests/unit/test_runtime.py::test_partition_rules
+
+  - id: RT-04
+    doc: docs/runtime.md
+    area: structure
+    quote: "Primary keys are unique and foreign keys resolve in the joined tables; unique keys and rules that contain the anchor key hold because an anchor's rows are never split; the others make the fact whole."
+    status: supported
+    evidence:
+      - prop: prop:rtkeys
+      - test: tests/unit/test_runtime.py::test_keys_and_links_hold_across_partitions
+      - test: tests/unit/test_runtime.py::test_partition_rules
+
+  - id: RT-05
+    doc: docs/runtime.md
+    area: structure
+    quote: "With executor: none (the default) the sampler and its output are those of 1.0, byte for byte."
+    status: partial
+    evidence:
+      - test: tests/unit/test_runtime.py::test_default_runtime_keeps_the_1_0_sampler
+    note: "The test shows the default run does not enter the partitioned runtime and repeats byte for byte; identity with the 1.0 release's own output is not compared."
+
+  - id: RT-06
+    doc: docs/runtime.md
+    area: statistics
+    quote: "A lake table partitioned by time can hold a law that drifts from month to month, which one law averages out. partition_drift tells you before the fit:"
+    status: supported
+    evidence:
+      - prop: prop:rtdrift
+      - test: tests/unit/test_drift.py::test_drift_on_a_partitioned_lake_table
+      - test: tests/unit/test_drift.py::test_prop_954_family_wise_error_and_power
+
+  - id: RT-07
+    doc: docs/runtime.md
+    area: scope
+    quote: "The driver holds the joined tables, so a dataset must fit in the driver's memory."
+    status: limitation
+    evidence:
+      - test: tests/unit/test_runtime.py::test_keys_and_links_hold_across_partitions
+      - code: src/relsynth/runtime/partitioned.py::sample_partitioned
+    note: "The test shows the joined tables are returned to the driver as in-memory frames; no memory limit is measured."
+
+  # ------------------------------------------------------------------ docs/binary.md (binary columns, G4)
+
+  - id: BIN-03
+    doc: docs/binary.md
+    area: privacy-measured
+    quote: "Since gap plan G4 they can get synthetic content that never contains a byte of the source, by default (placeholder; none restores 2.1)."
+    status: supported
+    evidence:
+      - prop: prop:binrelease
+      - check: C1781
+      - test: tests/unit/test_binary.py::test_settings_and_schema
+      - test: tests/unit/test_binary.py::test_placeholders_are_valid_files
+
+  - id: BIN-04
+    doc: docs/binary.md
+    area: privacy-measured
+    quote: "| length | a length shared by at least privacy.suppress_small_counts values of a type is kept exactly (a repeated \"no image\" file); every other length is released only as its power-of-two bin [2^b, 2^(b+1)) and drawn log-uniformly in it, truncated below the privacy.suppress_small_counts-th longest source value (below the top bin's lower edge when fewer values are set), so every drawn value fits the column's declared length (a varbinary(100) target) and the longest value of one record is never released |"
+    status: supported
+    evidence:
+      - prop: prop:binrelease
+      - check: C1781
+      - test: tests/unit/test_binary.py::test_length_law_keeps_repeated_lengths_and_bins_the_rest
+      - test: tests/unit/test_binary.py::test_rare_lengths_and_types_are_not_released_exactly
+      - test: tests/unit/test_binary.py::test_drawn_lengths_never_pass_the_longest_source_value
+
+  - id: BIN-05
+    doc: docs/binary.md
+    area: structure
+    quote: "Each dataset draws the null share and the cell shares once (posterior.mode: draw) or uses their means (mean), with the dataset's other parameters and before any partition runs, so every partition of a partitioned run uses the same values."
+    status: supported
+    evidence:
+      - test: tests/unit/test_binary.py::test_dataset_parameters_are_shared_by_every_partition
+
+  - id: BIN-06
+    doc: docs/binary.md
+    area: structure
+    quote: "Values are drawn from a stream keyed by the data stream's state and the column, without drawing from the data stream, so every other column of the dataset is byte-identical whether the generator is on or off (Prop. 1780)."
+    status: supported
+    evidence:
+      - prop: prop:binstream
+      - check: C1780
+      - test: tests/unit/test_binary.py::test_stream_does_not_advance_the_data_stream
+      - test: tests/unit/test_binary.py::test_pipeline_fills_binary_columns_and_changes_nothing_else
+
+  # ------------------------------------------------------------------ docs/service/*.md (service platform, T09)
+
+  - id: SVC-01
+    doc: docs/service/deployment.md
+    area: security
+    quote: "Nothing calls home, and every artefact can be carried into an air-gapped network."
+    status: partial
+    evidence:
+      - test: tests/unit/service/test_service_operations.py::test_only_operator_configured_endpoints_are_contacted
+      - test: tests/unit/test_release_tools.py::test_airgap_bundle_holds_wheels_compose_docs_and_checksums
+    note: "The bundle test stubs pip, docker and helm; saving the images and loading them on an offline cluster is not tested."
+
+  - id: SVC-02
+    doc: docs/service/deployment.md
+    area: security
+    quote: "The workflow .github/workflows/service-e2e.yml runs this on a kind cluster, and the docker compose test, whenever the service, the chart or the images change, and weekly. kind's default network plugin does not enforce NetworkPolicy, so that test does not prove the policy; it does check the chart against Pod Security restricted with a server-side dry run."
+    status: limitation
+    evidence:
+      - report: .github/workflows/service-e2e.yml
+      - test: tests/unit/service/test_service_api.py::test_tenant_isolation_on_every_route
+
+  - id: SVC-03
+    doc: docs/service/deployment.md
+    area: security
+    quote: "The bundle has every wheel (relsynth and dependencies for Linux x86_64), the service image built offline from those wheels, the PostgreSQL and Keycloak images, the packaged Helm chart, the compose files, these docs and SHA256SUMS."
+    status: partial
+    evidence:
+      - test: tests/unit/test_release_tools.py::test_airgap_bundle_holds_wheels_compose_docs_and_checksums
+    note: "Wheels, compose files, docs, the chart folder and SHA256SUMS are tested; the images (--images) and the packaged chart need docker or helm and are not."
+
+  - id: SVC-04
+    doc: docs/service/deployment.md
+    area: security
+    quote: "The OIDC JWKS can come from a file (OIDC_JWKS_FILE) when the pods cannot reach the IdP's discovery URL."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_auth.py::test_valid_token_gives_roles_per_tenant
+
+  - id: SVC-05
+    doc: docs/service/README.md
+    area: security
+    quote: "Everything is audited, and each tenant's data and metadata are isolated from every other tenant's."
+    status: supported
+    evidence:
+      - claim: SVC-20
+      - test: tests/unit/service/test_service_api.py::test_full_flow_with_approval_and_download
+      - test: tests/unit/service/test_service_store.py::test_rows_are_invisible_across_tenants
+      - test: tests/unit/service/test_service_crypto_policy.py::test_other_tenant_cannot_read_or_unwrap
+
+  - id: SVC-06
+    doc: docs/service/README.md
+    area: security
+    quote:
+      - "- The metadata store holds tenants, projects, connections (locations and secret references, never passwords), spec versions, runs, approvals, service accounts and the hash-chained audit log."
+      - "- Source rows are never persisted."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_roles_and_refusals
+      - test: tests/unit/service/test_service_api.py::test_no_source_row_is_persisted
+      - test: tests/unit/service/test_service_store.py::test_audit_chain_verifies_and_detects_tampering
+
+  - id: SVC-07
+    doc: docs/service/README.md
+    area: security
+    quote: "- Workers lease jobs from the store, run each attempt in a separate process with its own limits, encrypt the outputs into the tenant's storage, and delete every plaintext file."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_no_source_row_is_persisted
+      - test: tests/unit/service/test_service_worker.py::test_run_survives_worker_kill
+      - test: tests/unit/service/test_service_store.py::test_claims_are_exclusive_under_contention
+
+  - id: SVC-08
+    doc: docs/service/README.md
+    area: governance
+    quote: "Runs for an external context (data leaving the organisation) are refused until the DP engine (T07) and the governance build (T08) are installed, because the organisation decided that every external release needs differential privacy."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_roles_and_refusals
+
+  - id: SVC-09
+    doc: docs/service/README.md
+    area: security
+    quote: "The service refuses to start with unsafe combinations (for example dev sign-in without ALLOW_DEV_AUTH)."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_operations.py::test_unsafe_settings_refuse_to_start
+      - test: tests/unit/service/test_service_auth.py::test_missing_token_and_dev_header_without_dev_mode
+
+  - id: SVC-23
+    doc: docs/service/identity.md
+    area: security
+    quote: "The service refuses to start in dev mode without the second flag, and the Helm chart never sets it."
+    status: supported
+    evidence:
+      - claim: SVC-09
+      - test: tests/unit/service/test_service_operations.py::test_helm_chart_never_enables_dev_sign_in
+
+  - id: SVC-24
+    doc: docs/service/tenancy.md
+    area: security
+    quote: "Isolation is enforced in layers, so that a mistake in one layer does not expose data."
+    status: supported
+    evidence:
+      - claim: SVC-19
+      - claim: SVC-20
+
+  - id: SVC-10
+    doc: docs/service/README.md
+    area: security
+    quote: "| ABAC | false | Enforce connection classification against the user's clearance attribute. |"
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_auth.py::test_abac_clearance_order
+
+  - id: SVC-11
+    doc: docs/service/identity.md
+    area: security
+    quote: "- the algorithm, against an allow-list of asymmetric algorithms (RS256, ES256, PS256, EdDSA). none and HMAC algorithms are refused and cannot be configured, which rules out the key-confusion attacks of RFC 8725 §2.1–2.2;"
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_auth.py::test_alg_none_and_hmac_confusion_are_refused
+      - test: tests/unit/service/test_service_auth.py::test_hmac_algorithms_cannot_be_configured
+
+  - id: SVC-12
+    doc: docs/service/identity.md
+    area: governance
+    quote:
+      - "Nobody approves a run they started, even when they hold both roles (SEPARATION_OF_DUTIES=true, governance decision D4)."
+      - "A rejection or revocation voids every earlier approval."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_full_flow_with_approval_and_download
+      - test: tests/unit/service/test_service_operations.py::test_a_rejection_or_revocation_voids_every_earlier_approval
+
+  - id: SVC-13
+    doc: docs/service/identity.md
+    area: security
+    quote: "They never see connections, specs or privacy assessments."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_roles_and_refusals
+      - test: tests/unit/service/test_service_api.py::test_full_flow_with_approval_and_download
+
+  - id: SVC-14
+    doc: docs/service/identity.md
+    area: security
+    quote:
+      - "A tenant admin creates one with a set of roles (tenant_admin cannot be delegated); the API returns the token once (rss_<id>_<256-bit secret>) and stores only its SHA-256."
+      - "Tokens are revoked with DELETE /service-accounts/{id} and every use is audited as service:<id>."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_auth.py::test_service_account_token_lifecycle
+      - test: tests/unit/service/test_service_api.py::test_service_account_runs_but_cannot_approve
+
+  - id: SVC-15
+    doc: docs/service/identity.md
+    area: security
+    quote:
+      - "It holds that role only, whatever other roles the request lists, and OIDC tokens cannot claim it."
+      - "It may read projects, specs, runs, reports and proposals and ask for agent reviews and explanations; every other request is refused and the refusal is audited."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_agents.py::test_oidc_tokens_cannot_claim_the_agent_role
+      - test: tests/unit/service/test_service_agents.py::test_agent_account_reads_and_proposes_and_nothing_else
+      - test: tests/unit/service/test_service_agents.py::test_agent_cannot_approve_and_explains_only_what_the_caller_may_read
+
+  - id: SVC-16
+    doc: docs/service/operations.md
+    area: security
+    quote:
+      - "Every response carries X-Request-Id (taken from the request when it is a safe token, otherwise generated), so a user's report can be matched to the log."
+      - "Logs never contain tokens, secrets, spec bodies or data values; unhandled errors log a stack trace server-side (frames and exception types, never the exception message, which can hold a value) and return only the request id."
+      - "Labels never carry tenant ids or user ids."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_operations.py::test_request_id_is_kept_when_safe_and_replaced_otherwise
+      - test: tests/unit/service/test_service_operations.py::test_unhandled_error_returns_only_the_request_id
+      - test: tests/unit/service/test_service_operations.py::test_logs_and_metrics_carry_no_tokens_values_or_ids
+      - test: tests/unit/service/test_service_api.py::test_audit_log_lines_cannot_be_forged
+    note: "The log test covers the API process; the worker subprocess logs are not captured."
+
+  - id: SVC-17
+    doc: docs/service/operations.md
+    area: governance
+    quote:
+      - "Every change and every refusal is an entry in the tenant's audit log: seq, ts, actor (user:<sub> or service:<id>), action (for example run.queued, approval.approve, data.downloaded, access.denied, download.refused), target, outcome, detail, prev_hash, hash."
+      - "Truncating the newest entries cannot be seen from the chain alone."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_full_flow_with_approval_and_download
+      - test: tests/unit/service/test_service_store.py::test_audit_chain_verifies_and_detects_tampering
+      - test: tests/unit/service/test_service_store.py::test_audit_detects_deletion_and_reordering
+      - test: tests/unit/service/test_service_store.py::test_concurrent_audit_appends_keep_one_chain
+
+  - id: SVC-18
+    doc: docs/service/operations.md
+    area: structure
+    quote:
+      - "- Leases: a worker owns a job for LEASE_S (60 s) and renews it every HEARTBEAT_S (10 s)."
+      - "Only the current lease holder can record an outcome, so a slow or partitioned worker cannot overwrite the new attempt."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_store.py::test_expired_lease_is_reclaimed_and_old_owner_cannot_finish
+      - test: tests/unit/service/test_service_store.py::test_claims_are_exclusive_under_contention
+      - test: tests/unit/service/test_service_operations.py::test_unsafe_settings_refuse_to_start
+
+  - id: SVC-19
+    doc: docs/service/tenancy.md
+    area: security
+    quote: "| API | Every tenant route is /api/v1/t/{tenant}/...; a caller without a role in {tenant} gets 404 for every id, the same answer as for an id that does not exist, so ids cannot be probed. | test_tenant_isolation_on_every_route (19 routes, both tenants' paths); deploy/e2e/e2e_flow.py on compose and Kubernetes |"
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_tenant_isolation_on_every_route
+
+  - id: SVC-20
+    doc: docs/service/tenancy.md
+    area: security
+    quote:
+      - "| Store | Every read and write takes the tenant id and filters on it (Store._get/_list/_update); handlers have no unscoped accessor. | test_rows_are_invisible_across_tenants |"
+      - "| Keys | Each artefact has its own data key, wrapped by the tenant's key-encryption key (HKDF of the master key with the tenant id, or a KMS with the tenant as encryption context). A file copied into another tenant's folder cannot be decrypted with that tenant's key. | test_other_tenant_cannot_read_or_unwrap, test_tampering_is_detected |"
+      - "| Sources | File sources must resolve (after symlinks and ..) below <file root>/<tenant>; secret references can be confined to a per-tenant prefix (RELSYNTH_SVC_SECRET_PREFIX_VAULT=vault:kv/data/relsynth/{tenant}/); database hosts can be allow-listed. | test_source_policy, test_secret_refs |"
+      - "| Specs | A spec is a tenant's text, so it may not name files on the service: internal keys (_base_dir), a synthesis.settings_file other than a built-in preset:NAME, and synthesis.compute.file are refused when the spec is saved and again when a job runs (service.policy.spec_refusals). | test_spec_cannot_name_service_files |"
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_store.py::test_rows_are_invisible_across_tenants
+      - test: tests/unit/service/test_service_crypto_policy.py::test_other_tenant_cannot_read_or_unwrap
+      - test: tests/unit/service/test_service_crypto_policy.py::test_tampering_is_detected
+      - test: tests/unit/service/test_service_crypto_policy.py::test_source_policy
+      - test: tests/unit/service/test_service_crypto_policy.py::test_secret_refs
+      - test: tests/unit/service/test_service_api.py::test_spec_cannot_name_service_files
+
+  - id: SVC-21
+    doc: docs/service/tenancy.md
+    area: privacy-measured
+    quote: "Not kept: source rows, samples, the diagnostics bundle, tracebacks (only the exception message, cut to 1,000 characters), and the job's work folder (deleted after every attempt; an emptyDir in Kubernetes). test_no_source_row_is_persisted runs a synthesis on a source whose every customer name contains a marker string and then searches the metadata store, every decrypted artefact and every file on disk for it."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_no_source_row_is_persisted
+
+  - id: SVC-22
+    doc: docs/service/tenancy.md
+    area: security
+    quote: "TLS terminates at the ingress or route (HSTS is sent on every response); inside the cluster, use a service mesh with mTLS or the ingress controller's re-encryption, and sslmode=verify-full (or the driver's equivalent) for the metadata and source databases."
+    status: supported
+    evidence:
+      - test: tests/unit/service/test_service_api.py::test_security_headers_and_health
+    note: "The test covers HSTS on responses; the rest is deployment advice."
+
+  # ------------------------------------------------------------------ docs/connectors.md (T04)
+
+  - id: CON-01
+    doc: docs/connectors.md
+    area: security
+    quote:
+      - "| password_env: PGPASSWORD | --source-password-env PGPASSWORD | The variable holds the password; the URL has none |"
+      - "| url_env: SOURCE_URL | --source-url-env SOURCE_URL | The variable holds the whole URL |"
+      - "The masked file can be committed, and the run then reads the real URL from that variable."
+    status: supported
+    evidence:
+      - test: tests/unit/test_connectors.py::test_password_env_completes_the_url
+      - test: tests/unit/test_security.py::test_saved_spec_moves_password_to_environment
+      - test: tests/unit/test_security.py::test_spec_urls_masked_everywhere
+
+  - id: CON-02
+    doc: docs/connectors.md
+    area: security
+    quote: "A name that needs quotes, such as one with spaces, quotes or ;, works on every database: identifiers are always quoted by the dialect, never pasted into SQL text."
+    status: supported
+    evidence:
+      - test: tests/unit/test_connectors.py::test_hostile_table_and_column_names_are_quoted
+      - test: tests/integration/test_servers.py::test_hostile_identifiers_on_server
+      - test: tests/unit/test_lakehouse.py::test_hostile_table_names
+
+  - id: CON-03
+    doc: docs/connectors.md
+    area: structure
+    quote: "Every loaded table is put in a canonical order: by primary key, or by a hash of the row's values when there is none."
+    status: supported
+    evidence:
+      - test: tests/unit/test_connectors.py::test_rows_get_a_canonical_order_from_their_values
+      - test: tests/unit/test_lakehouse.py::test_scenario_in_a_lakehouse_gives_the_same_synthetic_database
+      - test: tests/integration/test_servers.py::test_full_sample_pushdown_matches_sqlite_in_memory
+
+  - id: CON-04
+    doc: docs/connectors.md
+    area: structure
+    quote:
+      - "Tables are loaded parents first, so foreign keys hold after every table."
+      - "| SQLite | executemany in one transaction; foreign keys enforced |"
+    status: supported
+    evidence:
+      - test: tests/unit/test_connectors.py::test_parents_are_loaded_first_and_foreign_keys_hold
+      - test: tests/unit/test_connectors.py::test_sqlite_write_modes
+      - test: tests/integration/test_servers.py::test_write_synthetic_to_server_in_every_mode
+
+  - id: CON-05
+    doc: docs/connectors.md
+    area: structure
+    quote:
+      - "On the same engine the source type is kept exactly."
+      - "On MySQL and MariaDB, text columns get the character set utf8mb4 and a binary collation without trailing-space padding (utf8mb4_0900_bin on MySQL, utf8mb4_nopad_bin on MariaDB), so a unique key holds on the exact values, as on the other engines."
+    status: supported
+    evidence:
+      - test: tests/unit/test_connectors.py::test_clone_structure_between_sqlite_files
+      - test: tests/integration/test_servers.py::test_clone_schema_from_sqlite_and_back
+      - test: tests/unit/test_sqlfuncs_stats.py::test_mysql_urls_pick_a_driver_and_utf8mb4
+      - test: tests/integration/test_mysql.py::test_text_is_compared_exactly_under_a_case_insensitive_collation
+
+  - id: CON-06
+    doc: docs/connectors.md
+    area: structure
+    quote:
+      - "auto takes the source's hypertables and every table whose series, sequence or fact time column is a date or datetime."
+      - "A table with a primary or unique key that leaves out the time column stays a plain table (TimescaleDB enforces keys per chunk) and the run logs a warning."
+    status: supported
+    evidence:
+      - test: tests/unit/test_timescale_plan.py::test_auto_takes_series_sequence_and_fact_time_columns_that_are_dates
+      - test: tests/unit/test_timescale_plan.py::test_auto_adds_the_source_hypertables
+      - test: tests/unit/test_timescale_plan.py::test_a_key_without_the_time_column_keeps_a_plain_table
+      - test: tests/integration/test_timescale.py::test_hypertables_in_and_out
+
+  - id: CON-07
+    doc: docs/connectors.md
+    area: structure
+    quote: "All fields are read as text, only the null tokens become nulls, and a column is a number when every value parses as one and none has a leading zero."
+    status: supported
+    evidence:
+      - test: tests/unit/test_connectors.py::test_csv_columns_are_numbers_only_when_every_value_parses_without_a_leading_zero
+      - test: tests/unit/test_connectors.py::test_csv_null_values
+      - test: tests/unit/test_duckfiles.py::test_csv_typing_matches_the_pandas_reader
+
+  - id: CON-08
+    doc: docs/connectors.md
+    area: security
+    quote: "Names with /, \\, .., NUL or an absolute path are refused, and so is a name whose file resolves outside the folder (a symbolic link)."
+    status: supported
+    evidence:
+      - test: tests/unit/test_connectors.py::test_file_table_names_cannot_escape_the_folder
+      - test: tests/unit/test_security.py::test_symlinked_table_cannot_escape
+      - test: tests/unit/test_security.py::test_inside_refuses_non_plain_names
+
+  - id: CON-09
+    doc: docs/connectors.md
+    area: security
+    quote:
+      - "ping reports the server version and the number of tables it can see; it never raises, so a script can read its JSON (ok: false with the error, password masked). profile reports row, null and distinct counts per column, computed in the database."
+      - "| Exit code 3 | Connection, permission or file error; the message names the location with its password masked |"
+    status: supported
+    evidence:
+      - test: tests/unit/test_security.py::test_failed_connection_logs_no_password
+      - test: tests/unit/test_connectors.py::test_cli_connection_errors_exit_3_with_the_password_masked
+      - test: tests/unit/test_connectors.py::test_sqlite_catalog_and_reads
+      - test: tests/integration/test_servers.py::test_profile_and_masked_errors
+
+  # ------------------------------------------------------------------ docs/lakehouse.md (T10)
+
+  - id: LAKE-01
+    doc: docs/lakehouse.md
+    area: structure
+    quote: "A lakehouse table is a set of Parquet data files plus a transaction log that says which files make up each version (Armbrust et al., Delta Lake, PVLDB 2020; Armbrust et al., Lakehouse, CIDR 2021). relsynth reads one version of every table and writes each synthetic table as one new version."
+    status: supported
+    evidence:
+      - test: tests/unit/test_lakehouse.py::test_write_read_and_catalog
+      - test: tests/unit/test_lakehouse.py::test_versions_pin_and_time_travel
+      - test: tests/unit/test_lakehouse.py::test_write_modes
+
+  - id: LAKE-02
+    doc: docs/lakehouse.md
+    area: security
+    quote:
+      - "storage holds storage options without secrets:"
+      - "Secrets never go into a spec."
+      - "name the variable that holds an option in storage_env:"
+    status: supported
+    evidence:
+      - test: tests/unit/test_lakehouse.py::test_helpers_and_validation
+
+  - id: LAKE-03
+    doc: docs/lakehouse.md
+    area: structure
+    quote:
+      - "| snapshot: 123 or snapshot: {Sales: 123, Customer: 7} | Iceberg snapshot id or Delta version, for every table or per table |"
+      - "| as_of: \"2026-10-01T00:00:00Z\" | The version current at that time, the same instant for every table (a consistent cut of the lake) |"
+      - "Every version relsynth writes carries relsynth.version and relsynth.seed in its commit (Iceberg snapshot summary, Delta commit info), and connector.history(table) lists them."
+    status: supported
+    evidence:
+      - test: tests/unit/test_lakehouse.py::test_versions_pin_and_time_travel
+
+  - id: LAKE-04
+    doc: docs/lakehouse.md
+    area: structure
+    quote: "Neither format enforces keys. relsynth records the primary key, unique keys and foreign keys of the tables it writes:"
+    status: supported
+    evidence:
+      - test: tests/unit/test_lakehouse.py::test_write_read_and_catalog
+      - test: tests/unit/test_lakehouse.py::test_synthetic_lake_introspects_with_its_keys
+
+  - id: LAKE-05
+    doc: docs/lakehouse.md
+    area: scope
+    quote: "That path holds the table in memory; compact the table first to keep large facts streaming."
+    status: limitation
+    evidence:
+      - test: tests/integration/test_lakehouse_stores.py::test_same_synthetic_database_from_object_storage
+      - code: src/relsynth/connectors/lakehouse.py
+    note: "States a memory limit of the delete-file path; no memory is measured."
+
+  - id: LAKE-06
+    doc: docs/lakehouse.md
+    area: structure
+    quote: "| Same data, same synthetic database | tests/unit/test_lakehouse.py, roadmap/reports/T10/scripts/lake_equivalence.py | Chinook (in memory, full-sample and sampled pushdown) and Contoso: identical cell by cell to SQLite on Iceberg and Delta |"
+    status: supported
+    evidence:
+      - test: tests/unit/test_lakehouse.py::test_scenario_in_a_lakehouse_gives_the_same_synthetic_database
+      - test: tests/integration/test_lakehouse_stores.py::test_same_synthetic_database_from_object_storage
+    note: "Chinook and Contoso were compared by the T10 script once; the tests compare a fake scenario on every run."
+
+  # ------------------------------------------------------------------ docs/timeseries.md (T12, simulation)
+
+  - id: TS-01
+    doc: docs/timeseries.md
+    area: structure
+    quote:
+      - "Both are switched on per table in the spec and leave every other table as it was."
+      - "Guarantees: keys, counts, links and the other tables are identical with and without sequence, and no check rule that held before is broken (Prop. 1203)."
+    status: supported
+    evidence:
+      - prop: prop:tshook
+      - check: C1203
+      - test: tests/unit/test_timeseries.py::test_engine_sequence_keeps_rules_and_other_tables
+      - test: tests/unit/test_timeseries.py::test_series_table_through_engine
+      - test: tests/unit/test_event_processes.py::test_engine_hawkes_keeps_every_other_column
+
+  - id: TS-02
+    doc: docs/timeseries.md
+    area: statistics
+    quote:
+      - "Without sequence, every order date is drawn on its own from the seasonal profile of the customer's segment."
+      - "The renewal bridge treats the gaps as independent, so it cannot make clusters."
+    status: supported
+    evidence:
+      - prop: prop:tsbridge
+      - check: C1201
+      - test: tests/unit/test_timeseries.py::test_bridge_is_gamma_renewal_given_endpoints
+      - test: tests/unit/test_event_processes.py::test_sequence_model_with_hawkes_fits_clustered_histories
+
+  - id: TS-03
+    doc: docs/timeseries.md
+    area: statistics
+    quote:
+      - "- Fit. eta and beta per segment by maximum a posteriori of the Hawkes likelihood with each entity's baseline profiled out, a prior centred on the pooled fit (strength shrinkage) and a Laplace posterior, so every dataset draws its own parameters (Prop. 1820)."
+      - "The fit log (sequence decisions and SequenceModel.summary()) gives eta, beta and residual_ks, the distance of the time-rescaled gaps from Exp(1), a diagnostic (small: the model fits; the fitted parameters and short histories shift it, so it is not a calibrated test)."
+    status: supported
+    evidence:
+      - prop: prop:simhawkesfit
+      - test: tests/unit/test_event_processes.py::test_hawkes_fit_recovers_branching_ratio_and_decay
+      - test: tests/unit/test_event_processes.py::test_profile_mu_solves_the_score_equation
+      - test: tests/unit/test_event_processes.py::test_hawkes_posterior_draws_move_and_mean_mode_is_the_mode
+
+  - id: TS-04
+    doc: docs/timeseries.md
+    area: statistics
+    quote:
+      - "- the gap after an event depends on its status (semi-Markov): the gap shares of the span are Dirichlet with shape alpha_i exp(delta_status), the exact law of gamma holding times with a common scale, so a status with delta > 0 holds longer and more regularly (Prop. 1823)."
+      - "states uses the renewal bridge with status-dependent shapes, so it cannot be combined with process: hawkes."
+    status: supported
+    evidence:
+      - prop: prop:simsemimarkov
+      - test: tests/unit/test_event_processes.py::test_state_chain_and_holding_shapes_are_recovered
+      - test: tests/unit/test_event_processes.py::test_spec_errors_for_processes_and_states
+
+  - id: TS-05
+    doc: docs/timeseries.md
+    area: structure
+    quote:
+      - "A PostgreSQL target with the TimescaleDB extension creates hypertables on load (create_hypertable(..., if_not_exists => TRUE)) for the source's hypertables and for every table whose series, sequence or fact time column is a date or datetime. target.timescale.hypertables can be none or an explicit {table: time column} map, and target.timescale.chunk_interval sets the chunk size (e.g. 7 days)."
+      - "Tables whose key does not include the time column stay plain tables (TimescaleDB requires the time column in every unique index)."
+    status: supported
+    evidence:
+      - claim: CON-06
+      - test: tests/unit/test_timescale_plan.py::test_none_explicit_and_no_extension
+
+  - id: TS-06
+    doc: docs/timeseries.md
+    area: statistics
+    quote: "Limits are calibrated at 99% on splits of the real entities (Prop. 1204)."
+    status: supported
+    evidence:
+      - prop: prop:tscalib
+      - check: C1204
+      - test: tests/science/test_timeseries_checks.py::test_C1204_calibrated_limits_keep_their_level
+
+  # ------------------------------------------------------------------ docs/scenarios.md (simulation)
+
+  - id: SCN-01
+    doc: docs/scenarios.md
+    area: structure
+    quote:
+      - "The fitted parameters are not touched: the same model gives the baseline and every scenario, and each dataset's sample log records what the scenario did."
+      - "synthesis.scenario in the spec applies that scenario to every dataset, so leave it unset (or null) when the default datasets should be the baseline; model.sample(dataset=0, scenario=False) gives the baseline either way (relsynth verify samples its posterior-predictive copies that way)."
+      - "Every intervention has an optional note (free text, kept in the logs)."
+      - "- The model log (FittedModel.log[\"scenarios\"], the diagnostics bundle) lists every scenario with its interventions."
+    status: supported
+    evidence:
+      - prop: prop:simscenbase
+      - test: tests/unit/test_scenarios.py::test_no_active_scenario_changes_nothing
+      - test: tests/unit/test_scenarios.py::test_scenario_false_gives_the_baseline_and_shares_with_a_window_is_refused
+      - test: tests/unit/test_scenarios.py::test_api_and_run_select_a_scenario
+
+  - id: SCN-02
+    doc: docs/scenarios.md
+    area: structure
+    quote: "Nothing in the engine is tuned to a dataset; every change is a key of the scenario."
+    status: supported
+    evidence:
+      - test: tests/unit/test_scenarios.py::test_validation_errors
+      - test: tests/unit/test_scenarios.py::test_api_and_run_select_a_scenario
+    note: "The tests show every intervention is set by spec keys; the absence of dataset-specific code is a review property."
+
+  - id: SCN-03
+    doc: docs/scenarios.md
+    area: statistics
+    quote:
+      - "scale resizes entities exactly as synthesis.scale does."
+      - "On a fact the rows are drawn as ceil(factor) independent copies of the fitted count process and thinned with probability factor / copies: for the engine's Poisson count laws this is exactly the process with the rate multiplied (superposition and thinning)."
+      - "On an occupancy fact with a multiplicity law the rows of every copy are kept (multiplicities add)."
+      - "An occupancy fact without one has unique pairs, each present or not, which copies cannot be superposed into without changing the presence law (also outside a window), so a factor above 1 on it stops the run with a spec error; factors at most 1 (thinning) are exact."
+      - "When every anchor must have a row (mandatory participation), an anchor that thinning leaves empty keeps one of its rows, so the rule holds and the rate falls a little less."
+      - "The rows' times come from the model, so this is exactly the event rate multiplied on the window, and the total rises or falls with it."
+    status: supported
+    evidence:
+      - prop: prop:simrate
+      - test: tests/unit/test_scenarios.py::test_scale_resizes_entities_and_children_follow
+      - test: tests/unit/test_scenarios.py::test_fact_rate_superposition_and_thinning
+      - test: tests/unit/test_scenarios.py::test_raised_rate_on_unique_pairs_is_refused
+      - test: tests/unit/test_scenarios.py::test_thinning_keeps_mandatory_participation
+      - test: tests/unit/test_scenarios.py::test_intensity_window_on_a_fact_date_column
+      - test: tests/unit/test_scenarios.py::test_intensity_window_on_a_sequence_table
+
+  - id: SCN-04
+    doc: docs/scenarios.md
+    area: statistics
+    quote:
+      - "| shares | table, column, factors or shares | Tilts an entity table's rows by a categorical column: factors: {level: f} multiplies each level's weight (other levels 1) and keeps the row count; shares: {level: s} sets target shares exactly (levels not named share the rest in proportion to the model). |"
+      - "The accepted rows follow the model tilted by w, which is the change closest to the model (in Kullback–Leibler divergence) with those shares: every other column keeps its law given the tilted column, and each row keeps its segment, so its children (a Gov customer's orders) follow it."
+      - "The acceptance bound is the largest weight among the named levels (and 1 when a level not named is drawn; if such a level first appears after the first batch, the rows accepted so far are discarded and drawing restarts with the new bound), so equal factors on every level change nothing."
+      - "Target shares that sum to less than 1 need a level not named to take the rest (otherwise the run stops with a spec error), and they cannot be combined with another tilt (factors or a date window) of the same table."
+      - "At most 50 rows are drawn per target row; a shortfall is recorded (it only happens for a level the model almost never draws, which the scenario should then not ask for)."
+    status: supported
+    evidence:
+      - prop: prop:simtilt
+      - test: tests/unit/test_scenarios.py::test_target_shares_are_exact_and_conditionals_kept
+      - test: tests/unit/test_scenarios.py::test_share_factors_tilt_and_keep_the_total
+      - test: tests/unit/test_scenarios.py::test_share_tilts_are_scale_free_and_shares_must_be_allocatable
+      - test: tests/unit/test_scenarios.py::test_scenario_false_gives_the_baseline_and_shares_with_a_window_is_refused
+
+  - id: SCN-05
+    doc: docs/scenarios.md
+    area: statistics
+    quote:
+      - "Ranks, and so the dependence with every other column (the copula), are kept, and the other columns use the same random numbers as the baseline, so the baseline and the scenario differ only in this column."
+      - "The weak order is always kept; exact ranks are kept when the map neither merges nor splits values."
+      - "The derive and cumulative rules (running balances) that read the mapped column are computed again, and the rows that break a check rule reading it are counted in the record (rule_violations): a scenario may push values past a bound the source respected, and the record says how often."
+    status: supported
+    evidence:
+      - prop: prop:simmap
+      - test: tests/unit/test_scenarios.py::test_marginal_map_keeps_ranks
+      - test: tests/unit/test_scenarios.py::test_marginal_map_on_a_derived_column
+      - test: tests/unit/test_scenarios.py::test_marginal_map_recomputes_running_balances
+      - test: tests/unit/test_scenarios.py::test_marginal_map_follows_the_rule_redraws
+
+  - id: SCN-06
+    doc: docs/scenarios.md
+    area: statistics
+    quote: "When the key's degrees follow a fitted link-degree law (fact.link_degree: dp or a negative binomial), rows are dealt by that count law and not by the weights, so concentration cannot act; the record says so (set fact.link_degree: segment on the fact to temper it)."
+    status: supported
+    evidence:
+      - prop: prop:simdegree
+      - test: tests/unit/test_scenarios.py::test_concentration_under_a_link_degree_law_is_reported
+      - test: tests/unit/test_scenarios.py::test_degree_concentration_tempers_parent_weights
+
+  - id: SCN-07
+    doc: docs/scenarios.md
+    area: privacy-formal
+    quote:
+      - "A scenario reads only the fitted model and the rows it is sampling, never the source."
+      - "It is post-processing, so a model fitted in DP mode keeps its guarantee: relsynth run --dp --scenario NAME applies the scenario in stage 2 (the ordinary engine fitted to the DP seed)."
+    status: partial
+    evidence:
+      - test: tests/unit/test_scenarios.py::test_a_scenario_reads_the_model_and_never_the_source
+      - claim: DP-06
+    note: "Post-processing invariance is the DP claim it cites; a DP run with a scenario is not tested on its own."
+
+  - id: SCN-08
+    doc: docs/scenarios.md
+    area: scope
+    quote: "Shares on fact tables (use intensity or degree), shares or an entity window on a column the table model does not draw with the row (a dimensions: group's columns, lookups and expressions; the run stops with a spec error), degree tempering of anchored links (links chosen through another table's key), continuing Hawkes or status-chain histories with relsynth extend (it refuses them), tilting tree (self-referencing) and grain tables, and scenarios on tables generated by the DP decoder in stage 1."
+    status: limitation
+    evidence:
+      - test: tests/unit/test_scenarios.py::test_validation_errors
+      - test: tests/unit/test_scenarios.py::test_marginal_on_the_sequence_time_is_rejected
+
+  # ------------------------------------------------------------------ docs/pushdown.md (v1.0)
+
+  - id: PD-01
+    doc: docs/pushdown.md
+    area: statistics
+    quote:
+      - "A data warehouse's fact tables can hold billions of rows, while its dimensions are usually small. relsynth therefore fits large facts from statistics that the database computes, and loads only what the model needs row by row."
+      - "| mode: on | Push down every eligible fact, whatever its size |"
+      - "| mode: off | Load every table (the v0.9 behaviour) |"
+    status: supported
+    evidence:
+      - prop: prop:pdeligible
+      - test: tests/unit/test_pushdown.py::test_plan_modes
+      - test: tests/unit/test_pushdown.py::test_ineligible_reasons
+
+  - id: PD-02
+    doc: docs/pushdown.md
+    area: statistics
+    quote:
+      - "COUNT() grouped by every key tuple the model uses, such as the pair of linked dimensions or the composite key with its links."
+      - "For order headers, the first row of every document key in primary-key order (ROW_NUMBER()) and the number of cells that differ from it."
+      - "For running balances, the first row of every group in the rule's order, the non-null count and the minimum."
+      - "Proposition 100 in proofs/relsynth-proofs.pdf shows that items 1–4 are everything the relational model needs from the fact."
+      - "| The SQL statistics equal the in-memory ones (counts exact; score sums within 1e-8) | 100, 102 | test_counts_and_scores_match, test_statistics_match_the_in_memory_reference[postgresql, mssql, oracle] |"
+      - "| Text statistics are exact under case-insensitive collations (MySQL, MariaDB) | 100 | test_text_is_compared_exactly_under_a_case_insensitive_collation[...] |"
+      - "Filters on another table's keys use a semi-join, so the database never receives a long literal list."
+    status: supported
+    evidence:
+      - prop: prop:pdsuff
+      - prop: prop:acklam
+      - test: tests/unit/test_sqlfuncs_stats.py::test_counts_and_scores_match
+      - test: tests/unit/test_sqlfuncs_stats.py::test_first_rows_and_minmax
+      - test: tests/unit/test_sqlfuncs_stats.py::test_require_semi_join_values_and_late_filter
+      - test: tests/integration/test_servers.py::test_statistics_match_the_in_memory_reference
+      - test: tests/integration/test_mysql.py::test_text_is_compared_exactly_under_a_case_insensitive_collation
+
+  - id: PD-03
+    doc: docs/pushdown.md
+    area: statistics
+    quote:
+      - "Proposition 104 shows that the column models fitted on the sample are an exact posterior given the sampled rows, because the sample's inclusion does not depend on the values."
+      - "Synthetic table sizes follow the exact row count, not the sample's."
+      - "| A sampled fit keeps the scorecard and uses exact counts on the real side | 104 | test_sampled_pushdown_keeps_quality_and_memory_bound |"
+    status: supported
+    evidence:
+      - prop: prop:pdsample
+      - prop: prop:hashsample
+      - test: tests/unit/test_pushdown.py::test_sampled_pushdown_keeps_quality_and_memory_bound
+      - test: tests/unit/test_pushdown.py::test_sampled_pushdown_is_reproducible
+
+  - id: PD-04
+    doc: docs/pushdown.md
+    area: statistics
+    quote:
+      - "| SQL Server | Acklam | HASHBYTES('SHA2_256', ...) | the seed and algorithm are inlined as literals: HASHBYTES returns NULL for some bound parameters |"
+      - "| SQLite | exact (scipy.special.ndtri, registered function) | BLAKE2b (registered function) | |"
+      - "| CSV, Parquet (engine: duckdb, the default) | exact (scipy.special.ndtri as a vectorised DuckDB function) | first 32 bits of SHA-256, as on MySQL | DuckDB runs the same SQL over views of the files and reads only the columns a query needs. CSV columns are typed by the pandas reader's rule. First rows follow the file order |"
+      - "| Iceberg, Delta Lake | exact, as for folders | first 32 bits of SHA-256, as on MySQL | DuckDB runs the same SQL over the Arrow dataset of the version read (its Parquet files and partition columns). Versions with delete files or deletion vectors are read through PyIceberg or delta-rs first. See lakehouse.md |"
+      - "| CSV, Parquet (engine: pandas) | exact, in pandas | a seeded Bernoulli draw while streaming | the 1.0 path: only the key and measure columns are read, one statistic at a time |"
+    status: supported
+    evidence:
+      - prop: prop:acklam
+      - prop: prop:hashsample
+      - test: tests/unit/test_sqlfuncs_stats.py::test_acklam_error_bound
+      - test: tests/unit/test_sqlfuncs_stats.py::test_sqlite_hash_matches_python
+      - test: tests/unit/test_sqlfuncs_stats.py::test_sha256_hash_is_uniform_and_seeded
+      - test: tests/unit/test_duckfiles.py::test_statistics_equal_the_in_memory_reference
+      - test: tests/unit/test_duckfiles.py::test_first_rows_follow_file_order
+      - test: tests/unit/test_duckfiles.py::test_csv_typing_matches_the_pandas_reader
+      - test: tests/unit/test_lakehouse.py::test_statistics_equal_the_in_memory_reference
+      - test: tests/unit/test_connectors.py::test_file_sample_is_seeded_and_streams
+      - test: tests/integration/test_servers.py::test_statistics_match_the_in_memory_reference
+
+  - id: PD-05
+    doc: docs/pushdown.md
+    area: statistics
+    quote:
+      - "| A sample of every row gives exactly the in-memory synthetic database (plain, nested, header-split, view base, running balance) | 101 | test_full_sample_pushdown_equals_in_memory[...] |"
+      - "With a sample of every row, both engines give a synthetic database identical to the in-memory one, table by table (Proposition 101)."
+    status: supported
+    evidence:
+      - prop: prop:pdexact
+      - test: tests/unit/test_pushdown.py::test_full_sample_pushdown_equals_in_memory
+      - test: tests/unit/test_duckfiles.py::test_full_sample_pushdown_over_files_equals_in_memory
+      - test: tests/integration/test_servers.py::test_full_sample_pushdown_matches_sqlite_in_memory
+
+  - id: PD-06
+    doc: docs/pushdown.md
+    area: statistics
+    quote:
+      - "Each database was run twice with the final v1.0 code and the same seed: once with every table loaded, once with every eligible fact pushed down (mode: on, min_rows: 0)."
+      - "| EBA COREP reporting (bi) | CSV, 68 k rows (8 tables) | FACT_ReportedValue (65,272 rows; 40,000-row sample) | 177/178 | 178/178 | B1–B8 identical; B6 median per-cell KS 0.10 in memory, 0.13 pushed |"
+      - "- AdventureWorks (57 in memory): 22 are combinations of reference keys that never occur together in the source (a currency with a product subcategory, a territory with a reseller's geography); the rest are dependence and join checks (the finance and sales-quota facts, wide product and customer dimensions), two repeated-pair shares, four rows-per-parent checks and one unique key (DimProduct alternate key with start date, 5% duplicates)."
+    status: partial
+    evidence:
+      - test: tests/unit/test_pushdown.py::test_full_sample_pushdown_equals_in_memory
+      - test: tests/unit/test_pushdown.py::test_sampled_pushdown_keeps_quality_and_memory_bound
+    note: "The real-database runs were made once for release 1.0 and are not repeated; the tests repeat the method on fake scenarios."
+
+  # ------------------------------------------------------------------ docs/warehouses.md (T18)
+
+  - id: WH-01
+    doc: docs/warehouses.md
+    area: structure
+    quote: "Each is a connector built on the connector guide, so everything in connectors.md and pushdown.md applies: reading, writing in every mode, clone-schema, and fitting large facts inside the warehouse."
+    status: partial
+    evidence:
+      - test: tests/integration/test_servers.py::test_full_sample_pushdown_matches_sqlite_in_memory
+      - test: tests/integration/test_databricks.py::test_values_round_trip_exactly
+      - test: tests/integration/test_snowflake.py::test_values_round_trip_exactly
+    note: "Databricks, Fabric (as SQL Server) and Snowflake run the shared suite against emulators; BigQuery has unit tests of what is sent and no live test."
+
+  - id: WH-02
+    doc: docs/warehouses.md
+    area: security
+    quote:
+      - "| auth | How to sign in. The secret itself is never in the file: auth names the method and the environment variables (or key files) that hold the secrets |"
+      - "- A secret written directly into auth (token: dapi...) is refused with a message that says which _env key to use."
+      - "- An error about a missing variable names the variable, never a value."
+      - "- The connector does not keep resolved secrets as attributes. location(), ping(), logs, saved specs, bundles and error messages never show them. tests/unit/test_warehouses.py and the shared test_profile_and_masked_errors check this."
+      - "| external-account | config_file | A workload identity federation configuration (AWS, Azure, OIDC). The file holds no secret |"
+      - "A token is requested for each new connection and handed to the driver directly (SQL_COPT_SS_ACCESS_TOKEN), so it is renewed when it expires and is never part of a connection string."
+    status: supported
+    evidence:
+      - test: tests/unit/test_warehouses.py::test_auth_comes_from_the_environment_never_the_spec
+      - test: tests/unit/test_warehouses.py::test_databricks_token_reaches_the_driver_only
+      - test: tests/unit/test_snowflake_connector.py::test_secrets_stay_out_of_location_and_errors
+      - test: tests/unit/test_bigquery.py::test_auth_methods
+      - test: tests/unit/test_fabric_connector.py::test_entra_token_reaches_the_driver_per_connection
+      - test: tests/integration/test_servers.py::test_profile_and_masked_errors
+
+  - id: WH-03
+    doc: docs/warehouses.md
+    area: governance
+    quote:
+      - "Every query a warehouse runs costs money, by bytes scanned (BigQuery on demand) or by compute time (Databricks, Fabric, Snowflake)."
+      - "| query_tag | Every statement is tagged, so its cost can be found and charged back in the warehouse's query history. Databricks and Fabric: a leading comment / <tag> /. Snowflake: the session's QUERY_TAG. BigQuery: the job label relsynth |"
+      - "| max_bytes | A read, a sample or the in-warehouse statistics of a table whose estimated scan exceeds the guard stop before they run. The estimate is BigQuery's dry run where it exists, and otherwise the stored size of the table (Delta sizeInBytes, Snowflake BYTES). For columnar storage that is an upper bound, because a query reads only the columns it needs |"
+      - "relsynth plan (and connector.cost_report(tables, pushed) in Python) lists the stored bytes of every table, and how many scans a pushed-down fact costs: at most 12, one per statistics statement."
+      - "| Cost | Capacity units of the Fabric capacity; no stored table size in the catalog | query_tag and max_rows work; max_bytes cannot be checked before a query, and relsynth plan says so |"
+      - "| Query tag | QUERY_TAG session parameter | Every session carries the tag, so its queries can be found in QUERY_HISTORY and ACCOUNT_USAGE.QUERY_HISTORY. A session_parameters entry in connect_args replaces it |"
+      - "| Cost | Credits per second of a running virtual warehouse, by size | max_bytes uses INFORMATION_SCHEMA.TABLES.BYTES, the compressed storage, an upper bound of a scan |"
+      - "| max_bytes | Set as maximum_bytes_billed on every query job, so BigQuery itself refuses a larger query (and charges nothing for it). Before a read, a sample or the statistics of a table, a dry run (free) gives the bytes the whole-table read would process, and a larger value stops with a CostGuardError |"
+      - "Clustering and partitioning do not reduce what relsynth scans: the statistics read every row of the columns they need."
+    status: supported
+    evidence:
+      - test: tests/unit/test_warehouses.py::test_cost_guards
+      - test: tests/unit/test_warehouses.py::test_query_tag_is_a_comment_on_every_statement
+      - test: tests/unit/test_snowflake_connector.py::test_query_tag_is_a_session_parameter
+      - test: tests/unit/test_bigquery.py::test_dry_run_guard
+      - test: tests/unit/test_bigquery.py::test_label_values
+      - test: tests/unit/test_fabric_connector.py::test_cost_report_says_max_bytes_cannot_be_checked
+      - test: tests/integration/test_databricks.py::test_cost_guards_use_the_delta_size
+      - test: tests/integration/test_databricks.py::test_query_tag_reaches_the_warehouse
+
+  - id: WH-04
+    doc: docs/warehouses.md
+    area: structure
+    quote:
+      - "| Text | STRING, compared byte by byte (UTF8_BINARY) | Text columns are STRING whatever their declared length. No collation is needed for exact statistics |"
+      - "| Keys | Primary and foreign keys are informational (never enforced) and exist only in Unity Catalog. UNIQUE and indexes do not exist | On a Unity Catalog schema, primary keys and foreign keys to a primary key are declared, and identity columns are created GENERATED BY DEFAULT AS IDENTITY, so keys can be loaded. In hive_metastore (and on open-source Spark) no keys are declared, and key columns stay NOT NULL. introspect finds keys from the values either way |"
+    status: supported
+    evidence:
+      - test: tests/unit/test_warehouses.py::test_databricks_declares_only_what_it_supports
+      - test: tests/unit/test_warehouses.py::test_databricks_created_types_keep_values
+      - test: tests/integration/test_databricks.py::test_values_round_trip_exactly
+
+  - id: WH-05
+    doc: docs/warehouses.md
+    area: structure
+    quote:
+      - "| Text | No NVARCHAR, NCHAR or TEXT. VARCHAR(n) counts bytes, in a UTF-8 collation | Text columns are VARCHAR(4 × characters), or VARCHAR(MAX) beyond 8,000 bytes, so every UTF-8 value fits |"
+      - "| Keys | Primary, unique and foreign keys exist only as NOT ENFORCED (and NONCLUSTERED). No indexes. No identity columns by default | Keys are added after each table as NOT ENFORCED constraints; no indexes, identity columns or defaults are created. Fabric never rejects a row, so write targets do not rely on it |"
+      - "NOT ENFORCED keys, Entra ID sign-in and COPY INTO exist only on Fabric; the first two have unit tests of what is sent, and none has a live test yet."
+      - "- Primary, foreign and unique keys in Fabric Data Warehouse (NOT ENFORCED only)."
+    status: partial
+    evidence:
+      - test: tests/unit/test_fabric_connector.py::test_fabric_types
+      - test: tests/unit/test_fabric_connector.py::test_constraints_are_not_enforced_on_fabric
+      - test: tests/unit/test_fabric_connector.py::test_copy_into_stages_parquet_in_adls
+      - test: tests/unit/test_fabric_connector.py::test_entra_token_reaches_the_driver_per_connection
+    note: "Unit tests check the statements sent; no live Fabric run (G6)."
+
+  - id: WH-06
+    doc: docs/warehouses.md
+    area: structure
+    quote:
+      - "| Types | FLOAT is double precision, VARCHAR holds 16 MB | Generic types keep the data. Date-times are TIMESTAMP_NTZ, stored as given whatever the session time zone |"
+      - "| Keys | Primary, unique and foreign keys are declared but never enforced (only NOT NULL is). Standard tables have no indexes | Keys are declared; identity columns and indexes are not created. Write targets do not rely on the database rejecting rows |"
+      - "- Constraints (not enforced, except NOT NULL), identifier resolution."
+    status: supported
+    evidence:
+      - test: tests/unit/test_snowflake_connector.py::test_types_and_declared_keys
+      - test: tests/integration/test_snowflake.py::test_values_round_trip_exactly
+      - test: tests/integration/test_snowflake.py::test_mixed_case_names_keep_their_case
+
+  - id: WH-07
+    doc: docs/warehouses.md
+    area: structure
+    quote:
+      - "| Types | FLOAT64, STRING, DATETIME (microseconds, no time zone), BYTES | Created columns use them. STRING(n) is not used, so longer values are never refused |"
+      - "| Keys | Primary and foreign keys exist only NOT ENFORCED; no unique keys or indexes | Keys are added after each table with ALTER TABLE ... ADD PRIMARY KEY (...) NOT ENFORCED. Unique keys are not declared |"
+      - "- Primary and foreign keys (NOT ENFORCED), data types, SHA256 and conversion rules (hexadecimal strings to INT64)."
+    status: partial
+    evidence:
+      - test: tests/unit/test_bigquery.py::test_types_and_not_enforced_keys
+      - test: tests/unit/test_bigquery.py::test_sample_hash_sql
+    note: "Unit tests check the statements sent; BigQuery needs a live sandbox (G6)."
+
+  - id: WH-08
+    doc: docs/warehouses.md
+    area: scope
+    quote:
+      - "The tests run the real Databricks SQL connector and dialect against Apache Spark 3.5.8 with Delta Lake 3.2.1, through a small proxy that adapts the protocol: tests/emulators/databricks (its README lists what it can and cannot check)."
+      - "The tests run the real Snowflake connector and dialect against fakesnow 0.12 in server mode, which speaks Snowflake's REST protocol over DuckDB (tests/emulators/snowflake; its README lists what it can and cannot check)."
+    status: limitation
+    evidence:
+      - report: tests/emulators/databricks/README.md
+      - report: tests/emulators/snowflake/README.md
+      - test: tests/integration/test_databricks.py::test_values_round_trip_exactly
+      - test: tests/integration/test_snowflake.py::test_values_round_trip_exactly
+
+  # ------------------------------------------------------------------ docs/generators.md (T03)
+
+  - id: GEN-01
+    doc: docs/generators.md
+    area: structure
+    quote:
+      - "- The relational skeleton is always relsynth's: which rows exist, their keys, the links between tables, each row's latent segment, row counts and scaling, hard rules, uniqueness and the random streams."
+      - "A generator is fitted once per table and then asked, for every synthetic row, for attribute values given the row's context."
+      - "| Derive, aggregate and cumulative rules; computed columns | engine | Prop. 700. Recomputed from the generated values, so exact. |"
+    status: supported
+    evidence:
+      - prop: prop:genskeleton
+      - test: tests/unit/test_generators.py::test_reference_generators_keep_keys_links_and_rules
+      - test: tests/unit/test_generators.py::test_generators_mix_per_table
+
+  - id: GEN-02
+    doc: docs/generators.md
+    area: structure
+    quote:
+      - "The default generator, copula, is relsynth 1.0's Bayesian Gaussian copula; with it, relsynth gives byte-identical output to 1.0 for the same seed (Prop. 702)."
+      - "| Same seed, same data → same dataset | both | Prop. 701. The engine passes its seeded generator; the plug-in must draw every random number from it and be deterministic on its device. |"
+    status: supported
+    evidence:
+      - prop: prop:gencopula
+      - prop: prop:genseed
+      - test: tests/unit/test_generators.py::test_copula_is_the_default_and_naming_it_changes_nothing
+      - test: tests/unit/test_generators.py::test_reference_generators_are_seeded_and_have_a_posterior
+
+  - id: GEN-03
+    doc: docs/generators.md
+    area: governance
+    quote: "The fit log (model.log[\"decisions\"][\"generators\"]) and the model summary record every non-default choice: the generator, its model version, its package and package version, its options and its device."
+    status: supported
+    evidence:
+      - test: tests/unit/test_generators.py::test_third_party_plugin_from_its_own_package
+      - test: tests/unit/test_generators.py::test_generators_mix_per_table
+
+  - id: GEN-04
+    doc: docs/generators.md
+    area: privacy-measured
+    quote:
+      - "synthesis.generator_selection asks the engine to choose the generator of every table whose spec names none."
+      - "- auto applies rules to each table's traits, in this order, and skips a rule whose generator is not installed or cannot model the table:"
+      - "- trial fits, samples and scores every candidate on the real data, with seeds seeds (the spec's seed and the next ones), and keeps the best for every selectable table. \"Best\" is privacy first: the fewest failed privacy items of the scorecard (distance to closest record, exact matches, rare-text copies), then the highest mean share of passed scorecard items, then the spec's own generator, then the registry's order (Prop. 1845)."
+      - "The privacy items are computed for every candidate even when the run itself skips privacy evaluation (--no-privacy)."
+      - "A candidate that cannot model some tables is tried on the others, which keep the spec's generator."
+      - "Every path that fits a model applies the same selection: relsynth run and verify, relsynth.fit and relsynth.sample in Python, and the model export; the attacks of a governed relsynth run --assess fit the chosen generators too."
+      - "The choice and its reasons go into the diagnostics bundle (generator_selection: the generator per table, why, and in trial mode every candidate's score, failed privacy items and time) and into the --json output of relsynth run."
+      - "Selection reads the real data, so it is refused in differential privacy mode (synthesis.privacy.dp): name the generator there."
+    status: supported
+    evidence:
+      - prop: prop:trialselect
+      - test: tests/unit/test_generator_selection.py::test_auto_rules
+      - test: tests/unit/test_generator_selection.py::test_auto_keeps_the_users_choice_and_skips_copied_tables
+      - test: tests/unit/test_generator_selection.py::test_trial_ranks_privacy_first_then_fidelity
+      - test: tests/unit/test_generator_selection.py::test_trial_ties_go_to_the_specs_own_generator
+      - test: tests/unit/test_generator_selection.py::test_trial_scores_privacy_even_when_the_run_skips_it
+      - test: tests/unit/test_generator_selection.py::test_trial_tries_a_candidate_on_the_tables_it_can_model
+      - test: tests/unit/test_generator_selection.py::test_every_fit_path_applies_the_selection
+      - test: tests/unit/test_generator_selection.py::test_trial_end_to_end_is_paired_with_the_release
+      - test: tests/unit/test_generator_selection.py::test_refused_in_differential_privacy_mode
+
+  - id: GEN-05
+    doc: docs/generators.md
+    area: privacy-measured
+    quote: "None of the built-in generators gives a formal privacy guarantee (privacy_cost().dp is false). cart smooths the continuous values it draws by default (not discrete ones); with smoothing: none it releases observed values of each column, as synthpop's CART does by default, and on the ACS benchmark a number seen once (such as the largest one) was then singled out (univariate singling-out risk 0.53 against a limit of 0.10; 0.003 with smoothing, docs/assurance/evidence/G5/cart_acs.json)."
+    status: supported
+    evidence:
+      - test: tests/unit/test_generators.py::test_cart_smooths_numbers_by_default
+      - test: tests/unit/test_generators.py::test_builtins_are_registered_with_capabilities
+      - report: docs/assurance/evidence/G5/cart_acs.json
+
+  - id: GEN-06
+    doc: docs/generators.md
+    area: structure
+    quote:
+      - "conditioning.groups holds one group per row to draw."
+      - "At fit, context.family holds each row's anchor row (-1 for none), and context.order holds its order key, the fact's time column in seconds (None when the fact has no time column)."
+      - "At sampling, conditioning.family and conditioning.order hold the synthetic anchor rows and dates."
+      - "When the engine redraws some rows of a family (a rule or key rejection), conditioning.siblings holds the family's kept rows: the attribute columns plus __family__, __order__ and, where known, __group__."
+    status: supported
+    evidence:
+      - prop: prop:gencond
+      - test: tests/unit/test_generators.py::test_parent_conditioning_carries_within_group_dependence
+      - test: tests/unit/test_ctvae.py::test_families_group_rows_by_anchor_and_sort_by_order
+      - test: tests/unit/test_ctvae.py::test_redraw_is_given_the_kept_siblings
+
+  - id: GEN-07
+    doc: docs/generators.md
+    area: security
+    quote:
+      - "The header holds the generator, its model version, the contract version and a SHA-256 of the payload."
+      - "Class.load(blob, trusted=True) reads it back and refuses a file from another generator, another model version, another contract major version, or a corrupt file."
+      - "A plug-in cannot replace a built-in name."
+      - "A name declared by two packages is refused until one of them is uninstalled."
+    status: supported
+    evidence:
+      - test: tests/unit/test_generators.py::test_serialize_and_load
+      - test: tests/unit/test_generators.py::test_registration_checks_the_class
+      - test: tests/unit/test_generators.py::test_broken_plugin_is_reported_not_fatal
+      - test: tests/unit/test_generators.py::test_a_name_declared_by_two_packages_is_refused
+    note: "The tests cover another generator, a corrupt payload and another contract at registration; a changed model version is checked in code, not by a test."
+
+  # ------------------------------------------------------------------ docs/user-guide.md (v1.0 walk-through)
+
+  - id: UG-01
+    doc: docs/user-guide.md
+    area: scope
+    quote:
+      - "Every output shown is real: it comes from running relsynth 1.0.0 on the example database shipped in examples/quickstart/."
+      - "It was generated from a known model, so you can run every step in a few seconds."
+    status: partial
+    evidence:
+      - test: tests/e2e/test_quickstart.py::test_rules_and_keys_hold_in_the_synthetic_database
+    note: "The outputs were captured from 1.0.0; the test reruns the walk-through on every pull request and checks its promises, not the printed numbers, which later releases change."
+
+  - id: UG-02
+    doc: docs/user-guide.md
+    area: structure
+    quote:
+      - "Each finding is kept only when it is unlikely by chance: the proofs give the tests, for example the propositions \"Inclusion by chance\" for links and \"Chance of a forest\" for hierarchies."
+      - "Its last section, review:, lists every decision that only you can confirm."
+    status: supported
+    evidence:
+      - prop: prop:inclchance
+      - prop: prop:forest
+      - check: C70
+      - check: C71
+      - test: tests/e2e/test_cli.py::test_introspect_check_plan
+
+  - id: UG-03
+    doc: docs/user-guide.md
+    area: structure
+    quote: "The spec is validated strictly: a misspelt key is refused with a suggestion."
+    status: supported
+    evidence:
+      - test: tests/unit/test_spec.py::test_a_misspelt_key_is_refused_with_a_suggestion
+      - test: tests/unit/test_settings.py::test_validation_errors
+
+  - id: UG-04
+    doc: docs/user-guide.md
+    area: structure
+    quote:
+      - "2. fitted the Bayesian model: latent segments for every entity row, a copula per table, rates and multiplicities for every link;"
+      - "In synthetic.db, every key resolves, the manager hierarchy has no cycles, invoice.total equals the sum of its lines, every line's unit_price is its track's price, every city sits in its own state and country, and every track's genre is its album's genre."
+      - "| R5 | Foreign keys resolve and hierarchies have no cycles |"
+      - "A declared rule holds on every synthetic row."
+    status: supported
+    evidence:
+      - test: tests/e2e/test_quickstart.py::test_rules_and_keys_hold_in_the_synthetic_database
+      - test: tests/e2e/test_cli.py::test_run_writes_data_bundle_and_report
+      - check: C04
+
+  - id: UG-05
+    doc: docs/user-guide.md
+    area: privacy-measured
+    quote:
+      - "6. wrote diagnostics_bundle.json, which holds aggregates only and no rows."
+      - "The export holds aggregates and parameters only."
+      - "| spec.yaml | The spec, with passwords masked |"
+      - "| replicate.py | A standalone sampler that needs only numpy, pandas and scipy (with relsynth_expr.py beside it) and never touches the source |"
+    status: supported
+    evidence:
+      - test: tests/e2e/test_quickstart.py::test_bundle_holds_aggregates_only
+      - test: tests/unit/test_security.py::test_bundles_verify_reports_and_profiles_hold_no_rows
+      - test: tests/unit/test_security.py::test_bundle_holds_no_password
+      - test: tests/unit/test_api.py::test_export_model
+      - test: tests/unit/test_same_value_pairs.py::test_exported_replicate_script_runs_standalone_on_a_pair
+
+  - id: UG-06
+    doc: docs/user-guide.md
+    area: statistics
+    quote:
+      - "scorecard.md lists every failed check, and the bundle holds all of them."
+      - "| Rules | Violation rates of every rule |"
+      - "Each limit is calibrated: it is the larger of a fixed tolerance and the sampling limit of the statistic for a correct posterior predictive draw."
+    status: supported
+    evidence:
+      - test: tests/e2e/test_cli.py::test_run_writes_data_bundle_and_report
+      - test: tests/science/test_quality_calibration.py::test_c79_null_false_failure_rate
+      - test: tests/science/test_quality_calibration.py::test_c81_power_against_planted_defects
+
+  - id: UG-07
+    doc: docs/user-guide.md
+    area: governance
+    quote: "--apply writes a new spec and never changes yours. tune keeps the best spec it finds."
+    status: supported
+    evidence:
+      - test: tests/e2e/test_cli.py::test_doctor_reports_and_applies_patches
+      - test: tests/e2e/test_cli.py::test_tune
+
+  - id: UG-08
+    doc: docs/user-guide.md
+    area: privacy-measured
+    quote:
+      - "No row is copied, except in tables you mark (or introspect drafts) as mode: copy, which are reference lists such as genres."
+      - "Every other row is drawn from the model."
+      - "The privacy checks measure each synthetic row's distance to its closest real row against the real data's own spacing, and text is generated so that rare source phrases cannot be reproduced."
+    status: supported
+    evidence:
+      - claim: RM-06
+      - claim: RM-07
+      - test: tests/e2e/test_quickstart.py::test_only_copy_tables_hold_source_rows
+
+  - id: UG-09
+    doc: docs/user-guide.md
+    area: scope
+    quote: "Entities are always loaded, so a dimension of tens of millions of rows needs memory for its rows."
+    status: limitation
+    evidence:
+      - test: tests/unit/test_pushdown.py::test_plan_modes
+
+  # ------------------------------------------------------------------ docs/development/supply-chain.md (G15.8)
+  - id: SC-01
+    doc: docs/development/supply-chain.md
+    area: security
+    quote:
+      - "Every release of relsynth ships, next to the wheel and sdist on the GitHub release page:"
+      - "| GitHub attestations | SLSA v1 build provenance of the wheel and sdist, and the SBOM bound to the wheel | SLSA v1.0, in-toto |"
+    status: supported
+    evidence:
+      - report: .github/workflows/build-release.yml
+      - report: .github/workflows/pypi_upload.yml
+    note: The release workflow attaches the SBOM, Sigstore bundles and SHA256SUMS to the release and records the provenance and SBOM attestations; the dry run of pypi_upload.yml on the hygiene branch (run 47432126922) produced and verified them.
+  - id: SC-02
+    doc: docs/development/supply-chain.md
+    area: security
+    quote:
+      - "| relsynth.cdx.json | Software bill of materials of the wheel installed with the [all] extra"
+    status: supported
+    evidence:
+      - report: .github/workflows/build-release.yml
+      - code: tools/sbom_serial.py
+  - id: SC-03
+    doc: docs/development/supply-chain.md
+    area: security
+    quote:
+      - "CI runs the same build, SBOM and signature steps on every change (build and sign jobs of ci.yml), but signs with the CI workflow's identity, so it cannot catch a mistake in build-release.yml itself"
+    status: limitation
+    evidence:
+      - report: .github/workflows/ci.yml
+  - id: SC-04
+    doc: docs/development/supply-chain.md
+    area: security
+    quote:
+      - "The build runs on GitHub-hosted runners in a reusable workflow that the release workflow calls, so the caller's steps cannot reach its runners."
+      - "The package's build backend and the dependency installs for the SBOM run in a job without the id-token permission, so they cannot obtain the OIDC token that signing and attesting need; a separate job, which runs no package code, signs and attests the built files."
+      - "The provenance is generated and signed by the build platform (GitHub artifact attestations, Sigstore-backed) with the reusable workflow as the signer."
+      - "GitHub documents the reusable-workflow pattern for Build Level 3; a verifier gets the guarantee by pinning the workflow (--signer-workflow, above)."
+    status: supported
+    evidence:
+      - test: tests/unit/test_release_tools.py::test_release_build_cannot_sign_and_signing_runs_no_package_code
+      - report: .github/workflows/build-release.yml
+      - source: "GitHub Docs, Using artifact attestations and reusable workflows to achieve SLSA v1 Build Level 3"
+    note: The test reads the workflow's job permissions and steps; the signer identity was verified by the branch dry run (Sigstore verify against build-release.yml). The guarantee applies from the first release built by build-release.yml.
+  - id: SC-05
+    doc: docs/development/supply-chain.md
+    area: security
+    quote:
+      - "Source track: protected main with required review and status checks (repository settings) and signed-off commits."
+    status: partial
+    evidence:
+      - report: docs/development/repository-settings.md
+      - report: .github/workflows/ci.yml
+    note: Signed-off commits are enforced by the ci dco job; branch protection is a repository setting documented in repository-settings.md and not checked by code.
+
+  # ------------------------------------------------------------------ docs/theory.md (model summary and v1.0 propositions)
+
+  - id: TH-01
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "This page summarises the statistical model behind relsynth and states, with proofs, the six propositions added in v1.0 for fitting inside the database."
+      - "The complete treatment numbers every proposition (237 in release 2.3) and gives each its proof and the check that tests it."
+    status: supported
+    evidence:
+      - test: tests/unit/test_assurance.py::test_proposition_numbers_follow_latex_counters
+      - report: docs/proofs/relsynth-proofs.pdf
+      - report: docs/proofs/results_table.tex
+    note: "The count is the one tools/claims_check.py computes from the proofs (237)."
+
+  - id: TH-02
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "Every row $i$ of an entity table $e$ (a dimension, or any table other tables reference) has a latent segment $z_i \\in \\{1..K_e\\}$."
+      - "- the marginals are exact (empirical or Dirichlet-process; Props. 1, 2);"
+      - "Rules are imposed by exact conditioning:"
+      - "- computed columns that hold exactly (Prop. 16);"
+      - "- calibrated link draws (Props. 62, 63);"
+    status: supported
+    evidence:
+      - prop: prop:pit
+      - prop: prop:dp
+      - prop: prop:computed
+      - prop: prop:crossrules
+      - prop: prop:rake
+      - check: C01
+      - check: C15
+
+  - id: TH-03
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "Dataset $m$ draws every parameter once from its posterior with the stream of dataset $m$, then the rows (Props. 30, 66)."
+      - "The exported model's draw $m$ is the parameter set of dataset $m$ (Prop. 83, checked byte for byte)."
+    status: supported
+    evidence:
+      - prop: prop:ppc
+      - prop: prop:postpred
+      - prop: prop:exportdraw
+      - check: C33
+      - test: tests/unit/test_api.py::test_exported_run_model_reproduces_run
+
+  - id: TH-04
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "Evaluation is calibrated."
+      - "Every scorecard limit is the larger of a fixed tolerance and the sampling limit of its statistic, under the null that the synthetic data is a posterior predictive draw of the real data's law (Prop. 98)."
+    status: supported
+    evidence:
+      - prop: prop:ppnull
+      - check: C79
+      - test: tests/science/test_quality_calibration.py::test_c79_null_false_failure_rate
+
+  - id: TH-05
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "The engine reads exact aggregates computed with GROUP BY and window functions, plus a seeded Bernoulli sample of about sample_rows rows (it can be larger, and is the whole table when the table has no more rows than sample_rows) and, for order headers and running balances, the first row of each group."
+      - "The next sections show that this changes nothing in the relational model, and that the column models fitted on the sample are an exact posterior given the sampled rows."
+      - "Given the loaded tables (entities and non-pushed facts), the full conditional of every latent quantity of the relational model that involves a pushed fact $F$ depends on the rows of $F$ only through the following statistics."
+      - "For an order header, the first row of every document key in primary-key order, and the number of cells that differ from it."
+      - "For a running balance, the first row of every group in the rule's order, the number of non-null values and the minimum."
+      - "The counts over (composite key, links) therefore give the parent row and the dimension rows of every group, with $n(u)$ as the group's weight."
+      - "Its split is lossless exactly when no cell differs from that row, which is what item 3 counts."
+      - "Proposition 100 makes the relational blocks depend on all rows through exact statistics."
+    status: supported
+    evidence:
+      - claim: PD-02
+      - prop: prop:pdsuff
+      - test: tests/unit/test_pushdown.py::test_header_split_without_unique_key_agrees
+      - prop: prop:hashsample
+      - test: tests/unit/test_pushdown.py::test_full_sample_pushdown_equals_in_memory
+
+  - id: TH-06
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "Let the loaded rows of every table be put in a canonical order: by primary key, or by a hash of the row's values when there is none."
+      - "If the sample of a pushed fact holds all its rows, the fitted model and every synthetic dataset are identical, value for value, to those of fitting the whole table in memory with the same seed."
+      - "The synthetic tables are compared cell by cell, and they are identical in two settings:"
+    status: supported
+    evidence:
+      - claim: PD-05
+      - claim: CON-03
+      - prop: prop:pdexact
+
+  - id: TH-07
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "SQLite registers the exact function (scipy.special.ndtri)."
+      - "The error bound of the approximation is Acklam's (2003)."
+      - "Bernoulli$(q)$ and independent of every column value, so the sample is a uniform random subset with $|S|\\sim\\mathrm{Bin}(N,q)$;"
+      - "2. the same seed gives the same sample on every run;"
+      - "The exact binomial tails, computed for $N$ from 10 to $10^9$ and $q\\in[10^{-6},1-10^{-6}]$, are at most $1.24\\times10^{-15}$."
+    status: supported
+    evidence:
+      - claim: PD-04
+      - prop: prop:acklam
+      - prop: prop:hashsample
+      - test: tests/unit/test_sqlfuncs_stats.py::test_sample_is_uniform_reproducible_and_sized
+
+  - id: TH-08
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "is the exact posterior given the observed data: the sampling mechanism is ignorable."
+      - "Their sizes follow the exact $N$."
+      - "The sizes use $N$ because the scale rule is applied to the exact counts. ∎"
+      - "The scorecard's real side therefore uses exact statistics where they exist: row counts, null keys, cardinalities, duplicate rates and pair multiplicities."
+    status: supported
+    evidence:
+      - claim: PD-03
+      - prop: prop:pdsample
+
+  - id: TH-09
+    doc: docs/theory.md
+    area: statistics
+    quote:
+      - "A table cannot be fitted from aggregates alone when any of the following holds:"
+      - "Every other fact is eligible, including nested facts, facts split into order headers, bases of views and facts with running balances."
+    status: supported
+    evidence:
+      - prop: prop:pdeligible
+      - test: tests/unit/test_pushdown.py::test_ineligible_reasons
+      - test: tests/unit/test_pushdown.py::test_full_sample_pushdown_equals_in_memory
+
+  - id: TH-10
+    doc: docs/theory.md
+    area: statistics
+    quote: "Peak memory fell from 2.1 GiB to 1.6 GiB with 30,000-row samples, and the scorecard and every domain check (amount identities, order headers, running balances, date offsets) agreed with the in-memory run."
+    status: partial
+    evidence:
+      - claim: PD-06
+    note: "Measured once on AdventureWorks DW for release 1.0; not repeated."
+
+  - id: TH-11
+    doc: docs/theory.md
+    area: structure
+    quote:
+      - "Propositions 700–706 state what still holds."
+      - "For any generator that returns exactly its table's own attribute columns:"
+      - "Computed rules (derive, aggregate, cumulative, computed columns) hold exactly."
+      - "The engine refuses generator output with other columns."
+      - "The redraws are independent draws from the same conditional, so the standard rejection-sampling argument applies. ∎ Checked: test_reference_generators_keep_keys_links_and_rules, and integrity 100% on every suite for every generator (T03 report)."
+      - "If a generator draws all its randomness from the generator it is handed, the model and every dataset are deterministic functions of the spec, the data and the seed. ∎ Checked: test_reference_generators_are_seeded_and_have_a_posterior."
+      - "With the default generator, the output is byte-identical to 1.0."
+      - "SHA-256 of every output file."
+      - "- copula and independent are exact for their models."
+      - "Proof: the law of total covariance. ∎ Checked: test_parent_conditioning_carries_within_group_dependence."
+      - "Proof: exchangeability, and the Dirichlet aggregation property. ∎ Checked: test_cart_leaf_weights_are_a_bayesian_bootstrap."
+    status: supported
+    evidence:
+      - claim: GEN-01
+      - claim: GEN-02
+      - prop: prop:genpost
+      - prop: prop:gencond
+      - prop: prop:genind
+      - prop: prop:cartbb
+      - test: tests/unit/test_generators.py::test_capability_check_refuses_unsupported_columns
+      - test: tests/unit/test_generators.py::test_parent_conditioning_carries_within_group_dependence
+      - test: tests/unit/test_generators.py::test_independent_columns_are_independent_within_a_group
+      - test: tests/unit/test_generators.py::test_cart_leaf_weights_are_a_bayesian_bootstrap
+
+  - id: TH-12
+    doc: docs/theory.md
+    area: structure
+    quote:
+      - "For every 1.0 spec $s$ the 1.0 key schema accepts, $\\nu(\\lambda(\\ell(s)))=\\nu(s)$, so the IR document and the spec give the same model and the same synthetic data for the same seed."
+      - "Proof sketch. $\\ell$ and $\\lambda$ are field-by-field inverses on the 1.0 keys (the table in ir/v1.py); fields that $\\ell$ derives are values $\\nu$ fills in the same way; order is kept."
+      - "If the reference graph is acyclic and no hierarchy or excluded reference points into an owned record, removing a set of units with all their owned records leaves every non-null reference resolvable."
+    status: supported
+    evidence:
+      - prop: prop:irround
+      - prop: prop:irremove
+      - test: tests/unit/test_ir.py::test_real_specs_round_trip
+      - test: tests/unit/test_ir.py::test_ir_document_gives_identical_synthetic_data
+      - test: tests/unit/test_ir.py::test_removing_a_unit_keeps_referential_integrity
+
+  - id: TH-13
+    doc: docs/theory.md
+    area: privacy-formal
+    quote:
+      - "A text column can be released with user-level differential privacy (guide text.md, proofs in section \"Synthetic text (v2.1)\" of proofs/)."
+      - "DP-GD clips each person's gradient and adds Gaussian noise on full batches, so its zCDP cost is exactly T/(2σ²) (Prop. 1502)."
+    status: supported
+    evidence:
+      - prop: prop:txdpgd
+      - test: tests/science/test_text_checks.py::test_C1502_dpgd_noise_and_clipping
+      - test: tests/unit/test_textgen.py::test_dp_ngram_charges_stay_in_budget
+
 not_claims:
   - {doc: docs/privacy.md, quote: "Every key is optional.", reason: "describes the configuration file format"}
   - {doc: docs/privacy.md, quote: "Viswanath, The composition theorem for differential privacy, ICML 2015.", reason: "bibliography entry"}
@@ -2680,3 +4123,42 @@ not_claims:
   - {doc: docs/neural.md, quote: "Rényi differential privacy of the sampled Gaussian mechanism. arXiv:1908.10530.", reason: "bibliography entry"}
   - {doc: docs/neural.md, quote: "The discrete Gaussian for differential privacy.", reason: "bibliography entry"}
   - {doc: docs/neural.md, quote: "On significance of the least significant bits for differential privacy.", reason: "bibliography entry"}
+  - {doc: docs/binary.md, quote: "Binary columns hold images, documents and other files (varbinary, BLOB, bytea, image, Parquet binary, 0x-hex text in CSV exports). relsynth 2.1 wrote them as NULL.", reason: "says what the columns are and what the earlier release did"}
+  - {doc: docs/service/README.md, quote: "Every setting is an environment variable RELSYNTH_SVC_<NAME>, or a key of the YAML file named by RELSYNTH_SVC_CONFIG.", reason: "describes the configuration format"}
+  - {doc: docs/service/operations.md, quote: "Export the head hash on a schedule to append-only storage (S3 Object Lock, WORM share, SIEM); the governance build (T08) adds signed checkpoints for this (Prop. 803).", reason: "advice to the operator (the checkpoints are GOV claims)"}
+  - {doc: docs/service/operations.md, quote: "In Kubernetes the pod's limits bound all jobs of a worker.", reason: "describes Kubernetes resource limits"}
+  - {doc: docs/service/operations.md, quote: "It holds specs, runs, approvals and the audit log.", reason: "names what the backup contains"}
+  - {doc: docs/service/operations.md, quote: "Losing it loses every artefact; store it in two places with separate access (for example Vault and an offline envelope).", reason: "advice to the operator"}
+  - {doc: docs/service/operations.md, quote: "Test the restore every quarter (control mapping:", reason: "advice to the operator"}
+  - {doc: docs/service/operations.md, quote: "| Runs fail with \"cannot prepare the job\" | secret reference, SECRET_PREFIX_, mounted secret | fix the connection's secret_ref or the mount |", reason: "troubleshooting table"}
+  - {doc: docs/service/tenancy.md, quote: "The metadata store holds no secrets or source values, but should still sit on encrypted volumes (the database's or the storage class's encryption).", reason: "advice to the operator (the stored contents are SVC-06)"}
+  - {doc: docs/connectors.md, quote: "Passwords never belong in a spec file or on a command line, where they end up in shell history, CI logs and process lists.", reason: "advice to the operator (the enforced part is CON-01 and RM-14)"}
+  - {doc: docs/timeseries.md, quote: "The design is in ADR 0004, and the proofs are Propositions 1200-1206 in docs/proofs (section \"Time series and event sequences\").", reason: "points to the design record and the proofs"}
+  - {doc: docs/scenarios.md, quote: "The proofs are Propositions 1824–1828 in docs/proofs (section \"Simulation: event processes and scenarios\").", reason: "points to the proofs"}
+  - {doc: docs/pushdown.md, quote: "| --no-privacy | skips the distance-to-closest-record checks, which compare every synthetic row with the source (the slowest part of evaluation on wide tables) |", reason: "describes a command-line option"}
+  - {doc: docs/generators.md, quote: "This page covers choosing a generator in a spec, the built-in generators, what the engine still guarantees, and how to write a plug-in.", reason: "says what the page covers"}
+  - {doc: docs/generators.md, quote: "The propositions are in theory.md and docs/proofs/sec_v20_generators.tex.", reason: "points to the proofs"}
+  - {doc: docs/generators.md, quote: "The rules are a summary of published comparisons, not a guarantee for one dataset.", reason: "states what the rules are not"}
+  - {doc: docs/generators.md, quote: "Measure every release with the privacy attacks (relsynth.privacy).", reason: "advice to the user"}
+  - {doc: docs/generators.md, quote: "Differential privacy comes with T07: a generator then declares dp: input or dp: output and is given a budget.", reason: "describes the DP contract (the DP claims are in docs/dp.md)"}
+  - {doc: docs/generators.md, quote: "context (FitContext) holds:", reason: "introduces a list"}
+  - {doc: docs/generators.md, quote: "Return exactly data.out_cols and n rows.", reason: "instruction to plug-in authors"}
+  - {doc: docs/generators.md, quote: "Draw every random number from the rng you are given, or from generators seeded from it.", reason: "instruction to plug-in authors"}
+  - {doc: docs/generators.md, quote: "Never use global state or wall-clock seeds.", reason: "instruction to plug-in authors"}
+  - {doc: docs/generators.md, quote: "Never write files or open connections during fit or sample.", reason: "instruction to plug-in authors"}
+  - {doc: docs/user-guide.md, quote: "| Table | Rows | What it holds |", reason: "table header"}
+  - {doc: docs/user-guide.md, quote: "Every option is documented in spec-reference.md.", reason: "points to the reference"}
+  - {doc: docs/user-guide.md, quote: "Here every table is small, so all are loaded.", reason: "describes the example's plan output"}
+  - {doc: docs/user-guide.md, quote: "In the source, each of the 12 playlists holds tracks of about two genres and five albums: playlists are themed.", reason: "describes the example data"}
+  - {doc: docs/user-guide.md, quote: "The API reference lists every class and function.", reason: "points to the API reference"}
+  - {doc: docs/theory.md, quote: "It is in proofs/relsynth-proofs.pdf, with the LaTeX source alongside.", reason: "points to the proofs"}
+  - {doc: docs/theory.md, quote: "The algorithms, their complexity and the layer 1 derivations are in proofs/algorithms.pdf.", reason: "points to the algorithms paper"}
+  - {doc: docs/theory.md, quote: "Proposition numbers below refer to relsynth-proofs.pdf.", reason: "reading note"}
+  - {doc: docs/theory.md, quote: "Proof.", reason: "heading of a proof"}
+  - {doc: docs/theory.md, quote: "Proof sketch.", reason: "heading of a proof"}
+  - {doc: docs/theory.md, quote: "Then two things hold:", reason: "introduces a list (TH-06)"}
+  - {doc: docs/theory.md, quote: "The full proofs are in docs/proofs/sec_v20_generators.tex, and the checks are in tests/unit/test_generators.py.", reason: "points to the proofs and tests"}
+  - {doc: docs/theory.md, quote: "Full proofs are in proofs/sec_v20_ir.tex.", reason: "points to the proofs"}
+  - {doc: docs/theory.md, quote: "PrivLava: synthesizing relational data with foreign keys under differential privacy.", reason: "bibliography entry"}
+  - {doc: docs/theory.md, quote: "How to DP-fy your data: a practical guide to generating synthetic data with differential privacy.", reason: "bibliography entry"}
+  - {doc: docs/theory.md, quote: "- Further references are in the proofs and the algorithms paper.", reason: "points to the references"}

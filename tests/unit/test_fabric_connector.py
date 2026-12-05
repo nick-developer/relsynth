@@ -138,3 +138,8 @@ def test_copy_into_stages_parquet_in_adls(fab, monkeypatch):
     assert acct == "https://acct.dfs.core.windows.net" and fs == "landing" and path.startswith("relsynth/run1/relsynth_t_")
     assert sent[0].startswith("COPY INTO dbo.t (id) FROM 'https://acct.dfs.core.windows.net/landing/relsynth/run1/relsynth_t_")
     assert "FILE_TYPE = 'PARQUET'" in sent[0] and made[-1] == "deleted"
+
+
+def test_cost_report_says_max_bytes_cannot_be_checked(fab):
+    assert "max_bytes cannot be checked" in fab.cost_extra()["billing"]
+    assert "s3cret-value" not in fab.location() and not hasattr(fab, "client_secret")
