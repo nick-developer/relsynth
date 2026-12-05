@@ -472,7 +472,7 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `on_null_path` | null \| link | `null` | For a lookup key `fk.col` that is also a link: what rows whose `fk` is null get. `null` (default) leaves the key null. `link` draws the key as an ordinary link to its parent on those rows, so a medication given outside any admission still belongs to a patient; rows with an `fk` keep the value read through it. |
 | `map` | map |  | Lookup values mapped through a fixed table (country -> currency). |
 | `default` | any |  | Value for codes outside `map`. |
-| `offset_from` | column |  | This date/number = that column + a modelled gap (delivery = order + 0..7 days; an answer's last activity = its creation + a gap that is often 0). The column may be in a parent table, as a path through foreign keys (`fk.column`), and may itself be an offset; a cycle is refused. A date offset from an integer column reads it as a year and starts from 1 January of that year (an admission after the patient's anchor year, a sale in the model year). |
+| `offset_from` | column |  | This date/number = that column + a modelled gap (delivery = order + 0..7 days; an answer's last activity = its creation + a gap that is often 0). The column may be in a parent table, as a path through foreign keys (`fk.column`), and may itself be an offset; a cycle is refused. A date offset from a number column reads it as a year (1 January of that year) when its values are whole numbers 1000-3000 (`offset_base: auto`, the default); `offset_base` sets the unit explicitly. |
 | `offset_base` | auto \| year \| days | `auto` | Unit of a number `offset_from` base for a date: `year` (1 January of that year), `days` (a day number), or `auto` (years when every value is a whole number 1000-3000). |
 | `offset_fallback` | column \| fk.col |  | For a date with `offset_from`: the base of rows whose `offset_from` base is null (an event with no admission starts from the patient's anchor year); a number column is read as a year as for `offset_from`. |
 | `ratio_of` | column \| fk.col |  | This number = that number x a modelled factor (unit price = list price x one of 16 factors). |
@@ -749,15 +749,15 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `structure.inclusion_min_expected` | `10.0` | Expected references needed to call a level excluded (Bayes factor e^n). |
 | `structure.inclusion_fk_levels` | `True` | Also test the levels of the parent's own foreign keys with up to inclusion_max_levels values (a product subcategory never sold online), so links never reach a parent of a level the source never reaches through them, also one hop further (a product category through the subcategory key) (G4). |
 | `structure.inclusion_max_levels` | `50` | A candidate column with at most this many values is tested level by level (more: only null against set); performance and readability, not evidence. |
-| `structure.code_links` | `segments` | attributes: a link of an entity to a small copied code list (a product's subcategory, a track's genre) is a categorical attribute of the row, drawn with its other attributes inside its segment, so the code keeps its dependence on them; segments: the link is chosen from the segment's share of each code row, independently of the row's attributes (1.0). |
-| `structure.code_links_max_levels` | `64` | Largest code list (copied parent rows) whose links structure.code_links attributes draws with the row's attributes. |
 | `structure.inclusion_multiplicity` | `bonferroni` | bonferroni: each tested level needs inclusion_min_expected + log(levels tested for the link) expected references, so the chance of excluding any level by accident stays at exp(-inclusion_min_expected) however many levels are tested (Prop. 1786); none: inclusion_min_expected per level (2.2). |
 | `structure.participation` | `auto` | auto \| none: hurdle on the share of parents without children. |
+| `structure.code_links` | `segments` | attributes: a link of an entity to a small copied code list (a product's subcategory, a track's genre) is a categorical attribute of the row, drawn with its other attributes inside its segment, so the code keeps its dependence on them; segments: the link is chosen from the segment's share of each code row, independently of the row's attributes (1.0). |
+| `structure.code_links_max_levels` | `64` | Largest code list (copied parent rows) whose links structure.code_links attributes draws with the row's attributes. |
 | `structure.link_affinity` | `rows` | Default of link_affinity model (rows or share). |
 | `uniqueness.mh_sweeps` | `20` | Sweeps of the unique-key sampler. |
 | `uniqueness.grain` | `auto` | auto \| none: unique keys of two foreign keys become grains. |
-| `uniqueness.free_parent_repair` | `auto` | auto \| off: rows the unique-key sampler cannot place get a parent drawn by the link model among the parents whose key is still free for the row (one owner per account); off: uniformly over all parents (2.x) (Prop. 1880). |
 | `uniqueness.rake_rounds` | `3` | Rounds of raking for rule cells. |
+| `uniqueness.free_parent_repair` | `auto` | auto \| off: rows the unique-key sampler cannot place get a parent drawn by the link model among the parents whose key is still free for the row (one owner per account); off: uniformly over all parents (2.x) (Prop. 1880). |
 | `trees.max_depth` | `auto` | auto \| int: deepest hierarchy level generated. |
 | `trees.frailty` | `auto` | auto \| on \| off: branching heterogeneity in trees. |
 | `text.order` | `3` | n-gram order of text columns. |
@@ -766,11 +766,11 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `text.backoff_strength` | `2.0` | Back-off weight of the n-gram model. |
 | `text.max_retries` | `30` | Retries before a text value is replaced. |
 | `rules.max_rejection_rounds` | `25` | Redraw rounds for rows that fail a check rule. |
-| `rules.late` | `enforce` | enforce \| report: check rules that read an aggregate column (directly or through a link) are enforced after the aggregates by redrawing the rows that break them; report: only counted (2.x) (Prop. 1881). |
-| `rules.categorical_repair` | `on` | on \| off: a row that still breaks a check rule after rules.max_rejection_rounds gets, for a categorical column the rule reads, a level that makes every attribute rule hold, drawn with its frequency among the valid rows of the row's segment; off: the row is kept and counted (Prop. 1890). |
 | `rules.rake_max_levels` | `50` | Rule cells: a column with more levels is not raked. |
 | `rules.rake_max_cells` | `2000` | Rule cells: largest joint table raked. |
 | `rules.balance_floor` | `auto` | auto: a running balance (cumulative rule with an outflow column) that is negative on a share p of its source rows gets the floor 0 when the synthetic running sum would be negative on more than 2 p of rows, i.e. when the floor matches the source's share of negative rows better (Prop. 1787; never negative in the source: always a floor); off: only never-negative balances get the floor (2.2). |
+| `rules.late` | `enforce` | enforce \| report: check rules that read an aggregate column (directly or through a link) are enforced after the aggregates by redrawing the rows that break them; report: only counted (2.x) (Prop. 1881). |
+| `rules.categorical_repair` | `on` | on \| off: a row that still breaks a check rule after rules.max_rejection_rounds gets, for a categorical column the rule reads, a level that makes every attribute rule hold, drawn with its frequency among the valid rows of the row's segment; off: the row is kept and counted (Prop. 1890). |
 | `repair.pair_tries` | `200` | Degree-preserving swaps tried per repeated pair or self-link before the pair is dropped. |
 | `repair.constraint_rounds` | `200` | Redraw rounds of entity rows that break a check rule or a unique key. |
 | `repair.thin_rounds` | `200` | Rounds of anchor thinning (participation of facts). |
@@ -780,6 +780,7 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `repair.occupancy_rounds` | `20` | Redraws that give every parent its mandatory first row in occupancy facts. |
 | `detection.group_effect_share` | `0.95` | A group effect holding on fewer source groups than this share is reported. |
 | `detection.scd_stable_share` | `0.99` | SCD2 stable auto: columns equal across versions on at least this share of keys. |
+| `detection.scd_wellformed_share` | `0.99` | SCD2: below this share of source closed latest versions ending after their start, the source's own version lengths (signs included) are kept. |
 | `detection.scd_max_versions` | `50` | Largest number of versions per key modelled exactly (more are pooled). |
 | `evaluation.thresholds` | `{}` | Fixed tolerances of the scorecard by name (ks, tvd, auc, ...; see the table below). Each limit is the larger of its tolerance and its sampling limit. |
 | `evaluation.assoc_max_rows` | `20000` | Rows sampled for the association metrics. |

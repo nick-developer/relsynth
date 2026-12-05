@@ -1,4 +1,4 @@
-\section{Role-playing links and match-aware link affinity}\label{sec:v75rolelinks}
+\section{Role-playing links and match-aware link affinity (v2.3)}\label{sec:v75rolelinks}
 \newcounter{savedproprole}\setcounter{savedproprole}{\value{proposition}}
 A fact can link to one parent table several times: a payment and a receiving currency, an origin and a destination airport, a ship-from and a ship-to warehouse (a \emph{role-playing} dimension). Two links of a row can also point at parents that share a value more often than chance (\texttt{link\_affinity}): the same account (a self-loop), the same bank, the same region. Both cases appeared on the IBM AML benchmark (71\,\% cross-currency rows against 1.4\,\% in the data; no reinvestments, which are always self-loops) and were reproduced on two more data classes before the change (synthetic currency transfers and regional shipments, \texttt{tests/unit/test\_joint\_links\_match\_affinity.py}). The code is \texttt{Synthesizer.\_fit\_joint\_extras}, \texttt{\_joint\_extra\_rows}, \texttt{\_match\_flag\_layout} and \texttt{\_match\_links} in \texttt{relsynth/engine.py}.
 
