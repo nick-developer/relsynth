@@ -22,9 +22,10 @@ relsynth reads production databases and writes data that is meant to be shared. 
 
   It is applied to every error message the CLI prints (`_scrub`), the JSON output, saved specs, diagnostics bundles (again when they are written, whoever built them), exported models and `ping` results. Keys named like secrets (`password`, `token`, ...) in a source or target section are written as `***`.
 - **Saved specs are safe to commit.** `introspect`, `doctor --apply`, `tune` and `Spec.save` write the URL with `***` and add `url_env: RELSYNTH_SOURCE_URL`, so the run reads the real URL from the environment.
+- **Workers of other processes and machines get no source or target locations.** The partitioned runtime pickles the fitted model for workers in other processes and machines (spawned `process` workers, and a broadcast to every executor of a `spark` cluster, which may spill it to their local disks). Before it is pickled, the source and target sections of every spec the model holds are reduced to their kind, so no source or target URL, file path or secret name is sent. Forked `process` workers (Linux) share the driver's memory, spec included, and the `local` executor keeps the model as it is. The fitted model itself is sent: it holds source rows where the model keeps them (copy tables, reference frames, the prepared tables), so run `spark` only on a cluster trusted with the source data.
 - **CI.** Pass secrets as masked CI variables (see [cicd.md](cicd.md)), and use read-only database accounts for sources.
 
-Tests: `test_mask_url` (six URL forms), `test_scrub_masks_urls_inside_messages`, `test_spec_urls_masked_everywhere`, `test_bundle_holds_no_password`, `test_failed_connection_logs_no_password`, `test_saved_spec_moves_password_to_environment`, `test_connection_errors_exit_3_and_mask_passwords`, and `test_save_masks_passwords`.
+Tests: `test_mask_url` (six URL forms), `test_scrub_masks_urls_inside_messages`, `test_spec_urls_masked_everywhere`, `test_bundle_holds_no_password`, `test_failed_connection_logs_no_password`, `test_saved_spec_moves_password_to_environment`, `test_connection_errors_exit_3_and_mask_passwords`, `test_save_masks_passwords`, and `test_workers_get_no_source_or_target_location`.
 
 ## SQL
 

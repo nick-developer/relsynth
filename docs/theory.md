@@ -1,6 +1,6 @@
 # Theory: the model, its guarantees and the v1.0 propositions
 
-This page summarises the statistical model behind relsynth and states, with proofs, the six propositions added in v1.0 for fitting inside the database. The complete treatment has 105 numbered propositions, each with its proof and the check that tests it. It is in [proofs/relsynth-proofs.pdf](proofs/relsynth-proofs.pdf), with the LaTeX source alongside. The algorithms, their complexity and the layer 1 derivations are in [proofs/algorithms.pdf](proofs/algorithms.pdf). Proposition numbers below refer to relsynth-proofs.pdf.
+This page summarises the statistical model behind relsynth and states, with proofs, the six propositions added in v1.0 for fitting inside the database. The complete treatment numbers every proposition (237 in release 2.3) and gives each its proof and the check that tests it. It is in [proofs/relsynth-proofs.pdf](proofs/relsynth-proofs.pdf), with the LaTeX source alongside. The algorithms, their complexity and the layer 1 derivations are in [proofs/algorithms.pdf](proofs/algorithms.pdf). Proposition numbers below refer to relsynth-proofs.pdf.
 
 ## 1. The model in brief
 
@@ -34,7 +34,7 @@ Unique keys are a conditioning event too (Props. 24, 94).
 
 ## 2. Fitting inside the database (v1.0)
 
-A fact table is *pushed down* when it is a fact that no table references, has no type 2 history, and is not the source of an aggregate column that the source does not store. Its rows never leave the database whole. The engine reads exact aggregates computed with `GROUP BY` and window functions, plus a uniform sample of at most `sample_rows` rows. The next sections show that this changes nothing in the relational model, and that the column models fitted on the sample are an exact posterior given the sampled rows.
+A fact table is *pushed down* when it is a fact that no table references, has no type 2 history, and is not the source of an aggregate column that the source does not store. The engine reads exact aggregates computed with `GROUP BY` and window functions, plus a seeded Bernoulli sample of about `sample_rows` rows (it can be larger, and is the whole table when the table has no more rows than `sample_rows`) and, for order headers and running balances, the first row of each group. The next sections show that this changes nothing in the relational model, and that the column models fitted on the sample are an exact posterior given the sampled rows.
 
 **Notation.** Let a pushed fact $F$ have $N$ rows, key columns $k_1..k_m$ and continuous columns $c_1..c_p$. For a non-null value $x_i$ of column $c$ with average rank $r_i$ among the $N_c$ non-null values, its *normal score* is $z_i=\Phi^{-1}\bigl(r_i/(N_c+1)\bigr)$, and $z_i=0$ for a null. For a key tuple $u$:
 

@@ -507,3 +507,21 @@ def test_scenario_false_gives_the_baseline_and_shares_with_a_window_is_refused(f
         Scenario(S, "x", {"interventions": [
             {"type": "shares", "table": "Customer", "column": "Segment", "shares": {"Gov": 0.4}},
             {"type": "shares", "table": "Customer", "column": "Tier", "factors": {"a": 2.0}}]})
+
+
+def test_a_scenario_reads_the_model_and_never_the_source(tmp_path):
+    """docs/scenarios.md, Privacy: once fitted, the source can be gone; every
+    scenario samples from the model alone."""
+    import shutil
+    tabs = tables(4, n_cust=120)
+    src = tmp_path / "src"
+    src.mkdir()
+    for t, df in tabs.items():
+        df.to_csv(src / f"{t}.csv", index=False)
+    sp = spec(seq=False)
+    sp["source"] = {"kind": "csv", "path": str(src)}
+    m = rs.fit(sp)
+    shutil.rmtree(src)
+    for name in SCEN:
+        d = m.sample(dataset=0, scenario=name)
+        assert d.sample_log["scenario"]["name"] == name
