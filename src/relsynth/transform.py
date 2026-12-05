@@ -64,7 +64,7 @@ import pandas as pd
 from .expr import names_in, prefix_paths, split_assignment
 from .prepare import _keystr
 from .pushdown.loader import canonical_order
-from .spec import SpecError, inherit_scale
+from .spec import SpecError, inherit_scale, null_path_link
 
 EPOCH = pd.Timestamp("1970-01-01")
 OFFSET_PREFIX = "__offset__"
@@ -565,8 +565,11 @@ class Plan:
             if r.get("kind") == "many_to_one" and not r.get("composite") and r["child"] in s["tables"] and \
                     s["tables"][r["child"]]["columns"].get(r["child_key"], {}).get("type") == "lookup":
                 # a key that is a lookup (territory of the customer's geography) is
-                # computed, not chosen: its link is kept for paths but not modelled
-                r["kind"] = "derived"
+                # computed, not chosen: its link is kept for paths but not modelled.  With
+                # on_null_path: link the link stays modelled: its drawn key is kept on the rows
+                # whose path key is null (prepare.lookup_column)
+                if null_path_link(s, r["child"], r["child_key"]) is None:
+                    r["kind"] = "derived"
                 continue
             if r.get("offset_from") is None:
                 continue

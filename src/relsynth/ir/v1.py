@@ -45,7 +45,7 @@ from .model import (KIND_TYPE, TYPE_KIND, Allocation, Attribute, AttributeSynthe
 
 TOP_KEYS = ("version", "name", "description", "source", "target", "tables", "relationships", "rules", "synthesis",
             "review")
-_ATTR_SYNTH = ("distribution", "text", "pii", "offset_from", "ratio_of", "ratio_same_as")
+_ATTR_SYNTH = ("distribution", "text", "pii", "offset_from", "ratio_of", "ratio_same_as", "on_null_path")
 _FACT_KEYS = ("anchor", "partner", "pairs", "multiplicity", "count_model", "group_fallback", "time_bucket",
               "condition_on_parents")
 _REL_KIND = {"many_to_one": "reference", "self_reference": "hierarchy", "derived": "derived"}
@@ -118,6 +118,9 @@ def _lift_rel(r: dict, pks: dict) -> Relationship:
                        kind=_REL_KIND.get(kind, kind))
     if r.get("offset_from") is not None or r.get("order_by") is not None:
         rel.offset = Offset(from_=r.get("offset_from"), order_by=r.get("order_by"))
+    w = r.get("within")
+    if w is not None:
+        rel.within = {w: w} if isinstance(w, str) else dict(w)
     return rel
 
 
@@ -335,6 +338,8 @@ def _lower_rel(r: Relationship, est: Estate) -> dict:
     if r.offset is not None:
         d["offset_from"] = r.offset.from_
         d["order_by"] = r.offset.order_by
+    if r.within is not None:
+        d["within"] = dict(r.within)
     return d
 
 

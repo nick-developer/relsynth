@@ -307,6 +307,10 @@ def structure(syn):
             S["lookups"][t] = lk
         if len(lk) < len(syn.lookups[t]):
             scope.append(f"{t}: keyed lookups (engine only)")
+        onp = [x["column"] for x in lk if T[t]["columns"].get(x["column"], {}).get("on_null_path") == "link"]
+        if onp:
+            scope.append(f"{t}: {', '.join(onp)} drawn where the lookup path is null (on_null_path: link; "
+                         "engine only, the replica leaves them null there)")
         dv = []
         for r in spec["rules"]:
             if r["table"] == t and r["type"] == "derive":
@@ -316,6 +320,9 @@ def structure(syn):
                            "decimals": None if d is None else int(d)})
         if dv:
             S["derive"][t] = dv
+    wl = [r["name"] for r in spec["relationships"] if r.get("within")]
+    if wl:
+        scope.append(f"links kept within the row's own key: {', '.join(wl)} (within; engine only)")
     for r in spec["rules"]:
         if r["type"] == "aggregate":
             rel = next((x for x in spec["relationships"] if x["child"] == r["from"] and x["parent"] == r["table"]

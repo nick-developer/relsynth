@@ -469,6 +469,7 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `max` | number |  | Hard upper bound. |
 | `decimals` | int | `from the source` | Stored precision of a number column. |
 | `lookup` | fk.col path \| keyed lookup |  | For type lookup: the value of a parent's column, or {table, match, value} into a reference table. |
+| `on_null_path` | null \| link | `null` | For a lookup key `fk.col` that is also a link: what rows whose `fk` is null get. `null` (default) leaves the key null. `link` draws the key as an ordinary link to its parent on those rows, so a medication given outside any admission still belongs to a patient; rows with an `fk` keep the value read through it. |
 | `map` | map |  | Lookup values mapped through a fixed table (country -> currency). |
 | `default` | any |  | Value for codes outside `map`. |
 | `offset_from` | column |  | This date/number = that column + a modelled gap (delivery = order + 0..7 days; an answer's last activity = its creation + a gap that is often 0). The column may be in a parent table, as a path through foreign keys (`fk.column`), and may itself be an offset; a cycle is refused. A date offset from an integer column reads it as a year and starts from 1 January of that year (an admission after the patient's anchor year, a sale in the model year). |
@@ -640,6 +641,7 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `name` | str | `child.key->parent` | Name used in messages, `via` and `fact.anchor`. |
 | `offset_from` | column |  | Another key into the same ordered parent (ship date from order date): the gap is modelled. |
 | `order_by` | column |  | Parent column that orders it (the calendar's date). |
+| `within` | column \| {column: parent column} |  | The parent row must belong to the row's own key: `within: subject_id` keeps a lab result's admission among its patient's admissions (admissions.subject_id = labevents.subject_id). A link drawn outside is drawn again among the parent rows that match, and left null when there are none. A mapping names a parent column with another name. |
 
 ### `rules[]`
 
