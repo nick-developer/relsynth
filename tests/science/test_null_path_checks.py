@@ -59,7 +59,10 @@ def test_c1901_within_links_match_their_own_key_and_keep_the_null_share(tmp_path
     db = _hospital(tmp_path)
     with sqlite3.connect(db) as con:
         src = pd.read_sql("select * from labs", con)
-    null_src = src["aid"].isna().mean()
+    with sqlite3.connect(db) as con:
+        src_pids = set(pd.read_sql("select pid from admissions", con)["pid"])
+    has_adm = src["pid"].isin(src_pids)                  # same population on both sides: patients with admissions
+    null_src = src.loc[has_adm, "aid"].isna().mean()
     nulls = []
     for seed in range(1, 6):
         out = rs.run(_within_spec(db), write=False, privacy=False, seed=seed, privacy_check=False).data
@@ -68,6 +71,6 @@ def test_c1901_within_links_match_their_own_key_and_keep_the_null_share(tmp_path
         assert (labs.loc[has, "pid"].to_numpy() == adm.reindex(labs.loc[has, "aid"]).to_numpy()).all()
         # a row loses its parent only when its own key has none: every null row added is such a row
         no_parent = ~labs["pid"].isin(adm.to_numpy())
-        nulls.append((labs["aid"].isna() & ~no_parent).mean())
-    se = np.sqrt(null_src * (1 - null_src) / len(src))
+        nulls.append(labs.loc[~no_parent, "aid"].isna().mean())
+    se = np.sqrt(null_src * (1 - null_src) / int(has_adm.sum()))
     assert abs(np.mean(nulls) - null_src) < 4 * se + 0.03, (null_src, nulls)

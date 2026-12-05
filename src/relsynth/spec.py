@@ -377,6 +377,9 @@ def _validate_within(spec, tname):
             errs.append(f"{where} needs a single-column many-to-one link")
             continue
         (own, pcol), = w.items()
+        if not isinstance(own, str) or not isinstance(pcol, str):
+            errs.append(f"{where}: both sides of the pair must be column names")
+            continue
         pt = spec["tables"].get(r.get("parent"), {}).get("columns", {})
         if own not in spec["tables"][tname]["columns"] or own == r.get("child_key"):
             errs.append(f"{where}: {own} is not another column of {tname}")
@@ -392,6 +395,24 @@ def _validate_within(spec, tname):
                     errs.append(f"{where}: the {what} {c} is a lookup column; within needs columns drawn as links")
             if r.get("offset_from") is not None:
                 errs.append(f"{where}: {r['child_key']} is an offset key (offset_from); within cannot move it")
+            # targets of derive rules (the left side of 'col = expr'; a malformed rule is reported elsewhere)
+            derived = {x["expr"].split("=", 1)[0].strip() for x in spec.get("rules", [])
+                       if x.get("table") == tname and x.get("type") == "derive" and isinstance(x.get("expr"), str)
+                       and "=" in x["expr"]}
+            for c, what in ((r["child_key"], "link"), (own, "own key")):
+                cs = cols.get(c)
+                if c in derived or isinstance(cs, dict) and any(cs.get(k) for k in ("offset_from", "ratio_of")):
+                    errs.append(f"{where}: the {what} {c} is computed (derive rule, offset_from or ratio_of); "
+                                "within needs columns drawn as links")
+            # another within link of the table moves the own key after this one is checked
+            if any(x is not r and x.get("child") == tname and x.get("within") and x.get("child_key") == own
+                   for x in spec.get("relationships", [])):
+                errs.append(f"{where}: the own key {own} is itself moved by another within link; chained "
+                            "within links are not supported")
+            uq = spec["tables"][tname].get("unique") or []
+            uq = [uq] if uq and all(isinstance(x, str) for x in uq) else uq
+            if any(isinstance(k, (list, tuple)) and r["child_key"] in k for k in uq):
+                errs.append(f"{where}: {r['child_key']} is part of a unique key, which the redraw could break")
             h = (spec["tables"][tname].get("fact") or {}).get("header")
             if isinstance(h, dict):
                 hc = set(h.get("columns") or []) | {h.get("key")}

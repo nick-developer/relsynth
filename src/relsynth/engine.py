@@ -1591,9 +1591,15 @@ class Synthesizer:
             praw = par[pk].to_numpy(dtype=object)
             newv = df[a].to_numpy(dtype=object).copy()
             rng = self.rng
-            mb = mine[bad]
-            for o in pd.unique(mb):
-                rows = bad[mb == o] if o is not None else bad[pd.isna(mb)]
+            # the moved rows grouped by their own key in one pass (owners in order of first
+            # appearance, rows in order within each), so the draws do not depend on the grouping
+            codes, owners = pd.factorize(pd.Series(mine[bad], dtype=object), use_na_sentinel=False)
+            order = np.argsort(codes, kind="stable")
+            bounds = np.flatnonzero(np.diff(codes[order])) + 1
+            for grp in np.split(order, bounds) if len(order) else []:
+                o = owners[codes[grp[0]]]
+                o = None if pd.isna(o) else o
+                rows = bad[grp]
                 cand = by_owner.get(o) if o is not None else None
                 if not cand:
                     newv[rows] = None

@@ -261,6 +261,7 @@ def test_within_redraw_is_idempotent_and_nulls_keys_without_parents():
     ("aid", "is not another column"),
     ({"pid": "nope"}, "is not a column of admissions"),
     ({"pid": "pid", "item": "item"}, "one {column: parent column} pair"),
+    ({"pid": ["pid"]}, "must be column names"),
 ])
 def test_within_is_validated(tmp_path, within, msg):
     spec = _within_spec(tmp_path / "x.db")
@@ -289,3 +290,15 @@ def test_within_and_on_null_path_survive_the_ir_round_trip(tmp_path):
     assert back["tables"]["meds"]["columns"]["pid"].get("on_null_path") == "link"
     r = next(r for r in back["relationships"] if r["child"] == "labs" and r["child_key"] == "aid")
     assert r.get("within") == {"pid": "pid"}
+
+
+@pytest.mark.parametrize("change, msg", [
+    (lambda s: s.setdefault("rules", []).append({"table": "labs", "type": "derive", "expr": "aid = item"}),
+     "the link aid is computed"),
+    (lambda s: s["tables"]["labs"].__setitem__("unique", [["aid", "item"]]), "part of a unique key"),
+])
+def test_within_refuses_computed_or_unique_links(tmp_path, change, msg):
+    spec = _within_spec(tmp_path / "x.db")
+    change(spec)
+    with pytest.raises(SpecError, match=msg):
+        load_spec(spec)
