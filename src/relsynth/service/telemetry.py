@@ -29,8 +29,8 @@ def stack_without_messages(exc_info) -> str:
     Messages can hold what the code was handling (a value, a key, a driver error
     that quotes a connection string), and logs must never carry data values or
     secrets.  Chained causes and contexts are kept the same way."""
-    te = traceback.TracebackException(*exc_info, capture_locals=False)
-    chain = []
+    chain: list[traceback.TracebackException] = []
+    te: traceback.TracebackException | None = traceback.TracebackException(*exc_info, capture_locals=False)
     while te is not None:
         chain.append(te)
         te = te.__cause__ or (None if te.__suppress_context__ else te.__context__)
