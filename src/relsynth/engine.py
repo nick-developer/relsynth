@@ -37,7 +37,7 @@ from .relational import (STRUCT_KAPPA, Entity, OccRel, PairRel, RelationalModel,
                          dispersion_alpha, gumbel_argmax, multiplicity_marginal, poisson_dup_test,
                          sparse_dirichlet_draw, tree_depth)
 from .posterior import MeanRNG
-from .spec import SpecError, resolve_path, simple_fks, table_edges, topo_order
+from .spec import SpecError, null_path_link, resolve_path, simple_fks, table_edges, topo_order
 from .settings import table_config
 from .table_model import TableModel
 from . import binary as _binary
@@ -596,6 +596,7 @@ class Synthesizer:
             self.log["decisions"].setdefault(k.split(".")[0], {})[k.split(".", 1)[1]] = v
         tables, prep = prepare_source(spec, tables, partial=set(self.fstats))
         self.log["source_computed"] = prep
+        self._warn_null_paths(spec, tables)
         self._tables_for_fit = tables
         self.src_rows = {t: (self.fstats[t].n_rows if t in self.fstats else len(df)) for t, df in tables.items()}
         if self.fstats:
@@ -779,11 +780,18 @@ class Synthesizer:
                 pidx = self._lookup(p, tables[c][r["child_key"]])
                 ok = pidx >= 0
                 nulls = int(tables[c][r["child_key"]].isna().sum())
-                orphans = int((~ok).sum()) - nulls
+                own = self._null_path_rows(c, r["child_key"], tables[c])
+                if own is not None:
+                    # a lookup key drawn on the rows whose path key is null (on_null_path: link,
+                    # Prop. 1900): its link law is learned from those rows only
+                    nulls = int((own & tables[c][r["child_key"]].isna().to_numpy()).sum())
+                    ok = ok & own
+                orphans = int((~ok).sum()) - nulls if own is None else int((own & ~ok).sum()) - nulls
                 if orphans:
                     self.log["warnings"].append(f"{r['name']}: {orphans} orphan foreign keys treated as null")
                 rel = PairRel(r["name"], "edge", E[c], E[p], np.flatnonzero(ok), pidx[ok], np.ones(ok.sum()))
-                rel.null_mask = ~ok
+                rel.null_mask = ~ok if own is None else own & ~ok
+                rel.set_scope(own)
                 rel.child_only = c in self.grain and r["child_key"] in self.grain[c]["cols"]
                 R.append(rel)
                 self.edge_info[r["name"]] = {"rel": rel, "spec": r, "orphans": orphans, "nulls": nulls}
@@ -1546,6 +1554,100 @@ class Synthesizer:
                 self.aux_map[f].append((name, r["child_key"], p, c))
         return out
 
+    def _within_links(self, t, df, out):
+        """Links that must point at a parent row belonging to the row's own key (`within`:
+        a lab result's admission is one of its patient's admissions, Prop. 1901).  A row whose
+        drawn parent belongs to another key gets a parent among those of its own key, chosen in
+        proportion to 1 + the matching rows already pointing at each (weights fixed for the
+        step), or null when its key has none.  Rows that match, and null links, are kept, so
+        the step is idempotent and draws nothing when every row matches."""
+        for r in self.spec["relationships"]:
+            w = r.get("within")
+            if r.get("child") != t or not w or r.get("composite"):
+                continue
+            (own, pcol), = w.items()
+            a, p = r["child_key"], r["parent"]
+            par = out.get(p)
+            if par is None or a not in df.columns or own not in df.columns or pcol not in par.columns or not len(df):
+                continue
+            pk = self.spec["tables"][p]["primary_key"]
+            pkeys = _keystr(par[pk]).to_numpy(dtype=object)
+            powner = _keystr(par[pcol]).to_numpy(dtype=object)
+            owner_of = dict(zip(pkeys, powner))
+            cur = _keystr(df[a]).to_numpy(dtype=object)
+            mine = _keystr(df[own]).to_numpy(dtype=object)
+            set_ = pd.notna(df[a]).to_numpy(dtype=bool)
+            bad = np.flatnonzero(set_ & np.array([owner_of.get(k) != m for k, m in zip(cur, mine)], dtype=bool))
+            if not len(bad):
+                continue
+            # the parent rows of each key, and how many rows already point at each
+            by_owner: dict = {}
+            for j, o in enumerate(powner):
+                if o is not None:
+                    by_owner.setdefault(o, []).append(j)
+            good = np.ones(len(df), dtype=bool)
+            good[bad] = False
+            deg = pd.Series(cur[good & set_]).value_counts()
+            praw = par[pk].to_numpy(dtype=object)
+            newv = df[a].to_numpy(dtype=object).copy()
+            rng = self.rng
+            # the moved rows grouped by their own key in one pass (owners in order of first
+            # appearance, rows in order within each), so the draws do not depend on the grouping
+            codes, owners = pd.factorize(pd.Series(mine[bad], dtype=object), use_na_sentinel=False)
+            order = np.argsort(codes, kind="stable")
+            bounds = np.flatnonzero(np.diff(codes[order])) + 1
+            for grp in np.split(order, bounds) if len(order) else []:
+                o = owners[codes[grp[0]]]
+                o = None if pd.isna(o) else o
+                rows = bad[grp]
+                cand = by_owner.get(o) if o is not None else None
+                if not cand:
+                    newv[rows] = None
+                    continue
+                cand = np.asarray(cand)
+                wts = 1.0 + deg.reindex(pkeys[cand]).fillna(0).to_numpy(dtype=float)
+                newv[rows] = praw[cand[rng.choice(len(cand), size=len(rows), p=wts / wts.sum())]]
+            col = pd.Series(newv, index=df.index)
+            # keep the column's type whether or not a row moved (None -> NaN in a number key)
+            df[a] = pd.to_numeric(col) if pd.api.types.is_numeric_dtype(df[a]) else col
+            log = getattr(self, "sample_log", None)
+            if log is not None:
+                log.setdefault("within_redrawn", {})
+                log["within_redrawn"][r["name"]] = log["within_redrawn"].get(r["name"], 0) + int(len(bad))
+        return df
+
+    def _warn_null_paths(self, spec, tables):
+        """A lookup key that is also a link and holds keys in the source on rows whose path key
+        is null (a medication with no admission but a patient): without on_null_path: link the
+        synthetic rows get no key there, so the run says how many rows that is."""
+        for t, ts in spec["tables"].items():
+            df = tables.get(t)
+            if df is None or not len(df):
+                continue
+            for c, cs in ts["columns"].items():
+                if cs.get("type") != "lookup" or not isinstance(cs.get("lookup"), str) or \
+                        cs.get("on_null_path") == "link" or c not in df.columns:
+                    continue
+                head = cs["lookup"].split(".")[0]
+                if head not in df.columns or not any(r.get("child") == t and r.get("child_key") == c
+                                                     for r in spec.get("relationships", [])):
+                    continue
+                n = int((pd.isna(df[head]) & pd.notna(df[c])).sum())
+                if n:
+                    self.log["warnings"].append(
+                        f"{t}.{c}: {n} source rows hold a key where {head} is null; the synthetic rows get none "
+                        f"there. Set on_null_path: link on {t}.{c} to draw it as a link on those rows")
+
+    def _null_path_rows(self, t, c, df):
+        """Rows of df whose lookup key t.c is drawn as its own link because the key its
+        path starts from is null (on_null_path: link); None for any other column."""
+        if null_path_link(self.spec, t, c) is None:
+            return None
+        head = str(self.spec["tables"][t]["columns"][c]["lookup"]).split(".")[0]
+        if head not in df.columns:
+            return None
+        return pd.isna(df[head]).to_numpy(dtype=bool)
+
     def _lookup(self, parent, values):
         idx = self.key_index[parent].get_indexer(pd.Series(values).to_numpy())
         return np.asarray(idx, dtype=np.int64)
@@ -2118,9 +2220,12 @@ class Synthesizer:
             tot = phi.sum(1, keepdims=True)
             info["phi"] = np.where(tot > 0, phi / np.where(tot > 0, tot, 1), 1.0 / phi.shape[1])
             nm = rel.null_mask
-            nk = c.counts()
+            scope = getattr(rel, "scope", None)
+            # a link drawn only where a lookup path is null: its null share among those rows
+            nk = c.counts() if scope is None else np.bincount(c.z[scope], minlength=c.K)
             nullk = np.bincount(c.z[nm], minlength=c.K)
-            info["p_null"] = rng.beta(nullk + 0.5 * (nm.mean() if nm.any() else 0) + 1e-3,
+            share0 = (nm.mean() if scope is None else nm[scope].mean()) if nm.any() else 0
+            info["p_null"] = rng.beta(nullk + 0.5 * share0 + 1e-3,
                                       nk - nullk + 1) if nm.any() else np.zeros(c.K)
             fan = np.bincount(rel.v, minlength=p.n).astype(float)
             alpha, D = dispersion_alpha(fan, p.z, p.K, None, self.cfg["facts"]["frailty_threshold"],
@@ -6080,6 +6185,7 @@ class Synthesizer:
                     if strict:
                         raise
 
+        df = self._within_links(t, df, out)
         # keys offset from a header key read their base after the header lookups; a lookup
         # through such a key (the ship date's year) is read once the key is set
         late = {r["child_key"] for r in self.derived_keys.get(t, []) if r.get("via_header")}

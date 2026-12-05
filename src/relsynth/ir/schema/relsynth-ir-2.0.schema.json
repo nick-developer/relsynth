@@ -770,6 +770,14 @@
         "ratio_same_as": {
           "type": "string",
           "description": "Use the factor of another ratio attribute."
+        },
+        "on_null_path": {
+          "type": "string",
+          "enum": [
+            "null",
+            "link"
+          ],
+          "description": "A lookup key on rows whose path key is null: null (default) or link (drawn as its own link; 1.0 `on_null_path`)."
         }
       },
       "patternProperties": {
@@ -1533,6 +1541,10 @@
         "offset": {
           "$ref": "#/$defs/Offset",
           "description": "Gap-modelled second reference into an ordered parent."
+        },
+        "within": {
+          "type": "object",
+          "description": "Keep the parent among those of the record's own key: {own attribute: parent attribute} (1.0 `within`)."
         },
         "via": {
           "$ref": "#/$defs/Via",

@@ -62,7 +62,7 @@ relsynth run spec.yaml --target "sqlite:synthetic.db" --fail-under 0.98
 
 - **Whole databases.** relsynth handles star and snowflake schemas, operational schemas, self-referencing hierarchies (an employee's manager, a category tree), nested facts, order headers with lines, bridges, type 2 slowly changing dimensions, unknown members, views and reference tables, time-stamped facts and free text.
 - **Structure first.** Synthetic tables have the source's columns and types. Primary keys are unique, foreign keys resolve, hierarchies have no cycles, and composite and unique keys hold.
-- **Business rules.** Rules such as `amount = unit_price * quantity`, `ship_date >= order_date`, lookups, running balances and aggregates (an order total equal to its lines) hold on every row. You can declare rules, or relsynth can find them in the data.
+- **Business rules.** Rules such as `amount = unit_price * quantity`, `ship_date >= order_date`, lookups, running balances and aggregates (an order total equal to its lines) hold on every row. You can declare rules, or relsynth can find them in the data. A lookup key read through an optional link can be drawn as its own link where that link is null (`on_null_path: link`: a medication given outside any admission still belongs to a patient, Prop. 1900). A link can be kept among the parent rows that belong to the row's own key (`within`: a lab result's admission is one of its patient's admissions, Prop. 1901).
 - **Statistics.** Each table's marginals and dependence come from a Bayesian Gaussian copula over mixed types. Links between tables come from latent segments, so customers who buy more of one product kind keep doing so. Counts, participation and multiplicities follow fitted laws.
 - **Bayesian.** Each synthetic dataset is one draw from the posterior predictive distribution. Several datasets show the model's own uncertainty, and `posterior.mode: mean` gives stable test data.
 - **Scale.** You set the size per table: `--scale 0.1` for a small test database, or `--scale 10` for load tests. Facts follow the tables they hang from by the fitted rates.
@@ -483,7 +483,7 @@ In both modes, every key resolves, every unique key but one holds (an AdventureW
 The method is described in two papers shipped with the package:
 
 - [docs/proofs/algorithms.pdf](docs/proofs/algorithms.pdf): the layer 1 algorithms, with complexity and proofs. It covers the Bayesian Gaussian copula, latent segments from in-database sufficient statistics, the merge step and differential privacy on summaries.
-- [docs/proofs/relsynth-proofs.pdf](docs/proofs/relsynth-proofs.pdf): 235 propositions with proofs, each tied to a numbered check. They are grouped as follows:
+- [docs/proofs/relsynth-proofs.pdf](docs/proofs/relsynth-proofs.pdf): 237 propositions with proofs, each tied to a numbered check. They are grouped as follows:
 
 | Area | Propositions (examples) |
 |---|---|
@@ -510,7 +510,7 @@ The method is described in two papers shipped with the package:
 | Engine fidelity (v2.3) | **1780–1781** binary placeholder content releases no source bytes and changes no other column; **1782–1788** count laws given parent totals, pooled calendars by Bayes factor, multi-hot set arrays, inclusion tests with multiplicity control, running-balance floors, ordered dates as a base plus a gap |
 | Neural and families (v2.3) | **1800–1805** decoding through the Bayesian marginals, null-token back-off, DP-SGD accounting, reproducible CPU runs; **1860–1863** family conditioning and entity-level DP-SGD for `ctvae` |
 | Scenarios and event processes (v2.3) | **1820–1828** Hawkes fit and histories given their count, status chains and semi-Markov bridges; scenarios leave the baseline unchanged and keep DP |
-| Drafting, selection and rules (v2.3) | **1840–1845** reproducible drafts, partner-less rows, set anchors, generator selection; **1870–1871** joint role-playing links and match affinity; **1880–1881** unique keys on free parents, late rules; **1890** categorical repair |
+| Drafting, selection and rules (v2.3) | **1840–1845** reproducible drafts, partner-less rows, set anchors, generator selection; **1870–1871** joint role-playing links and match affinity; **1880–1881** unique keys on free parents, late rules; **1890** categorical repair; **1900–1901** lookup keys drawn on null paths, links kept within the row's own key |
 
 [docs/theory.md](docs/theory.md) gives a readable summary of the model and of the six v1.0 propositions, with the proofs in full.
 

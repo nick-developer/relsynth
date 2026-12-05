@@ -277,6 +277,8 @@ class AttributeSynthesis(Node):
     offset_from: str | None = _f("This date/number = that attribute + a modelled gap.")
     ratio_of: str | None = _f("This number = that number x a modelled factor (attribute or fk.col path).")
     ratio_same_as: str | None = _f("Use the factor of another ratio attribute.")
+    on_null_path: str | None = _f("A lookup key on rows whose path key is null: null (default) or link (drawn "
+                                  "as its own link; 1.0 `on_null_path`).", enum=["null", "link"])
 
 
 @dataclass
@@ -598,6 +600,8 @@ class Relationship(Node):
                           "(through `via`).", default="many_to_one", enum=CARDINALITIES)
     optional: bool | None = _f("A record may have no parent (null reference); learned when absent.")
     offset: Offset | None = _f("Gap-modelled second reference into an ordered parent.")
+    within: dict | None = _f("Keep the parent among those of the record's own key: {own attribute: parent "
+                             "attribute} (1.0 `within`).")
     via: Via | None = _f("For many_to_many: the bridge.")
     description: str | None = _f("Free text.")
 
