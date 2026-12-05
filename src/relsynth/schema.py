@@ -225,7 +225,9 @@ S = {
                     "table (votes on deleted posts). drop: left out of the model and the output. keep: their "
                     "attributes, and which of their keys are set, missing or null, are modelled as a table of "
                     "their own, and the output has that share of rows with new keys that name no parent row "
-                    "(the source's dangling keys, with its rows per missing key)."),
+                    "(the source's dangling keys, with its rows per missing key). Not applied to facts with an "
+                    "order header, composite links or offset keys, read through statistics, or with fewer "
+                    "orphan rows than facts.orphans_min_rows."),
         "null_anchor": ("drop | keep", "drop", "Rows whose anchor key is null (an emergency-department visit "
                         "that led to no admission, a payment with no invoice). drop: left out of the model and the "
                         "output. keep: modelled with the orphan rows as a table of their own (their attributes and "
@@ -271,7 +273,8 @@ S = {
                         "days; an answer's last activity = its creation + a gap that is often 0). The column may be in a "
                         "parent table, as a path through foreign keys (`fk.column`), and may itself be an offset; a cycle "
                         "is refused. A date offset from a number column reads it as a year (1 January of that year) "
-                        "when its values are whole numbers 1000-3000."),
+                        "when its values are whole numbers 1000-3000 (`offset_base: auto`, the default); "
+                        "`offset_base` sets the unit explicitly."),
         "offset_base": ("auto | year | days", "auto", "Unit of a number `offset_from` base for a date: `year` "
                         "(1 January of that year), `days` (a day number), or `auto` (years when every value is a "
                         "whole number 1000-3000)."),
@@ -522,8 +525,12 @@ SYNTH_DOC = {
                                     "segment keeps its location; with auto, a measures how far the segments' shapes "
                                     "differ).",
     "marginals.joint_min_cramers_v": "Association that joins two categoricals.",
-    "marginals.same_value_pairs": "Share of rows with equal values above which two categoricals over the same "
-                                  "codes are modelled as a pair (b equals a, or b's own value); 0 turns it off.",
+    "marginals.same_value_pairs": "Two categoricals over the same codes that hold equal values in at least this "
+                                  "share of the rows (and at least twice the chance share) are modelled as a "
+                                  "pair: the later column is drawn as \"equals the other\" or as its own value, "
+                                  "so the equal share and its dependence on the other columns are kept (first "
+                                  "and last care unit, billing and shipping country). 0 (default) turns it "
+                                  "off; set it in the spec or per table, for example 0.5.",
     "facts.min_group_rows": "Rows below which a block borrows the coarser dimension's marginals.",
     "facts.frailty": "auto | on | off: heavy-tailed rows per parent (gamma frailty).",
     "facts.frailty_threshold": "Dispersion index above which frailty is used.",

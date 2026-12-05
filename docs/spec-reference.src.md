@@ -305,7 +305,7 @@ Rules and keyed lookups use a small, safe expression language over the columns o
 - arithmetic, comparisons, `and` / `or` / `not`, and `between`;
 - null handling: `isnull`, `notnull`, `coalesce`, `where(cond, a, b)`;
 - numbers: `abs`, `floor`, `ceil`, `sqrt`, `log`, `exp`, `round`, `minimum`, `maximum`;
-- dates: `days(date)`, `add_days(date, n)`, `years_between(start, end)`, `months_between(start, end)`;
+- dates: `days(date)`, `add_days(date, n)`, `years_between(start, end)`, `months_between(start, end)`, `year_start(year)` (the day of 1 January of a year column);
 - strings: `regex_replace`, `regex_match`, `substr`, `concat`, `upper`, `lower`, `strip`, `length`.
 
 Nulls follow SQL: a `check` fails only when it is false.
