@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """fact.null_anchor: keep (Prop. 1902): fact rows whose anchor key is null (a lab result taken
 outside any admission, an ED visit that led to none) are modelled with the orphan rows and
 returned with a null anchor, instead of being left out."""
