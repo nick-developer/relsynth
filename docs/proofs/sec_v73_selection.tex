@@ -1,5 +1,5 @@
 %=====================================================================
-\section{Generator selection}\label{sec:v73selection}
+\section{Generator selection (v2.3)}\label{sec:v73selection}
 % numbered from 1845; the shared counter is restored at the end
 \newcounter{savedpropselect}\setcounter{savedpropselect}{\value{proposition}}
 Each table's attribute columns are modelled by a generator plug-in (Section on generator plug-ins). By default the spec names it (\texttt{synthesis.generator}, a table's own \texttt{generator}). \texttt{synthesis.generator\_selection} lets the user ask the engine to choose instead: \texttt{auto} applies documented rules to each table's traits, \texttt{trial} fits, samples and scores every installed candidate on the real data (code \texttt{relsynth/generators/selection.py}). The default stays \texttt{off}. This section states what trial guarantees. It is tested in \texttt{tests/unit/test\_generator\_selection.py}.
