@@ -34,7 +34,7 @@ Unique keys are a conditioning event too (Props. 24, 94).
 
 ## 2. Fitting inside the database (v1.0)
 
-A fact table is *pushed down* when it is a fact that no table references, has no type 2 history, and is not the source of an aggregate column that the source does not store. Its rows never leave the database whole. The engine reads exact aggregates computed with `GROUP BY` and window functions, plus a uniform sample of at most `sample_rows` rows. The next sections show that this changes nothing in the relational model, and that the column models fitted on the sample are an exact posterior given the sampled rows.
+A fact table is *pushed down* when it is a fact that no table references, has no type 2 history, and is not the source of an aggregate column that the source does not store. Its rows leave the database whole only when the table has no more rows than `sample_rows`. The engine reads exact aggregates computed with `GROUP BY` and window functions, plus a seeded Bernoulli sample of about `sample_rows` rows (it can be larger, and is the whole table when the table has no more rows than `sample_rows`) and, for order headers and running balances, the first row of each group. The next sections show that this changes nothing in the relational model, and that the column models fitted on the sample are an exact posterior given the sampled rows.
 
 **Notation.** Let a pushed fact $F$ have $N$ rows, key columns $k_1..k_m$ and continuous columns $c_1..c_p$. For a non-null value $x_i$ of column $c$ with average rank $r_i$ among the $N_c$ non-null values, its *normal score* is $z_i=\Phi^{-1}\bigl(r_i/(N_c+1)\bigr)$, and $z_i=0$ for a null. For a key tuple $u$:
 

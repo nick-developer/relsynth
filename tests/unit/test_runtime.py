@@ -198,7 +198,7 @@ class _Recording(LocalExecutor):
 def test_workers_get_no_source_or_target_location():
     """The shared object sent to other processes or machines (Spark broadcasts it to every
     executor) holds no source or target URL, path or secret name; the output is unchanged."""
-    pytest.importorskip("cloudpickle")          # the fitted model holds closures; the spark extra installs it
+    import cloudpickle  # noqa: F401  # required (dev extra): the fitted model holds closures, as spark ships it
     t, s, _ = scenario("S9_small_shop")
     s = copy.deepcopy(s)
     secret = "pw-9f3c1e7a"

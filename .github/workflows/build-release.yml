@@ -4,18 +4,25 @@ name: build-release
 #
 # pypi_upload.yml calls this workflow to build the wheel and sdist, write the
 # CycloneDX SBOM, sign everything with Sigstore and record the GitHub artifact
-# attestations. Running the build in a reusable workflow isolates it from the
-# caller: the steps of the calling workflow cannot touch this job's runner, and
-# the signing identity of the Sigstore certificates and of the SLSA provenance is
-# this file (job_workflow_ref), not the caller. A consumer can therefore require
+# attestations. Two jobs keep the signing identity away from the build:
+#
+# - build: runs the package's build backend and installs the wheel with its
+#   dependencies for the SBOM. Build hooks run here, so this job has no
+#   id-token permission: it cannot obtain an OIDC token, sign or attest.
+# - sign: never builds or installs the package. It takes the build job's
+#   files, signs them with Sigstore and records the attestations. Only this
+#   job holds id-token: write, and it runs only hash-locked tools and pinned
+#   actions.
+#
+# The signing identity of the Sigstore certificates and of the SLSA provenance
+# is this file (job_workflow_ref), not the caller, so a consumer can require
 # that an artefact was built by exactly this workflow:
 #
 #   gh attestation verify relsynth-X.Y.Z-py3-none-any.whl --repo nick-developer/relsynth \
 #     --signer-workflow nick-developer/relsynth/.github/workflows/build-release.yml
 #
-# GitHub documents this pattern as the way artifact attestations reach SLSA v1.0
-# Build Level 3 (docs/development/supply-chain.md). Uploading to PyPI stays in
-# pypi_upload.yml, the workflow named in the PyPI trusted-publisher configuration.
+# Uploading to PyPI stays in pypi_upload.yml, the workflow named in the PyPI
+# trusted-publisher configuration.
 
 on:
   workflow_call:
@@ -30,17 +37,17 @@ permissions:
 
 jobs:
   build:
+    # No id-token: the build backend and the dependencies installed for the SBOM
+    # run code here, and must not be able to sign or attest.
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write            # Sigstore signing and attestations
-      attestations: write        # GitHub artifact attestations (SLSA provenance, SBOM)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
-      - run: pip install build twine cyclonedx-bom==7.5.0 sigstore==4.5.1
+      - run: pip install --require-hashes -r .github/requirements/release-build.txt
       - name: Build the wheel and sdist
         run: rm -rf dist && python -m build && twine check dist/*
       - name: CycloneDX SBOM of the wheel installed with the [all] extra (connectors)
@@ -51,6 +58,28 @@ jobs:
           cyclonedx-py environment --pyproject pyproject.toml --mc-type library --output-reproducible \
             --of JSON -o meta/relsynth.cdx.json /tmp/v/bin/python
           python tools/sbom_serial.py meta/relsynth.cdx.json "$(ls dist/*.whl)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: release-unsigned-dist, path: dist/ }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: release-unsigned-meta, path: meta/ }
+
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write            # Sigstore signing and attestations
+      attestations: write        # GitHub artifact attestations (SLSA provenance, SBOM)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, sparse-checkout: .github/requirements, sparse-checkout-cone-mode: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: release-unsigned-dist, path: dist/ }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: release-unsigned-meta, path: meta/ }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - run: pip install --require-hashes -r .github/requirements/release-sign.txt
       - name: Sigstore signatures
         # The certificate names this reusable workflow at the caller's ref (a local
         # reusable workflow runs from the same commit and ref as its caller).

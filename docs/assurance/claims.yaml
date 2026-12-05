@@ -40,6 +40,7 @@ scope:
   - docs/generators.md
   - docs/user-guide.md
   - docs/theory.md
+  - docs/development/supply-chain.md
 
 claims:
 
@@ -2932,7 +2933,7 @@ claims:
     area: security
     quote:
       - "Every response carries X-Request-Id (taken from the request when it is a safe token, otherwise generated), so a user's report can be matched to the log."
-      - "Logs never contain tokens, secrets, spec bodies or data values; unhandled errors log a stack trace server-side and return only the request id."
+      - "Logs never contain tokens, secrets, spec bodies or data values; unhandled errors log a stack trace server-side (frames and exception types, never the exception message, which can hold a value) and return only the request id."
       - "Labels never carry tenant ids or user ids."
     status: supported
     evidence:
@@ -3797,6 +3798,60 @@ claims:
     evidence:
       - test: tests/unit/test_pushdown.py::test_plan_modes
 
+  # ------------------------------------------------------------------ docs/development/supply-chain.md (G15.8)
+  - id: SC-01
+    doc: docs/development/supply-chain.md
+    area: security
+    quote:
+      - "Every release of relsynth ships, next to the wheel and sdist on the GitHub release page:"
+      - "| GitHub attestations | SLSA v1 build provenance of the wheel and sdist, and the SBOM bound to the wheel | SLSA v1.0, in-toto |"
+    status: supported
+    evidence:
+      - report: .github/workflows/build-release.yml
+      - report: .github/workflows/pypi_upload.yml
+    note: The release workflow attaches the SBOM, Sigstore bundles and SHA256SUMS to the release and records the provenance and SBOM attestations; the dry run of pypi_upload.yml on the hygiene branch (run 47432126922) produced and verified them.
+  - id: SC-02
+    doc: docs/development/supply-chain.md
+    area: security
+    quote:
+      - "| relsynth.cdx.json | Software bill of materials of the wheel installed with the [all] extra"
+    status: supported
+    evidence:
+      - report: .github/workflows/build-release.yml
+      - code: tools/sbom_serial.py
+  - id: SC-03
+    doc: docs/development/supply-chain.md
+    area: security
+    quote:
+      - "CI runs the same build, SBOM and signature steps on every change (build and sign jobs of ci.yml), but signs with the CI workflow's identity, so it cannot catch a mistake in build-release.yml itself"
+    status: limitation
+    evidence:
+      - report: .github/workflows/ci.yml
+  - id: SC-04
+    doc: docs/development/supply-chain.md
+    area: security
+    quote:
+      - "The build runs on GitHub-hosted runners in a reusable workflow that the release workflow calls, so the caller's steps cannot reach its runners."
+      - "The package's build backend and the dependency installs for the SBOM run in a job without the id-token permission, so they cannot obtain the OIDC token that signing and attesting need; a separate job, which runs no package code, signs and attests the built files."
+      - "The provenance is generated and signed by the build platform (GitHub artifact attestations, Sigstore-backed) with the reusable workflow as the signer."
+      - "GitHub documents the reusable-workflow pattern for Build Level 3; a verifier gets the guarantee by pinning the workflow (--signer-workflow, above)."
+    status: supported
+    evidence:
+      - test: tests/unit/test_release_tools.py::test_release_build_cannot_sign_and_signing_runs_no_package_code
+      - report: .github/workflows/build-release.yml
+      - source: "GitHub Docs, Using artifact attestations and reusable workflows to achieve SLSA v1 Build Level 3"
+    note: The test reads the workflow's job permissions and steps; the signer identity was verified by the branch dry run (Sigstore verify against build-release.yml). The guarantee applies from the first release built by build-release.yml.
+  - id: SC-05
+    doc: docs/development/supply-chain.md
+    area: security
+    quote:
+      - "Source track: protected main with required review and status checks (repository settings) and signed-off commits."
+    status: partial
+    evidence:
+      - report: docs/development/repository-settings.md
+      - report: .github/workflows/ci.yml
+    note: Signed-off commits are enforced by the ci dco job; branch protection is a repository setting documented in repository-settings.md and not checked by code.
+
   # ------------------------------------------------------------------ docs/theory.md (model summary and v1.0 propositions)
 
   - id: TH-01
@@ -3861,8 +3916,8 @@ claims:
     doc: docs/theory.md
     area: statistics
     quote:
-      - "Its rows never leave the database whole."
-      - "The engine reads exact aggregates computed with GROUP BY and window functions, plus a uniform sample of at most sample_rows rows."
+      - "Its rows leave the database whole only when the table has no more rows than sample_rows."
+      - "The engine reads exact aggregates computed with GROUP BY and window functions, plus a seeded Bernoulli sample of about sample_rows rows (it can be larger, and is the whole table when the table has no more rows than sample_rows) and, for order headers and running balances, the first row of each group."
       - "The next sections show that this changes nothing in the relational model, and that the column models fitted on the sample are an exact posterior given the sampled rows."
       - "Given the loaded tables (entities and non-pushed facts), the full conditional of every latent quantity of the relational model that involves a pushed fact $F$ depends on the rows of $F$ only through the following statistics."
       - "For an order header, the first row of every document key in primary-key order, and the number of cells that differ from it."
@@ -3875,6 +3930,8 @@ claims:
       - claim: PD-02
       - prop: prop:pdsuff
       - test: tests/unit/test_pushdown.py::test_header_split_without_unique_key_agrees
+      - prop: prop:hashsample
+      - test: tests/unit/test_pushdown.py::test_full_sample_pushdown_equals_in_memory
 
   - id: TH-06
     doc: docs/theory.md

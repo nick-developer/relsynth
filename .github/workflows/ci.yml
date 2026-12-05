@@ -601,7 +601,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
-      - run: pip install build twine cyclonedx-bom==7.5.0
+      - run: pip install --require-hashes -r .github/requirements/release-build.txt
       - run: rm -rf dist && python -m build
       - run: twine check dist/*
       - name: Smoke test the wheel in a clean environment
@@ -634,11 +634,13 @@ jobs:
       contents: read
       id-token: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, sparse-checkout: .github/requirements, sparse-checkout-cone-mode: false }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: dist, path: dist/ }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
-      - run: pip install sigstore==4.5.1
+      - run: pip install --require-hashes -r .github/requirements/release-sign.txt
       - name: Sign
         run: python -m sigstore sign dist/*.whl dist/*.tar.gz dist/relsynth.cdx.json
       - name: Verify against this workflow's identity

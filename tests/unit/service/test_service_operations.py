@@ -94,7 +94,9 @@ def test_unhandled_error_returns_only_the_request_id(settings, store, cap):
     r = TestClient(app, raise_server_exceptions=False).get("/boom", headers={"X-Request-Id": "req-1"})
     assert r.status_code == 500 and r.json() == {"detail": "internal error", "request_id": "req-1"}
     assert SECRET_MARK not in r.text
-    assert any(rec.exc_info and "req-1" in line for rec, line in zip(cap.records, cap.lines))   # trace server-side
+    traced = [line for rec, line in zip(cap.records, cap.lines) if rec.exc_info and "req-1" in line]
+    assert traced and all("RuntimeError: <message withheld>" in line and "in boom" in line for line in traced)
+    assert not any(SECRET_MARK in line for line in cap.lines)        # the stack is logged, the message is not
 
 
 @pytest.fixture

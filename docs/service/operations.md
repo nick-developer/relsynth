@@ -10,7 +10,7 @@
 
 ## Logs
 
-One JSON object per line on stdout (`LOG_JSON=true`): `ts`, `level`, `logger`, `msg`, and where present `request_id`, `tenant`, `actor`, `action`, `target`, `outcome`, `status`, `path`, `ms`. Every response carries `X-Request-Id` (taken from the request when it is a safe token, otherwise generated), so a user's report can be matched to the log. Ship stdout with the platform's collector (Fluent Bit, Vector, OpenShift logging). Logs never contain tokens, secrets, spec bodies or data values; unhandled errors log a stack trace server-side and return only the request id.
+One JSON object per line on stdout (`LOG_JSON=true`): `ts`, `level`, `logger`, `msg`, and where present `request_id`, `tenant`, `actor`, `action`, `target`, `outcome`, `status`, `path`, `ms`. Every response carries `X-Request-Id` (taken from the request when it is a safe token, otherwise generated), so a user's report can be matched to the log. Ship stdout with the platform's collector (Fluent Bit, Vector, OpenShift logging). Logs never contain tokens, secrets, spec bodies or data values; unhandled errors log a stack trace server-side (frames and exception types, never the exception message, which can hold a value) and return only the request id.
 
 ## Audit log
 

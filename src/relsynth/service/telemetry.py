@@ -17,9 +17,32 @@ import logging
 import sys
 import threading
 import time
+import traceback
 from collections import defaultdict
 
 _tracer = None
+
+
+def stack_without_messages(exc_info) -> str:
+    """A traceback with every frame and exception type, but no exception message.
+
+    Messages can hold what the code was handling (a value, a key, a driver error
+    that quotes a connection string), and logs must never carry data values or
+    secrets.  Chained causes and contexts are kept the same way."""
+    te = traceback.TracebackException(*exc_info, capture_locals=False)
+    chain = []
+    while te is not None:
+        chain.append(te)
+        te = te.__cause__ or (None if te.__suppress_context__ else te.__context__)
+    out = []
+    for i, e in enumerate(reversed(chain)):
+        if i:
+            out.append("\nThe above exception led to the following exception:\n\n")
+        out.append("Traceback (most recent call last):\n")
+        out.extend(e.stack.format())
+        name = e.exc_type.__qualname__ if e.exc_type else "Exception"
+        out.append(f"{name}: <message withheld>\n")
+    return "".join(out).rstrip("\n")
 
 
 class JsonFormatter(logging.Formatter):
@@ -30,7 +53,7 @@ class JsonFormatter(logging.Formatter):
             if v is not None:
                 d[k] = v
         if r.exc_info:
-            d["exc"] = self.formatException(r.exc_info)
+            d["exc"] = stack_without_messages(r.exc_info)
         return json.dumps(d, default=str)
 
 
