@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import ast
 import logging
+import sys
 from pathlib import Path
 
 import pytest
@@ -14,7 +15,7 @@ from fastapi.testclient import TestClient
 import relsynth.service as service_pkg
 from relsynth.service import release
 from relsynth.service.app import create_app
-from relsynth.service.telemetry import JsonFormatter
+from relsynth.service.telemetry import JsonFormatter, stack_without_messages
 from relsynth.service.artifacts import Artifacts
 from relsynth.service.crypto import KeyWrapper
 from relsynth.service.worker import Worker
@@ -97,6 +98,28 @@ def test_unhandled_error_returns_only_the_request_id(settings, store, cap):
     traced = [line for rec, line in zip(cap.records, cap.lines) if rec.exc_info and "req-1" in line]
     assert traced and all("RuntimeError: <message withheld>" in line and "in boom" in line for line in traced)
     assert not any(SECRET_MARK in line for line in cap.lines)        # the stack is logged, the message is not
+
+
+
+@pytest.mark.skipif(sys.version_info < (3, 11), reason="exception groups need Python 3.11")
+def test_logged_exception_groups_keep_member_frames_and_types_without_messages():
+    def leaf():
+        raise ValueError("member detail " + SECRET_MARK)
+
+    def group():
+        try:
+            leaf()
+        except ValueError as e:
+            raise ExceptionGroup("group detail " + SECRET_MARK, [e, KeyError(SECRET_MARK)]) from None  # noqa: F821
+
+    try:
+        group()
+    except Exception:
+        text = stack_without_messages(sys.exc_info())
+    assert SECRET_MARK not in text
+    for part in ("ExceptionGroup: <message withheld>", "ValueError: <message withheld>",
+                 "KeyError: <message withheld>", "in leaf", "in group"):
+        assert part in text
 
 
 @pytest.fixture

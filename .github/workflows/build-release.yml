@@ -37,6 +37,9 @@ permissions:
 
 jobs:
   build:
+    # Only this repository's own workflows may run it: a caller's checkout would
+    # bring the caller's files (and requirement hashes) into the release build.
+    if: github.repository == 'nick-developer/relsynth'
     # No id-token: the build backend and the dependencies installed for the SBOM
     # run code here, and must not be able to sign or attest.
     runs-on: ubuntu-latest
@@ -65,6 +68,7 @@ jobs:
 
   sign:
     needs: build
+    if: github.repository == 'nick-developer/relsynth'
     runs-on: ubuntu-latest
     permissions:
       contents: read

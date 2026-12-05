@@ -3916,7 +3916,6 @@ claims:
     doc: docs/theory.md
     area: statistics
     quote:
-      - "Its rows leave the database whole only when the table has no more rows than sample_rows."
       - "The engine reads exact aggregates computed with GROUP BY and window functions, plus a seeded Bernoulli sample of about sample_rows rows (it can be larger, and is the whole table when the table has no more rows than sample_rows) and, for order headers and running balances, the first row of each group."
       - "The next sections show that this changes nothing in the relational model, and that the column models fitted on the sample are an exact posterior given the sampled rows."
       - "Given the loaded tables (entities and non-pushed facts), the full conditional of every latent quantity of the relational model that involves a pushed fact $F$ depends on the rows of $F$ only through the following statistics."

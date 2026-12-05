@@ -116,6 +116,8 @@ def test_release_build_cannot_sign_and_signing_runs_no_package_code():
     build, sign = wf["jobs"]["build"], wf["jobs"]["sign"]
     assert "id-token" not in build["permissions"] and "attestations" not in build["permissions"]
     assert sign["needs"] == "build" and sign["permissions"]["id-token"] == "write"
+    for job in (build, sign):                       # a foreign repository's call runs nothing
+        assert job["if"] == "github.repository == 'nick-developer/relsynth'"
     runs = {name: " ".join(st.get("run", "") for st in job["steps"]) for name, job in (("build", build), ("sign", sign))}
     assert "python -m build" in runs["build"] and "sigstore sign" not in runs["build"]
     assert "python -m build" not in runs["sign"] and "pip install" in runs["sign"]
