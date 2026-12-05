@@ -190,3 +190,47 @@ def test_from_spec_resolves_relative_paths(tmp_path):
     pd.DataFrame({"a": [1]}).to_csv(tmp_path / "d" / "t.csv", index=False)
     c = from_spec({"kind": "csv", "path": "d"}, base_dir=tmp_path)
     assert c.tables() == ["t"]
+
+
+# ---------------------------------------------------------------- promises of docs/connectors.md
+def test_rows_get_a_canonical_order_from_their_values():
+    from relsynth.pushdown.loader import canonical_order
+    df = pd.DataFrame({"id": [3, 1, 2], "v": ["c", "a", "b"]})
+    shuffled = df.sample(frac=1, random_state=4)
+    assert canonical_order(df, pk="id")["id"].tolist() == [1, 2, 3]
+    assert canonical_order(shuffled, pk="id").equals(canonical_order(df, pk="id"))
+    nokey = pd.DataFrame({"a": [1, 1, 2, 2], "b": ["x", "y", "x", "y"]})
+    a = canonical_order(nokey)
+    b = canonical_order(nokey.iloc[::-1])
+    assert a.equals(b) and sorted(map(tuple, a.values.tolist())) == sorted(map(tuple, nokey.values.tolist()))
+    dup = pd.DataFrame({"k": [1, 1, 2], "u": [9, 8, 7]})                    # pk not unique: first unique key wins
+    assert canonical_order(dup, pk="k", unique=[["u"]])["u"].tolist() == [7, 8, 9]
+
+
+def test_parents_are_loaded_first_and_foreign_keys_hold(tmp_path):
+    db = tmp_path / "fk.db"
+    t = _tables2()
+    write_tables(_spec2(), {"c": t["c"], "p": t["p"]}, {"kind": "sqlite", "path": str(db)})   # child listed first
+    con = sqlite3.connect(db)
+    con.execute("PRAGMA foreign_keys = ON")
+    assert con.execute("PRAGMA foreign_key_check").fetchall() == []
+    assert con.execute("select count(*) from c").fetchone()[0] == 5
+    with pytest.raises(sqlite3.IntegrityError):
+        con.execute("insert into c (id, pid) values (99, 42)")
+
+
+def test_csv_columns_are_numbers_only_when_every_value_parses_without_a_leading_zero(tmp_path):
+    (tmp_path / "t.csv").write_text("id,zip,amount,mixed,neg\n1,0101,10,a,-3\n2,2020,,2,4.5\n3,,30.5,3,+5\n")
+    df = FileConnector(tmp_path, engine="pandas").read_table("t")
+    assert df["zip"].tolist()[:2] == ["0101", "2020"] and pd.isna(df["zip"].iloc[2])
+    assert df["mixed"].tolist() == ["a", "2", "3"]
+    assert pd.api.types.is_numeric_dtype(df["amount"]) and pd.api.types.is_numeric_dtype(df["neg"])
+    assert df["amount"].isna().tolist() == [False, True, False]
+
+
+def test_cli_connection_errors_exit_3_with_the_password_masked(capsys):
+    from relsynth.cli import main
+    pw = "pw-7e1d0c"
+    assert main(["ping", "--source", f"postgresql://scott:{pw}@127.0.0.1:9/x?connect_timeout=2"]) == 3
+    out = capsys.readouterr()
+    assert "cannot connect" in out.out and pw not in out.out + out.err

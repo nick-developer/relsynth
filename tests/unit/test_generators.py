@@ -300,6 +300,20 @@ def test_broken_plugin_is_reported_not_fatal(tmp_path, monkeypatch):
         reg.entry("broken")
 
 
+
+def test_a_name_declared_by_two_packages_is_refused(tmp_path, monkeypatch):
+    for dist in ("relsynth_a-0.1", "relsynth_b-0.2"):
+        di = tmp_path / f"{dist}.dist-info"
+        di.mkdir()
+        name, ver = dist.split("-")
+        (di / "METADATA").write_text(f"Metadata-Version: 2.1\nName: {name.replace('_', '-')}\nVersion: {ver}\n")
+        (di / "entry_points.txt").write_text("[relsynth.generators]\ntwin = no_such_module_xyz:Gen\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    reg = Registry()
+    with pytest.raises(GeneratorError, match="two packages declare generator twin"):
+        reg.entry("twin")
+
+
 # ---------------------------------------------------------------- compute presets
 def test_compute_presets_and_resolution(monkeypatch):
     assert {"cpu", "gpu-auto", "gpu-single", "gpu-multi"} <= set(presets())

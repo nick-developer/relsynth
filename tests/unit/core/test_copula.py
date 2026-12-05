@@ -145,3 +145,103 @@ def test_copula_recovers_a_known_correlation_from_coarsened_data(mode):
     za = rng.standard_normal((20_000, 1))
     zr = cop.sample_conditional(za, [0], [1, 2], rng)
     np.testing.assert_allclose([np.corrcoef(za[:, 0], zr[:, k])[0, 1] for k in range(2)], M[0, 1:], atol=0.03)
+
+
+def _points(Z, half=1e-6):
+    """Latent values known up to +-half: the likelihood is that of observed Z."""
+    return Z - half, Z + half
+
+
+def test_bayes_posterior_of_one_correlation_matches_quadrature():
+    """p = 2: the vine prior is LKJ(eta), i.e. (1 - r^2)^(eta - 1) on r, and the
+    Gaussian likelihood of n observed rows depends on Z only through Z'Z.  The
+    chain's posterior mean must match the posterior mean by quadrature, which pins
+    the prior's shape, the Jacobian of r = tanh(y) and the log-posterior."""
+    rng = np.random.default_rng(11)
+    Z = rng.multivariate_normal([0, 0], [[1, 0.7], [0.7, 1]], size=6)
+    S = Z.T @ Z
+    r = np.linspace(-0.9999, 0.9999, 40001)
+    eta, n = 2.0, len(Z)
+    det = 1 - r ** 2
+    quad = -0.5 * n * np.log(det) - 0.5 * (S[0, 0] + S[1, 1] - 2 * r * S[0, 1]) / det + (eta - 1) * np.log(det)
+    w = np.exp(quad - quad.max())
+    want = float((r * w).sum() / w.sum())
+    lo, hi = _points(Z)
+    cop = K.GaussianCopula(2).fit(lo, hi, rng, eta=eta, iters=4000, burn_in=500)
+    got = float(np.mean([D[0, 1] for D in cop.draws]))
+    assert abs(got - want) < 0.04, (got, want)
+
+
+def test_fit_info_reports_the_chain_and_its_convergence():
+    rng = np.random.default_rng(3)
+    Z = rng.multivariate_normal(np.zeros(3), np.eye(3) * 0.5 + 0.5, size=200)
+    lo, hi = _latent_bins(Z, np.array([-0.5, 0.0, 0.5]))
+    cop = K.GaussianCopula(3).fit(lo, hi, rng, iters=60, burn_in=30, mh_steps=10)
+    info = cop.info
+    assert info["mode"] == "bayes" and info["n"] == 200 and info["p"] == 3
+    assert info["kept_draws"] == len(cop.draws) == 30 and info["iterations"] == 60
+    assert 0 < info["mh_acceptance"] < 1
+    assert info["posterior_sd_max"] > 0
+    ok, diag = K.chain_converged(cop.draws, [np.linalg.slogdet(D)[1] for D in cop.draws], 1.1)
+    assert info["converged"] is bool(ok) and info["unconverged_entries"] == diag["unconverged_entries"]
+
+
+def test_run_length_extension_stops_once_r_hat_passes():
+    """Fewer kept draws than MCSE_MIN_DRAWS: only the R-hat branch can stop the
+    chain, so an easy target stops long before max_iters."""
+    rng = np.random.default_rng(5)
+    Z = rng.multivariate_normal([0, 0], [[1, 0.3], [0.3, 1]], size=300)
+    lo, hi = _latent_bins(Z, np.array([-0.5, 0.0, 0.5]))
+    cop = K.GaussianCopula(2).fit(lo, hi, rng, iters=60, burn_in=30, max_iters=200)
+    assert cop.info["converged"] and cop.info["iterations"] < 200
+
+
+def test_small_and_uninformative_samples():
+    rng = np.random.default_rng(2)
+    Z = rng.standard_normal((3, 2))
+    lo, hi = _points(Z)
+    assert K.GaussianCopula(2).fit(lo[:2], hi[:2], rng).info["mode"] == "trivial"          # n < 3
+    assert K.GaussianCopula(2).fit(lo, hi, rng, iters=20, burn_in=10).info["mode"] == "bayes"  # n = 3 is enough
+    # a column with one bin is kept independent, and the others still get a chain
+    Z = rng.multivariate_normal(np.zeros(2), [[1, 0.5], [0.5, 1]], size=100)
+    lo, hi = _latent_bins(Z, np.array([-0.5, 0.5]))
+    lo3 = np.column_stack([lo, np.full(100, -np.inf)])
+    hi3 = np.column_stack([hi, np.full(100, np.inf)])
+    cop = K.GaussianCopula(3).fit(lo3, hi3, rng, iters=20, burn_in=10)
+    assert cop.info["mode"] == "bayes" and cop.info["dropped_constant"] == 1 and cop.info["p"] == 3
+    assert all(D[2, :2].tolist() == [0, 0] and D.shape == (3, 3) for D in cop.draws)
+    one = K.GaussianCopula(2).fit(lo3[:, [0, 2]], hi3[:, [0, 2]], rng)
+    assert one.info["mode"] == "trivial" and one.info["dropped_constant"] == 1
+    assert all(np.array_equal(D, np.eye(2)) for D in one.draws)
+
+
+def test_a_column_censored_on_one_side_still_informs_the_copula():
+    """Lower bounds all -inf but upper bounds that vary (a left-censored column)
+    carry information: the column stays in the chain."""
+    rng = np.random.default_rng(4)
+    Z = rng.multivariate_normal([0, 0], [[1, 0.6], [0.6, 1]], size=150)
+    lo, hi = _latent_bins(Z, np.array([-0.5, 0.0, 0.5]))
+    lo[:, 1] = -np.inf
+    hi[:, 1] = np.round(Z[:, 1], 1) + 0.05
+    cop = K.GaussianCopula(2).fit(lo, hi, rng, iters=30, burn_in=10)
+    assert "dropped_constant" not in cop.info and cop.info["mode"] == "bayes"
+
+
+def test_min_dependence_rows_keeps_columns_with_enough_or_a_large_share_of_rare_rows():
+    rng = np.random.default_rng(6)
+    n = 300
+    Z = rng.multivariate_normal([0, 0], [[1, 0.5], [0.5, 1]], size=n)
+    lo, hi = _latent_bins(Z, np.array([-0.5, 0.5]))
+
+    def rare_column(k):
+        lo2, hi2 = lo.copy(), hi.copy()
+        lo2[:, 1], hi2[:, 1] = -np.inf, 0.0
+        lo2[:k, 1], hi2[:k, 1] = 0.0, np.inf
+        return lo2, hi2
+
+    few = K.GaussianCopula(2).fit(*rare_column(2), rng, iters=20, burn_in=10, min_dep_rows=5)
+    assert few.info.get("dropped_constant") == 1                    # 2 < 5 rows and <= 1% of 300
+    share = K.GaussianCopula(2).fit(*rare_column(4), rng, iters=20, burn_in=10, min_dep_rows=5)
+    assert "dropped_constant" not in share.info                      # 4 < 5 rows, but more than 1% of 300
+    enough = K.GaussianCopula(2).fit(*rare_column(6), rng, iters=20, burn_in=10, min_dep_rows=5)
+    assert "dropped_constant" not in enough.info
