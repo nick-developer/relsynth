@@ -17,6 +17,7 @@ All notable user-visible changes are recorded here, following [Keep a Changelog 
 - *DP mode on a database or DuckDB source* (G2, #62): stage 1 now runs inside the database by default and its contribution bound keeps the rows of a seeded hash order there, so where the bound drops rows the kept rows, and the draws, differ from 2.2 (`synthesis.privacy.dp.pushdown: off` restores the in-memory path).
 - Binary columns now hold synthetic placeholder content instead of NULL (`synthesis.binary.generator: none` restores); every other column is byte-identical.
 - `relsynth introspect` drafts change for tables without a key, with weakly dependent ratio columns, composite keys or ordered dates (Props. 1840-1844); synthetic data drawn from those drafts changes with them.
+- Constant columns with empty cells (a single value and some empty cells): synthetic rows hold the value with the source's share instead of in every row, and leave it empty when fewer than `privacy.suppress_small_counts` source rows hold it.
 
 Specs without these structures keep their 2.2.0 output.
 

@@ -268,7 +268,8 @@ S = {
                         "days; an answer's last activity = its creation + a gap that is often 0). The column may be in a "
                         "parent table, as a path through foreign keys (`fk.column`), and may itself be an offset; a cycle "
                         "is refused. A date offset from a number column reads it as a year (1 January of that year) "
-                        "when its values are whole numbers 1000-3000."),
+                        "when its values are whole numbers 1000-3000 (`offset_base: auto`, the default); "
+                        "`offset_base` sets the unit explicitly."),
         "offset_base": ("auto | year | days", "auto", "Unit of a number `offset_from` base for a date: `year` "
                         "(1 January of that year), `days` (a day number), or `auto` (years when every value is a "
                         "whole number 1000-3000)."),

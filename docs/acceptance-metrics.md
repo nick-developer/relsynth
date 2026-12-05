@@ -79,7 +79,14 @@ closed them on 2026-11-07; they are not measured and no release waits for them.
   draft. The golden databases of this page therefore mean the `bench/specs/` spec where one exists.
 - **Tiers and seeds.** The harness covers 30 datasets in the PR, weekly and monthly tiers (two more run locally
   only); each dataset's seeds are listed in `bench/datasets.py` (Chinook 5, AdventureWorks 3, most large sets 1).
-  A metric that names "5 seeds" uses the dataset's own seeds when they are fewer, and says so in its report.
-- **Regression flags.** `python -m bench compare` lists a calibrated statistical check that misses its limit by
-  at most 5% of the limit as a warning, not a regression; exact and privacy checks stay strict. Drift the
-  maintainer accepted (`Dataset.accepted`) is reported as a note with its reason until a baseline holds it.
+  A metric that names "5 seeds" uses the dataset's own seeds when they are fewer, and says so in its report;
+  a 95% interval needs at least two seeds, so a dataset with one seed reports its value without an interval.
+- **Regression flags.** `python -m bench compare` reports a calibrated check (one that passed on every baseline
+  seed) as an R1 regression when it fails on more than half of the seeds, or on any seed for an exact check
+  (an identity or limit 0); failures on fewer seeds are notes. A failed check that misses its limit by at most
+  5% of the limit is listed as a warning instead, except exact checks, integrity items (`fk_integrity`,
+  `tree_cycles`, `goal:` checks) and privacy checks, which are never marginal. A privacy check that already
+  failed on a baseline seed is not gated, but each of its failures is listed. Drift the maintainer accepted
+  (`Dataset.accepted`) is reported as a note with its reason for as long as the acceptance stays in
+  `bench/datasets.py`; rebuilding the baseline does not remove it, so the entry is deleted to restore
+  regression reporting.
