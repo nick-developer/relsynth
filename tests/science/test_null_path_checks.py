@@ -44,10 +44,15 @@ def test_c1900_null_path_keys_exact_valid_and_from_the_null_path_law(tmp_path):
         shares.append((~has).mean())
         pers.append(_per_parent(m))
     # (c) the null-path rows' share and their rows per patient follow the source's rows without a path
-    # (binomial bound on the share; the concentration within a factor of 2 on every seed)
+    # (binomial bound on the share). The concentration comes from the block model only (the source's
+    # 40 outpatients are not marked by any column): on every seed the rows per patient are well above
+    # a draw that ignores the parents (n rows spread uniformly over the patients) and below the source's
     se = np.sqrt(share_src * (1 - share_src) / len(src))
     assert abs(np.mean(shares) - share_src) < 4 * se + 0.02
-    assert all(0.5 * per_src < p < 2 * per_src for p in pers), (per_src, pers)
+    n_p = len(out["patients"])
+    n_rows = share_src * len(src)
+    uniform = n_rows / (n_p * (1 - (1 - 1 / n_p) ** n_rows))
+    assert all(1.8 * uniform < p < 2 * per_src for p in pers), (uniform, per_src, pers)
 
 
 def test_c1901_within_links_match_their_own_key_and_keep_the_null_share(tmp_path):
