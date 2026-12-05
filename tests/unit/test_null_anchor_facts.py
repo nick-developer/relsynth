@@ -81,3 +81,27 @@ def test_null_anchor_is_validated(tmp_path):
     s["tables"]["labs"]["fact"]["null_anchor"] = "yes"
     with pytest.raises(SpecError, match="fact.null_anchor must be one of"):
         load_spec(s)
+
+
+@pytest.mark.slow
+def test_null_anchor_rows_naming_a_missing_parent_stay_dropped(tmp_path):
+    """orphans: drop is kept for null-anchor rows whose other key names no parent row: they are
+    left out, and no output key dangles."""
+    db = _hospital(tmp_path)
+    with sqlite3.connect(db) as con:
+        con.execute("update labs set item = 999 where aid is null and lid % 3 = 0")
+    out = rs.run(_labs_spec(db), write=False, privacy=False, seed=1, privacy_check=False).data
+    labs = out["labs"]
+    assert labs["aid"].isna().any()
+    assert labs["item"].isin(out["items"]["item"]).all()
+
+
+def test_anchor_key_names_the_null_anchor_column(tmp_path):
+    """With two links to the anchor table, fact.anchor naming a key column picks that column."""
+    from relsynth.transform import Plan
+    s = _labs_spec(tmp_path / "x.db")
+    s["tables"]["labs"]["columns"]["aid2"] = {"type": "id", "nullable": True}
+    s["relationships"].append({"child": "labs", "child_key": "aid2", "parent": "admissions", "parent_key": "aid"})
+    s["tables"]["labs"]["fact"]["anchor"] = "aid2"
+    plan = Plan(load_spec(s))
+    assert plan.orphans["labs"]["null_key"] == "aid2"

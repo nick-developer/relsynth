@@ -349,7 +349,8 @@ def structure(syn):
     if syn.plan.unknown_rows:
         scope.append("unknown members (engine only)")
     if getattr(syn.plan, "orphans", None):
-        scope.append(f"orphan rows of {', '.join(syn.plan.orphans)} (engine only; the replica leaves them out)")
+        scope.append(f"orphan rows and rows with a null anchor (orphans / null_anchor: keep) of "
+                     f"{', '.join(syn.plan.orphans)} (engine only; the replica leaves them out)")
     if syn.plan.headers:
         scope.append("order headers: generated as hidden tables and joined back by lookups")
     return S, scope
