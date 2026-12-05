@@ -71,7 +71,7 @@ closed them on 2026-11-07; they are not measured and no release waits for them.
 | Ray as the default distributed runtime (4.0) | Spark is already present in Databricks, Fabric, EMR and Synapse; Ray adds a cluster most users do not run ([ADR 0003](adr/0003-distributed-runtime.md)) | `local`, `process` and `spark` executors behind one interface; Ray can be added as a fourth |
 | Agent automation above 90% (north star) | Agents propose and people decide ([ADR 0016](adr/0016-agents.md)); automating approvals would remove the human gate | `relsynth agent` reviews, explains, diagnoses and drafts; every change and release needs a named person |
 
-## Changes to the conventions in 2.3.0 (2026-12-04)
+## Changes to the conventions in 2.3.0 (2026-12-05)
 
 - **Benchmark specs.** Following the maintainer's rule of 2026-11-21, the benchmark harness runs each dataset with
   a spec written from the dataset's own documentation and checked on its rows (`bench/specs/`), not with the
