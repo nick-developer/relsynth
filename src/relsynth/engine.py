@@ -791,7 +791,7 @@ class Synthesizer:
                     self.log["warnings"].append(f"{r['name']}: {orphans} orphan foreign keys treated as null")
                 rel = PairRel(r["name"], "edge", E[c], E[p], np.flatnonzero(ok), pidx[ok], np.ones(ok.sum()))
                 rel.null_mask = ~ok if own is None else own & ~ok
-                rel.scope = own
+                rel.set_scope(own)
                 rel.child_only = c in self.grain and r["child_key"] in self.grain[c]["cols"]
                 R.append(rel)
                 self.edge_info[r["name"]] = {"rel": rel, "spec": r, "orphans": orphans, "nulls": nulls}

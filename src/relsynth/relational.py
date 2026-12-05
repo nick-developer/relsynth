@@ -497,6 +497,14 @@ class PairRel:
         self.a_eta, self.b_eta = 0.5, 0.5 / max(rate, 1e-12)
         self.s2 = np.ones(self.q)
 
+    def set_scope(self, scope):
+        """Fit the link on the child rows of `scope` only (None: all rows): its rate prior,
+        exposure and likelihood count those rows (on_null_path, Prop. 1900)."""
+        self.scope = scope
+        if scope is not None:
+            rate = self.c.sum() / max(int(scope.sum()) * self.e2.n, 1)
+            self.b_eta = 0.5 / max(rate, 1e-12)
+
     def block_stats(self, z1, z2, K1, K2):
         b = z1[self.u] * K2 + z2[self.v]
         C = np.bincount(b, weights=self.c, minlength=K1 * K2).reshape(K1, K2)
@@ -509,7 +517,10 @@ class PairRel:
     def draw_params(self, rng, pi_s=0.0):
         e1, e2 = self.e1, self.e2
         C, S, Q = self.block_stats(e1.z, e2.z, e1.K, e2.K)
-        E = np.outer(e1.counts(), e2.counts())
+        scope = getattr(self, "scope", None)
+        # exposure of a link drawn on a subset of the child rows (on_null_path): those rows only
+        n1 = e1.counts() if scope is None else np.bincount(e1.z[scope], minlength=e1.K)
+        E = np.outer(n1, e2.counts())
         self.eta = zi_gamma_draw(C, E, self.a_eta, self.b_eta, pi_s, rng) if pi_s > 0 else \
             rng.gamma(self.a_eta + C, 1 / (self.b_eta + E))
         self.eta = np.maximum(self.eta, 1e-300)
@@ -533,15 +544,22 @@ class PairRel:
         nr = hi - lo
         idx = (ui[sel] - lo) * Ko + other.z[vi[sel]]
         Crow = np.bincount(idx, weights=self.c[sel], minlength=nr * Ko).reshape(nr, Ko)
-        L = Crow @ np.log(eta).T - (eta @ other.counts())[None, :]
+        scope = getattr(self, "scope", None)
+        # a link drawn on a subset of the child rows (on_null_path): only those rows are exposed
+        n_other = other.counts() if scope is None or role == 0 else np.bincount(other.z[scope], minlength=Ko)
+        L = Crow @ np.log(eta).T - (eta @ n_other)[None, :]
         for j in range(self.q):
             Srow = np.bincount(idx, weights=self.S[sel, j], minlength=nr * Ko).reshape(nr, Ko)
             L += (Srow @ m[..., j].T - 0.5 * Crow @ (m[..., j] ** 2).T) / self.s2[j]
+        if scope is not None and role == 0:
+            L = L * scope[lo:hi, None]
         return L
 
     def merge_stats(self, z1, z2, K1, K2):
         C, S, Q = self.block_stats(z1, z2, K1, K2)
-        st = {"C": C, "S": S, "Q": Q, "n1": np.bincount(z1, minlength=K1).astype(float),
+        scope = getattr(self, "scope", None)
+        n1 = z1 if scope is None else z1[scope]
+        st = {"C": C, "S": S, "Q": Q, "n1": np.bincount(n1, minlength=K1).astype(float),
               "n2": np.bincount(z2, minlength=K2).astype(float)}
         # tags: the side (1 = e1, 2 = e2) indexed by each axis of each statistic
         return st, {"C": (1, 2), "S": (1, 2), "Q": (1, 2), "n1": (1,), "n2": (2,)}
@@ -559,7 +577,9 @@ class PairRel:
 
     def marginal(self, z1, z2, K1, K2):
         C, S, Q = self.block_stats(z1, z2, K1, K2)
-        E = np.outer(np.bincount(z1, minlength=K1), np.bincount(z2, minlength=K2)).astype(float)
+        scope = getattr(self, "scope", None)
+        E = np.outer(np.bincount(z1 if scope is None else z1[scope], minlength=K1),
+                     np.bincount(z2, minlength=K2)).astype(float)
         a, b = self.a_eta, self.b_eta
         tot = (a * np.log(b) - gammaln(a) + gammaln(a + C) - (a + C) * np.log(b + E))[E > 0].sum()
         for j in range(self.q):

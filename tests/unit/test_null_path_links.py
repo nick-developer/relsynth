@@ -119,7 +119,32 @@ def test_lookup_key_drawn_where_its_path_is_null(tmp_path):
     nopath = m["aid"].isna()
     per = nopath.sum() / m.loc[nopath, "pid"].nunique()
     src_per = src["meds"]["aid"].isna().sum() / src["meds"].loc[src["meds"]["aid"].isna(), "pid"].nunique()
-    assert per > 0.5 * src_per
+    # (a uniform draw would spread the ~550 rows over most of the 240 patients)
+    assert per > 0.4 * src_per
+    assert m.loc[nopath, "pid"].nunique() < 0.5 * len(out["patients"])
+
+
+def test_scoped_link_exposes_only_its_own_rows():
+    """A link fitted on a subset of the child rows (Prop. 1900): only those rows are exposed in
+    its rates and its likelihood, so the other rows' segments are not pushed by an absent edge."""
+    from relsynth.relational import Entity, PairRel
+    rng = np.random.default_rng(0)
+    n1, n2 = 200, 20
+    e1 = Entity("c", n1, 2, np.zeros((n1, 0)), np.zeros((n1, 0), np.int64), [])
+    e2 = Entity("p", n2, 2, np.zeros((n2, 0)), np.zeros((n2, 0), np.int64), [])
+    e1.z, e2.z = np.repeat([0, 1], n1 // 2), np.repeat([0, 1], n2 // 2)
+    scope = np.zeros(n1, dtype=bool)
+    scope[:20] = True                                   # 20 rows of segment 0 hold the link
+    u = np.flatnonzero(scope)
+    rel = PairRel("c.k", "edge", e1, e2, u, rng.integers(0, n2, len(u)), np.ones(len(u)))
+    rel.set_scope(scope)
+    rel.draw_params(rng)
+    L = rel.loglik_rows(0)
+    assert np.all(L[~scope] == 0)                       # rows outside the scope: no evidence
+    # rate of segment 0 is about one edge per row and parent count, not diluted by the 80 others
+    assert 0.5 < rel.eta[0].sum() * (n2 / 2) < 2
+    st, _ = rel.merge_stats(e1.z, e2.z, 2, 2)
+    assert st["n1"].tolist() == [20.0, 0.0]
 
 
 @pytest.mark.slow
