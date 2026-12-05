@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import sqlite3
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -105,3 +106,30 @@ def test_anchor_key_names_the_null_anchor_column(tmp_path):
     s["tables"]["labs"]["fact"]["anchor"] = "aid2"
     plan = Plan(load_spec(s))
     assert plan.orphans["labs"]["null_key"] == "aid2"
+
+
+@pytest.mark.slow
+def test_null_anchor_rows_keep_offsets_from_their_own_columns(tmp_path):
+    """An offset from another column of the same row (a transfer's out time from its in time) holds
+    on the null-anchor rows too: the side table models the gap, not the two dates apart."""
+    db = _hospital(tmp_path)
+    rng = np.random.default_rng(3)
+    with sqlite3.connect(db) as con:
+        n = con.execute("select count(*) from labs").fetchone()[0]
+        tin = pd.Timestamp("2150-01-01") + pd.to_timedelta(rng.uniform(0, 3000, n), unit="D")
+        tout = tin + pd.to_timedelta(rng.gamma(2.0, 1.5, n), unit="D")
+        con.execute("alter table labs add column tin text")
+        con.execute("alter table labs add column tout text")
+        con.executemany("update labs set tin = ?, tout = ? where lid = ?",
+                        [(a.strftime("%Y-%m-%d %H:%M:%S"), b.strftime("%Y-%m-%d %H:%M:%S"), i + 1)
+                         for i, (a, b) in enumerate(zip(tin, tout))])
+    s = _labs_spec(db)
+    s["tables"]["labs"]["columns"]["tin"] = {"type": "datetime"}
+    s["tables"]["labs"]["columns"]["tout"] = {"type": "datetime", "offset_from": "tin"}
+    out = rs.run(s, write=False, privacy=False, seed=1, privacy_check=False).data
+    labs = out["labs"]
+    none = labs["aid"].isna()
+    assert none.sum() >= 10
+    gap = (pd.to_datetime(labs["tout"]) - pd.to_datetime(labs["tin"])).dt.total_seconds() / 86400
+    # every row keeps a non-negative gap of the source's size (mean 3 days), not two unrelated dates
+    assert (gap[none] >= 0).all() and gap[none].mean() < 8

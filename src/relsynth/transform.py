@@ -293,6 +293,13 @@ class Plan:
             name = header_table_name(ispec, f, "orphans")
             ispec["tables"][name] = {"role": "entity", "primary_key": row,
                                      "columns": {row: {"type": "id"}, **cols}}
+            if any(cs.get("offset_from") is not None for cs in cols.values()):
+                # same-row offsets kept by _orphan_column_refs: the side table's own offset columns
+                # and derive rules (their values are read in to_internal, after _split_orphans)
+                sub = {"tables": {name: ispec["tables"][name]}, "rules": ispec["rules"]}
+                self._column_offsets(sub)
+                ispec["rules"] = sub["rules"]
+                self._order_derives(ispec)
             for r in list(ispec["rules"]):
                 if r.get("table") != f or r.get("type") not in ("check", "derive"):
                     continue
@@ -317,18 +324,31 @@ class Plan:
 
     def _orphan_column_refs(self, f, cols):
         """Offset and ratio options of the orphan table's columns.  The table is added after the plan has
-        turned those options into derive rules on the fact, and an offset or ratio through a foreign key
-        (fk.col) cannot reach a missing parent; so the orphan rows' columns are modelled on their own
-        values (their joint law with the other columns of those rows is kept by the generator), with a
-        note.  Sequence columns (1..n within a fact's key) were left out with the keys."""
+        turned those options into derive rules on the fact.  An offset from another column of the same
+        rows (a transfer's out time from its in time) is kept: the caller turns it into the side table's
+        own offset column and derive rule, so the gap keeps its law on those rows.  An offset or ratio
+        through a foreign key (fk.col) cannot reach a missing parent, and ratios are left out with it;
+        those columns are modelled on their own values (their joint law with the other columns of those
+        rows is kept by the generator), with a note.  Sequence columns (1..n within a fact's key) were
+        left out with the keys."""
         dropped = []
         for c, cs in cols.items():
-            for opt in ("offset_from", "ratio_of", "ratio_same_as"):
+            base = cs.get("offset_from")
+            if isinstance(base, str) and "." not in base and base in cols and base != c:
+                fb = cs.get("offset_fallback")
+                if fb is not None and not (isinstance(fb, str) and "." not in fb and fb in cols):
+                    dropped.append(f"{c}.offset_fallback {fb}")
+                    cs.pop("offset_fallback", None)
+            else:
+                if base is not None:
+                    dropped.append(f"{c}.offset_from {base}")
+                cs.pop("offset_from", None)
+                cs.pop("offset_base", None)
+                cs.pop("offset_fallback", None)
+            for opt in ("ratio_of", "ratio_same_as"):
                 if cs.get(opt) is not None:
                     dropped.append(f"{c}.{opt} {cs[opt]}")
                 cs.pop(opt, None)
-            cs.pop("offset_base", None)
-            cs.pop("offset_fallback", None)
         if dropped:
             self.log_notes = getattr(self, "log_notes", {})
             self.log_notes[f"{f}.orphans columns"] = "modelled on their own values in the orphan rows: " + \
@@ -844,7 +864,13 @@ class Plan:
         frame = {o["row"]: np.arange(1, int(miss.sum()) + 1)}
         for c in cols:
             ck = next((k for k, _, _ in o["fks"] if o["flags"][k] == c), None)
-            frame[c] = state[ck][miss] if ck is not None else orph[c].to_numpy()
+            if ck is not None:
+                frame[c] = state[ck][miss]
+            elif c in orph.columns:
+                frame[c] = orph[c].to_numpy()
+            else:
+                # the side table's own offset columns, read from its rows after the split
+                frame[c] = np.full(int(miss.sum()), np.nan)
         out[name] = pd.DataFrame(frame)
         out[f] = df[~miss].reset_index(drop=True)
         src["orphans"] = float(miss.sum())
@@ -864,6 +890,7 @@ class Plan:
         synthesizer holds this spec), so the draws are those of drop."""
         self.spec["tables"].pop(o["table"], None)
         self.spec["rules"][:] = [r for r in self.spec["rules"] if r.get("table") != o["table"]]
+        self.col_offsets[:] = [c for c in self.col_offsets if c["table"] != o["table"]]
         self.orphans.pop(f, None)
 
     def orphans_external(self, res, out, rng):
