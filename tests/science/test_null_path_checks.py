@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Checks C1900-C1901: lookup keys drawn where their path is null and links within the row's own key
-(docs/proofs/sec_v78_nullpaths.tex, Props. 1900-1901), tested on the shipped code over five seeds.
+"""Checks C1900-C1902: lookup keys drawn where their path is null, links within the row's own key
+and fact rows with a null anchor
+(docs/proofs/sec_v78_nullpaths.tex, Props. 1900-1902), tested on the shipped code over five seeds.
 
     pytest -m science tests/science/test_null_path_checks.py
 """
@@ -74,3 +75,26 @@ def test_c1901_within_links_match_their_own_key_and_keep_the_null_share(tmp_path
         nulls.append(labs.loc[~no_parent, "aid"].isna().mean())
     se = np.sqrt(null_src * (1 - null_src) / int(has_adm.sum()))
     assert abs(np.mean(nulls) - null_src) < 4 * se + 0.03, (null_src, nulls)
+
+
+def test_c1902_null_anchor_rows_keep_their_share_and_valid_keys(tmp_path):
+    """Prop. 1902: with fact.null_anchor: keep the share of rows with a null anchor follows the
+    source's (binomial bound over 5 seeds); their anchor is null, their other set keys name
+    synthetic rows, and the on_null_path key is set on each."""
+    db = _hospital(tmp_path)
+    with sqlite3.connect(db) as con:
+        src = pd.read_sql("select * from labs", con)
+    share_src = src["aid"].isna().mean()
+    shares = []
+    for seed in range(1, 6):
+        s = _spec(db)
+        s["tables"]["labs"]["fact"] = {"anchor": "admissions", "null_anchor": "keep"}
+        out = rs.run(s, write=False, privacy=False, seed=seed, privacy_check=False).data
+        labs = out["labs"]
+        none = labs["aid"].isna()
+        assert none.any()
+        assert labs.loc[none, "pid"].notna().all() and labs.loc[none, "pid"].isin(out["patients"]["pid"]).all()
+        assert labs["item"].isin(out["items"]["item"]).all()
+        shares.append(none.mean())
+    se = np.sqrt(share_src * (1 - share_src) / len(src))
+    assert abs(np.mean(shares) - share_src) < 4 * se + 0.02, (share_src, shares)

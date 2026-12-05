@@ -1,0 +1,82 @@
+"""fact.null_anchor: keep (Prop. 1902): fact rows whose anchor key is null (a lab result taken
+outside any admission, an ED visit that led to none) are modelled with the orphan rows and
+returned with a null anchor, instead of being left out."""
+from __future__ import annotations
+
+import sqlite3
+
+import pandas as pd
+import pytest
+
+import relsynth as rs
+from relsynth.spec import SpecError, load_spec
+
+from test_null_path_links import _hospital, _spec  # noqa: E402  (tests/unit is on sys.path)
+
+
+def _labs_spec(db, keep=True, link=True):
+    s = _spec(db, link=link)
+    s["tables"]["labs"]["fact"] = {"anchor": "admissions", **({"null_anchor": "keep"} if keep else {})}
+    return s
+
+
+def _src(db):
+    with sqlite3.connect(db) as con:
+        return pd.read_sql("select * from labs", con)
+
+
+@pytest.mark.slow
+def test_null_anchor_rows_are_kept_with_their_share(tmp_path):
+    db = _hospital(tmp_path)
+    src = _src(db)
+    out = rs.run(_labs_spec(db), write=False, privacy=False, seed=1, privacy_check=False).data
+    labs, pats = out["labs"], set(out["patients"]["pid"])
+    none = labs["aid"].isna()
+    # the source's share of rows without an admission, within sampling error
+    assert abs(none.mean() - src["aid"].isna().mean()) < 0.05
+    # the other link stays valid, and the patient (on_null_path: link) is set on every such row
+    assert labs["item"].notna().all() and labs.loc[none, "pid"].notna().all()
+    assert set(labs.loc[none, "pid"]) <= pats
+    # rows with an admission still read their patient through it
+    adm = out["admissions"].set_index("aid")["pid"]
+    has = ~none
+    assert (labs.loc[has, "pid"].to_numpy() == adm.reindex(labs.loc[has, "aid"]).to_numpy()).all()
+    # the rows' own column keeps its law in those rows (lower values outside admissions)
+    assert abs(labs.loc[none, "value"].mean() - src.loc[src["aid"].isna(), "value"].mean()) < 0.4
+    # primary keys stay unique across both kinds of rows
+    assert labs["lid"].is_unique
+
+
+@pytest.mark.slow
+def test_keys_held_by_the_rows_stay_and_other_lookups_are_null(tmp_path):
+    """Without on_null_path the patient key, which the source rows hold, is still set (its state is
+    modelled); a plain value read through the null anchor (the admission kind) is null."""
+    db = _hospital(tmp_path)
+    s = _labs_spec(db, link=False)
+    s["tables"]["labs"]["columns"]["akind"] = {"type": "lookup", "lookup": "aid.kind"}
+    with sqlite3.connect(db) as con:
+        con.execute("alter table labs add column akind text")
+        con.execute("update labs set akind = (select kind from admissions a where a.aid = labs.aid)")
+    out = rs.run(s, write=False, privacy=False, seed=1, privacy_check=False).data
+    labs = out["labs"]
+    none = labs["aid"].isna()
+    assert none.any() and labs.loc[none, "pid"].notna().all() and labs.loc[none, "akind"].isna().all()
+    assert labs.loc[~none, "akind"].notna().all()
+
+
+def test_default_drops_null_anchor_rows_as_before(tmp_path):
+    db = _hospital(tmp_path)
+    a = rs.run(_labs_spec(db, keep=False), write=False, privacy=False, seed=2, privacy_check=False).data
+    s = _labs_spec(db, keep=False)
+    s["tables"]["labs"]["fact"]["null_anchor"] = "drop"
+    b = rs.run(s, write=False, privacy=False, seed=2, privacy_check=False).data
+    assert not a["labs"]["aid"].isna().any()
+    for t in a:
+        pd.testing.assert_frame_equal(a[t], b[t])
+
+
+def test_null_anchor_is_validated(tmp_path):
+    s = _labs_spec(tmp_path / "x.db")
+    s["tables"]["labs"]["fact"]["null_anchor"] = "yes"
+    with pytest.raises(SpecError, match="fact.null_anchor must be one of"):
+        load_spec(s)

@@ -245,7 +245,9 @@ class Plan:
         for f, T in U.items():
             if T.get("role") != "fact" or f not in ispec["tables"]:
                 continue
-            if (T.get("fact") or {}).get("orphans", cfg.get("orphans", "drop")) != "keep":
+            keep_orph = (T.get("fact") or {}).get("orphans", cfg.get("orphans", "drop")) == "keep"
+            keep_null = (T.get("fact") or {}).get("null_anchor", cfg.get("null_anchor", "drop")) == "keep"
+            if not (keep_orph or keep_null):
                 continue
             rels = [r for r in spec["relationships"] if r["child"] == f]
             why = None
@@ -257,7 +259,8 @@ class Plan:
                 why = "it has offset keys"
             if why:
                 self.log_notes = getattr(self, "log_notes", {})
-                self.log_notes[f"{f}.orphans"] = f"keep not applied ({why}): rows with a key naming no parent are dropped"
+                self.log_notes[f"{f}.orphans"] = f"keep not applied ({why}): rows with a key naming no parent " \
+                    "or a null anchor are dropped"
                 continue
             fks = [r for r in rels if r["parent"] in U and U[r["parent"]].get("primary_key")]
             keys = {r["child_key"] for r in fks}
@@ -287,9 +290,13 @@ class Plan:
                     used = names_in(r["expr"])
                 if used <= set(cols):
                     ispec["rules"].append({**copy.deepcopy(r), "table": name})
+            anchor = (T.get("fact") or {}).get("anchor") or (fks[0]["parent"] if fks else None)
             self.orphans[f] = {"table": name, "row": row, "flags": flags,
                                "fks": [(r["child_key"], r["parent"], U[r["parent"]]["primary_key"]) for r in fks],
-                               "anchor": (T.get("fact") or {}).get("anchor") or (fks[0]["parent"] if fks else None)}
+                               "anchor": anchor, "orphans": keep_orph,
+                               # fact.null_anchor: keep (Prop. 1902): rows whose anchor key is null join the table
+                               "null_key": next((r["child_key"] for r in fks if r["parent"] == anchor), None)
+                               if keep_null else None}
 
     @staticmethod
     def _unused(name, taken):
@@ -783,6 +790,7 @@ class Plan:
         cols = [c for c in self.spec["tables"][name]["columns"] if c != o["row"]]
         df = out.get(f, pd.DataFrame(columns=[k for k, _, _ in o["fks"]]))
         state, miss = {}, np.zeros(len(df), bool)
+        keep_orph = o.get("orphans", True)
         src = {"rows": float(len(df)), "keys": {}}
         for ck, parent, pk in o["fks"]:
             v = _keystr(df[ck])
@@ -791,14 +799,21 @@ class Plan:
             isn = v.isna().to_numpy()
             m = ~isn & ~v.isin(known).to_numpy()
             state[ck] = np.where(isn, "null", np.where(m, "missing", "valid"))
+            if not keep_orph:
+                continue           # null_anchor only: rows naming no parent are dropped as before
             miss |= m
             if m.any():
                 src["keys"][ck] = v[m].value_counts().to_numpy(dtype=np.int64)
+        n_missing = int(miss.sum())
+        if o.get("null_key") is not None and o["null_key"] in df.columns:
+            # rows whose anchor key is null (fact.null_anchor: keep): a null anchor is the row's own state
+            miss |= df[o["null_key"]].isna().to_numpy()
         lo = int(((self.user.get("synthesis") or {}).get("facts") or {}).get("orphans_min_rows", 30))
         if miss.sum() < max(lo, 1):
             if miss.any():
                 self.notes[f"{f}.orphans"] = (f"keep not applied: {int(miss.sum())} rows with a key naming no parent "
-                                              f"row, fewer than facts.orphans_min_rows {lo}; dropped")
+                                              f"row or a null anchor, fewer than facts.orphans_min_rows {lo}; "
+                                              "dropped")
             self._drop_orphan_table(f, o)
             return out
         orph = df[miss]
@@ -811,8 +826,13 @@ class Plan:
         src["orphans"] = float(miss.sum())
         self.orphan_src[f] = src
         if miss.any():
-            self.notes[f"{f}.orphans"] = (f"{int(miss.sum())} rows with a key naming no parent row kept "
-                                          f"(modelled as {name}, returned with new dangling keys)")
+            n_null = int(miss.sum()) - n_missing
+            self.notes[f"{f}.orphans"] = (f"{n_missing} rows with a key naming no parent row kept "
+                                          f"(modelled as {name}, returned with new dangling keys)"
+                                          if o.get("null_key") is None else
+                                          f"{n_missing} rows with a key naming no parent row and {n_null} rows with "
+                                          f"a null anchor kept (modelled as {name}; dangling keys are new, null "
+                                          "anchors stay null)")
         return out
 
     def _drop_orphan_table(self, f, o):
@@ -866,7 +886,11 @@ class Plan:
                 new[ck] = col
                 dead |= {ck} if (flag != "valid").any() else set()
             for c, cs in U[f]["columns"].items():
-                if cs.get("type") == "lookup" and c in new.columns:
+                # a key drawn where its path is null (on_null_path: link, Prop. 1900), and on rows with
+                # a null anchor a key whose own state the table models (Prop. 1902), keeps the value
+                # its borrowed fact row holds
+                own = cs.get("on_null_path") == "link" or (o.get("null_key") is not None and c in o["flags"])
+                if cs.get("type") == "lookup" and c in new.columns and not own:
                     first = str(cs.get("lookup", "")).split(".")[0]
                     if first in dead:
                         fc = od[o["flags"][first]].astype(str).to_numpy()
