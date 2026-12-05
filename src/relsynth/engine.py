@@ -1558,8 +1558,8 @@ class Synthesizer:
         """Links that must point at a parent row belonging to the row's own key (`within`:
         a lab result's admission is one of its patient's admissions, Prop. 1901).  A row whose
         drawn parent belongs to another key gets a parent among those of its own key, chosen in
-        proportion to 1 + the rows already pointing at each (a Polya urn over the matching
-        parents), or null when its key has none.  Rows that match, and null links, are kept, so
+        proportion to 1 + the matching rows already pointing at each (weights fixed for the
+        step), or null when its key has none.  Rows that match, and null links, are kept, so
         the step is idempotent and draws nothing when every row matches."""
         for r in self.spec["relationships"]:
             w = r.get("within")
@@ -1601,7 +1601,9 @@ class Synthesizer:
                 cand = np.asarray(cand)
                 wts = 1.0 + deg.reindex(pkeys[cand]).fillna(0).to_numpy(dtype=float)
                 newv[rows] = praw[cand[rng.choice(len(cand), size=len(rows), p=wts / wts.sum())]]
-            df[a] = newv
+            col = pd.Series(newv, index=df.index)
+            # keep the column's type whether or not a row moved (None -> NaN in a number key)
+            df[a] = pd.to_numeric(col) if pd.api.types.is_numeric_dtype(df[a]) else col
             log = getattr(self, "sample_log", None)
             if log is not None:
                 log.setdefault("within_redrawn", {})

@@ -268,3 +268,24 @@ def test_within_is_validated(tmp_path, within, msg):
     with pytest.raises(SpecError) as e:
         load_spec(spec)
     assert msg in str(e.value)
+
+
+def test_within_refuses_keys_computed_after_the_redraw(tmp_path):
+    """within runs before lookups and offsets: a link or own key they compute is refused."""
+    spec = _within_spec(tmp_path / "x.db")
+    spec["tables"]["labs"]["columns"]["pid"] = {"type": "lookup", "lookup": "aid.pid"}
+    spec["relationships"] = [r for r in spec["relationships"] if not (r["child"] == "labs" and r["child_key"] == "pid")]
+    spec["tables"]["labs"]["fact"] = {"anchor": "item"}
+    with pytest.raises(SpecError, match="own key pid is a lookup column"):
+        load_spec(spec)
+
+
+def test_within_and_on_null_path_survive_the_ir_round_trip(tmp_path):
+    from relsynth import ir
+    spec = _within_spec(tmp_path / "x.db")
+    spec["tables"]["meds"]["columns"]["pid"]["on_null_path"] = "link"
+    back, lost = ir.lower(ir.lift(load_spec(copy.deepcopy(spec))))
+    assert not lost
+    assert back["tables"]["meds"]["columns"]["pid"].get("on_null_path") == "link"
+    r = next(r for r in back["relationships"] if r["child"] == "labs" and r["child_key"] == "aid")
+    assert r.get("within") == {"pid": "pid"}

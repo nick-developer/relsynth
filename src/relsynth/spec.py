@@ -382,6 +382,22 @@ def _validate_within(spec, tname):
             errs.append(f"{where}: {own} is not another column of {tname}")
         elif pcol not in pt:
             errs.append(f"{where}: {pcol} is not a column of {r.get('parent')}")
+        else:
+            # the redraw runs before keys are derived: a key computed from others would undo it
+            # (a lookup or an offset key), and a computed own key would be compared stale
+            cols = spec["tables"][tname]["columns"]
+            for c, what in ((r["child_key"], "link"), (own, "own key")):
+                cs = cols.get(c)
+                if isinstance(cs, dict) and cs.get("type") == "lookup" or isinstance(cs, str) and cs.startswith("lookup"):
+                    errs.append(f"{where}: the {what} {c} is a lookup column; within needs columns drawn as links")
+            if r.get("offset_from") is not None:
+                errs.append(f"{where}: {r['child_key']} is an offset key (offset_from); within cannot move it")
+            h = (spec["tables"][tname].get("fact") or {}).get("header")
+            if isinstance(h, dict):
+                hc = set(h.get("columns") or []) | {h.get("key")}
+                if (r["child_key"] in hc) != (own in hc):
+                    errs.append(f"{where}: {r['child_key']} and {own} must both be fact.header columns or both "
+                                "line columns")
     return errs
 
 
