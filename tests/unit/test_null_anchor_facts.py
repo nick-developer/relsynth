@@ -133,3 +133,20 @@ def test_null_anchor_rows_keep_offsets_from_their_own_columns(tmp_path):
     gap = (pd.to_datetime(labs["tout"]) - pd.to_datetime(labs["tin"])).dt.total_seconds() / 86400
     # every row keeps a non-negative gap of the source's size (mean 3 days), not two unrelated dates
     assert (gap[none] >= 0).all() and gap[none].mean() < 8
+
+
+@pytest.mark.slow
+def test_null_anchor_rows_keep_their_rows_per_patient(tmp_path):
+    """A key the anchor determines (the patient of a lab result taken outside any admission) keeps
+    the source's clumping on the null-anchor rows: a few patients with several such rows each, not
+    one borrowed patient per row."""
+    db = _hospital(tmp_path)
+    src = _src(db)
+    per_src = src[src["aid"].isna()].groupby("pid").size().mean()
+    out = rs.run(_labs_spec(db, link=False), write=False, privacy=False, seed=1, privacy_check=False).data
+    labs = out["labs"]
+    none = labs[labs["aid"].isna()]
+    per_syn = none.groupby("pid").size().mean()
+    assert len(none) >= 30 and none["pid"].notna().all()
+    assert per_syn > 0.6 * per_src and per_syn > 2.0
+    assert set(none["pid"]) <= set(out["patients"]["pid"])

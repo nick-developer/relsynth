@@ -27,6 +27,7 @@
         "mt_targets": {"type": "object", "additionalProperties": {"type": "string"}},
         "tolerances": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}},
         "calibrate": {"type": "boolean"},
+        "small_rows": {"type": "integer", "minimum": 0},
         "scale": {"type": "object", "required": ["default", "tables"], "properties": {
           "default": {"type": "number", "exclusiveMinimum": 0},
           "tables": {"type": "object", "additionalProperties": {"type": "number", "exclusiveMinimum": 0}}}},

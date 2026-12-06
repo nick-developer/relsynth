@@ -46,6 +46,7 @@ DEFAULTS = {
     "tolerances": {},             # {metric id: floor}
     "calibrate": True,            # False: tolerances only (fast; no null limits)
     "scale": None,                # expected synthetic/real size: a number or {default, tables}; None = 1
+    "small_rows": 200,            # utility on fewer real rows carries a note: it varies widely by seed
     "seed": 0,
 }
 
@@ -200,6 +201,12 @@ def _utility_checks(b, spec, t, r, s, hold, target, cols, m_tstr, m_trts, scope,
     n, m, h = min(len(train), mr), min(len(s), mr), min(len(hold), mr)
     half = (min(int(np.mean([h[0] for h in hs])), mr), min(int(np.mean([h[1] for h in hs])), mr)) if R else None
     sc = dict(scope, target=target)
+    rows = len(train) + len(hold)
+    if rows < cfg.get("small_rows", 200):
+        # a model fitted and tested on a few dozen rows (a 100-patient demo) scores very differently
+        # from one synthetic draw to the next: a change of seed moves the gap by tenths
+        few = f"only {rows} real rows: the score varies widely between seeds and is a weak signal"
+        note = f"{note}; {few}" if note else few
     b.add(m_tstr, sc, u["tstr_gap"], d_tstr if R else None, (n, m), half if R else None, note)
     b.add(m_trts, sc, u["trts_gap"], d_trts if R else None, (h, m), (h, half[1]) if R else None, note)
 

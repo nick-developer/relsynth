@@ -852,6 +852,19 @@ class Plan:
                 for ck in state:
                     nulla &= state[ck] != "missing"
             miss |= nulla
+            # keys the anchor determines (a lookup through the anchor key, the patient of a visit),
+            # held by these rows: how many rows each value has, so the returned rows keep that
+            # clumping (orphans_external) instead of one borrowed value per row
+            held = {}
+            for ck in state:
+                cs = (self.user["tables"][f]["columns"].get(ck) or {})
+                if ck != o["null_key"] and cs.get("type") == "lookup" and \
+                        str(cs.get("lookup", "")).split(".")[0] == o["null_key"]:
+                    hv = _keystr(df[ck])[nulla & (state[ck] == "valid")]
+                    if len(hv):
+                        held[ck] = hv.value_counts().to_numpy(dtype=np.int64)
+            if held:
+                src["held"] = held
         lo = int(((self.user.get("synthesis") or {}).get("facts") or {}).get("orphans_min_rows", 30))
         if miss.sum() < max(lo, 1):
             if miss.any():
@@ -921,6 +934,7 @@ class Plan:
                 cand = np.flatnonzero(have[:, pat].all(1)) if pat.any() else np.arange(len(df))
                 cand = cand if len(cand) else np.arange(len(df))
                 pick[rows] = cand[rng.integers(0, len(cand), size=len(rows))]
+            pick = self._held_groups(f, o, od, df, pick, need, have, rng)
             new = df.iloc[pick].reset_index(drop=True).copy()
             for c in od.columns:
                 if c in new.columns and c != o["row"]:
@@ -964,13 +978,62 @@ class Plan:
         return res
 
     @staticmethod
-    def _dangling_keys(m, counts, parent, pk, rng):
-        """m key values naming no row of the synthetic parent: as many distinct keys as the
-        source's rows per missing key give for m rows, rows spread over them by those counts."""
+    def _key_groups(m, counts, rng):
+        """m rows spread over as many keys as the source's rows per key give (a Bayesian
+        bootstrap of those counts): the key index of each row, and the number of keys."""
         counts = np.asarray(counts if counts is not None and len(counts) else [1], dtype=float)
         n_keys = max(1, int(round(m / counts.mean())))
         w = rng.choice(counts, size=n_keys) * rng.dirichlet(np.ones(n_keys))
-        idx = rng.choice(n_keys, size=m, p=w / w.sum())
+        return rng.choice(n_keys, size=m, p=w / w.sum()), n_keys
+
+    def _held_groups(self, f, o, od, df, pick, need, have, rng):
+        """Rows with a null anchor (null_anchor: keep) that hold a key the anchor determines
+        (the patient of an emergency visit) share its values as in the source: the rows are
+        cut into groups whose sizes are drawn from the source's rows per value, and the rows of one group
+        borrow fact rows that hold the same value, so what is read through it stays consistent.
+        A row keeps its first borrowed row when no fact row with that value has its pattern of
+        set keys.  Orphan rows and other keys are unchanged."""
+        held = (self.orphan_src.get(f) or {}).get("held")
+        nk = o.get("null_key")
+        if not held or nk is None or nk not in o["flags"]:
+            return pick
+        pick = pick.copy()
+        isnull = od[o["flags"][nk]].astype(str).to_numpy() == "null"
+        for ck, counts in held.items():
+            if ck not in o["flags"] or ck not in df.columns:
+                continue
+            rows = np.flatnonzero(isnull & (od[o["flags"][ck]].astype(str).to_numpy() == "valid"))
+            if len(rows) < 2:
+                continue
+            codes, _ = pd.factorize(_keystr(df[ck]))
+            order = np.argsort(codes, kind="stable")
+            bounds = np.searchsorted(codes[order], np.arange(codes.max() + 2)) if len(codes) else np.zeros(1, int)
+            # group sizes drawn from the source's rows per value until they cover the rows (the
+            # last one cut), so the rows per key keep the source's law
+            sizes, tot = [], 0
+            cnt = np.asarray(counts, dtype=np.int64)
+            while tot < len(rows):
+                sizes.append(int(cnt[rng.integers(0, len(cnt))]))
+                tot += sizes[-1]
+            sizes[-1] -= tot - len(rows)
+            grp = rng.permutation(np.repeat(np.arange(len(sizes)), sizes))
+            for g in np.unique(grp):
+                rg = rows[grp == g]
+                code = codes[pick[rg[0]]]
+                if code < 0:
+                    continue
+                cand = order[bounds[code]:bounds[code + 1]]
+                for r in rg[1:]:
+                    ok = cand[have[cand][:, need[r]].all(1)] if need.shape[1] else cand
+                    if len(ok):
+                        pick[r] = ok[rng.integers(0, len(ok))]
+        return pick
+
+    @staticmethod
+    def _dangling_keys(m, counts, parent, pk, rng):
+        """m key values naming no row of the synthetic parent: as many distinct keys as the
+        source's rows per missing key give for m rows, rows spread over them by those counts."""
+        idx, n_keys = Plan._key_groups(m, counts, rng)
         pv = pd.to_numeric(parent[pk], errors="coerce") if parent is not None and pk in parent.columns else None
         if pv is not None and len(pv) and pv.notna().all():
             start = int(pv.max()) + 1
