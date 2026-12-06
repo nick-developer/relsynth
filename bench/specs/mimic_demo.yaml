@@ -1100,6 +1100,8 @@ tables:
       anchor: admissions
       time_column: intime
       time_bucket: month
+      # 54 ED visits (4.5%) led to no admission and still name the patient
+      null_anchor: keep
   d_icd_procedures:
     role: entity
     mode: copy
