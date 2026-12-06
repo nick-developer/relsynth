@@ -87,15 +87,30 @@ def compose(template: str, *parts: SQL) -> SQL:
         if not isinstance(p, SQL):
             raise TypeError(f"sqltext.compose: {type(p).__name__} is not an SQL fragment; "
                             "wrap names with ident() and values with literal()")
-    if "\x00" in template:
-        raise ValueError("sqltext.compose: the template cannot contain a NUL character")
-    pieces = template.replace("{{", "\x00l").replace("}}", "\x00r").split("{}")
-    if any("{" in x or "}" in x for x in pieces):
-        raise ValueError("sqltext.compose: the template may hold only {} holes")
-    if len(pieces) - 1 != len(parts):
-        raise ValueError(f"sqltext.compose: {len(pieces) - 1} holes for {len(parts)} fragments")
-    text = [x.replace("\x00l", "{").replace("\x00r", "}") for x in pieces]
-    out = [text[0]]
-    for p, rest in zip(parts, text[1:]):
-        out += [p, rest]
+    out: list[str] = []
+    buf: list[str] = []
+    holes = 0
+    i, n = 0, len(template)
+    while i < n:                        # left to right, as str.format reads {{, }} and {}
+        ch = template[i]
+        nxt = template[i + 1] if i + 1 < n else ""
+        if ch == "{" and nxt == "{":
+            buf.append("{")
+        elif ch == "}" and nxt == "}":
+            buf.append("}")
+        elif ch == "{" and nxt == "}":
+            if holes >= len(parts):
+                raise ValueError(f"sqltext.compose: more holes than the {len(parts)} fragments")
+            out += ["".join(buf), parts[holes]]
+            buf, holes = [], holes + 1
+        elif ch in "{}":
+            raise ValueError("sqltext.compose: the template may hold only {} holes")
+        else:
+            buf.append(ch)
+            i += 1
+            continue
+        i += 2
+    if holes != len(parts):
+        raise ValueError(f"sqltext.compose: {holes} holes for {len(parts)} fragments")
+    out.append("".join(buf))
     return SQL("".join(out))

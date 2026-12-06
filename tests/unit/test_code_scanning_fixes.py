@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import importlib
 import os
+import sys
 import warnings
 
 import duckdb
@@ -44,6 +45,10 @@ def test_compose_refuses_a_plain_string_and_counts_holes():
     with pytest.raises(ValueError):
         compose("SELECT {0}", ident("a"))
     assert compose("SELECT '{{}}', {}", ident("a")) == "SELECT '{}', \"a\""
+    assert compose("{{{}}}", ident("x")) == '{"x"}'
+    for bad in ("{", "}", "{x}", "a}b"):
+        with pytest.raises(ValueError):
+            compose(bad)
     assert isinstance(compose("SELECT 1"), SQL)
 
 
@@ -77,10 +82,9 @@ def test_compute_file_symlink_out_of_the_folder_is_refused(tmp_path):
     outside.mkdir()
     spec_dir.mkdir()
     (outside / "c.yaml").write_text("presets: {}\n")
-    try:
-        (spec_dir / "link").symlink_to(outside, target_is_directory=True)
-    except OSError:
-        pytest.skip("no symlinks here")
+    if sys.platform == "win32":
+        pytest.skip("creating symlinks needs a privilege on Windows")
+    (spec_dir / "link").symlink_to(outside, target_is_directory=True)
     with pytest.raises(ComputeError):
         _compute_file("link/c.yaml", spec_dir)
 
