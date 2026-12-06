@@ -358,3 +358,11 @@ def test_utility_on_few_rows_carries_a_note(shop):
     assert all("varies widely between seeds" in (c.get("note") or "") for c in ul.values())
     assert not any("varies widely" in (c.get("note") or "") for c in uh.values())
     assert all(ul[k]["pass"] == uh[k]["pass"] and ul[k]["value"] == uh[k]["value"] for k in ul)
+
+
+def test_small_rows_is_validated():
+    from relsynth.quality.report import resolve_config
+    assert resolve_config({"small_rows": 0})["small_rows"] == 0
+    for bad in (True, -1, 2.5, "200"):
+        with pytest.raises(ValueError, match="small_rows"):
+            resolve_config({"small_rows": bad})

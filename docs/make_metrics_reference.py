@@ -107,6 +107,8 @@ SETTINGS = {
              "(copied tables keep their size, facts follow their anchor). Per-parent counts are divided by the "
              "expected change of rows per parent (Prop. 113). `None`: 1, or the spec's scale in `assess_quality`",
     "seed": "seed of every sample, split and fold",
+    "small_rows": "utility and multi-table utility checks whose real training and held-out rows together number "
+                  "fewer carry a note: on a few dozen rows the score varies widely between seeds (a weak signal)",
 }
 
 

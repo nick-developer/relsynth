@@ -265,12 +265,15 @@ class Plan:
                 continue
             fks = [r for r in rels if r["parent"] in U and U[r["parent"]].get("primary_key")]
             keys = {r["child_key"] for r in fks}
-            anchor = (T.get("fact") or {}).get("anchor") or (fks[0]["parent"] if fks else None)
+            # the default anchor is the first modelled link: a key that is a lookup through another
+            # link (the patient read through the admission) is derived, not modelled, as in the engine
+            modelled = [r for r in fks if (T["columns"].get(r["child_key"]) or {}).get("type") != "lookup"] or fks
+            anchor = (T.get("fact") or {}).get("anchor") or (modelled[0]["parent"] if modelled else None)
             null_key = None
             if keep_null:
                 # the anchor's key column: fact.anchor_key when the anchor names a key or a link
                 ak = (T.get("fact") or {}).get("anchor_key")
-                null_key = ak if ak in keys else next((r["child_key"] for r in fks if r["parent"] == anchor), None)
+                null_key = ak if ak in keys else next((r["child_key"] for r in modelled + fks if r["parent"] == anchor), None)
                 if null_key is None:
                     self.log_notes = getattr(self, "log_notes", {})
                     self.log_notes[f"{f}.null_anchor"] = "keep not applied: the anchor has no key column with a " \
@@ -299,7 +302,6 @@ class Plan:
                 sub = {"tables": {name: ispec["tables"][name]}, "rules": ispec["rules"]}
                 self._column_offsets(sub)
                 ispec["rules"] = sub["rules"]
-                self._order_derives(ispec)
             for r in list(ispec["rules"]):
                 if r.get("table") != f or r.get("type") not in ("check", "derive"):
                     continue
@@ -310,6 +312,9 @@ class Plan:
                     used = names_in(r["expr"])
                 if used <= set(cols):
                     ispec["rules"].append({**copy.deepcopy(r), "table": name})
+            if any(cs.get("offset_from") is not None for cs in cols.values()):
+                # after the copied derives, so an offset reads the derive of its base
+                self._order_derives(ispec)
             self.orphans[f] = {"table": name, "row": row, "flags": flags,
                                "fks": [(r["child_key"], r["parent"], U[r["parent"]]["primary_key"]) for r in fks],
                                "anchor": anchor, "orphans": keep_orph,
@@ -915,27 +920,33 @@ class Plan:
         missing key (a Bayesian bootstrap of those counts).  Lookups that start from a null
         or missing key are null.  New primary keys continue the fact's."""
         U = self.user["tables"]
+        self._kept_null = {}
         for f, o in self.orphans.items():
             name = o["table"]
             od = out.get(name)
             res.pop(name, None)
-            if od is None or not len(od) or f not in res or not len(res[f]):
+            if od is None or not len(od) or f not in res:
                 continue
             df, k = res[f], len(od)
-            # each orphan row takes a fact row whose keys are set where its own are valid
-            need = np.column_stack([od[o["flags"][ck]].astype(str).to_numpy() == "valid"
-                                    for ck, _, _ in o["fks"]]) if o["fks"] else np.zeros((k, 0), bool)
-            have = np.column_stack([df[ck].notna().to_numpy() for ck, _, _ in o["fks"]]) if o["fks"] \
-                else np.zeros((len(df), 0), bool)
-            pick = np.zeros(k, np.int64)
-            pats, inv = np.unique(need, axis=0, return_inverse=True)
-            for j, pat in enumerate(pats):
-                rows = np.flatnonzero(np.asarray(inv).reshape(-1) == j)
-                cand = np.flatnonzero(have[:, pat].all(1)) if pat.any() else np.arange(len(df))
-                cand = cand if len(cand) else np.arange(len(df))
-                pick[rows] = cand[rng.integers(0, len(cand), size=len(rows))]
-            pick = self._held_groups(f, o, od, df, pick, need, have, rng)
-            new = df.iloc[pick].reset_index(drop=True).copy()
+            if len(df):
+                # each orphan row takes a fact row whose keys are set where its own are valid
+                need = np.column_stack([od[o["flags"][ck]].astype(str).to_numpy() == "valid"
+                                        for ck, _, _ in o["fks"]]) if o["fks"] else np.zeros((k, 0), bool)
+                have = np.column_stack([df[ck].notna().to_numpy() for ck, _, _ in o["fks"]]) if o["fks"] \
+                    else np.zeros((len(df), 0), bool)
+                pick = np.zeros(k, np.int64)
+                pats, inv = np.unique(need, axis=0, return_inverse=True)
+                for j, pat in enumerate(pats):
+                    rows = np.flatnonzero(np.asarray(inv).reshape(-1) == j)
+                    cand = np.flatnonzero(have[:, pat].all(1)) if pat.any() else np.arange(len(df))
+                    cand = cand if len(cand) else np.arange(len(df))
+                    pick[rows] = cand[rng.integers(0, len(cand), size=len(rows))]
+                pick = self._held_groups(f, o, od, df, pick, need, have, rng)
+                new = df.iloc[pick].reset_index(drop=True).copy()
+            else:
+                # no synthetic fact row to borrow from: the rows keep their own columns, and their
+                # set keys are drawn from the synthetic parents below
+                new = pd.DataFrame({c: pd.Series([None] * k, dtype=object) for c in df.columns})
             for c in od.columns:
                 if c in new.columns and c != o["row"]:
                     new[c] = od[c].to_numpy()
@@ -948,6 +959,14 @@ class Plan:
                 if len(mi):
                     col[mi] = self._dangling_keys(len(mi), self.orphan_src.get(f, {}).get("keys", {}).get(ck),
                                                   res.get(parent), pk, rng)
+                lost = np.flatnonzero((flag == "valid") & pd.isna(col))
+                par = res.get(parent)
+                if len(lost) and par is not None and pk in par.columns and len(par):
+                    # a key set in the orphan row whose borrowed row has it null (no synthetic fact row
+                    # sets every key the row needs): a synthetic parent row drawn uniformly
+                    pv = par[pk].dropna().to_numpy(dtype=object)
+                    if len(pv):
+                        col[lost] = pv[rng.integers(0, len(pv), size=len(lost))]
                 new[ck] = col
                 dead |= {ck} if (flag != "valid").any() else set()
             for c, cs in U[f]["columns"].items():
@@ -974,7 +993,13 @@ class Plan:
                 else:
                     new[pkc] = self._fresh_keys("O", k, set(df[pkc].dropna().astype(str)))
             new = new.drop(columns=[c for c in new.columns if c not in df.columns])
-            res[f] = pd.concat([df, new], ignore_index=True)
+            res[f] = pd.concat([df, new], ignore_index=True) if len(df) else new
+            nk = o.get("null_key")
+            if nk is not None and nk in o["flags"]:
+                # the rows returned with a genuine null anchor: unknown_external must not turn them
+                # into references to an unknown member
+                kept = od[o["flags"][nk]].astype(str).to_numpy() == "null"
+                self._kept_null[(f, nk)] = np.concatenate([np.zeros(len(df), bool), kept])
         return res
 
     @staticmethod
@@ -1017,8 +1042,9 @@ class Plan:
                 tot += sizes[-1]
             sizes[-1] -= tot - len(rows)
             grp = rng.permutation(np.repeat(np.arange(len(sizes)), sizes))
-            for g in np.unique(grp):
-                rg = rows[grp == g]
+            # the rows of each group in one pass (stable order: as rows[grp == g], group by group)
+            members = np.split(rows[np.argsort(grp, kind="stable")], np.cumsum(np.bincount(grp))[:-1])
+            for rg in members:
                 code = codes[pick[rg[0]]]
                 if code < 0:
                     continue
@@ -1058,10 +1084,13 @@ class Plan:
         null reference turned into a reference to an unknown member with
         probability p ~ Beta(1 + references, 1 + nulls) of the source (its mean in
         mean mode), the member chosen by Dirichlet(counts + 1/2)."""
+        kept = dict(getattr(self, "_kept_null", {}))
         for t, rows in self.unknown_rows.items():
             if t in res and len(rows):
                 cols = [c for c in res[t].columns if c in rows.columns]
                 res[t] = pd.concat([rows[cols], res[t]], ignore_index=True)
+                for key in [x for x in kept if x[0] == t]:
+                    kept[key] = np.concatenate([np.zeros(len(rows), bool), kept[key]])
         for (child, ck, t), st in self.unknown_refs.items():
             if child not in res or ck not in res[child].columns or st["counts"].sum() == 0:
                 continue
@@ -1069,9 +1098,23 @@ class Plan:
             w = (st["counts"] + 0.5) / (st["counts"] + 0.5).sum() if mode == "mean" else rng.dirichlet(st["counts"] + 0.5)
             df = res[child].copy()
             col = df[ck].astype(object).to_numpy(copy=True)
-            nul = np.flatnonzero(pd.isna(col))
+            isn = pd.isna(col)
+            km = kept.get((child, ck))
+            if km is not None and len(km) == len(isn):
+                isn = isn & ~km             # genuine null anchors kept by null_anchor: keep stay null
+            nul = np.flatnonzero(isn)
             n_unk = st["counts"].sum()
-            if st["null"] > 0 or self.user["tables"][child]["role"] != "fact":
+            pool = None
+            if km is not None and len(km) == len(df):
+                # a fact whose genuine null anchors came back (null_anchor: keep): the unknown
+                # member's share p ~ Beta(1 + unknown, 1 + set) of the rows with a set anchor is
+                # restored by cloning rows that have one, as for a fact without nulls
+                a, b = 1 + n_unk, 1 + st["rows"] - n_unk - st["null"]
+                p = a / (a + b) if mode == "mean" else float(rng.beta(a, b))
+                pick = nul
+                pool = np.flatnonzero(~km)
+                extra = int(round(p * len(pool) / max(1 - p, 1e-9))) - len(nul)
+            elif st["null"] > 0 or self.user["tables"][child]["role"] != "fact":
                 # the link model drew nulls for both: split them with q ~ Beta(1 + unknown, 1 + null)
                 a, b = 1 + n_unk, 1 + st["null"]
                 q = a / (a + b) if mode == "mean" else float(rng.beta(a, b))
@@ -1089,16 +1132,20 @@ class Plan:
             if len(pick) and len(ks):
                 col[pick] = ks[rng.choice(len(ks), size=len(pick), p=w)] if len(ks) > 1 else ks[0]
                 df[ck] = col
-            if extra > 0 and len(df) and len(ks):
-                df = self._clone_rows(child, df, extra, ck, ks, w, rng)
+            if extra > 0 and len(df) and len(ks) and (pool is None or len(pool)):
+                df = self._clone_rows(child, df, extra, ck, ks, w, rng, pool)
+                for key in [x for x in kept if x[0] == child and len(kept[x]) < len(df)]:
+                    # the clones are appended: they name a member, so they are no kept null anchors
+                    kept[key] = np.concatenate([kept[key], np.zeros(len(df) - len(kept[key]), bool)])
             res[child] = df
         return res
 
-    def _clone_rows(self, t, df, k, ck, ks, w, rng):
-        """k rows drawn from df with foreign key ck set to an unknown member, new
-        primary keys, and line numbers continued within their order."""
+    def _clone_rows(self, t, df, k, ck, ks, w, rng, pool=None):
+        """k rows drawn from df (from its rows at positions pool when given) with foreign
+        key ck set to an unknown member, new primary keys, and line numbers continued
+        within their order."""
         T = self.user["tables"][t]
-        src = df.iloc[rng.integers(0, len(df), size=k)].copy()
+        src = df.iloc[rng.integers(0, len(df), size=k) if pool is None else pool[rng.integers(0, len(pool), size=k)]].copy()
         src[ck] = ks[rng.choice(len(ks), size=k, p=w)] if len(ks) > 1 else ks[0]
         pk = T.get("primary_key")
         if isinstance(pk, str) and pk in df.columns:
@@ -1127,6 +1174,7 @@ class Plan:
         for t in self.refs:
             if t not in res and t in self.ref_frames:
                 res[t] = self.ref_frames[t]
+        self._kept_null = {}
         if self.orphans:
             # first: the source's references to unknown members were read as null before the orphan
             # rows were split off (to_internal), so the restore below covers orphan rows too

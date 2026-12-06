@@ -150,3 +150,59 @@ def test_null_anchor_rows_keep_their_rows_per_patient(tmp_path):
     assert len(none) >= 30 and none["pid"].notna().all()
     assert per_syn > 0.6 * per_src and per_syn > 2.0
     assert set(none["pid"]) <= set(out["patients"]["pid"])
+
+
+def test_default_anchor_skips_lookup_links(tmp_path):
+    """Without fact.anchor, the null anchor is the first modelled link: a lookup key with a
+    relationship (on_null_path: link) listed first is not taken for the anchor."""
+    from relsynth.transform import Plan
+    s = _labs_spec(tmp_path / "x.db")
+    s["tables"]["labs"]["fact"] = {"null_anchor": "keep"}
+    rel = s["relationships"]
+    rel.insert(0, rel.pop(next(i for i, r in enumerate(rel) if r["child"] == "labs" and r["child_key"] == "pid")))
+    rel.insert(1, rel.pop(next(i for i, r in enumerate(rel) if r["child"] == "labs" and r["child_key"] == "aid")))
+    plan = Plan(load_spec(s))
+    assert plan.orphans["labs"]["null_key"] == "aid"
+
+
+@pytest.mark.slow
+def test_kept_null_anchors_stay_null_beside_unknown_members(tmp_path):
+    """A fact whose anchor table has an unknown member: the rows kept with a genuine null anchor
+    stay null, and the unknown member keeps its share among the rows with an anchor."""
+    db = _hospital(tmp_path)
+    with sqlite3.connect(db) as con:
+        con.execute("insert into admissions values (-1, 1, '2120-01-01 00:00:00', 'UNK')")
+        con.execute("update labs set aid = -1, pid = 1 where aid is not null and lid % 8 = 0")
+    src = _src(db)
+    s = _labs_spec(db)
+    s["tables"]["admissions"]["unknown_members"] = [-1]
+    out = rs.run(s, write=False, privacy=False, seed=1, privacy_check=False).data
+    labs = out["labs"]
+    # before: a third of the kept null anchors became unknown members (null share 8.7% vs 12.9%)
+    assert abs(labs["aid"].isna().mean() - src["aid"].isna().mean()) < 0.025
+    set_src = src["aid"].notna()
+    unk_src = (src.loc[set_src, "aid"] == -1).mean()
+    has = labs["aid"].notna()
+    assert abs((labs.loc[has, "aid"] == -1).mean() - unk_src) < 0.03
+
+
+def test_null_anchor_rows_without_synthetic_fact_rows():
+    """No synthetic fact row to borrow from (or none setting a key the row needs): the kept
+    rows still come back, with their set keys naming synthetic parent rows."""
+    from relsynth.transform import Plan
+    plan = Plan.__new__(Plan)
+    plan.user = {"tables": {"labs": {"primary_key": "lid", "columns": {
+        "lid": {"type": "id"}, "item": {"type": "id"}, "aid": {"type": "id"}, "value": {"type": "float"}}}}}
+    plan.orphans = {"labs": {"table": "labs__orphans", "row": "_row", "null_key": "aid",
+                             "fks": [("item", "items", "item"), ("aid", "admissions", "aid")],
+                             "flags": {"item": "_f_item", "aid": "_f_aid"}}}
+    plan.orphan_src = {"labs": {}}
+    od = pd.DataFrame({"_row": [1, 2, 3], "_f_item": ["valid"] * 3, "_f_aid": ["null"] * 3, "value": [1.0, 2.0, 3.0]})
+    items = pd.DataFrame({"item": [7, 8]})
+    for labs in (pd.DataFrame({"lid": pd.Series([], dtype="int64"), "item": [], "aid": [], "value": []}),
+                 pd.DataFrame({"lid": [1, 2], "item": [None, None], "aid": [5, 6], "value": [0.0, 0.0]})):
+        res = {"labs": labs, "items": items, "admissions": pd.DataFrame({"aid": [5, 6]})}
+        res = plan.orphans_external(res, {"labs__orphans": od}, np.random.default_rng(0))
+        new = res["labs"].iloc[len(labs):]
+        assert len(new) == 3 and new["aid"].isna().all() and new["item"].isin([7, 8]).all()
+        assert list(new["value"]) == [1.0, 2.0, 3.0] and res["labs"]["lid"].is_unique

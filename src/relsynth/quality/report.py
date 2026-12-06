@@ -111,7 +111,7 @@ class _Builder:
         if v is None:
             it["note"] = "synthetic side could not be evaluated"
         if note:
-            it["note"] = note
+            it["note"] = f"{it['note']}; {note}" if it.get("note") else note
         self.checks.append(it)
 
 
@@ -441,6 +441,9 @@ def resolve_config(config=None):
     if sc["default"] <= 0 or any(v <= 0 for v in sc["tables"].values()):
         raise ValueError("scale factors must be positive")
     cfg["scale"] = sc
+    sr = cfg["small_rows"]
+    if isinstance(sr, bool) or not isinstance(sr, int) or sr < 0:
+        raise ValueError("small_rows must be a non-negative integer")
     return cfg
 
 
