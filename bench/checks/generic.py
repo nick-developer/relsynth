@@ -25,16 +25,9 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
+from relsynth.sqltext import SQL, compose, ident, join, literal
+
 LIMIT_SELFREF_ROWS = 2_000_000     # the cycle walk loads parent links into memory
-
-
-def _q(name: str) -> str:
-    return '"' + str(name).replace('"', '""') + '"'
-
-
-def _lit(path) -> str:
-    """A file path as an SQL string literal (a view cannot take a bound parameter)."""
-    return "'" + str(path).replace("'", "''") + "'"
 
 
 def _under(root: Path, p: Path) -> Path | None:
@@ -57,22 +50,23 @@ def _connect(location: str, syn_dir: Path, tables: list[str]):
         f = _under(syn_dir, syn_dir / f"{t}.csv")
         if f is not None and f.exists():
             # every column as text: keys compare as written, whatever type the sniffer would guess
-            con.execute(f"CREATE VIEW syn.{_q(t)} AS SELECT * FROM read_csv({_lit(f)}, header = true, "
-                        "all_varchar = true)")
+            # a view cannot take a bound parameter: the path goes in as a quoted literal
+            con.execute(compose("CREATE VIEW syn.{} AS SELECT * FROM read_csv({}, header = true, "
+                                "all_varchar = true)", ident(t), literal(f)))
     if kind == "sqlite":
         lite = sqlite3.connect(src)
         try:
             for t in tables:
-                df = pd.read_sql_query(f"SELECT * FROM {_q(t)}", lite)  # noqa: S608 (name from the spec, quoted)
+                df = pd.read_sql_query(compose("SELECT * FROM {}", ident(t)), lite)
                 for c in df.columns:            # binary values: only whether they are present matters here
                     if df[c].map(lambda v: isinstance(v, bytes | bytearray | memoryview)).any():
                         df[c] = df[c].map(lambda v: None if v is None else len(v))
                 con.register(f"_real_{t}", df)
-                con.execute(f"CREATE VIEW real.{_q(t)} AS SELECT * FROM {_q('_real_' + t)}")
+                con.execute(compose("CREATE VIEW real.{} AS SELECT * FROM {}", ident(t), ident("_real_" + t)))
         finally:
             lite.close()
     else:
-        reader = {"parquet": "read_parquet", "csv": "read_csv"}[kind]
+        reader = SQL({"parquet": "read_parquet", "csv": "read_csv"}[kind])
         for t in tables:
             hits = [p for ext in (kind, "pq") for p in (src / f"{t}.{ext}", src / t)
                     if _under(src, p) is not None and p.exists()]
@@ -80,7 +74,7 @@ def _connect(location: str, syn_dir: Path, tables: list[str]):
                 continue
             p = hits[0]
             glob = str(p / f"*.{kind}") if p.is_dir() else str(p)
-            con.execute(f"CREATE VIEW real.{_q(t)} AS SELECT * FROM {reader}({_lit(glob)})")
+            con.execute(compose("CREATE VIEW real.{} AS SELECT * FROM {}({})", ident(t), reader, literal(glob)))
     return con
 
 
@@ -89,10 +83,18 @@ def _has(con, schema: str, t: str) -> bool:
                             [schema, t]).fetchone()[0])
 
 
-def _txt(col: str) -> str:
+def _txt(col: str) -> SQL:
     """A key column as text, so 12, 12.0 and '12' compare equal; only a number loses its '.0' ('SKU.0' stays)."""
-    c = _q(col)
-    return f"regexp_replace(CAST({c} AS VARCHAR), '^([+-]?[0-9]+)\\.0+$', '\\1')"
+    return compose("regexp_replace(CAST({} AS VARCHAR), '^([+-]?[0-9]+)\\.0+$', '\\1')", ident(col))
+
+
+def _tab(schema: str, t: str) -> SQL:
+    """schema.table, both quoted (the schema is real or syn, the table name comes from the spec)."""
+    return compose("{}.{}", ident(schema), ident(t))
+
+
+def _count(con, schema: str, t: str) -> int:
+    return con.execute(compose("SELECT count(*) FROM {}", _tab(schema, t))).fetchone()[0]
 
 
 def checks(spec_path: Path, location: str, syn_dir: Path) -> dict:
@@ -109,25 +111,25 @@ def checks(spec_path: Path, location: str, syn_dir: Path) -> dict:
         for t in real:                  # a real table the run did not write: reported, and its rows count
             if t not in both:
                 out[f"X0 table_missing|{t}"] = (0.0, 1.0)
-                n_real += con.execute(f"SELECT count(*) FROM real.{_q(t)}").fetchone()[0]
+                n_real += _count(con, "real", t)
         for t in both:
-            nr = con.execute(f"SELECT count(*) FROM real.{_q(t)}").fetchone()[0]
-            ns = con.execute(f"SELECT count(*) FROM syn.{_q(t)}").fetchone()[0]
+            nr = _count(con, "real", t)
+            ns = _count(con, "syn", t)
             n_real, n_syn = n_real + nr, n_syn + ns
             pk = spec["tables"][t].get("primary_key")
             if isinstance(pk, str):
                 vals = []
                 for s, n in (("real", nr), ("syn", ns)):
-                    d = con.execute(f"SELECT count(DISTINCT {_txt(pk)}) FROM {s}.{_q(t)}").fetchone()[0]
+                    d = con.execute(compose("SELECT count(DISTINCT {}) FROM {}", _txt(pk), _tab(s, t))).fetchone()[0]
                     vals.append(round(1 - d / n, 6) if n else 0.0)
                 out[f"X1 pk_duplicates|{t}"] = tuple(vals)
-            cols = [c for c in con.execute(f"SELECT * FROM real.{_q(t)} LIMIT 0").fetchdf().columns]
-            scols = set(con.execute(f"SELECT * FROM syn.{_q(t)} LIMIT 0").fetchdf().columns)
+            cols = [c for c in con.execute(compose("SELECT * FROM {} LIMIT 0", _tab("real", t))).fetchdf().columns]
+            scols = set(con.execute(compose("SELECT * FROM {} LIMIT 0", _tab("syn", t))).fetchdf().columns)
             cols = [c for c in cols if c in scols]
             if cols and nr and ns:
                 def shares(s, n, cols=cols, t=t):
-                    sel = ", ".join(f"count({_q(c)})" for c in cols)
-                    row = con.execute(f"SELECT {sel} FROM {s}.{_q(t)}").fetchone()
+                    sel = join(", ", (compose("count({})", ident(c)) for c in cols))
+                    row = con.execute(compose("SELECT {} FROM {}", sel, _tab(s, t))).fetchone()
                     return [1 - v / n for v in row]
                 r, s_ = shares("real", nr), shares("syn", ns)
                 out[f"X6 null_share_mad|{t}"] = (None, round(sum(abs(a - b) for a, b in zip(r, s_)) / len(cols), 6))
@@ -140,16 +142,17 @@ def checks(spec_path: Path, location: str, syn_dir: Path) -> dict:
             name = f"{c}.{ck}"
             vals, top = [], []
             for s in ("real", "syn"):
-                n, orphans = con.execute(
-                    f"SELECT count(*), count(*) FILTER (WHERE p.k IS NULL) FROM "
-                    f"(SELECT {_txt(ck)} AS k FROM {s}.{_q(c)} WHERE {_q(ck)} IS NOT NULL) ch "
-                    f"LEFT JOIN (SELECT DISTINCT {_txt(pk)} AS k FROM {s}.{_q(p)}) p USING (k)").fetchone()
+                n, orphans = con.execute(compose(
+                    "SELECT count(*), count(*) FILTER (WHERE p.k IS NULL) FROM "
+                    "(SELECT {} AS k FROM {} WHERE {} IS NOT NULL) ch "
+                    "LEFT JOIN (SELECT DISTINCT {} AS k FROM {}) p USING (k)",
+                    _txt(ck), _tab(s, c), ident(ck), _txt(pk), _tab(s, p))).fetchone()
                 vals.append(round(orphans / n, 6) if n else 0.0)
-                share = con.execute(
-                    f"WITH f AS (SELECT {_txt(ck)} AS k, count(*) AS n FROM {s}.{_q(c)} WHERE {_q(ck)} IS NOT NULL "
-                    f"GROUP BY 1), r AS (SELECT n, row_number() OVER (ORDER BY n DESC) AS i, count(*) OVER () AS m "
-                    f"FROM f) SELECT sum(n) FILTER (WHERE i <= greatest(1, ceil(m * 0.01))) / sum(n) FROM r"
-                ).fetchone()[0]
+                share = con.execute(compose(
+                    "WITH f AS (SELECT {} AS k, count(*) AS n FROM {} WHERE {} IS NOT NULL "
+                    "GROUP BY 1), r AS (SELECT n, row_number() OVER (ORDER BY n DESC) AS i, count(*) OVER () AS m "
+                    "FROM f) SELECT sum(n) FILTER (WHERE i <= greatest(1, ceil(m * 0.01))) / sum(n) FROM r",
+                    _txt(ck), _tab(s, c), ident(ck))).fetchone()[0]
                 top.append(None if share is None else round(float(share), 6))
             out[f"X2 fk_orphans|{name}"] = tuple(vals)
             if c != p:
@@ -164,8 +167,8 @@ def checks(spec_path: Path, location: str, syn_dir: Path) -> dict:
 
 def _cycle_share(con, schema: str, table: str, pk: str, ck: str) -> float | None:
     """Share of rows whose chain of parents comes back to a row it passed."""
-    rows = con.execute(f"SELECT {_txt(pk)}, {_txt(ck)} FROM {schema}.{_q(table)} LIMIT {LIMIT_SELFREF_ROWS + 1}"
-                       ).fetchall()
+    rows = con.execute(compose("SELECT {}, {} FROM {} LIMIT ?", _txt(pk), _txt(ck), _tab(schema, table)),
+                       [LIMIT_SELFREF_ROWS + 1]).fetchall()
     if not rows or len(rows) > LIMIT_SELFREF_ROWS:
         return None
     parent = {k: v for k, v in rows if k is not None}

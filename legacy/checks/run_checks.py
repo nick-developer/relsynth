@@ -27,7 +27,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "fakedata")]
 
 import scenarios as S  # noqa: E402
 from relsynth import Synthesizer, load_spec  # noqa: E402
-from relsynth.cli import run_pipeline, tune  # noqa: E402
+from relsynth.pipeline import run_pipeline, tune  # noqa: E402
 from relsynth.data import coerce  # noqa: E402
 from relsynth.doctor import diagnose  # noqa: E402
 from relsynth.evaluate import evaluate, ks_crit, tvd, tvd_crit  # noqa: E402

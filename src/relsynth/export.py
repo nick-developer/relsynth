@@ -976,7 +976,7 @@ the posterior (parameter stream m) and the tables given theta (data stream m).
 import argparse
 from pathlib import Path
 
-from relsynth.cli import _dataset_target
+from relsynth.pipeline import dataset_target
 from relsynth.data import coerce, write_tables
 from relsynth.pushdown import load_for_fit
 from relsynth.engine import Synthesizer
@@ -1001,7 +1001,7 @@ def main():
     for i in range(n):
         fake = syn.sample(index=i)                    # theta^(i) ~ posterior, D*^(i) ~ p(D* | theta^(i))
         fake = {{t: coerce(df, spec["tables"][t]) for t, df in fake.items()}}
-        write_tables(spec, fake, _dataset_target(spec, out, i))
+        write_tables(spec, fake, dataset_target(spec, out, i))
         print(f"dataset {{i + 1}}: " + ", ".join(f"{{t}} {{len(df):,}}" for t, df in fake.items()))
 
 

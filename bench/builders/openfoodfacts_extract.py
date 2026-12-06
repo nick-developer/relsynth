@@ -8,21 +8,15 @@ and ROWS products (default 200,000; one row per barcode, the latest when the
 export repeats one; a fixed hash order, so the same file gives the same extract) are written to OUTDIR/product.parquet with the scalar and
 long-text columns, and OUTDIR/product_tag.parquet with one row per product and
 category tag (the nested list as a child table).  Derived databases are ODbL:
-the harness keeps them in the ignored cache and publishes aggregates only.
+the harness keeps them in the ignored cache and publishes aggregates only.  Run with the
+interpreter that has relsynth installed (the bench harness does), for relsynth.sqltext.
 """
 import sys
 from pathlib import Path
 
 import duckdb
 
-
-def lit(p) -> str:
-    return "'" + str(p).replace("'", "''") + "'"
-
-
-def ident(name) -> str:
-    """A column name as one SQL identifier: inner double quotes doubled, whatever the file calls it."""
-    return '"' + str(name).replace('"', '""') + '"'
+from relsynth.sqltext import SQL, compose, ident, join, literal
 
 
 def main(argv: list[str]) -> None:
@@ -30,22 +24,23 @@ def main(argv: list[str]) -> None:
     rows = int(argv[3]) if len(argv) > 3 else 200_000
     out.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect()
-    cols = {r[0]: r[1] for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet({lit(src)})").fetchall()}
+    cols = {r[0]: r[1] for r in con.execute(compose("DESCRIBE SELECT * FROM read_parquet({})", literal(src))).fetchall()}
     scalar = [c for c, t in cols.items() if not t.endswith("[]") and not t.startswith(("STRUCT", "MAP"))
               and c != "code"]
     # the export repeats some barcodes: one row per code, or the extract has no key (introspect then leaves
     # both tables out of the draft)
-    latest = "last_modified_t DESC NULLS LAST, " if "last_modified_t" in cols else ""
-    con.execute(f"CREATE TABLE pick AS SELECT * FROM read_parquet({lit(src)}) AS f WHERE code IS NOT NULL "
-                f"QUALIFY row_number() OVER (PARTITION BY code ORDER BY {latest}md5(CAST(f AS VARCHAR))) = 1 "
-                f"ORDER BY hash(code), code LIMIT {rows}")
-    sel = ", ".join(ident(c) for c in scalar)
-    con.execute(f"COPY (SELECT code, {sel} FROM pick ORDER BY code) TO {lit(out / 'product.parquet')} (FORMAT parquet)")
+    latest = SQL("last_modified_t DESC NULLS LAST, " if "last_modified_t" in cols else "")
+    con.execute(compose("CREATE TABLE pick AS SELECT * FROM read_parquet({}) AS f WHERE code IS NOT NULL "
+                        "QUALIFY row_number() OVER (PARTITION BY code ORDER BY {}md5(CAST(f AS VARCHAR))) = 1 "
+                        "ORDER BY hash(code), code LIMIT {}", literal(src), latest, literal(int(rows))))
+    sel = join(", ", (ident(c) for c in scalar))
+    con.execute(compose("COPY (SELECT code, {} FROM pick ORDER BY code) TO {} (FORMAT parquet)",
+                        sel, literal(out / "product.parquet")))
     if "categories_tags" in cols:
-        con.execute("COPY (SELECT code, unnest(categories_tags) AS tag FROM pick ORDER BY code, tag) "
-                    f"TO {lit(out / 'product_tag.parquet')} (FORMAT parquet)")
+        con.execute(compose("COPY (SELECT code, unnest(categories_tags) AS tag FROM pick ORDER BY code, tag) "
+                            "TO {} (FORMAT parquet)", literal(out / "product_tag.parquet")))
     for f in sorted(out.glob("*.parquet")):
-        print(f.stem, con.execute(f"SELECT count(*) FROM read_parquet({lit(f)})").fetchone()[0], "rows")
+        print(f.stem, con.execute(compose("SELECT count(*) FROM read_parquet({})", literal(f))).fetchone()[0], "rows")
 
 
 if __name__ == "__main__":

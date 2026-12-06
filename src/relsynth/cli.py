@@ -43,13 +43,29 @@ from ._version import __version__
 from .diagnostics import read_bundle, write_bundle
 from .errors import EXIT_GATE, EXIT_OK, EXIT_SPEC, RelsynthError, exit_code_for
 from .introspect import introspect
-from .pipeline import dataset_target as _dataset_target  # noqa: F401 - used by exported model scripts
-from .pipeline import parse_source, run_pipeline, tune, write_model  # noqa: F401 - public re-exports
+from .pipeline import parse_source, tune, write_model
 from .spec import SpecError
 
 D = importlib.import_module("relsynth.doctor")  # the module, not the API function
 
 log = logging.getLogger("relsynth")
+
+# names that older callers imported from relsynth.cli and now live in relsynth.pipeline: model scripts
+# exported by v0.8 to 2.3 (`from relsynth.cli import _dataset_target`) and scripts that took run_pipeline
+_MOVED = {"_dataset_target": "dataset_target", "run_pipeline": "run_pipeline"}
+
+
+def __getattr__(name):
+    """Resolve a name that moved to relsynth.pipeline, with a DeprecationWarning (PEP 562)."""
+    if name in _MOVED:
+        import warnings
+
+        from . import pipeline
+        new = _MOVED[name]
+        warnings.warn(f"relsynth.cli.{name} is deprecated; use relsynth.pipeline.{new}",
+                      DeprecationWarning, stacklevel=2)
+        return getattr(pipeline, new)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 # ---------------------------------------------------------------------- helpers

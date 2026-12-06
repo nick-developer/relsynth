@@ -9,6 +9,15 @@ All notable user-visible changes are recorded here, following [Keep a Changelog 
 - **Fact rows with a null anchor** (`fact.null_anchor: keep`, `synthesis.facts.null_anchor`; docs/spec-reference.md; Prop. 1902). A fact is generated per anchor row, so source rows whose anchor key is null (an emergency-department visit that led to no admission) were left out. With `keep` they are modelled with the orphan rows as a table of their own and returned with a null anchor; their other set keys come from synthetic fact rows, a key read through the anchor keeps its modelled state (a patient held by the source rows stays set) and the source's rows per value (a few patients with several such visits each), and other lookups through the anchor are null there. The rows are kept only when they reach `facts.orphans_min_rows`; the internal table models their own columns and key states, not offsets through the null anchor. The default (`drop`) is unchanged. The MIMIC-IV demo spec keeps the 4.5% of `transfers` rows without an admission, with their patient.
 - **Quality report: utility on few rows is flagged** (`small_rows`, default 200; docs/metrics.md). TSTR/TRTS and multi-table utility checks whose real training and held-out rows together number fewer carry a note that the score varies widely between seeds (on the 100-patient MIMIC demo a change of seed moves a gap by tenths). Verdicts and values are unchanged.
 
+### Deprecated
+
+- `relsynth.cli._dataset_target` and `relsynth.cli.run_pipeline` (kept for model scripts exported by earlier versions) now warn with a `DeprecationWarning`; use `relsynth.pipeline.dataset_target` and `relsynth.pipeline.run_pipeline`. New model exports import from `relsynth.pipeline`.
+
+### Security
+
+- **SQL composition helper** `relsynth.sqltext` (`compose`, `ident`, `literal`, `join`): statements whose table or column names cannot be bound as parameters are built from quoted fragments only, and a plain string in a hole raises `TypeError`. The benchmark builders and domain checks use it (and bound parameters where DuckDB allows them); a table name holding a double quote no longer breaks the TPC export. Clears 19 Semgrep `relsynth-sql-string-building` alerts.
+- `synthesis.compute.file` confinement to the spec's folder is now an exact prefix test on resolved paths, which CodeQL recognises (2 `py/path-injection` alerts); behaviour is unchanged.
+
 ## 2.3.0 (2026-12-05)
 
 2.3.0 ships the gap-plan wave 2 (G2 DP stage 1 in the source database, G3/G4 spec-driven small-table privacy and engine fidelity, G7 benchmark matrix) and everything merged since 2.2.0 (#62 to #85, and #87: lookup keys on null paths and links within the row's own key, both opt-in, used by the MIMIC-IV demo spec; and #88: release hygiene, with SLSA Build Level 3 signing, no source location on partition workers and no exception messages in service logs).
