@@ -316,7 +316,7 @@ def test_copula():
         for _ in range(5):                                   # min of 5 repeats, single BLAS thread
             t0 = time.time()
             for j in range(pp):
-                mu = -(Zt @ Om[:, j] - Zt[:, j] * Om[j, j]) / Om[j, j]
+                _ = -(Zt @ Om[:, j] - Zt[:, j] * Om[j, j]) / Om[j, j]     # timed, result not needed
             reps.append(time.time() - t0)
         ts.append(min(reps))
     # The sweep also has an O(n p) part (extracting each column Zt[:, j]), so at these sizes the

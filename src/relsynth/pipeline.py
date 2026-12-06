@@ -92,7 +92,14 @@ def dataset_target(spec: dict, out, i: int) -> dict:
     return tgt
 
 
-_dataset_target = dataset_target          # name used by exported model scripts of v0.8-v0.9
+def __getattr__(name):
+    """``_dataset_target``, the name of dataset_target in model scripts of v0.8-v0.9, with a DeprecationWarning."""
+    if name == "_dataset_target":
+        import warnings
+        warnings.warn("relsynth.pipeline._dataset_target is deprecated; use relsynth.pipeline.dataset_target",
+                      DeprecationWarning, stacklevel=2)
+        return dataset_target
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 @dataclass

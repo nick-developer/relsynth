@@ -74,12 +74,11 @@ def _compute_file(file, base_dir=None) -> str:
         raise ComputeError(f"synthesis.compute.file: {name} is not a .yaml or .yml file")
     root = os.path.realpath(str(base_dir) if base_dir else os.getcwd())
     full = os.path.realpath(os.path.join(root, name))
-    # a file strictly below the folder (the folder itself is not a YAML file)
-    try:
-        inside = full != root and os.path.commonpath([root, full]) == root
-    except ValueError:                  # Windows: another drive is never inside the folder
-        inside = False
-    if not inside:
+    # a file strictly below the folder (the folder itself is not a YAML file): both paths are
+    # resolved, so a prefix test on the folder plus a separator is exact (another drive on
+    # Windows never shares the prefix)
+    prefix = root if root.endswith(os.sep) else root + os.sep
+    if not full.startswith(prefix):
         raise ComputeError(f"synthesis.compute.file: {name} lies outside the spec's folder {root}")
     return full
 

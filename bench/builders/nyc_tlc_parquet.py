@@ -9,29 +9,30 @@ added (file order, then row order) and every other column as published:
 pick-up and drop-off zones link to `zone`, and the messy values (negative
 fares, zero distances, unknown zones 264/265, passenger counts of 0 or NULL)
 stay.  Written with DuckDB, so twelve months (about 40M rows) never pass
-through pandas.
+through pandas.  Run with the interpreter that has relsynth installed (the bench harness
+does), for relsynth.sqltext.
 """
 import sys
 from pathlib import Path
 
 import duckdb
 
+from relsynth.sqltext import compose, join, literal
+
 zones, out, months = Path(sys.argv[1]), Path(sys.argv[2]), [Path(p) for p in sys.argv[3:]]
 out.mkdir(parents=True, exist_ok=True)
 
 
-def lit(p) -> str:
-    return "'" + str(p).replace("'", "''") + "'"
-
-
 con = duckdb.connect()
-con.execute(f"COPY (SELECT * FROM read_csv({lit(zones)}, header = true) ORDER BY LocationID) "
-            f"TO {lit(out / 'zone.parquet')} (FORMAT parquet)")
-files = "[" + ", ".join(lit(p) for p in months) + "]"
+# COPY takes no bound parameters: the paths go in as quoted literals
+con.execute(compose("COPY (SELECT * FROM read_csv({}, header = true) ORDER BY LocationID) TO {} (FORMAT parquet)",
+                    literal(zones), literal(out / "zone.parquet")))
+files = compose("[{}]", join(", ", (literal(p) for p in months)))
 # union_by_name: a column added in a later month (e.g. a new fee) is NULL in the earlier ones
-con.execute(f"COPY (SELECT row_number() OVER (ORDER BY filename, file_row_number) AS trip_id, "
-            f"* EXCLUDE (filename, file_row_number) FROM read_parquet({files}, union_by_name = true, "
-            f"filename = true, file_row_number = true)) TO {lit(out / 'trip.parquet')} (FORMAT parquet, "
-            "COMPRESSION zstd)")
+con.execute(compose("COPY (SELECT row_number() OVER (ORDER BY filename, file_row_number) AS trip_id, "
+                    "* EXCLUDE (filename, file_row_number) FROM read_parquet({}, union_by_name = true, "
+                    "filename = true, file_row_number = true)) TO {} (FORMAT parquet, COMPRESSION zstd)",
+                    files, literal(out / "trip.parquet")))
 for t in ("zone", "trip"):
-    print(t, con.execute(f"SELECT count(*) FROM read_parquet({lit(out / (t + '.parquet'))})").fetchone()[0], "rows")
+    print(t, con.execute(compose("SELECT count(*) FROM read_parquet({})", literal(out / f"{t}.parquet"))).fetchone()[0],
+          "rows")

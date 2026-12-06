@@ -12,12 +12,15 @@ data, as it would on a lakehouse.
 
 TPC terms (docs/datasets.md): results from this data are scale and integrity
 tests of relsynth, "not comparable to TPC Benchmark Results", and are never
-called TPC-H or TPC-DS results.
+called TPC-H or TPC-DS results.  Run with the interpreter that has relsynth installed
+(the bench harness does), for relsynth.sqltext.
 """
 import sys
 from pathlib import Path
 
 import duckdb
+
+from relsynth.sqltext import SQL, compose, ident, literal
 
 kind, sf, out = sys.argv[1], float(sys.argv[2]), Path(sys.argv[3])
 if kind not in ("tpch", "tpcds"):
@@ -27,16 +30,17 @@ out.mkdir(parents=True, exist_ok=True)
 # and the generator would append to them, so each build starts from an empty database
 out.with_suffix(".duckdb").unlink(missing_ok=True)
 con = duckdb.connect(str(out.with_suffix(".duckdb")))
-con.execute(f"INSTALL {kind}")
-con.execute(f"LOAD {kind}")
-con.execute(f"CALL {'dbgen' if kind == 'tpch' else 'dsdgen'}(sf = {sf})")
+ext = SQL(kind)                    # one of the two names checked above
+con.execute(compose("INSTALL {}", ext))
+con.execute(compose("LOAD {}", ext))
+con.execute(compose("CALL {}(sf = {})", SQL("dbgen" if kind == "tpch" else "dsdgen"), literal(sf)))
 tables = [r[0] for r in con.execute("SELECT table_name FROM information_schema.tables WHERE table_schema = 'main'")
           .fetchall()]
 counts = {}
 for t in sorted(tables):
-    counts[t] = con.execute(f'SELECT count(*) FROM "{t}"').fetchone()[0]
-    path = str(out / f"{t}.parquet").replace("'", "''")
-    con.execute(f"COPY \"{t}\" TO '{path}' (FORMAT parquet, COMPRESSION zstd)")
+    counts[t] = con.execute(compose("SELECT count(*) FROM {}", ident(t))).fetchone()[0]
+    # COPY takes no bound parameters: the path goes in as a quoted literal
+    con.execute(compose("COPY {} TO {} (FORMAT parquet, COMPRESSION zstd)", ident(t), literal(out / f"{t}.parquet")))
     print(f"{t}: {counts[t]} rows")
 con.close()
 out.with_suffix(".duckdb").unlink(missing_ok=True)
