@@ -86,6 +86,7 @@ other 1.0 item is fidelity.
 | `tolerances` | `{}` | `{metric id: floor}` practical tolerances |
 | `calibrate` | `True` | `false`: limits are the tolerances only (fast, no null calibration) |
 | `scale` | `None` | expected synthetic/real size: a number or `{default, tables}` as in the spec's `synthesis.scale` (copied tables keep their size, facts follow their anchor). Per-parent counts are divided by the expected change of rows per parent (Prop. 113). `None`: 1, or the spec's scale in `assess_quality` |
+| `small_rows` | `200` | utility and multi-table utility checks whose real training and held-out rows together number fewer carry a note: on a few dozen rows the score varies widely between seeds (a weak signal) |
 | `seed` | `0` | seed of every sample, split and fold |
 
 ## Fidelity metrics

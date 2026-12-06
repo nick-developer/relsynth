@@ -2235,6 +2235,17 @@ claims:
       - test: tests/unit/test_null_path_links.py::test_within_keeps_the_parent_among_the_rows_own_key
       - test: tests/unit/test_null_path_links.py::test_within_redraw_is_idempotent_and_nulls_keys_without_parents
 
+  - id: RM-75
+    doc: README.md
+    area: structure
+    quote: "Fact rows whose anchor is null can be kept (`fact.null_anchor: keep`: an emergency visit that led to no admission, Prop. 1902)."
+    status: supported
+    evidence:
+      - prop: prop:nullanchor
+      - check: C1902
+      - test: tests/unit/test_null_anchor_facts.py::test_null_anchor_rows_are_kept_with_their_share
+      - test: tests/unit/test_null_anchor_facts.py::test_default_drops_null_anchor_rows_as_before
+
   # ------------------------------------------------------------------ docs/privacy.md, small dimensions (G3)
 
   - id: PRV-20

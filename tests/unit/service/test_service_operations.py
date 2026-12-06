@@ -151,8 +151,14 @@ def test_logs_and_metrics_carry_no_tokens_values_or_ids(ran):
     c.get(f"{T}/runs", headers={"Authorization": "Bearer rss_x_" + "0" * 64})          # a refused token
     text = "\n".join(cap.lines)
     assert len(cap.lines) > 10 and "authentication failed" in text
-    secret = token.rsplit("_", 1)[-1]
-    assert secret not in text and "0" * 64 not in text
+    # rss_sa_<hex>_<secret>; the secret (token_urlsafe) may itself hold "_", so split from the left
+    fake = "Xy_z" * 8                                                                   # a secret holding "_"
+    assert f"rss_sa_0a1b_{fake}".split("_", 3)[3] == fake
+    secret = token.split("_", 3)[3]
+    assert len(secret) >= 32
+    assert token not in text and secret not in text and "0" * 64 not in text
+    tail = secret.rsplit("_", 1)[-1]
+    assert len(tail) < 8 or tail not in text                                           # its last segment too
     assert SECRET_MARK not in text
     assert "tables:" not in text and body[:80] not in text                              # no spec body
     metrics = c.get("/metrics").text

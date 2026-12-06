@@ -343,3 +343,26 @@ def test_parent_sample_matches_mixed_kind_keys_as_aggregated_does(shop):
     pd.testing.assert_frame_equal(part.reset_index(drop=True), full.iloc[idx].reset_index(drop=True),
                                   check_dtype=False)
     assert mt.parent_sample(spec, a, "orders", np.arange(len(a["orders"])))["lines"] is a["lines"]
+
+
+def test_utility_on_few_rows_carries_a_note(shop):
+    """A utility check fitted on fewer real rows than small_rows is flagged as a weak signal (its
+    gap moves by tenths between seeds on a 100-row table); the verdict itself is unchanged."""
+    spec, a, b = shop
+    lo = assess(spec, a, b, scorecard=False, config={"calibrate": False, "small_rows": 10 ** 9})
+    hi = assess(spec, a, b, scorecard=False, config={"calibrate": False, "small_rows": 0})
+    util = lambda r: {c["id"]: c for c in r["checks"] if c["metric"] in ("tstr_gap", "trts_gap",  # noqa: E731
+                                                                          "mt_tstr_gap", "mt_trts_gap")}
+    ul, uh = util(lo), util(hi)
+    assert ul and set(ul) == set(uh)
+    assert all("varies widely between seeds" in (c.get("note") or "") for c in ul.values())
+    assert not any("varies widely" in (c.get("note") or "") for c in uh.values())
+    assert all(ul[k]["pass"] == uh[k]["pass"] and ul[k]["value"] == uh[k]["value"] for k in ul)
+
+
+def test_small_rows_is_validated():
+    from relsynth.quality.report import resolve_config
+    assert resolve_config({"small_rows": 0})["small_rows"] == 0
+    for bad in (True, -1, 2.5, "200"):
+        with pytest.raises(ValueError, match="small_rows"):
+            resolve_config({"small_rows": bad})

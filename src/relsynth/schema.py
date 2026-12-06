@@ -228,6 +228,11 @@ S = {
                     "(the source's dangling keys, with its rows per missing key). Not applied to facts with an "
                     "order header, composite links or offset keys, read through statistics, or with fewer "
                     "orphan rows than facts.orphans_min_rows."),
+        "null_anchor": ("drop | keep", "drop", "Rows whose anchor key is null (an emergency-department visit "
+                        "that led to no admission, a payment with no invoice). drop: left out of the model and the "
+                        "output. keep: modelled with the orphan rows as a table of their own (their attributes and "
+                        "which of their other keys are set or null), and the output has that share of rows with a "
+                        "null anchor; their other set keys are taken from synthetic fact rows."),
         "joint_links": ("auto | off", "auto", "Extra links of the fact to the same parent table (a role-playing "
                         "dimension: payment and receiving currency, origin and destination) drawn jointly over "
                         "their observed combinations; combinations held by fewer than "
@@ -545,6 +550,7 @@ SYNTH_DOC = {
     "facts.orphans": "Default of fact.orphans (drop: rows with a key that names no parent row are left out).",
     "facts.orphans_min_rows": "keep models a fact's orphan rows only when it has at least this many; fewer are "
                               "dropped (a model of a handful of rows would reproduce them).",
+    "facts.null_anchor": "Default of fact.null_anchor (drop: rows whose anchor key is null are left out).",
     "facts.joint_links": "Default of fact.joint_links.",
     "facts.joint_links_bf": "Bayes factor the joint table of role-playing links must reach against independent "
                             "links to be drawn jointly (fact.joint_links: auto).",
