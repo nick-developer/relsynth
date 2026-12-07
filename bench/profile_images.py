@@ -39,6 +39,11 @@ def build(dockerfile: str, tag: str) -> dict:
         rec["error"] = r.stderr[-1500:]
         return rec
     rec["size_mib"] = round(int(sh("docker", "image", "inspect", "-f", "{{.Size}}", tag).stdout) / (1 << 20), 1)
+    # unpacked size on disk, and what a pull downloads (compressed layers), as `docker save | gzip` measures it
+    r = sh("sh", "-c", f"docker run --rm --entrypoint du {tag} -sxm / 2>/dev/null | cut -f1", check=False)
+    rec["unpacked_mib"] = int(r.stdout.strip()) if r.stdout.strip().isdigit() else None
+    r = sh("sh", "-c", f"docker save {tag} | gzip -1 | wc -c", check=False)
+    rec["compressed_mib"] = round(int(r.stdout.strip()) / (1 << 20), 1) if r.stdout.strip().isdigit() else None
     layers = []
     for line in sh("docker", "history", "--no-trunc", "--format", "{{json .}}", tag).stdout.splitlines():
         d = json.loads(line)
@@ -78,7 +83,9 @@ def service_start(tag: str) -> dict:
     name = "relsynth-profile-svc"
     sh("docker", "rm", "-f", name, check=False)
     t0 = time.monotonic()
-    sh("docker", "run", "-d", "--name", name, "-p", "127.0.0.1:18080:8080", tag)
+    # dev auth only to measure start (the image's default, OIDC, refuses to start without an issuer)
+    sh("docker", "run", "-d", "--name", name, "-p", "127.0.0.1:18080:8080", "-e", "RELSYNTH_SVC_AUTH_MODE=dev",
+       "-e", "RELSYNTH_SVC_ALLOW_DEV_AUTH=true", tag)
     ready = None
     while time.monotonic() - t0 < 120:
         try:
