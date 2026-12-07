@@ -2246,6 +2246,24 @@ claims:
       - test: tests/unit/test_null_anchor_facts.py::test_null_anchor_rows_are_kept_with_their_share
       - test: tests/unit/test_null_anchor_facts.py::test_default_drops_null_anchor_rows_as_before
 
+  - id: RM-76
+    doc: README.md
+    area: statistics
+    quote: "Every report also gives a score from 0 to 100 for fidelity, utility, privacy and integrity, an overall score (their weighted geometric mean) and a grade from A to F, capped at D when a privacy check fails (Props. 1930-1934)."
+    status: supported
+    evidence:
+      - prop: prop:checkscore
+      - prop: prop:areascore
+      - prop: prop:overallscore
+      - prop: prop:grade
+      - prop: prop:scoresens
+      - check: C1930
+      - check: C1933
+      - test: tests/unit/test_score.py::test_compute_full_report
+      - test: tests/unit/test_score.py::test_quick_check_fail_caps_d_review_does_not
+      - test: tests/unit/test_score.py::test_gates_always_cap
+    note: "The score summarises the checks; it is not itself a privacy measurement, and a grade is no guarantee for a release."
+
   # ------------------------------------------------------------------ docs/privacy.md, small dimensions (G3)
 
   - id: PRV-20

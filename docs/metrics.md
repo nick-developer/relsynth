@@ -60,13 +60,83 @@ first half catches a defect that pushes many checks slightly over their
 limits, the second a defect that a few checks see clearly. A check without a
 level (a fixed limit, an identity such as foreign-key integrity) tolerates no
 failure, so integrity passes only when every integrity check passes. The
-verdict passes when every area passes. **No weighted overall score is
-computed**; the report shows each area's checks, failures, expected false
-failures, tolerated failures and severe failures.
+verdict passes when every area passes. The report shows each area's checks,
+failures, expected false failures, tolerated failures and severe failures; the
+score and grade below summarise the same checks in one number.
 
 The 1.0 scorecard items keep their limits and outcomes and are placed in an
 area: `fk_integrity` -> integrity, `rule_violation_rate` -> integrity, `unique_duplicate_rate` -> integrity, `tree_cycles` -> integrity, `rows_removed_share` -> integrity, `text_tstr_ratio` -> utility, `dcr_ratio` -> privacy, `exact_match_rate` -> privacy, `text_rare_token_leaks` -> privacy, `text_rare_ngram_copies` -> privacy, `text_rare_exact_copies` -> privacy; every
 other 1.0 item is fidelity.
+
+## Score and grade (Props 1930-1934)
+
+Every report (`relsynth evaluate`, `relsynth run`, `relsynth.assess_quality`)
+gives a score from 0 to 100 per area (fidelity, utility, privacy, integrity),
+an overall score and a grade from A to F, and says how they were derived. The
+score reads the checks and changes none of them: the pass rules above, the
+limits and the synthetic data stay as they are.
+
+1. **Check score** s_i in [0, 1]. A check within its limit scores 1. Beyond it
+   the score falls with the size of the overshoot: s = L/T for a distance
+   (ideal 0), s = (L - c)/(T - c) for a statistic whose ideal is a centre c
+   (detection accuracy and membership AUC, c = 0.5), s = 1 at or below the
+   limit else L/T for a signed gap (TSTR), and s = T/L where higher is better
+   (DCR ratio, text TSTR ratio). Integrity checks and limits at the ideal value
+   (no rule violation, no copied rare text) score 1 or 0. A check whose
+   synthetic side could not be evaluated scores 0.
+2. **Area score** A_k = 100 x the mean, over the area's check families (a
+   family is one metric, such as every `hop_trend_gap` check), of the family's
+   mean check score. Averaging within a family first stops a family of hundreds
+   of column pairs from outweighing a family of three checks (indicator
+   dominance; OECD/JRC *Handbook on Constructing Composite Indicators*, 2008).
+3. **Overall score** S = prod_k A_k^(w_k), the weighted geometric mean of the
+   areas, with weights 0.25 each by default. A weak area pulls S down more than
+   a plain average would, so excellent fidelity cannot make up for poor
+   privacy; an area at 0 makes S = 0. An area without checks is left out and
+   the other weights are rescaled to sum to 1; the report says so.
+4. **Grade**: A >= 90, B >= 80, C >= 70, D >= 60, E >= 50, F below. Then the
+   **gates**: a failed privacy check caps the grade at D, a failed integrity
+   check at C, and a release whose privacy was not assessed at C. A privacy
+   result of REVIEW (the limit inside the confidence interval) lowers the score
+   but does not cap the grade. The report names the gate that capped the grade.
+5. **Sensitivity**: the score is recomputed under the four weightings that give
+   one area 0.4 and the others 0.2, and the report says whether the grade moves
+   (the robustness step of the JRC 10-step guide). Benchmark runs give the
+   score's mean and range over seeds.
+
+The privacy area uses every privacy result the report has: the scorecard's
+copy and distance items (DCR ratio, exact copies, rare-text copies), the quick
+membership check of `relsynth run`, and the checks of the full privacy report
+(`relsynth privacy`, passed with `--privacy-report`) at one release context,
+`internal` by default. INFO checks and checks without a limit are listed but
+not scored.
+
+`relsynth run` shows a **quick score**: the same formula over its 1.0
+scorecard and its quick privacy check. `relsynth evaluate --quality` gives the
+calibrated score over the 2.0 checks; the two are labelled and can differ.
+
+Each report prints one sentence under the grade, for example *"Overall 93.1
+(A) is the weighted geometric mean of fidelity 75, utility 100, privacy 100
+and integrity 100, each weighted 0.25. No gate applied."*, then a privacy
+officer view (every privacy check in plain words, with its result, limit and
+status) and a data scientist view (the check families below 100 and the worst
+checks of each area). In JSON the section is the report's `score` key.
+
+Change the weights, bands, gates or privacy context in the spec, or the
+weights and context on the command line (`--score-weights`, `--score-context`):
+
+```yaml
+synthesis:
+  evaluation:
+    score:
+      weights: {fidelity: 0.4, utility: 0.2, privacy: 0.2, integrity: 0.2}   # non-negative, sum 1
+      bands: {A: 90, B: 80, C: 70, D: 60, E: 50}                             # falling strictly
+      gates: {privacy_fail: D, integrity_fail: C, privacy_missing: C}        # null turns a gate off
+      privacy_context: internal
+```
+
+The defaults keep scores comparable between users; a report always prints the
+weights it used.
 
 ## Settings
 

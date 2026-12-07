@@ -1,0 +1,283 @@
+{
+ "areas": {
+  "fidelity": 87.7,
+  "integrity": null,
+  "privacy": 100.0,
+  "utility": 100.0
+ },
+ "band_grade": "A",
+ "bands": {
+  "A": 90.0,
+  "B": 80.0,
+  "C": 70.0,
+  "D": 60.0,
+  "E": 50.0
+ },
+ "explanation": "Overall 95.7 (A) is the weighted geometric mean of fidelity 87.7, utility 100 and privacy 100, each weighted 0.33. Integrity had no checks and is left out; the other weights are rescaled to sum to 1. No gate applied.",
+ "families": {
+  "fidelity": {
+   "alpha_precision_gap": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "association_max_diff": {
+    "checks": 1,
+    "score": 38.2
+   },
+   "beta_recall_gap": {
+    "checks": 1,
+    "score": 76.7
+   },
+   "discriminator_auc": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "js_distance": {
+    "checks": 15,
+    "score": 100.0
+   },
+   "kway2_tvd_max": {
+    "checks": 1,
+    "score": 55.0
+   },
+   "kway2_tvd_mean": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "kway3_tvd_mean": {
+    "checks": 1,
+    "score": 72.4
+   },
+   "marginal_ks": {
+    "checks": 5,
+    "score": 100.0
+   },
+   "marginal_tvd": {
+    "checks": 10,
+    "score": 100.0
+   },
+   "null_rate_diff": {
+    "checks": 15,
+    "score": 100.0
+   },
+   "w1_rank_normal": {
+    "checks": 5,
+    "score": 100.0
+   },
+   "w1_raw_sd": {
+    "checks": 5,
+    "score": 97.3
+   }
+  },
+  "integrity": {},
+  "privacy": {
+   "dcr_ratio": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "exact_match_rate": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "quick:auc": {
+    "checks": 2,
+    "score": 100.0
+   },
+   "quick:tpr_at_fpr_0.01": {
+    "checks": 2,
+    "score": 100.0
+   }
+  },
+  "utility": {
+   "trts_gap": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "tstr_gap": {
+    "checks": 1,
+    "score": 100.0
+   }
+  }
+ },
+ "formula": "S = prod_k A_k^w_k (weighted geometric mean); A_k = 100 x mean over check families of the family mean of s_i; s_i = min(1, L_i/T_i) (Props 1930-1933)",
+ "gate_flags": {
+  "integrity_fail": false,
+  "privacy_fail": false,
+  "privacy_missing": false
+ },
+ "gates": {
+  "integrity_fail": "C",
+  "privacy_fail": "D",
+  "privacy_missing": "C"
+ },
+ "gates_applied": [],
+ "grade": "A",
+ "grade_robust": true,
+ "kind": "full",
+ "left_out": [
+  "integrity"
+ ],
+ "notes": [],
+ "overall": 95.7,
+ "privacy_checks": [
+  {
+   "family": "dcr_ratio",
+   "limit": 0.5,
+   "name": "dcr_ratio",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 2.2264,
+   "what": "Distance to closest record: synthetic rows are no closer to the training rows than to unseen real rows (a measurement, not a guarantee)"
+  },
+  {
+   "family": "exact_match_rate",
+   "limit": 0.01,
+   "name": "exact_match_rate",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 0.0,
+   "what": "Exact copies: share of synthetic rows that repeat a real row"
+  },
+  {
+   "family": "quick:auc",
+   "limit": 0.65,
+   "name": "domias auc",
+   "score": 1.0,
+   "source": "quick check",
+   "status": "pass",
+   "value": 0.524579,
+   "what": "Membership: how well an attacker tells people in the training data from unseen people (0.5 = not at all)"
+  },
+  {
+   "family": "quick:tpr_at_fpr_0.01",
+   "limit": 0.1,
+   "name": "domias tpr_at_fpr_0.01",
+   "score": 1.0,
+   "source": "quick check",
+   "status": "pass",
+   "value": 0.012,
+   "what": "Membership: share of training people caught when only 1% of unseen people are wrongly accused"
+  },
+  {
+   "family": "quick:auc",
+   "limit": 0.65,
+   "name": "closest_distance auc",
+   "score": 1.0,
+   "source": "quick check",
+   "status": "pass",
+   "value": 0.5242,
+   "what": "Membership: how well an attacker tells people in the training data from unseen people (0.5 = not at all)"
+  },
+  {
+   "family": "quick:tpr_at_fpr_0.01",
+   "limit": 0.1,
+   "name": "closest_distance tpr_at_fpr_0.01",
+   "score": 1.0,
+   "source": "quick check",
+   "status": "pass",
+   "value": 0.008,
+   "what": "Membership: share of training people caught when only 1% of unseen people are wrongly accused"
+  }
+ ],
+ "privacy_context": "internal",
+ "sensitivity": [
+  {
+   "grade": "A",
+   "grade_moves": false,
+   "score": 93.6,
+   "weights": {
+    "fidelity": 0.4,
+    "integrity": 0.2,
+    "privacy": 0.2,
+    "utility": 0.2
+   }
+  },
+  {
+   "grade": "A",
+   "grade_moves": false,
+   "score": 96.8,
+   "weights": {
+    "fidelity": 0.2,
+    "integrity": 0.2,
+    "privacy": 0.2,
+    "utility": 0.4
+   }
+  },
+  {
+   "grade": "A",
+   "grade_moves": false,
+   "score": 96.8,
+   "weights": {
+    "fidelity": 0.2,
+    "integrity": 0.2,
+    "privacy": 0.4,
+    "utility": 0.2
+   }
+  },
+  {
+   "grade": "A",
+   "grade_moves": false,
+   "score": 95.7,
+   "weights": {
+    "fidelity": 0.2,
+    "integrity": 0.4,
+    "privacy": 0.2,
+    "utility": 0.2
+   }
+  }
+ ],
+ "weights": {
+  "fidelity": 0.25,
+  "integrity": 0.25,
+  "privacy": 0.25,
+  "utility": 0.25
+ },
+ "weights_used": {
+  "fidelity": 0.333333,
+  "privacy": 0.333333,
+  "utility": 0.333333
+ },
+ "worst_checks": {
+  "fidelity": [
+   {
+    "id": "association_max_diff:adult",
+    "limit": 0.15,
+    "metric": "association_max_diff",
+    "score": 0.382,
+    "value": 0.3927
+   },
+   {
+    "id": "kway2_tvd_max:adult",
+    "limit": 0.15,
+    "metric": "kway2_tvd_max",
+    "score": 0.5498,
+    "value": 0.27285
+   },
+   {
+    "id": "kway3_tvd_mean:adult",
+    "limit": 0.08,
+    "metric": "kway3_tvd_mean",
+    "score": 0.7236,
+    "value": 0.110557
+   },
+   {
+    "id": "beta_recall_gap:adult",
+    "limit": 0.107971,
+    "metric": "beta_recall_gap",
+    "score": 0.7674,
+    "value": 0.1407
+   },
+   {
+    "id": "w1_raw_sd:adult:fnlwgt",
+    "limit": 0.05,
+    "metric": "w1_raw_sd",
+    "score": 0.8629,
+    "value": 0.057945
+   }
+  ],
+  "integrity": [],
+  "utility": []
+ }
+}

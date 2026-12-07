@@ -1,0 +1,60 @@
+%=====================================================================
+\section{The universal score and grade (v2.4)}\label{sec:v79score}
+% numbered from 1930; the shared counter is restored at the end
+\newcounter{savedpropscore}\setcounter{savedpropscore}{\value{proposition}}
+The 2.0 quality report judges each area by a calibrated pass rule (Prop.~\ref{prop:arearule} and Section~\ref{sec:v20quality}) and gives no single number. Readers who compare releases, or who must decide on one (a data scientist choosing a generator, a privacy officer approving a release), asked for one score and one grade with the method shown. The score below is a composite indicator built on the existing checks; it follows the OECD/JRC method (OECD and JRC, \emph{Handbook on Constructing Composite Indicators}, 2008; JRC, \emph{10-step guide}, 2019): a common scale, simple stated weights, a limit on how much one strong part can hide a weak one, and a sensitivity analysis. It reads each check's value $T_i$, limit $L_i$ and verdict and changes none of them. The code is \texttt{relsynth.quality.score}; the tests are \texttt{tests/unit/test\_score.py}; the checks are C1930--C1934.
+
+\setcounter{proposition}{1929}
+\begin{proposition}[Check score]\label{prop:checkscore}
+For a check with value $T$, limit $L$ and verdict $v$, let
+\[
+s=\begin{cases}
+1 & v=\text{pass, or } T \text{ within } L,\\
+\min\{1, L/T\} & \text{a distance or gap (ideal } 0,\ L>0),\\
+\min\{1, (L-c)/(T-c)\} & \text{a statistic with ideal centre } c<L \ (\text{accuracy or AUC, } c=1/2),\\
+\min\{1, T/L\} & \text{a statistic where higher is better } (L>0,\ T\ge 0),\\
+0 & \text{an identity check that fails, a limit at the ideal value that is exceeded, or } T \text{ not evaluable.}
+\end{cases}
+\]
+Then (a) $s\in[0,1]$; (b) $s=1$ if and only if the check passes; (c) for fixed $L$, $s$ is non-increasing in $T$ for lower-is-better statistics and non-decreasing for higher-is-better ones; (d) $s$ is invariant to a common rescaling of $T$ and $L$ (and of $T-c$ and $L-c$).
+\end{proposition}
+\begin{proof}
+(a) Each branch is a ratio of positive numbers clipped to 1, or 0 or 1. (b) A passing check takes the first branch. A failing check has $T$ beyond $L$, so each ratio is below 1; the code sets $s=0$ when a failed check would otherwise score 1 (a check failing for a reason other than its limit), so $s=1$ only for a pass. (c) $L/T$ and $(L-c)/(T-c)$ decrease in $T$ beyond $L$; $T/L$ increases in $T$. (d) The ratios are homogeneous of degree 0.
+\end{proof}
+\noindent Property (d) makes checks of different units comparable without an extra normalisation step: a Wasserstein distance in standard deviations and a total variation distance both score by their overshoot relative to their own limit. Signed gaps (TSTR) take the distance branch: a negative gap is within any positive limit and scores 1. Every limit of the 2.0 report is at least its practical tolerance (Section~\ref{sec:v20quality}), so $L>0$ for calibrated checks.
+
+\begin{proposition}[Family-balanced area score]\label{prop:areascore}
+Let the checks of area $k$ be partitioned into families $F_k$ (a family is a metric), and $A_k=100\cdot|F_k|^{-1}\sum_{f\in F_k}|f|^{-1}\sum_{i\in f}s_i$, undefined when the area has no check. Then (a) $A_k\in[0,100]$, $A_k=100$ if and only if every check of the area passes; (b) $A_k$ is non-decreasing in every $s_i$; (c) a family's influence on $A_k$ is $1/|F_k|$ whatever its number of checks: adding $m$ checks with score $s$ to a family $f$ moves $A_k$ by at most $100/|F_k|$.
+\end{proposition}
+\begin{proof}
+(a) A mean of means of numbers in $[0,1]$, times 100; it equals 100 only when every $s_i=1$, that is (Prop.~\ref{prop:checkscore}b) every check passes. (b) Each $s_i$ enters with a positive weight $1/(|F_k||f|)$. (c) The family mean stays in $[0,1]$, so it moves by at most 1, and enters $A_k$ with weight $1/|F_k|$.
+\end{proof}
+\noindent Without the family step, the 2.0 report's hop-trend pairs (hundreds on a snowflake schema) would decide the fidelity area alone; the OECD/JRC handbook calls this indicator dominance. The families' sizes are reported, so a reader sees how many checks each mean covers.
+
+\begin{proposition}[Weighted geometric overall score]\label{prop:overallscore}
+Let $K$ be the areas with a score, $w_k\ge 0$ the configured weights with $\sum_k w_k=1$, $W=\sum_{k\in K}w_k>0$ and $\tilde w_k=w_k/W$. Let $S=\prod_{k\in K}A_k^{\tilde w_k}$ ($S=0$ when some $A_k=0$ with $\tilde w_k>0$). Then (a) $\min_{k:\tilde w_k>0}A_k\le S\le\max_{k:\tilde w_k>0}A_k$, so $S\in[0,100]$; (b) $S$ is non-decreasing in every $A_k$; (c) $S\le\sum_k\tilde w_kA_k$, with equality if and only if the areas with positive weight are equal; (d) $S=0$ if and only if some area with positive weight is 0; (e) an area without checks is left out and the others keep their relative weights.
+\end{proposition}
+\begin{proof}
+(a) $\log S=\sum\tilde w_k\log A_k$ is a convex combination of the $\log A_k$. (b) $\partial\log S/\partial A_k=\tilde w_k/A_k\ge 0$. (c) The weighted AM--GM inequality, strict unless the terms are equal. (d) From the definition and (a). (e) $\tilde w$ is $w$ restricted to $K$ and rescaled.
+\end{proof}
+\noindent The geometric mean is the composite's non-compensatory choice: by (c) and (d), a shortfall in one area costs more than an equal gain elsewhere returns, which is the property the readers asked for (excellent fidelity must not make up for weak privacy). Equal weights are the default because no area is ranked above another by the readers' brief; they are stated in every report and can be changed (\texttt{synthesis.evaluation.score.weights}, \texttt{--score-weights}), and validated: non-negative, summing to 1 within $10^{-6}$.
+
+\begin{proposition}[Grade and gates]\label{prop:grade}
+Let the bands be $b_A>b_B>b_C>b_D>b_E$ in $[0,100]$ (default 90, 80, 70, 60, 50), $g_0$ the first grade whose band $S$ reaches (F below $b_E$), and the gates privacy fail (some privacy check has status fail), integrity fail (some integrity check fails) and privacy missing (the privacy area has no check), each with a cap (default D, C and C; a gate can be turned off). The grade is $g=\max(g_0,\text{caps of the gates hit})$ in the order A $<$ B $<\dots<$ F. Then (a) $g$ is never better than $g_0$; (b) whenever a gate with cap $c$ is hit, $g$ is no better than $c$; (c) with no gate hit, $g=g_0$, which is non-increasing in $S$ (a higher score never earns a worse grade); (d) a privacy check of status review (the limit inside the confidence interval) lowers $S$ through its check score but hits no gate.
+\end{proposition}
+\begin{proof}
+(a)--(b) $g$ is the maximum of $g_0$ and the caps hit. (c) The bands fall strictly, so a higher $S$ reaches the same or an earlier band. (d) Only status fail sets the privacy gate; a review check whose value exceeds its limit scores below 1 by Prop.~\ref{prop:checkscore}.
+\end{proof}
+\noindent The privacy area takes every privacy result the report has: the scorecard's distance and copy items, the quick membership check of \texttt{relsynth run} (Section~\ref{sec:quickcheck}) and the checks of the full privacy report at one named release context (default internal); an INFO check and a check without a limit are listed and not scored. Membership AUCs take the centred branch of Prop.~\ref{prop:checkscore} with $c=1/2$, risks the distance branch. The privacy gate is one failed check, not the area's average, because one person singled out is enough (EDPB Guidelines 02/2026, para.~87); a release without any privacy result cannot earn more than C, since the defaults aim for maximum privacy.
+
+\begin{proposition}[Sensitivity to the weights]\label{prop:scoresens}
+Let $S^{(j)}$ be the overall score under the weights that give area $j$ the weight $0.4$ and every other area $0.2$, rescaled over the areas with a score as in Prop.~\ref{prop:overallscore}. Then (a) $\min_jS^{(j)}\le S\le\max_jS^{(j)}$ for the default equal weights over four areas; (b) the grade under each $S^{(j)}$ is reported, and the grade is called robust when it is the same under all four.
+\end{proposition}
+\begin{proof}
+(a) With four areas, $\log S=\frac14\sum_k\log A_k=\frac14\sum_j\log S^{(j)}$, since $\sum_j(0.4\cdot\mathbb 1[k=j]+0.2\cdot\mathbb 1[k\neq j])=0.4+3\cdot 0.2=1$ for every $k$; so $\log S$ is the mean of the $\log S^{(j)}$. (b) By construction.
+\end{proof}
+\noindent This is step 7 of the JRC guide (uncertainty and sensitivity): the report says when a grade depends on the choice of equal weights. Benchmark runs add the uncertainty over seeds: the score's mean and range over the seeds of each dataset are in the benchmark comparison. The score never decides a benchmark regression; the pass rules of the checks do.
+
+\paragraph{Quick and full score.} \texttt{relsynth run} computes the 1.0 scorecard, not the calibrated 2.0 checks, so its score is labelled a quick score: the same formula over the scorecard items, placed in areas as the 2.0 report places them, and the quick privacy check. \texttt{relsynth evaluate --quality} gives the full score over the 2.0 checks. Both read checks only; neither consumes a random number of the synthesis, so the synthetic output is byte-identical with and without the score.
+
+\setcounter{proposition}{\value{savedpropscore}}

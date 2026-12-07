@@ -152,7 +152,33 @@ def _assess(suite: str, name: str, location: str, arg: str, overrides: list[str]
     if rc or not out.exists():
         return [], {"error": f"{suite} assessment failed ({rc}): {_tail(err, 1500)}"}
     doc = json.loads(out.read_text(encoding="utf-8"))
-    return doc["checks"], {"seconds": doc["seconds"], **cost}
+    return doc["checks"], {"seconds": doc["seconds"], **cost,
+                           **({"score_parts": doc["score_parts"]} if doc.get("score_parts") else {})}
+
+
+def run_score(rec: dict, pcheck: dict | None) -> dict | None:
+    """The universal score of one run (relsynth.quality.score): the quality suite's fidelity, utility and
+    integrity check scores, and the privacy area from the privacy suite (internal context) and the quick
+    check of `relsynth run`.  Kept in the record as an aggregate, outside the judged checks, so it never
+    changes a regression verdict.  None without a quality suite."""
+    from relsynth.quality import score as S
+    qp = (rec.get("quality") or {}).pop("score_parts", None)
+    if not qp:
+        return None
+    pp = (rec.get("privacy") or {}).pop("score_parts", None) or {}
+    entries = list(pp.get("privacy_checks") or [])
+    quick, _notes = S.privacy_entries(quick=pcheck)
+    entries += quick
+    areas = {a: qp["areas"].get(a) for a in ("fidelity", "utility", "integrity")}
+    areas["privacy"] = S.area_score([(e["family"], e["score"]) for e in entries])[0]
+    cfg = S.resolve()
+    flags = {"privacy_fail": any(e["status"] == "fail" for e in entries),
+             "integrity_fail": bool(qp.get("integrity_fail")), "privacy_missing": areas["privacy"] is None}
+    overall, used = S.overall(areas, cfg["weights"])
+    grade, band, applied = S.grade(overall, cfg["bands"], cfg["gates"], **flags)
+    return {"areas": {a: None if v is None else round(v, 1) for a, v in areas.items()},
+            "overall": None if overall is None else round(overall, 1), "grade": grade, "band_grade": band,
+            "gates_applied": applied}
 
 
 DOCUMENT_SETS = ("supplies", "analytics", "geospatial", "weather")   # the PR tier's MongoDB samples
@@ -304,6 +330,9 @@ def run_real(name: str, seed: int, pushdown: str = "auto", overrides: tuple[str,
         for k in ("quality", "privacy"):
             if (rec.get(k) or {}).get("error") and not rec.get("error"):
                 rec["error"] = rec[k]["error"]
+        sc = run_score(rec, pcheck)
+        if sc is not None:
+            rec["score"] = sc
         rec["checks"] = checks
     return rec
 

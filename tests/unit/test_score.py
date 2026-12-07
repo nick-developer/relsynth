@@ -273,3 +273,43 @@ def test_from_scorecard_quick_kind():
     assert sc["kind"] == "quick" and sc["areas"]["fidelity"] == 50.0 and sc["areas"]["privacy"] == 100.0
     assert sc["explanation"].startswith("Quick score")
     assert "relsynth evaluate --quality" in S.to_markdown(sc)
+
+
+# ----------------------------------------------------------------------------- bench: score per seed, mean and range
+def test_bench_run_score_and_summary():
+    from bench import regress
+    from bench.runner import run_score
+    rec = {"quality": {"seconds": 1, "score_parts": {"areas": {"fidelity": 81.0, "utility": 64.0, "integrity": 100.0},
+                                                     "integrity_fail": False}},
+           "privacy": {"seconds": 1, "score_parts": {"privacy_checks": S.privacy_entries(
+               report=_privacy_report(), context="internal")[0]}}}
+    sc = run_score(rec, {"status": "skipped", "reason": "no unit"})
+    assert sc["areas"] == {"fidelity": 81.0, "utility": 64.0, "integrity": 100.0, "privacy": 100.0}
+    assert sc["overall"] == pytest.approx(round((81 * 64 * 100 * 100) ** 0.25, 1)) and sc["grade"] == "B"
+    assert "score_parts" not in rec["quality"] and "score_parts" not in rec["privacy"]   # aggregates kept only
+    assert run_score({"quality": {}}, None) is None
+    # no privacy suite and no quick check: privacy not assessed caps C
+    sc2 = run_score({"quality": {"score_parts": {"areas": {"fidelity": 95.0, "utility": 95.0, "integrity": 100.0},
+                                                 "integrity_fail": False}}}, None)
+    assert sc2["grade"] == "C" and sc2["gates_applied"] == ["privacy_missing"]
+    summ = regress.score_summary([{"score": sc}, {"score": {**sc, "overall": 70.0, "grade": "C"}}, {}])
+    assert summ["score"]["mean"] == pytest.approx(round((sc["overall"] + 70.0) / 2, 1))
+    assert summ["score"]["min"] == 70.0 and summ["score"]["grades"] == ["B", "C"]
+    assert regress.score_summary([{}]) == {}
+    assert "70-" in regress._score_cell(summ)
+
+
+# ----------------------------------------------------------------------------- golden reports (3 bench datasets)
+GOLDEN = __import__("pathlib").Path(__file__).resolve().parents[1] / "data" / "score"
+
+
+@pytest.mark.parametrize("name", ["chinook", "stress_s", "adult"])
+def test_golden_reports(name):
+    """Score of the checks of a real bench run (seed 1; aggregates only). Regenerate the .score files only
+    for an intended change of the score: tests/data/score/README.md."""
+    import json
+    d = json.loads((GOLDEN / f"{name}.input.json").read_text(encoding="utf-8"))
+    sc = S.compute(d["checks"], privacy_passthrough=d["privacy_passthrough"], quick_privacy=d["quick_privacy"])
+    want = json.loads((GOLDEN / f"{name}.score.json").read_text(encoding="utf-8"))
+    assert json.loads(json.dumps(sc, sort_keys=True)) == want
+    assert S.to_markdown(sc) == (GOLDEN / f"{name}.score.md").read_text(encoding="utf-8")
