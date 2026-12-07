@@ -231,6 +231,8 @@ A line key can be offset from a header key (`offset_from: cs_sold_date_sk` on th
 - the −1 row is copied as it is;
 - the model learns only the real members;
 - references to −1 come back at the source's share, drawn from its Beta posterior.
+- generated keys skip the labels of the unknown members, so the key stays unique when a member's key lies in the range the engine numbers new rows with (Prop. 1910);
+- the quality report's disclosure checks (distances, exact matches, text copies) leave the copied rows out on both sides and say how many (Prop. 1912).
 
 On a fact, the rows that point at the unknown member are restored by drawing that share of rows from the synthetic fact. This assumes the member is missing at random given the other columns. If the unknown member means something specific in your data, say so in the spec by modelling it as a real row (remove `unknown_members`).
 
@@ -256,6 +258,7 @@ On a fact, the rows that point at the unknown member are restored by drawing tha
 - `link_affinity: [{match: [a.col, b.col]}]`: two links point at matching parents more often than chance (a customer's store in the customer's region). The share is the source's, drawn from its posterior. You can set it with `share`. On a fact whose moved link is the partner or an extra link, whether a row matches is a hidden attribute drawn with the row's other attributes (`model: rows`, the default; a reinvestment is always a self-loop, a truck runs only within a region), and the link is chosen to agree with it; `model: share` moves links after the rows are drawn until the share is reached. The share model is also kept for a moved anchor, the partner of an occupancy fact, a moved link under a unique key, and a first path that is drawn after the links (a derived or time column; a lookup column is read through its path).
 - Two or more extra links of a fact to the same parent table (a role-playing dimension: payment and receiving currency, origin and destination airport) are drawn jointly over their observed combinations when the joint table beats independence (`fact.joint_links`, default `auto`). Combinations held by fewer than `privacy.suppress_small_counts` source rows are drawn as independent links, never from their own counts.
 - `holds: 0.99` on a derive rule: the rule holds on that share of rows, and the other rows take the source's offsets from it (`violation: offset`) or their modelled value (`violation: model`).
+- `scope: first` (or `last`) on a check rule, with `by` (the group: a column or a list) and `order` (a date or number column): the rule holds on the first (last) row of each group only, such as an account's first transaction being a cash deposit: `{table: trans, type: check, expr: "notnull(operation) and operation == 'VKLAD'", scope: first, by: account_id, order: date}`. Ties are broken by a numeric primary key, else by row order; rows with a null group or order value are in no scope. Write `notnull(...)` when a null value must not pass (a check passes on null). The rule is enforced after every table is drawn, by redrawing the attributes of the rows in scope that break it; the other rows of the group are drawn as without it (Prop. 1911).
 
 ### Writing into a database with the original structure
 
@@ -437,7 +440,7 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `group_fallback` | auto \| anchor \| partner | `auto` | Which dimension's marginals a sparse block borrows. |
 | `link_degree` | auto \| segment \| dp | `auto` | Degree law of the two keys of a link table (bonds per atom as the second atom, actors per movie). auto: a key whose degrees prefer a Dirichlet-process or negative-binomial law by the count-model Bayes factor gets it, with the block totals kept (unless its links sit on fewer than facts.link_degree_min_rows effective rows). segment: rows spread within segments as in 1.0. dp: the DP law on every modelled key. |
 | `orphans` | drop \| keep | `drop` | Rows whose foreign key names a row missing from its parent table (votes on deleted posts). drop: left out of the model and the output. keep: their attributes, and which of their keys are set, missing or null, are modelled as a table of their own, and the output has that share of rows with new keys that name no parent row (the source's dangling keys, with its rows per missing key). Not applied to facts with an order header, composite links or offset keys, read through statistics, or with fewer orphan rows than facts.orphans_min_rows. |
-| `null_anchor` | drop \| keep | `drop` | Rows whose anchor key is null (an emergency-department visit that led to no admission, a payment with no invoice). drop: left out of the model and the output. keep: modelled with the orphan rows as a table of their own (their attributes and which of their other keys are set or null), and the output has that share of rows with a null anchor; their other set keys are taken from synthetic fact rows, a key read through the anchor keeps its modelled state (set or null, as in the source rows), and other lookups through the anchor are null there. Not applied where `orphans` keep is not (order header, composite links, offset keys, statistics, fewer rows than facts.orphans_min_rows). Prop. 1902. |
+| `null_anchor` | drop \| keep | `drop` | Rows whose anchor key is null (an emergency-department visit that led to no admission, a payment with no invoice). drop: left out of the model and the output. keep: modelled with the orphan rows as a table of their own (their attributes and which of their other keys are set or null), and the output has that share of rows with a null anchor; their other set keys are taken from synthetic fact rows. |
 | `joint_links` | auto \| off | `auto` | Extra links of the fact to the same parent table (a role-playing dimension: payment and receiving currency, origin and destination) drawn jointly over their observed combinations; combinations held by fewer than privacy.suppress_small_counts rows are drawn as independent links. auto: when the joint table beats independence by facts.joint_links_bf. off: each link drawn on its own. |
 | `time_column` | column |  | Date column with a seasonal profile per segment. |
 | `time_bucket` | day \| week \| month \| quarter \| year | `month` | Bucket of the seasonal profile. |
@@ -659,8 +662,9 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `from` | table |  | aggregate: the child table. |
 | `of` | column \| expression |  | aggregate: what is aggregated. |
 | `via` | relationship name |  | aggregate: which link when there are several. |
-| `by` | column |  | cumulative: the group (product). |
-| `order` | column |  | cumulative: the order (date). |
+| `scope` | first \| last |  | check: the rule holds on the first (or last) row of each group in `order` only (an account's first transaction is a cash deposit); ties by a numeric primary key, else row order (Prop. 1911). |
+| `by` | column \| list of columns |  | cumulative: the group (product); scoped check: the group (usually the link to the parent). |
+| `order` | column |  | cumulative: the order (date); scoped check: the order that picks the first or last row. |
 | `step` | expression |  | cumulative: change per row (UnitsIn - UnitsOut). |
 | `opening` | number | `fitted` | cumulative: first value of each group. |
 | `floor` | number | `fitted` | cumulative: lowest allowed balance. |
