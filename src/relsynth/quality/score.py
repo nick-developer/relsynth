@@ -183,7 +183,8 @@ def _metric_center(metric: str) -> float:
         return CENTRED[metric]
     try:
         from .registry import METRICS
-        return float(METRICS[metric]["center"]) if metric in METRICS else 0.0
+        c = METRICS[metric]["center"] if metric in METRICS else 0.0
+        return float(c) if isinstance(c, (int, float, str)) else 0.0
     except Exception:  # noqa: BLE001 - registry always importable; defensive for plug-ins
         return 0.0
 
@@ -369,7 +370,7 @@ def compute(checks: Iterable[dict], *, privacy_passthrough: Iterable[dict] = (),
                      "score": round(sc, 4)} for sc, c in ranked[:5]]
     out = {
         "kind": kind,
-        "areas": {a: None if areas[a] is None else round(areas[a], 1) for a in AREAS},
+        "areas": {a: None if (v := areas[a]) is None else round(v, 1) for a in AREAS},
         "overall": None if s is None else round(s, 1),
         "grade": g, "band_grade": g0, "gates_applied": applied,
         "gate_flags": flags,
@@ -459,8 +460,9 @@ def to_markdown(sc: dict) -> str:
     title = "Quick score" if sc["kind"] == "quick" else "Score and grade"
     L = [f"## {title}", "", f"**{_fmt(sc['overall'])} / 100, grade {sc['grade'] or 'n/a'}**", "", sc["explanation"], ""]
     if sc["kind"] == "quick":
-        L += ["This quick score uses the checks of `relsynth run` (the 1.0 scorecard and the quick privacy "
-              "check). Run `relsynth evaluate --quality` for the calibrated score.", ""]
+        quick_note = ("This quick score uses the checks of `relsynth run` (the 1.0 scorecard and the quick privacy "
+                      "check). Run `relsynth evaluate --quality` for the calibrated score.")
+        L += [quick_note, ""]
     L += ["| Area | Score | Weight used |", "|---|---|---|"]
     for a in AREAS:
         L.append(f"| {a} | {_fmt(sc['areas'][a])} | {sc['weights_used'].get(a, 0):.3g} |")

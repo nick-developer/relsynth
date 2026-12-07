@@ -301,7 +301,10 @@ def _quick(items: list) -> tuple[float, int]:
 def _score(spec, real, stats, seeds, fit_sample_evaluate, tables=()) -> dict:
     """Mean quick score and most failed privacy items over the seeds, for the whole scorecard and for
     each of `tables` on its own items (items of no table count for every table)."""
-    whole, priv, failed, per = [], [], [], {t: ([], []) for t in tables}
+    whole: list[float] = []
+    priv: list[int] = []
+    failed: list[float] = []
+    per: dict[str, tuple[list[float], list[int]]] = {t: ([], []) for t in tables}
     base = int(spec["synthesis"].get("seed", 0))
     names = list(spec["tables"])
     for k in range(seeds):
