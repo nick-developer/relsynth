@@ -27,12 +27,15 @@ on:
 permissions:
   contents: read
 
+# one group per commit: a fix to one job's script must not cancel the hours-long dataset jobs of an
+# earlier run; a push whose commit message holds "[profile: images]" or "[profile: cli]" runs only that job
 concurrency:
-  group: profile-${{ github.ref }}
-  cancel-in-progress: true
+  group: profile-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   dataset:
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[profile: ') }}
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
@@ -62,6 +65,7 @@ jobs:
         with: { name: "profile-${{ matrix.dataset }}", path: profile-out/ }
 
   cli:
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[profile: ') || contains(github.event.head_commit.message, '[profile: cli]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -77,6 +81,7 @@ jobs:
         with: { name: profile-cli, path: profile-out/ }
 
   images:
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[profile: ') || contains(github.event.head_commit.message, '[profile: images]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

@@ -115,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default="images.json")
     ap.add_argument("--scan", action="store_true")
     a = ap.parse_args(argv)
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     doc: dict = {}
     for kind, (dockerfile, tag) in IMAGES.items():
         rec = build(dockerfile, tag)
