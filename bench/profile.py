@@ -295,8 +295,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         ap.error("give a dataset or --cli")
     Path(a.out).write_text(json.dumps(doc, indent=1), encoding="utf-8")
-    print(json.dumps(doc, indent=1)[:4000])
-    return 0
+    from .profile_report import main as report   # the readable summary in the job log
+    return report([a.out])
 
 
 def _version() -> str:
