@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from .data import canonical_keys
-from .expr import check_mask, derive_values, split_assignment
+from .expr import derive_values, split_assignment
 from .spec import resolve_path, table_edges, topo_order
 
 
@@ -362,9 +362,11 @@ def prepare_source(spec, tables, max_passes=4, partial=()):
         if r.get("type") != "check" or len(tables[r["table"]]) == 0:
             continue
         df = tables[r["table"]]
+        from .scoped import describe, rule_ok
         try:
-            ok = check_mask(df, r["expr"], make_resolver(spec, r["table"], df, tables))
+            ok = rule_ok(df, r, make_resolver(spec, r["table"], df, tables),
+                         spec["tables"][r["table"]].get("primary_key"))
         except (KeyError, ValueError):
             continue
-        report["check_violations"][f"{r['table']}: {r['expr']}"] = round(float(1 - ok.mean()), 6)
+        report["check_violations"][f"{r['table']}: {describe(r)}"] = round(float(1 - ok.mean()), 6)
     return tables, report

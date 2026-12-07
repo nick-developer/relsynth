@@ -33,6 +33,7 @@ from .pii import PiiGenerator
 from .prepare import (_index, _keystr, _tuple_frame, compute_aggregate, lookup_column, lookup_deps, make_resolver,
                       prepare_source)
 from .scenarios import active as scenario_active
+from .scoped import is_scoped, rule_ok, scope_columns, scope_mask
 from .relational import (STRUCT_KAPPA, Entity, OccRel, PairRel, RelationalModel, SingleRel, TreeRel,
                          dispersion_alpha, gumbel_argmax, multiplicity_marginal, poisson_dup_test,
                          sparse_dirichlet_draw, tree_depth)
@@ -3183,9 +3184,14 @@ class Synthesizer:
             # links fixed by stratification are not moved by the link sampler: a rule that
             # reads only those links and the row's attributes is a rule on the attributes
             fixed = self._fixed_links(t) if T[t]["role"] == "entity" else set()
-            krules, arules = [], []
+            krules, arules, scoped_r = [], [], []
             for r in spec["rules"]:
                 if r["table"] != t or r["type"] != "check":
+                    continue
+                if is_scoped(r):
+                    # a rule on the first or last row of each group needs the table's final rows
+                    # in order: enforced with the late rules, after every table is drawn (Prop. 1911)
+                    scoped_r.append(r)
                     continue
                 used = names_in(r["expr"])
                 if r.get("anchor_link") and T[t]["role"] == "entity":
@@ -3209,7 +3215,7 @@ class Synthesizer:
                         if pc in self.late.get(pt, ()):
                             return True
                 return False
-            late = [r for r in krules + arules if is_late(r)]
+            late = [r for r in krules + arules if is_late(r)] + scoped_r
             krules = [r for r in krules if not is_late(r)]
             arules = [r for r in arules if not is_late(r)]
             self.cons[t] = {"unique": ukeys, "key_rules": krules, "attr_rules": arules, "late_rules": late,
@@ -3707,13 +3713,26 @@ class Synthesizer:
         self.sample_log.setdefault("key_order_renumbered", {})[t] = int((new != cur).sum())
 
     def _make_keys(self, t, n):
+        """n new primary-key labels of entity t: 1..n, or prefix + zero-padded number for
+        string keys.  Labels the table reserves for its unknown members (copied back after
+        sampling, Transform.unknown_external) are skipped, so a generated key never repeats
+        a reserved one (Prop. 1910)."""
+        unk = getattr(self.plan, "unknown_rows", {}).get(t)
+        pk = self.spec["tables"][t].get("primary_key")
+        reserved = set() if unk is None or pk not in unk else set(_keystr(unk[pk]).dropna().tolist())
+        m = n + len(reserved)
         src = self.key_index.get(t)
         if src is not None and len(src) and isinstance(src[0], str):
             s0 = str(src[0])
             pre = s0.rstrip("0123456789")
             width = len(s0) - len(pre)
-            return np.array([f"{pre}{i:0{max(width, 1)}d}" for i in range(1, n + 1)], dtype=object)
-        return np.arange(1, n + 1)
+            cand = np.array([f"{pre}{i:0{max(width, 1)}d}" for i in range(1, m + 1)], dtype=object)
+        else:
+            cand = np.arange(1, m + 1)
+        if not reserved:
+            return cand
+        free = ~_keystr(pd.Series(cand)).isin(reserved).to_numpy()
+        return cand[free][:n]
 
     def _weights(self, alpha_k, z, cache, key, ent=None, obs=None):
         """Degree correction for the rows of a segment, rescaled to sum to the
@@ -6014,7 +6033,7 @@ class Synthesizer:
         res = self._resolver(t, df, out)
         for r in self.spec["rules"]:
             if r["table"] == t and r["type"] == "check" and {n.split(".")[0] for n in names_in(r["expr"])} & changed:
-                bad += int((~check_mask(df, r["expr"], res)).sum())
+                bad += int((~rule_ok(df, r, res, self.spec["tables"][t].get("primary_key"))).sum())
         return df, redone, bad
 
     def _categorical_repair(self, t, df, out, rules, seg, tm, akeys=(), ncg=None):
@@ -7619,7 +7638,7 @@ class Synthesizer:
                     df = self._cumulative(t, df, r, out)
             viol = self.sample_log["rule_violations"].setdefault(t, {})
             for r in [r for r in self.spec["rules"] if r["table"] == t and r["type"] == "check"]:
-                viol[r["expr"]] = int((~check_mask(df, r["expr"], self._resolver(t, df, out))).sum())
+                viol[r["expr"]] = int((~rule_ok(df, r, self._resolver(t, df, out), T[t].get("primary_key"))).sum())
             out[t] = df[[c for c in T[t]["columns"]]]
 
     def _late_blocker(self, t, df, out):
@@ -7769,9 +7788,10 @@ class Synthesizer:
                 cons = self.cons[t]
                 late = cons["late_rules"]
                 res = self._resolver(t, df, out)
+                pk = T[t].get("primary_key")
                 bad = np.zeros(len(df), bool)
                 for r in late:
-                    bad |= ~check_mask(df, r["expr"], res)
+                    bad |= ~rule_ok(df, r, res, pk)
                 if not bad.any():
                     continue
                 rec = log.setdefault(t, {"violating": int(bad.sum()), "redrawn": 0, "rounds": 0})
@@ -7790,6 +7810,14 @@ class Synthesizer:
                     # a fact's time column, links): a redraw cannot change their outcome
                     rec["not_enforced"] = "the late rules read no column the redraw changes"
                     continue
+                moved = sorted({c for r in late if is_scoped(r) for c in scope_columns(r)} & (changes | {pk}))
+                if moved:
+                    # a first/last-row rule picks its rows by group and order: a redraw that moves
+                    # them would change which rows the rule speaks of
+                    rec["not_enforced"] = f"the redraw changes {', '.join(moved)}, which a first/last-row rule orders by"
+                    continue
+                # the rows each scoped rule speaks of (fixed: the redraw keeps groups and order)
+                in_scope = {i: scope_mask(df, r, pk) for i, r in enumerate(late) if is_scoped(r)}
                 others = [r for r in self.spec["rules"] if r["table"] == t and r["type"] == "check"
                           and r not in late]
                 held = {i: check_mask(df, r["expr"], res) for i, r in enumerate(others)}
@@ -7801,9 +7829,27 @@ class Synthesizer:
                 ncg = self._near_copy_guard(t) if T[t]["role"] != "fact" else None
                 nc_rounds = min(int((self.cfg.get("privacy") or {}).get("near_copy_rounds", 20)), maxr // 2)
                 rounds, fixed = 0, 0
-                while bad.any() and rounds < maxr:
+                # rows of a first/last-row rule left after the budget: a further budget drawn from the
+                # groups of the rows in that scope that hold every late rule (Prop. 1911): the row's own
+                # segment may give the required value next to no mass (a segment of withdrawals for an
+                # account's opening deposit)
+                extra = maxr if in_scope else 0
+                while bad.any() and rounds < maxr + extra:
                     idx = np.flatnonzero(bad)
-                    new = tm.sample(groups[idx], rng, gv.iloc[idx] if gv is not None else None)
+                    if rounds < maxr:
+                        g_idx, gv_idx = groups[idx], (gv.iloc[idx] if gv is not None else None)
+                    else:
+                        donors = np.zeros(len(df), bool)
+                        for m_ in in_scope.values():
+                            donors |= m_
+                        donors &= ~bad
+                        donors = np.flatnonzero(donors)
+                        if not len(donors):
+                            break
+                        pick = donors[rng.integers(0, len(donors), size=len(idx))]
+                        g_idx, gv_idx = groups[pick], (gv.iloc[pick] if gv is not None else None)
+                        rec["donor_rounds"] = rec.get("donor_rounds", 0) + 1
+                    new = tm.sample(g_idx, rng, gv_idx)
                     sub = df.iloc[idx].copy()
                     for c in cols:
                         try:
@@ -7820,8 +7866,8 @@ class Synthesizer:
                         sub = self._apply_derive(t, sub, r, out)
                     rs = self._resolver(t, sub, out)
                     ok = np.ones(len(idx), bool)
-                    for r in late:
-                        ok &= check_mask(sub, r["expr"], rs)
+                    for i, r in enumerate(late):
+                        ok &= check_mask(sub, r["expr"], rs) | (~in_scope[i][idx] if i in in_scope else False)
                     for i, r in enumerate(others):
                         ok &= check_mask(sub, r["expr"], rs) | ~held[i][idx]
                     if ncg is not None and rounds < nc_rounds and ok.any():
@@ -7882,7 +7928,7 @@ class Synthesizer:
             res = self._resolver(t, df, out)
             bad = np.zeros(len(df), bool)
             for r in self.cons[t]["late_rules"]:
-                bad |= ~check_mask(df, r["expr"], res)
+                bad |= ~rule_ok(df, r, res, T[t].get("primary_key"))
             rec["still_violating"] = int(bad.sum())
 
     # ================================================================== report

@@ -902,6 +902,26 @@ def validate(spec: dict, keys: bool = True) -> list[str]:
                         errs.append(f"rule {i}: {nme} is not a column of {t}")
             except (SpecError, ValueError, SyntaxError) as e:
                 errs.append(f"rule {i}: {e}")
+        if rule.get("scope") is not None or rule.get("type") == "check" and (rule.get("by") or rule.get("order")):
+            # a check on the first or last row of each group (relsynth.scoped, Prop. 1911)
+            from .scoped import SCOPES
+            if rule.get("type") != "check":
+                errs.append(f"rule {i}: scope applies to check rules only")
+            elif rule.get("scope") not in SCOPES:
+                errs.append(f"rule {i}: scope must be one of {list(SCOPES)} (with by and order)")
+            else:
+                by = rule.get("by")
+                by = [by] if isinstance(by, str) else by
+                if not by or not isinstance(by, list) or not all(isinstance(c, str) for c in by):
+                    errs.append(f"rule {i}: a scoped rule needs by: a column or a list of columns of {t}")
+                    by = []
+                if not isinstance(rule.get("order"), str):
+                    errs.append(f"rule {i}: a scoped rule needs order: a date or number column of {t}")
+                for c in [*by, *([rule["order"]] if isinstance(rule.get("order"), str) else [])]:
+                    if c not in tables[t]["columns"]:
+                        errs.append(f"rule {i}: scope column {c} is not a column of {t}")
+                    elif tables[t]["columns"][c].get("type") in ("text", "pii"):
+                        errs.append(f"rule {i}: scope column {c} is a generated text column")
         if rule.get("type") == "cumulative":
             for o in ("opening", "floor"):
                 if rule.get(o) is not None and not isinstance(rule[o], (int, float)):

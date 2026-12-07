@@ -57,6 +57,7 @@ tables:
         type: text
       CreationDate:
         type: datetime
+        offset_from: PostId.CreationDate
       UserId:
         type: id
       UserDisplayName:
@@ -77,6 +78,7 @@ tables:
         type: id
       CreationDate:
         type: datetime
+        offset_from: PostId.CreationDate
       PostId:
         type: id
       RelatedPostId:
@@ -207,7 +209,6 @@ tables:
     primary_key: Id
     unknown_members:
     - -1
-    - 4248
     key_order: CreationDate
   Votes:
     role: fact

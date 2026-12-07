@@ -269,6 +269,14 @@ rules:
 - table: trans
   type: check
   expr: days(account_id.date) <= days(date)
+# The first transaction of every account (by date, then trans_id) is a cash deposit: 4,500 of 4,500
+# accounts in the source (bench check F11).
+- table: trans
+  type: check
+  expr: notnull(operation) and operation == 'VKLAD'
+  scope: first
+  by: account_id
+  order: date
 # Checks below hold on every source row (card 892, trans 1,056,320, order 6,471).
 # In the source every card is on an OWNER disposition (892 of 892; 16 % of dispositions are
 # DISPONENT), and a card is issued after its account opens.

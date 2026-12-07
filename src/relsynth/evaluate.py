@@ -1398,13 +1398,22 @@ def rule_metrics(spec, real, syn, sampled=()):
     sampled = set(sampled)
     from .expr import check_mask, split_assignment
     from .prepare import _same, compute_aggregate, derive, lookup_values
+    from .scoped import is_scoped
     out = {}
     for rule in spec["rules"]:
         t = rule["table"]
         if rule["type"] == "check":
-            def fn(df, res, e=rule["expr"]):
-                return 1 - check_mask(df, e, res).mean()
-            name = f"{t}: {rule['expr']}"
+            from .scoped import describe, rule_ok, scope_mask
+
+            pk_t = spec["tables"][t].get("primary_key")
+
+            def fn(df, res, r_=rule, pk=pk_t):
+                if is_scoped(r_):
+                    # a first/last-row rule: its rate over the rows it speaks of
+                    m = scope_mask(df, r_, pk)
+                    return float(1 - rule_ok(df, r_, res, pk)[m].mean()) if m.any() else 0.0
+                return 1 - check_mask(df, r_["expr"], res).mean()
+            name = f"{t}: {describe(rule)}"
         elif rule["type"] == "cumulative":
             name = f"{t}: {rule['column']} = previous + {rule['step']} (by {rule['by']}, order {rule['order']})"
             out[name] = {"kind": "cumulative"}

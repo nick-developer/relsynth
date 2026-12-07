@@ -252,7 +252,7 @@ class Extender:
         children = [r for r in self.user["relationships"] if r.get("parent") == t and r.get("kind", "many_to_one")
                     == "many_to_one" and not isinstance(r.get("child_key"), list) and r["child"] in tables
                     and T[r["child"]].get("role") != "view"] if hkey is None else []
-        rules = [r for r in self.user["rules"] if r["table"] == t and r["type"] == "check"]
+        rules = [r for r in self.user["rules"] if r["table"] == t and r["type"] == "check" and not r.get("scope")]
         cal = info["calendar"]
         cal_map = None
         if cal is not None and cal in tables:

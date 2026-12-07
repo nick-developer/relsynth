@@ -96,6 +96,17 @@ def test_domain_item_judges_identities_only():
     assert domain_item("T17 KS", 0.0, 0.1)["pass"] is None
 
 
+def test_domain_distance_measures_are_tracked_not_judged():
+    """A distance from the real data is 0 on the real side by construction (Berka F15, Contoso T17):
+    tracked for the drift rule R4 (lower is better), never an identity."""
+    for name in ("F15 loan status, total variation from the bank", "T17 orders by month: TVD",
+                 "T17 basket size: max |diff|"):
+        it = domain_item(name, 0.0, 0.03)
+        assert it["pass"] is None and it["direction"] == "lower" and it["value"] == 0.03
+    # an identity whose name says nothing of a distance is still judged
+    assert domain_item("F11 first transaction of an account is a cash deposit", 1.0, 0.15)["pass"] is False
+
+
 def test_private_results_stay_out_of_the_public_record(tmp_path, monkeypatch):
     from bench import runner
     bi = tmp_path / "bi"

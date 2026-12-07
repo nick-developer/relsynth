@@ -1027,7 +1027,7 @@ def _enforce_checks(spec: dict, plan: Plan, res: dict) -> None:
     statistics, so cross-table rules (an order's store in the customer's country)
     often fail in it; stage 2 would learn the violations and spend its sampling
     on rejecting them."""
-    from ..expr import check_mask
+    from ..scoped import rule_ok
     from ..prepare import make_resolver
     for t in plan.order:
         P = plan.tables[t]
@@ -1066,7 +1066,8 @@ def _enforce_checks(spec: dict, plan: Plan, res: dict) -> None:
             if rule.get("table") != t or rule.get("type") != "check" or not len(df):
                 continue
             try:
-                ok = np.asarray(check_mask(df, rule["expr"], make_resolver(spec, t, df, res)), dtype=bool)
+                ok = np.asarray(rule_ok(df, rule, make_resolver(spec, t, df, res),
+                                        spec["tables"][t].get("primary_key")), dtype=bool)
             except (KeyError, ValueError) as e:
                 log.debug("DP seed: rule %r not checked: %s", rule["expr"], e)
                 continue
