@@ -220,6 +220,26 @@ single-failure rule.
   parallel, then one `compare --full` over all the records. The records are
   uploaded as artefacts.
 
+## Generation failure counter
+
+The acceptance metric `generation_failures` claims that fewer than 0.1% of runs fail
+([acceptance-metrics.md](../acceptance-metrics.md)). `python -m bench failures RECORDS... [--ledger IN]
+[--out OUT]` counts the generation runs of bench records into a ledger and prints the count, the failure
+rate, its one-sided 95% Clopper-Pearson upper bound and whether the claim is supported (Prop. 1937).
+
+- A generation run is one `relsynth run` of a dataset and seed. Runs whose dataset could not be built or
+  whose spec could not be drafted never reach relsynth and are not counted; nor are the document sets.
+- A run fails when relsynth writes no result, reports errors or exits with a code other than 0 or 1. That
+  is stricter than the metric's engine errors (exit code 4): invalid specs (2), file errors (3) and crashes
+  count too, and each failure is classed so the engine errors can be read on their own. A failed domain,
+  schema or quality check after a successful run is a quality result, not a generation failure.
+- The ledger keys each run by commit, record start time, dataset and seed, so counting a record twice
+  changes nothing.
+- With no failures the bound is about 3/N, so the claim needs 2,995 runs without a failure; with failures
+  it needs more (the summary says how many).
+- The summary also counts the runs whose sampler removed more than 1% of a table's rows (the metric's
+  second part).
+
 ## Changing the baseline
 
 A change that improves results, or that changes them on purpose, updates the

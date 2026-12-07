@@ -263,6 +263,8 @@ def run_real(name: str, seed: int, pushdown: str = "auto", overrides: tuple[str,
 
         rc, stdout, stderr, cost, rec["seconds"] = synth(out)
         rec["cost"] = cost
+        # generation outcome (fit + sample + write) for the failure counter (bench/failures.py)
+        rec["generation"], rec["returncode"] = "failed", rc
         try:
             doc = json.loads(stdout)
         except json.JSONDecodeError:
@@ -275,6 +277,8 @@ def run_real(name: str, seed: int, pushdown: str = "auto", overrides: tuple[str,
             rec["error"] = json.dumps(doc["errors"])[-2000:]
         elif rc not in (0, 1):                   # 1 is a quality gate, which the scorecard reports anyway
             rec["error"] = f"relsynth exited with {rc}: " + _tail(stderr or "", 2000)
+        else:
+            rec["generation"] = "ok"
         sc = doc.get("scorecard") or {}
         rec["scorecard"] = {"passed": sc.get("passed"), "total": sc.get("total")}
         if doc.get("generator_selection"):
