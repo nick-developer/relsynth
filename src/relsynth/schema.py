@@ -704,6 +704,15 @@ SYNTH_DOC = {
                                 "the synthetic data.",
     "evaluation.privacy_check_people": "People sampled for the quick privacy check (a third fit the proxy, a third "
                                        "are unseen, a third are the attacker's reference).",
+    "evaluation.score.weights": "Weights of the overall score {fidelity, utility, privacy, integrity}: non-negative, "
+                                "summing to 1 (null: 0.25 each). The overall score is their weighted geometric mean "
+                                "(docs/metrics.md, Score and grade).",
+    "evaluation.score.bands": "Lowest overall score of each grade {A, B, C, D, E}, falling strictly (null: 90, 80, "
+                              "70, 60, 50; below E is F).",
+    "evaluation.score.gates": "Highest grade when a gate is hit {privacy_fail, integrity_fail, privacy_missing}; a "
+                              "grade A-F or null to turn the gate off (null: D, C, C).",
+    "evaluation.score.privacy_context": "Release context of the privacy report the score judges (internal, partner, "
+                                        "public or one the privacy config defines).",
     "per_table": "Per-table settings {table: {copula: {...}, marginals: {...}, text: {...}}}.",
     "settings_file": "A settings file merged under this block (a path relative to the spec, or preset:fast / "
                      "preset:thorough). The spec's own keys win. See docs/settings.md.",

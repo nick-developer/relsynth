@@ -88,7 +88,11 @@ DEFAULT_SYNTHESIS = {
     # rows the association and discriminator metrics use
     "evaluation": {"thresholds": {}, "assoc_max_rows": 20000, "discriminator_rows": 5000,
                    # the quick DOMIAS check of `relsynth run` (relsynth.privacy.quick) and its sample of people
-                   "privacy_check": True, "privacy_check_people": 3000},
+                   "privacy_check": True, "privacy_check_people": 3000,
+                   # the universal score and grade (relsynth.quality.score; docs/metrics.md): null weights,
+                   # bands and gates take the defaults (0.25 each; A>=90 ... E>=50; privacy fail -> D,
+                   # integrity fail -> C, privacy not assessed -> C); the privacy report's context it judges
+                   "score": {"weights": None, "bands": None, "gates": None, "privacy_context": "internal"}},
     # per-table settings {table: {copula: {...}, marginals: {...}, text: {...}}} (relsynth.settings)
     "per_table": {},
     # a settings file merged under this block (relsynth.settings; relative to the spec)
@@ -1101,6 +1105,16 @@ def _validate_io(spec):
     from .generators.selection import config as selection_config, validate as validate_selection
     sel_errs = validate_selection(spec)
     errs += sel_errs
+    sc_cfg = (syn.get("evaluation") or {}).get("score")
+    if sc_cfg is not None:
+        from .quality.score import ScoreConfigError, resolve as resolve_score
+        if not isinstance(sc_cfg, dict):
+            errs.append("synthesis.evaluation.score must be a mapping {weights, bands, gates, privacy_context}")
+        else:
+            try:
+                resolve_score(sc_cfg)
+            except ScoreConfigError as e:
+                errs.append(f"synthesis.evaluation.score: {e}")
     from .dp.config import section as dp_section
     if not sel_errs and selection_config(spec)["mode"] != "off" and dp_section(spec) is not None:
         errs.append("synthesis.generator_selection: a choice made from the real data is not covered by the "

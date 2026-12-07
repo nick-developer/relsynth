@@ -134,6 +134,54 @@ def _scorecard_lines(out, rep, limit=25):
         out.line(f"  ... and {len(rep.failed) - limit} more (see the bundle)")
 
 
+def _score_overrides(a) -> dict:
+    """The score settings given on the command line (--score-weights, --score-context)."""
+    cfg: dict = {}
+    w = getattr(a, "score_weights", None)
+    if w:
+        ws = {}
+        for part in w.split(","):
+            if "=" not in part:
+                raise SpecError(f"--score-weights expects AREA=WEIGHT,..., got {part!r}")
+            k, v = part.split("=", 1)
+            try:
+                ws[k.strip()] = float(v)
+            except ValueError:
+                raise SpecError(f"--score-weights: {v!r} is not a number") from None
+        cfg["weights"] = ws
+    if getattr(a, "score_context", None):
+        cfg["privacy_context"] = a.score_context
+    return cfg
+
+
+def _score_config(a, resolved: dict) -> dict:
+    """The spec's synthesis.evaluation.score with the command-line overrides, validated."""
+    from .quality.score import ScoreConfigError, resolve
+    base = {k: v for k, v in ((resolved.get("synthesis") or {}).get("evaluation", {}).get("score") or {}).items()
+            if v is not None}
+    cfg = {**base, **_score_overrides(a)}
+    try:
+        resolve(cfg)
+    except ScoreConfigError as e:
+        raise SpecError(f"score: {e}") from e
+    return cfg
+
+
+def _score_out(out, sc) -> None:
+    from .quality.score import lines
+    out.put(score=sc)
+    for ln in lines(sc):
+        out.line(ln)
+
+
+def _score_args(p):
+    p.add_argument("--score-weights", metavar="AREA=W,...",
+                   help="weights of the overall score, e.g. fidelity=0.4,utility=0.2,privacy=0.2,integrity=0.2 "
+                        "(non-negative, sum 1; default 0.25 each; see docs/metrics.md)")
+    p.add_argument("--score-context", metavar="NAME",
+                   help="release context of the privacy report the score judges (default: internal)")
+
+
 # ---------------------------------------------------------------------- commands
 def cmd_version(a, out):
     import numpy
@@ -458,6 +506,7 @@ def cmd_run(a, out):
     if _dp_mode(a, s):
         return cmd_run_dp(a, out, s, gv)
     target = _location(a, "target") if (a.target or a.target_url_env) else (a.out or None)
+    score_cfg = _score_config(a, s.resolved)
     t0 = time.time()
     res = run(s, scale=a.scale, out=target, datasets=a.datasets, mode=a.mode, pushdown=a.pushdown, seed=a.seed,
               privacy=not a.no_privacy, write=not a.no_write, bundle=a.bundle, raise_errors=False,
@@ -475,12 +524,16 @@ def cmd_run(a, out):
         out.put(scorecard={"passed": res.report.passed, "total": res.report.total, "score": res.report.score,
                            "failed": res.report.failed})
         _scorecard_lines(out, res.report)
-        if a.report:
-            Path(a.report).write_text(res.report.to_markdown(), encoding="utf-8")
     if res.privacy_check is not None:
         from .privacy.quick import line as privacy_line
         out.put(privacy_check=res.privacy_check)
         out.line(privacy_line(res.privacy_check))
+    if res.report is not None:
+        from .quality.score import to_markdown as score_md
+        sc = res.quick_score(score_cfg)
+        _score_out(out, sc)
+        if a.report:
+            Path(a.report).write_text(res.report.to_markdown() + "\n" + score_md(sc), encoding="utf-8")
     if a.bundle:
         out.line(f"diagnostics bundle -> {a.bundle}")
     if res.errors:
@@ -592,7 +645,8 @@ def cmd_evaluate(a, out):
         if a.holdout:
             with from_spec(parse_source(a.holdout), Path(".")) as conn:
                 hold = {t: conn.read_table(t) for t in r["tables"] if conn.has_table(t)}
-        q = assess_quality(s, syn, holdout=hold, config=cfg, privacy=not a.no_privacy)
+        q = assess_quality(s, syn, holdout=hold, config=cfg, privacy=not a.no_privacy,
+                           privacy_report=a.privacy_report, score=_score_overrides(a))
         q.to_json(a.quality)
         rep = q.scorecard
         out.put(quality={k: q.vector[k] for k in ("fidelity", "utility", "integrity", "verdict")})
@@ -607,6 +661,16 @@ def cmd_evaluate(a, out):
         rep.to_json(a.output)
     out.put(scorecard={"passed": rep.passed, "total": rep.total, "score": rep.score, "failed": rep.failed})
     _scorecard_lines(out, rep)
+    if q is not None:
+        sc = q.score
+    else:
+        from .quality.score import from_scorecard
+        pr = json.loads(Path(a.privacy_report).read_text(encoding="utf-8")) if a.privacy_report else None
+        sc = from_scorecard(rep.raw, privacy_report=pr, config=_score_config(a, r))
+    _score_out(out, sc)
+    if a.report:
+        from .quality.score import to_markdown as score_md
+        Path(a.report).write_text(rep.to_markdown() + "\n" + score_md(sc), encoding="utf-8")
     if a.fail_under is not None and rep.score + 1e-12 < a.fail_under:
         out.line(f"quality gate failed: {rep.score:.3f} < {a.fail_under:.3f}")
         return EXIT_GATE
@@ -892,7 +956,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--out", help="output folder for CSV files (default: the spec's target)")
     _loc_args(s, "target", required=False, help_="write to this location instead of the spec's target")
     s.add_argument("--bundle", default="diagnostics_bundle.json", help="diagnostics bundle path ('' for none)")
-    s.add_argument("--report", help="also write the scorecard as Markdown")
+    s.add_argument("--report", help="also write the scorecard and the quick score as Markdown")
     s.add_argument("--no-privacy", action="store_true", help="skip distance-to-closest-record checks")
     s.add_argument("--no-privacy-check", action="store_true",
                    help="skip the quick membership privacy check on a proxy release (docs/privacy.md)")
@@ -904,6 +968,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--fail-under", type=float, metavar="SHARE",
                    help="quality gate: exit 1 when the share of passed checks is below SHARE (0-1)")
     s.add_argument("--scenario", help="apply this scenario of synthesis.scenarios (docs/scenarios.md)")
+    _score_args(s)
     g = s.add_argument_group("governance (docs/governance/design.md)")
     g.add_argument("--registry", help="record a signed manifest of this run in this registry")
     g.add_argument("--context", help="intended release context from the organisation policy")
@@ -976,6 +1041,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--quality", metavar="FILE",
                    help="also write the calibrated 2.0 quality report (fidelity, utility, integrity) as JSON")
     s.add_argument("--quality-config", metavar="YAML", help="settings of the 2.0 report (see docs/metrics.md)")
+    s.add_argument("--privacy-report", metavar="FILE",
+                   help="privacy_report.json of `relsynth privacy` for this release: scored in the privacy area")
+    s.add_argument("--report", metavar="FILE", help="also write the scorecard and the score as Markdown")
+    _score_args(s)
     s.add_argument("--holdout", metavar="LOC", help="real tables the model did not see, for TSTR/TRTS")
     s.add_argument("--quality-gate", action="store_true",
                    help="with --quality: exit 1 when an area of the 2.0 quality vector fails "
