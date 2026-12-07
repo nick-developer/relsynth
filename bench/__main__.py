@@ -170,14 +170,55 @@ def selections_table(paths: list[Path]) -> tuple[str, list[str]]:
                 missing.append(run)
                 continue
             chosen = ", ".join(sorted(set(sel["chosen"].values()))) or "-"
-            cands = "; ".join(f"{c['generator']} {c['score']:.3f} ({c['privacy_failed']} privacy, {c['seconds']} s)"
+            cands = "; ".join(f"{c['generator']} {c['score']:.1f} ({c['privacy_failed']} privacy, {c['seconds']} s)"
                               if "error" not in c else f"{c['generator']}: {c['error'][:60]}"
                               for c in sel.get("candidates", []))
             sc = r.get("scorecard") or {}
             rows.append(f"| {run} | {sel['mode']} | {chosen} | {sc.get('passed')}/{sc.get('total')} | {cands} |")
-    head = ["| run | mode | chosen | release scorecard | candidates (share, failed privacy items, time) |",
+    head = ["| run | mode | chosen | release scorecard | candidates (quick score, failed privacy items, time) |",
             "|---|---|---|---|---|"]
-    return "\n".join(head + sorted(rows)), missing
+    return "\n".join(head + sorted(rows) + ["", agreement_table(paths)]), missing
+
+
+def agreement(paths: list[Path], default: str = "copula") -> dict:
+    """Per table of every trial run: the auto choice against the trial's, the quick-score gap (trial's
+    choice minus auto's, from the trial's per-table results) and whether auto's choice fails a privacy item
+    that the default generator passes (the 2.4 acceptance rule)."""
+    rows = []
+    for p in paths:
+        for r in json.loads(p.read_text()).get("runs", []):
+            sel = r.get("generator_selection") or {}
+            if sel.get("mode") != "trial" or not sel.get("auto"):
+                continue
+            res = {c["generator"]: c for c in sel.get("candidates", []) if "error" not in c}
+            for t, tg in sel.get("chosen", {}).items():
+                ag = sel["auto"].get(t)
+                pt = {g: (res[g].get("per_table") or {}).get(t) for g in res}
+                if ag not in pt or pt.get(ag) is None or pt.get(tg) is None:
+                    continue
+                d = pt.get(default)
+                rows.append({"run": f"{r.get('dataset')} seed {r.get('seed')}", "table": t, "auto": ag, "trial": tg,
+                             "agree": ag == tg, "gap": round(pt[tg]["score"] - pt[ag]["score"], 3),
+                             "privacy_worse": d is not None and pt[ag]["privacy_failed"] > d["privacy_failed"]})
+    n = len(rows)
+    return {"tables": n, "agree": sum(x["agree"] for x in rows),
+            "agreement": round(sum(x["agree"] for x in rows) / n, 4) if n else None,
+            "mean_gap": round(sum(x["gap"] for x in rows) / n, 3) if n else None,
+            "max_gap": max((x["gap"] for x in rows), default=None),
+            "privacy_worse": [x for x in rows if x["privacy_worse"]], "rows": rows}
+
+
+def agreement_table(paths: list[Path]) -> str:
+    a = agreement(paths)
+    if not a["tables"]:
+        return "No trial run recorded an auto choice."
+    lines = [f"**auto vs trial**: {a['agree']} of {a['tables']} tables agree ({a['agreement']:.0%}); quick-score gap "
+             f"when they differ (trial minus auto): mean {a['mean_gap']}, max {a['max_gap']}; auto choices that "
+             f"fail a privacy item the default passes: {len(a['privacy_worse'])}.", "",
+             "| run | table | auto | trial | gap |", "|---|---|---|---|---|"]
+    lines += [f"| {x['run']} | {x['table']} | {x['auto']} | {x['trial']} | {x['gap']} |"
+              for x in sorted(a["rows"], key=lambda x: (x["run"], x["table"])) if not x["agree"]]
+    return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:

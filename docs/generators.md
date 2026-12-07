@@ -61,23 +61,41 @@ synthesis:
 ```
 
 - **auto** applies rules to each table's traits, in this order, and skips a rule whose generator is not installed
-  or cannot model the table:
+  or cannot model the table (Prop. 1936):
   1. fewer than 1,000 rows: `copula`. A parametric Bayesian model is stable on small samples, where flexible
      learners overfit and copy rare values.
-  2. 50,000 rows or more, a diffusion generator (`ddpm`) installed and a GPU: `ddpm` (Kotelnikov et al. 2023).
-  3. at least half the modelled columns categorical or boolean: `cart` (Reiter 2005; Nowok et al. 2016; best
+  2. a categorical column with at least 5% of its non-null rows in levels held by fewer than 5 rows: `copula`.
+     Privacy first: synthetic data exposes the records of rare groups most (Stadler et al. 2022), and the
+     copula's Bayesian marginals smooth rare levels where CART leaves and neural decoders can reproduce them.
+  3. a fact whose rows form families (it has an anchor), with at least 300 families and 2 rows per family on
+     average, and the family generator installed: `ctvae`. It draws a family's rows jointly; within-family and
+     lag-1 errors fell on four bench datasets in its ablation ([research/context-transformer-vae.md](research/context-transformer-vae.md)).
+  4. 50,000 rows or more, a diffusion generator (`ddpm`) installed and a GPU: `ddpm` (Kotelnikov et al. 2023).
+  5. at least half the modelled columns categorical or boolean: `cart` (Reiter 2005; Nowok et al. 2016; best
      utility across datasets in Dankar and Ibrahim 2021).
-  4. 10,000 rows or more and a variational autoencoder (`tvae`) installed: `tvae` (Xu et al. 2019).
-  5. otherwise `copula` (Patki et al. 2016): mostly numeric columns with monotone dependence.
+  6. 10,000 rows or more and a variational autoencoder (`tvae`) installed: `tvae` (Xu et al. 2019).
+  7. otherwise `copula` (Patki et al. 2016): mostly numeric columns with monotone dependence.
 
-  The rules are a summary of published comparisons, not a guarantee for one dataset. They cost nothing to apply.
+  The rules are a summary of published comparisons, not a guarantee for one dataset. They fit no model and are
+  deterministic: the same data and installed generators give the same choice. The traits each rule read (rows,
+  categorical share, families and their mean size, rare share) are recorded with the choice. On a table fitted
+  from in-database statistics the rare share is counted on the sample, which overstates rarity and leans
+  towards the copula.
 - **trial** fits, samples and scores every candidate on the real data, with `seeds` seeds (the spec's seed and
-  the next ones), and keeps the best for every selectable table. "Best" is privacy first: the fewest failed
-  privacy items of the scorecard (distance to closest record, exact matches, rare-text copies), then the
-  highest mean share of passed scorecard items, then the spec's own generator, then the registry's order
-  (Prop. 1845). Each candidate costs one fit, one draw and one scorecard per seed. The privacy items are
-  computed for every candidate even when the run itself skips privacy evaluation (`--no-privacy`). A
-  candidate that cannot model some tables is tried on the others, which keep the spec's generator.
+  the next ones), and chooses **per table** (Prop. 1935). Each candidate is drawn on every selectable table it
+  can model; each table then takes the candidate with the fewest failed privacy items among that table's own
+  scorecard items (distance to closest record, exact matches, rare-text copies), then the highest mean quick
+  score (the score of [metrics.md](metrics.md#score-and-grade-props-1930-1934) over the scorecard items) of
+  those items, then the spec's own generator, then the registry's order. Items that name no table count for
+  every table. When the tables choose different generators, the combination is fitted, drawn and scored too,
+  and kept only if it is at least as good on the whole scorecard as the best single candidate; otherwise the
+  best single candidate is used. When every table prefers one generator that is not the best on the whole
+  scorecard, the best single candidate is used as well (no extra fit: both are already scored). So the release
+  never has more failed privacy items, or with as many a lower quick score, than the best single candidate on
+  the trial seeds. Each candidate costs one fit, one draw and one scorecard per seed, and a mixed choice one
+  more per seed. The privacy items are computed for every candidate even when the run itself skips privacy
+  evaluation (`--no-privacy`). A candidate that cannot model some tables is tried on the others. The trial
+  also records what auto would have chosen, for the agreement report below.
 
 Either way, a table that names its `generator` keeps it, and copied tables and views take no part. In auto
 mode, a table that no allowed generator can model keeps the spec's generator. Every path that fits a model
@@ -89,7 +107,11 @@ trial mode every candidate's score, failed privacy items and time) and into the 
 (`synthesis.privacy.dp`): name the generator there.
 
 The weekly bench runs trial mode in a job of its own (`generator-trial` in `.github/workflows/bench.yml`) and
-records the chosen generator of each dataset.
+records the chosen generator of each dataset. A manual workflow (`.github/workflows/selection-trial.yml`) runs
+the trial, neural candidates included, on every bench dataset a hosted runner can run;
+`python -m bench selections RECORDS` prints each table's choice and the agreement of the auto rules with the
+trial: the share of tables where they agree, the quick score the auto choice gives up where they differ, and
+the tables where the auto choice has more failed privacy items.
 
 ## Built-in generators
 

@@ -13,4 +13,6 @@ Let $G$ be the candidates whose trial completed, $T_g$ the selectable tables can
 \end{proof}
 \noindent Trial reads the real data to choose, so its choice is not covered by a differential privacy budget: the spec check refuses it in DP mode, where the generator is named. Ranking by privacy first follows the project's rule that defaults and automatic choices favour privacy; a user who prefers fidelity names the generator.
 
+\noindent From 2.4, trial chooses per table by the quick score and checks the combination against the best single candidate (Prop.~\ref{prop:trialtable}, Section~\ref{sec:v79select}); properties (b), (c) and (e) carry over, and (a) holds against the best single candidate.
+
 \setcounter{proposition}{\value{savedpropselect}}
