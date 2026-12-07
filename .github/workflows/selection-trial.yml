@@ -5,7 +5,9 @@ name: selection-trial
 # synthesis.generator_selection.mode=trial, one seed per candidate, CPU torch installed so that the
 # neural candidates take part. The final job writes the per-table choices, the quick score of each
 # candidate and the agreement of the `auto` rules with the trial (rate, score gap, privacy) to the
-# job summary. Dispatch only: it neither gates pull requests nor touches bench/baseline.json.
+# job summary. Started by hand (workflow_dispatch, once this file is on main) or by a push to a
+# branch whose commit message contains [selection-trial] (with the defaults below), as experiments.yml
+# is; it neither gates pull requests nor touches bench/baseline.json.
 
 on:
   workflow_dispatch:
@@ -16,6 +18,8 @@ on:
       candidates:
         description: "Candidate generators (YAML list)"
         default: "[copula, independent, cart, tvae, ctvae]"
+  push:
+    branches-ignore: [main]
 
 permissions:
   contents: read
@@ -26,6 +30,7 @@ concurrency:
 
 jobs:
   plan:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[selection-trial]') }}
     runs-on: ubuntu-latest
     outputs:
       parts: ${{ steps.m.outputs.parts }}
@@ -79,7 +84,7 @@ jobs:
       - name: Trial ${{ matrix.part.name }}
         env:
           DATASETS: ${{ matrix.part.datasets }}
-          CANDIDATES: ${{ inputs.candidates }}
+          CANDIDATES: ${{ inputs.candidates || '[copula, independent, cart, tvae, ctvae]' }}
         run: |
           python -m bench run --datasets "$DATASETS" --seeds 1 --no-fake --suites scorecard \
             --set synthesis.generator_selection.mode=trial --set synthesis.generator_selection.seeds=1 \
@@ -90,8 +95,8 @@ jobs:
         with: { name: "selection-trial-${{ matrix.part.name }}", path: trial-out/ }
 
   report:
-    needs: trial
-    if: ${{ always() && needs.trial.result != 'skipped' }}
+    needs: [plan, trial]
+    if: ${{ always() && needs.trial.result != 'skipped' && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
