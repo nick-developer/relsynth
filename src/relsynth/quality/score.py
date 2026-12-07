@@ -52,7 +52,7 @@ PLAIN = {
     "dcr_ratio": "Distance to closest record: synthetic rows are no closer to the training rows than to "
                  "unseen real rows (a measurement, not a guarantee)",
     "exact_match_rate": "Exact copies: share of synthetic rows that repeat a real row",
-    "text_rare_token_leaks": "Rare words copied from the real text",
+    "text_rare_token_leaks": "Rare words copied from the real text",  # nosec B105 - a label, not a password
     "text_rare_ngram_copies": "Rare phrases copied from the real text",
     "text_rare_exact_copies": "Whole rare texts copied from the real data",
     "auc": "Membership: how well an attacker tells people in the training data from unseen people "
