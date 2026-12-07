@@ -1,0 +1,108 @@
+name: profile
+
+# Speed profile of synthesis, assessment, CLI start and the two Docker images (2.4.0 Alpha,
+# workstream C: measure first, then propose targets). A measurement only: no job passes or fails
+# on a number. Each dataset job runs `relsynth run` and the bench's quality and privacy
+# assessments under bench.profile (wall, CPU, cores busy, peak memory, time per stage, py-spy
+# samples); the summary job writes one Markdown report. It runs when this workflow or the
+# profiling scripts change on a branch, and on demand.
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/profile.yml
+      - bench/profile.py
+      - bench/profile_images.py
+      - bench/profile_report.py
+  workflow_dispatch:
+    inputs:
+      datasets:
+        description: "JSON list of bench datasets"
+        default: '["chinook","adventureworks","mimic_demo","nyc_tlc_1m","tpch_sf1"]'
+      py_spy_hz:
+        description: "py-spy samples per second (0: off)"
+        default: "20"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: profile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dataset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: ${{ fromJSON(inputs.datasets || '["chinook","adventureworks","mimic_demo","nyc_tlc_1m","tpch_sf1"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[dev,bench,benchmark]" datasketches psutil==7.2.2 py-spy==0.4.4
+      - name: Free disk space for the large sets
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      # the bench workflow's cache of the same dataset (same key), so no fresh download
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: bench/.cache
+          key: bench-data-${{ matrix.dataset }}-${{ hashFiles('bench/datasets.py', 'bench/builders/**') }}
+      - name: Profile ${{ matrix.dataset }}
+        env:
+          DATASET: ${{ matrix.dataset }}
+          HZ: ${{ inputs.py_spy_hz || '20' }}
+        run: python -m bench.profile "$DATASET" --py-spy "$HZ" --out "profile-out/$DATASET.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "profile-${{ matrix.dataset }}", path: profile-out/ }
+
+  cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      # a plain install, as a user's `pip install relsynth`
+      - run: pip install . psutil==7.2.2
+      - run: python -m bench.profile --cli --out profile-out/cli.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: profile-cli, path: profile-out/ }
+
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - run: python -m bench.profile_images --scan --out profile-out/images.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: profile-images, path: profile-out/ }
+
+  summary:
+    needs: [dataset, cli, images]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: profile-*, path: profile-out, merge-multiple: true }
+      - name: Report
+        run: |
+          shopt -s nullglob
+          python -m bench.profile_report profile-out/*.json | tee profile-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: profile-summary, path: profile-summary.md }
