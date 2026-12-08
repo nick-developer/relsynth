@@ -76,7 +76,7 @@ jobs:
       - run: |
           pip install --require-hashes --no-deps -r .github/requirements/torch-cpu.txt \
             --index-url https://download.pytorch.org/whl/cpu
-          pip install -e ".[dev,neural,bench,benchmark]" datasketches
+          pip install -e ".[dev,neural,bench,benchmark]" "datasketches==5.2.0"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: bench/.cache
