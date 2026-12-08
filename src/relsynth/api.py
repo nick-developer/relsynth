@@ -649,8 +649,9 @@ def assess_quality(spec, synthetic: SyntheticData | Mapping, *, real: Mapping | 
     embedded = None
     if isinstance(privacy_report, Mapping):
         # embedded whole, in the schema's wrapper; never the pseudonym salt (privacy.report.to_json drops it)
-        inner = privacy_report.get("report") if privacy_report.get("schema") == PRIVACY_SCHEMA \
-            and isinstance(privacy_report.get("report"), Mapping) else privacy_report
+        wrapped = privacy_report.get("report")
+        inner: Mapping = wrapped if privacy_report.get("schema") == PRIVACY_SCHEMA \
+            and isinstance(wrapped, Mapping) else privacy_report
         embedded = {"schema": PRIVACY_SCHEMA, "report": {k: v for k, v in inner.items() if k != "_salt"}}
     raw = assess(s, real, syn, holdout=hold, base=base, config=config, real_stats=stats,
                  privacy=embedded, score_config=sc_cfg)
