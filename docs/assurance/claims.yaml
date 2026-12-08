@@ -2256,6 +2256,17 @@ claims:
       - check: C1911
       - test: tests/unit/test_scoped_rules.py::test_first_row_rule_holds_on_every_group_and_redraws_only_breaking_rows
       - test: tests/unit/test_scoped_rules.py::test_scope_mask_picks_first_and_last_rows_with_ties_and_nulls
+      - test: tests/unit/test_scoped_rules.py::test_any_scope_fails_once_per_group_without_a_satisfying_row
+
+  - id: SET-PART-1
+    doc: docs/settings-reference.md
+    area: structure
+    quote: "Fill parents left without children also for a link inside a unique key"
+    status: supported
+    evidence:
+      - prop: prop:uniqueparticip
+      - test: tests/unit/test_owner_participation.py::test_every_account_keeps_a_disposition_and_an_owner
+      - test: tests/unit/test_owner_participation.py::test_unique_repair_can_be_turned_off
 
   - id: SPEC-UNK-1
     doc: docs/spec-reference.md

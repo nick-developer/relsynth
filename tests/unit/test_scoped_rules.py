@@ -123,3 +123,21 @@ def test_scoped_rule_is_validated(tmp_path):
         s["rules"][0] = {**s["rules"][0], **bad}
         with pytest.raises(SpecError, match=msg):
             load_spec(s)
+
+
+def test_any_scope_fails_once_per_group_without_a_satisfying_row():
+    rule = {"table": "disp", "type": "check", "expr": "notnull(type) and type == 'OWNER'", "scope": "any", "by": "acc"}
+    df = pd.DataFrame({"did": [1, 2, 3, 4, 5, 6, 7],
+                       "acc": [1, 1, 2, 2, 3, None, 4],
+                       "type": ["DISP", "OWNER", "DISP", "DISP", "OWNER", "DISP", None]})
+    m = scope_mask(df, rule, pk="did")
+    # acc 1: its OWNER row; acc 2: no owner, its first row; acc 3: its owner; null group: none; acc 4: its row
+    assert m.tolist() == [False, True, True, False, True, False, True]
+    ok = rule_ok(df, rule, pk="did")
+    assert (~ok).nonzero()[0].tolist() == [2, 6]
+    assert describe(rule) == "some row by acc: notnull(type) and type == 'OWNER'"
+    load_spec({"version": 1, "source": {"kind": "csv", "path": "."},
+               "tables": {"disp": {"role": "entity", "primary_key": "did",
+                                   "columns": {"did": {"type": "id"}, "acc": {"type": "id"},
+                                               "type": {"type": "categorical"}}}},
+               "relationships": [], "rules": [rule]})

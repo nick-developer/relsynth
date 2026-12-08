@@ -239,6 +239,7 @@ META: dict[str, dict] = dict([
     _p("structure.inclusion_multiplicity", type="choice", choices=("bonferroni", "none"), tunable=True,
        affects=_NOVEL),
     _p("structure.participation", type="choice", choices=("auto", "none"), tunable=True, affects=_CARD),
+    _p("structure.participation_unique", type="bool", tunable=True, affects=_CARD),
     _p("structure.code_links", type="choice", choices=("attributes", "segments"), tunable=True,
        affects=_JOIN + _FID_ASSOC),
     _p("structure.code_links_max_levels", type="int", low=3, high=1e6, tunable=True, scale="log", affects=_JOIN),

@@ -19,7 +19,10 @@
 # Not written as rules: trans.balance is the balance after each transaction, but the source does
 # not record the order of transactions within a day (trans_id order gives the running balance on
 # 49 % of rows), so no cumulative rule is declared. "Only the owner can issue permanent orders and
-# ask for a loan" holds by construction: every account has exactly one OWNER disposition.
+# ask for a loan" holds by construction: every account has exactly one OWNER disposition. A rule
+# "some disposition of each account is the OWNER" (scope: any) is not declared: the disposition type
+# stratifies the dispositions (only OWNER dispositions hold cards), so the late redraw cannot change it
+# and the rule would only report the accounts left without an owner (bench check F1 counts them).
 version: 1
 name: berka
 source:

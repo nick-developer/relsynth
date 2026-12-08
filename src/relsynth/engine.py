@@ -6947,8 +6947,13 @@ class Synthesizer:
         for r in self.fk[e]:
             st = getattr(self, "particip", {}).get((e, r["name"]))
             p = r["parent"]
-            if st is None or not len(df) or p not in out or p not in zs or \
-                    any(r["child_key"] in u for u in self.cons.get(e, {}).get("unique", [])):
+            if st is None or not len(df) or p not in out or p not in zs:
+                continue
+            # a link inside a unique key (one disposition per account and type): a row moved to a
+            # parent with no child cannot repeat a key that holds the link, so empty parents are
+            # still filled; the moves onto parents that already have children are not made (Prop. 1914)
+            in_unique = any(r["child_key"] in u for u in self.cons.get(e, {}).get("unique", []))
+            if in_unique and not _setting(self, "structure", "participation_unique", True):
                 continue
             pk = self.spec["tables"][p]["primary_key"]
             zp = np.asarray(zs[p])
@@ -6974,6 +6979,8 @@ class Synthesizer:
                 target = 0 if mand else int(round(float(st["s0"][k]) * len(seg)))
                 empty = seg[(deg[seg] == 0) & elig[seg]]
                 excess = int((deg[seg] == 0).sum()) - target
+                if excess < 0 and in_unique:
+                    continue
                 if excess < 0:
                     # too few empty parents: the children of parents with one child move
                     # to parents of the segment that have children (probability by degree)
@@ -7817,7 +7824,7 @@ class Synthesizer:
                     rec["not_enforced"] = f"the redraw changes {', '.join(moved)}, which a first/last-row rule orders by"
                     continue
                 # the rows each scoped rule speaks of (fixed: the redraw keeps groups and order)
-                in_scope = {i: scope_mask(df, r, pk) for i, r in enumerate(late) if is_scoped(r)}
+                in_scope = {i: scope_mask(df, r, pk, res) for i, r in enumerate(late) if is_scoped(r)}
                 others = [r for r in self.spec["rules"] if r["table"] == t and r["type"] == "check"
                           and r not in late]
                 held = {i: check_mask(df, r["expr"], res) for i, r in enumerate(others)}

@@ -1449,8 +1449,8 @@ def rule_metrics(spec, real, syn, sampled=()):
 
             def fn(df, res, r_=rule, pk=pk_t):
                 if is_scoped(r_):
-                    # a first/last-row rule: its rate over the rows it speaks of
-                    m = scope_mask(df, r_, pk)
+                    # a rule on one row per group: its rate over the rows it speaks of (groups)
+                    m = scope_mask(df, r_, pk, res)
                     return float(1 - rule_ok(df, r_, res, pk)[m].mean()) if m.any() else 0.0
                 return 1 - check_mask(df, r_["expr"], res).mean()
             name = f"{t}: {describe(rule)}"

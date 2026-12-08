@@ -67,7 +67,7 @@ DEFAULT_SYNTHESIS = {
     "structure": {"structural_prior": 0.9, "structural_pooling": 3.0, "beta_prior": 0.5,
                   "conditional_inclusion": "auto", "inclusion_min_expected": 10.0, "inclusion_fk_levels": True,
                   "inclusion_max_levels": 50, "inclusion_multiplicity": "bonferroni",
-                  "participation": "auto",
+                  "participation": "auto", "participation_unique": True,
                   # links to small copied code lists drawn with the row's attributes or by segment
                   "code_links": "segments", "code_links_max_levels": 64,
                   # link_affinity matches as a hidden row attribute (Prop. 1871) or a share reached afterwards
@@ -903,19 +903,19 @@ def validate(spec: dict, keys: bool = True) -> list[str]:
             except (SpecError, ValueError, SyntaxError) as e:
                 errs.append(f"rule {i}: {e}")
         if rule.get("scope") is not None or rule.get("type") == "check" and (rule.get("by") or rule.get("order")):
-            # a check on the first or last row of each group (relsynth.scoped, Prop. 1911)
+            # a check on one row of each group (relsynth.scoped, Prop. 1911)
             from .scoped import SCOPES
             if rule.get("type") != "check":
                 errs.append(f"rule {i}: scope applies to check rules only")
             elif rule.get("scope") not in SCOPES:
-                errs.append(f"rule {i}: scope must be one of {list(SCOPES)} (with by and order)")
+                errs.append(f"rule {i}: scope must be one of {list(SCOPES)} (with by, and order for first/last)")
             else:
                 by = rule.get("by")
                 by = [by] if isinstance(by, str) else by
                 if not by or not isinstance(by, list) or not all(isinstance(c, str) for c in by):
                     errs.append(f"rule {i}: a scoped rule needs by: a column or a list of columns of {t}")
                     by = []
-                if not isinstance(rule.get("order"), str):
+                if not isinstance(rule.get("order"), str) and (rule["scope"] != "any" or rule.get("order") is not None):
                     errs.append(f"rule {i}: a scoped rule needs order: a date or number column of {t}")
                 for c in [*by, *([rule["order"]] if isinstance(rule.get("order"), str) else [])]:
                     if c not in tables[t]["columns"]:

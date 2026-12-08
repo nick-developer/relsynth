@@ -592,6 +592,10 @@ SYNTH_DOC = {
                                         "levels are tested (Prop. 1786); none: inclusion_min_expected per level "
                                         "(2.2).",
     "structure.participation": "auto | none: hurdle on the share of parents without children.",
+    "structure.participation_unique": "Fill parents left without children also for a link inside a unique key "
+                                      "(one disposition per account and type): a row moved to an empty parent "
+                                      "cannot repeat such a key (Prop. 1914). false: such links are not repaired "
+                                      "(2.3).",
     "uniqueness.mh_sweeps": "Sweeps of the unique-key sampler.",
     "uniqueness.grain": "auto | none: unique keys of two foreign keys become grains.",
     "uniqueness.free_parent_repair": "auto | off: rows the unique-key sampler cannot place get a parent drawn by the "
