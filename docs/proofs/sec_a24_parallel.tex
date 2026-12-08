@@ -1,0 +1,31 @@
+%=====================================================================
+\section{Parallel fit and sample with keyed streams (2.4)}\label{sec:parallel}
+% numbered 1950--1952 (2.4.0 Alpha, workstream C); the shared counter is restored at the end
+\newcounter{savedproppar}\setcounter{savedproppar}{\value{proposition}}
+Since 2.4 \texttt{synthesis.streams} defaults to \texttt{keyed} and \texttt{synthesis.runtime.executor} to \texttt{auto}; \texttt{synthesis.workers} (default \texttt{auto}, the CPUs the process may use: its affinity capped by the container's CPU limit) sets how many processes run the independent jobs (\texttt{relsynth.parallel.pmap}, forked on Linux, results collected in job order; inside a worker the map runs serially). With keyed streams the attribute fit of entity table $e$ draws from $G_e=\mathrm{Philox}(\mathrm{SHA256}(s,\texttt{fit},\texttt{attributes},e))$ instead of the fitting stream; inside it, the copula generator draws one integer $b_e$ from $G_e$ after the marginals and fits the pooled copula and the copula of every segment $g$ that has one as separate jobs, job $j$ drawing its rows (a uniform subsample of at most the cap) and its Gibbs chain from $\mathrm{Philox}(\mathrm{SHA256}(b_e,\text{kind}_j,g_j))$. The facts are generated in partitions (Section~\ref{sec:runtime}): with one worker in this process (\texttt{local}), with more in a pool of processes (\texttt{process}). \texttt{streams: sequential} with \texttt{runtime.executor: none} runs the 2.3 code path. Code: \texttt{parallel.py}, \texttt{generators/copula.py} (\texttt{\_fit\_copula\_job}), \texttt{Synthesizer.fit}, \texttt{job\_stream}, \texttt{\_runtime\_executor}.
+
+\setcounter{proposition}{1949}
+\begin{proposition}[The fit does not depend on the number of workers]\label{prop:pardet}
+With keyed streams, the fitted model is a function of the seed $s$, the spec and the source data only: the same for every value of \texttt{synthesis.workers} and every order in which the copula jobs run.
+\end{proposition}
+\begin{proof}
+The relational step and every other step of the fit run in the parent process from the fitting stream, in the same order whatever the worker count. Table $e$'s attribute fit reads its rows, its segment labels (outputs of the relational step) and $G_e$, whose key depends on $(s,e)$ only. Its marginal fit is serial in the parent; $b_e$ is the next draw of $G_e$, hence fixed. Job $j$ reads the latent bounds and labels of table $e$ (computed in the parent before the jobs) and the stream keyed by $(b_e,\text{kind}_j,g_j)$, so its result is a function of these inputs; the job list is built in the fixed order of the segments and \texttt{pmap} returns results in that order, whether it runs the jobs in this process or in forked workers (which inherit the same inputs). Distinct label tuples give distinct Philox keys except with probability $2^{-128}$ per pair, as in Prop.~\ref{prop:rtdet}.
+\end{proof}
+
+\begin{proposition}[Keyed copula jobs keep the posterior]\label{prop:parlaw}
+Given the marginals and the latent bounds of a table, each copula fitted by a keyed job is a draw from the same rank-likelihood posterior, computed on a uniform subsample of the same size, as in the sequential fit; and the pooled copula and the copulas of different segments are independent given those inputs, as in the sequential fit.
+\end{proposition}
+\begin{proof}
+A job runs the same operations as the sequential loop on its segment: a uniform random permutation of the segment's rows (of all rows for the pooled copula) truncated to the cap, then \texttt{GaussianCopula.fit} (the parameter-expanded Gibbs sampler of the extended rank likelihood, Hoff 2007) on those rows. Only the source of uniform random numbers differs: a Philox stream per job instead of consecutive segments of one PCG64 stream. Both are treated as independent uniform sequences (Salmon et al.\ 2011 for distinct Philox keys); under that model the permutation is uniform and the chain has the same transition kernel, so each copula's law given the inputs is unchanged. In the sequential fit the copulas use disjoint stretches of one stream and so are independent given the inputs; in the keyed fit they use streams with distinct keys, again independent. The joint law of the fitted copulas is therefore the same product of per-copula laws. The marginals, drawn before the jobs from $G_e$ in the same order as from the fitting stream, have the same law for the same reason.
+\end{proof}
+
+\begin{proposition}[Default sampling is partitioned and worker independent]\label{prop:parsample}
+With \texttt{runtime.executor: auto}, a synthetic dataset is the same for every value of \texttt{synthesis.workers}, and its law is that of the single-process sampler.
+\end{proposition}
+\begin{proof}
+\texttt{auto} resolves to the \texttt{local} executor with one worker and to \texttt{process} with more, both with the same \texttt{partition\_rows}. The partitions, and so the dataset, are a function of $(s,d,\texttt{partition\_rows})$ and the fitted model (Prop.~\ref{prop:rtdet}); the fitted model does not depend on the workers (Prop.~\ref{prop:pardet}). The law is the single-process sampler's by Props.~\ref{prop:rtlaw}, \ref{prop:rtstructure} and \ref{prop:rtkeys}, which cover every fact mode (a fact that couples rows across anchors is generated as one partition).
+\end{proof}
+
+\paragraph{Checks.} \texttt{tests/unit/test\_parallel.py}: the map keeps job order and runs serially inside workers; the worker count follows the CPU affinity and the cgroup v1/v2 CPU limit; the same output with 1 and 3 workers on two fake scenarios (Props.~\ref{prop:pardet}, \ref{prop:parsample}); invalid settings refused. CI job \texttt{settings-autotune}: every fake scenario and the quickstart give byte-identical output with 1 and 4 workers, and the head under \texttt{streams: sequential}, \texttt{runtime.executor: none} is byte-identical with main (the 2.3 draws). The bench scorecards of the 20 datasets under the new default are compared with the baseline before the 2.4 baseline rebuild (Props.~\ref{prop:parlaw}, \ref{prop:parsample}).
+
+\setcounter{proposition}{\value{savedproppar}}

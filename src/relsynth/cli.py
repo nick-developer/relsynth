@@ -122,10 +122,25 @@ class _Out:
             print(json.dumps(_jsonable(self.data), indent=1, default=str))
 
 
+def _workers_arg(v: str):
+    """--workers: auto or an integer >= 1."""
+    if v.strip().lower() == "auto":
+        return "auto"
+    try:
+        n = int(v)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"expected auto or an integer >= 1, got {v!r}") from None
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"expected auto or an integer >= 1, got {v!r}")
+    return n
+
+
 def _spec(a):
-    """The Spec of a command, with --set overrides applied."""
+    """The Spec of a command, with --set and --workers overrides applied."""
     from .api import Spec
     s = Spec.load(a.spec)
+    if getattr(a, "workers", None) is not None:
+        s = s.set("synthesis.workers", a.workers)
     if getattr(a, "settings", None):
         ref = a.settings if a.settings.startswith("preset:") else str(Path(a.settings).resolve())
         s = s.set("synthesis.settings_file", ref)
@@ -933,6 +948,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--mode", choices=["draw", "mean"], help="posterior draw (default) or posterior means")
     s.add_argument("--pushdown", choices=["auto", "on", "off"], help="override synthesis.pushdown.mode")
     s.add_argument("--seed", type=int, help="override synthesis.seed")
+    s.add_argument("--workers", type=_workers_arg, metavar="N|auto",
+                   help="override synthesis.workers: processes to use (default auto, the available CPUs)")
     s.add_argument("--fail-under", type=float, metavar="SHARE",
                    help="quality gate: exit 1 when the share of passed checks is below SHARE (0-1)")
     s.add_argument("--scenario", help="apply this scenario of synthesis.scenarios (docs/scenarios.md)")
@@ -966,6 +983,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--out", default="deltas", help="folder for delta-<period>/<table>.csv")
     s.add_argument("--with-base", action="store_true", help="also write the base dataset to <out>/base")
     s.add_argument("--seed", type=int, help="override synthesis.seed")
+    s.add_argument("--workers", type=_workers_arg, metavar="N|auto",
+                   help="override synthesis.workers: processes to use (default auto, the available CPUs)")
     s.set_defaults(fn=cmd_extend)
 
     s = sub.add_parser("verify", help="model checks on real data (R1-R7): scorecard, convergence, "
@@ -975,6 +994,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--no-stability", action="store_true", help="skip the two extra fits (R6, R7)")
     s.add_argument("--pushdown", choices=["auto", "on", "off"], help="default off: every table is loaded whole")
     s.add_argument("--seed", type=int, help="override synthesis.seed")
+    s.add_argument("--workers", type=_workers_arg, metavar="N|auto",
+                   help="override synthesis.workers: processes to use (default auto, the available CPUs)")
     s.add_argument("--no-privacy", action="store_true", help="skip distance-to-closest-record checks")
     _loc_args(s, "target", required=False, help_="also write the first synthetic database here")
     s.add_argument("--report", help="write the checks as Markdown")

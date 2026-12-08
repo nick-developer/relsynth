@@ -1,0 +1,118 @@
+# SPDX-License-Identifier: Apache-2.0
+"""relsynth.parallel: worker count (auto from affinity and container limit), the process map, and the output's
+independence from the number of workers under keyed streams (synthesis.streams, synthesis.workers)."""
+from __future__ import annotations
+
+import hashlib
+
+import numpy as np
+import pytest
+
+from relsynth import parallel
+
+
+def _square(shared, x):
+    return shared * x * x, parallel.current()
+
+
+def test_pmap_keeps_order_and_runs_serially_inside_workers():
+    with parallel.using(3):
+        out = parallel.pmap(_square, range(7), shared=2)
+    assert [v for v, _ in out] == [2 * x * x for x in range(7)]
+    assert {c for _, c in out} == {1}                    # inside a worker (or serially) the count is 1
+
+
+def test_pmap_serial_with_one_worker_or_one_item():
+    with parallel.using(1):
+        assert parallel.pmap(_square, [3], shared=1) == [(9, 1)]
+    with parallel.using(4):
+        assert parallel.pmap(_square, [3], shared=1) == [(9, 4)]   # one job: in this process
+
+
+def test_resolve_workers():
+    assert parallel.resolve_workers(3) == 3
+    assert parallel.resolve_workers("auto") == parallel.available_cpus() >= 1
+    assert parallel.resolve_workers(None) == parallel.available_cpus()
+    for bad in (0, -2, "many", 1.5j):
+        with pytest.raises(ValueError):
+            parallel.resolve_workers(bad)
+
+
+def test_container_cpu_limit_caps_the_count(monkeypatch):
+    monkeypatch.setattr(parallel, "_cgroup_cpus", lambda: 1.5)
+    assert parallel.available_cpus() == min(2, len(__import__("os").sched_getaffinity(0)))
+    monkeypatch.setattr(parallel, "_cgroup_cpus", lambda: None)
+    assert parallel.available_cpus() == len(__import__("os").sched_getaffinity(0))
+
+
+def test_cgroup_v2_and_v1_files(tmp_path, monkeypatch):
+    real = parallel.Path
+
+    def fake(root):
+        return lambda p: real(str(root) + p)
+    (tmp_path / "sys/fs/cgroup").mkdir(parents=True)
+    (tmp_path / "sys/fs/cgroup/cpu.max").write_text("250000 100000\n")
+    monkeypatch.setattr(parallel, "Path", fake(tmp_path))
+    assert parallel._cgroup_cpus() == 2.5
+    (tmp_path / "sys/fs/cgroup/cpu.max").write_text("max 100000\n")
+    assert parallel._cgroup_cpus() is None
+    (tmp_path / "sys/fs/cgroup/cpu").mkdir()
+    (tmp_path / "sys/fs/cgroup/cpu/cpu.cfs_quota_us").write_text("300000")
+    (tmp_path / "sys/fs/cgroup/cpu/cpu.cfs_period_us").write_text("100000")
+    assert parallel._cgroup_cpus() == 3.0
+
+
+def _digest(tables) -> str:
+    h = hashlib.sha256()
+    for t in sorted(tables):
+        h.update(t.encode())
+        h.update(tables[t].to_csv(index=False).encode())
+    return h.hexdigest()
+
+
+def _scenario(name):
+    from tests.fakedata.scenarios import SCENARIOS
+    tables, spec, _ = SCENARIOS[name]()
+    return tables, spec
+
+
+def _sample(spec, tables, **synthesis):
+    import copy
+
+    from relsynth.engine import Synthesizer
+    from relsynth.spec import load_spec
+    s = copy.deepcopy(spec)
+    s.setdefault("synthesis", {}).update({"seed": 5, **synthesis})
+    return Synthesizer(load_spec(s)).fit(tables).sample()
+
+
+@pytest.mark.parametrize("scenario", ["S2_star", "S4_tree"])
+def test_same_output_for_one_and_three_workers(scenario):
+    tables, spec = _scenario(scenario)
+    assert _digest(_sample(spec, tables, workers=1)) == _digest(_sample(spec, tables, workers=3))
+
+
+def test_keyed_and_sequential_streams_differ_but_both_validate():
+    tables, spec = _scenario("S2_star")
+    a = _sample(spec, tables)
+    b = _sample(spec, tables, streams="sequential", runtime={"executor": "none"})
+    assert _digest(a) != _digest(b) and set(a) == set(b)
+
+
+def test_invalid_settings_are_refused():
+    import copy
+
+    from relsynth.spec import SpecError, load_spec
+    _, spec = _scenario("S2_star")
+    for k, v in (("workers", 0), ("workers", "lots"), ("streams", "random"), ("runtime", {"executor": "gpu"})):
+        s = copy.deepcopy(spec)
+        s.setdefault("synthesis", {})[k] = v
+        with pytest.raises(SpecError):
+            load_spec(s)
+
+
+def test_job_streams_do_not_depend_on_order():
+    from relsynth.runtime.streams import stream
+    a = [stream(1, "fit", "attributes", t).random(3) for t in ("A", "B")]
+    b = [stream(1, "fit", "attributes", t).random(3) for t in ("B", "A")][::-1]
+    assert all(np.array_equal(x, y) for x, y in zip(a, b))

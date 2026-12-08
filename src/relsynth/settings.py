@@ -128,6 +128,9 @@ _TREE = ("tree_depth_tvd", "tree_fanout_ks", "attr_by_depth_tvd", "tree_depth_pp
 
 META: dict[str, dict] = dict([
     _p("seed", type="int", low=0, high=2 ** 63 - 1),
+    _p("workers", type="int", low=1, high=4096, choices=("auto",)),
+    _p("streams", type="choice", choices=("keyed", "sequential")),
+    _p("runtime.executor", type="choice", choices=("auto", "none", "local", "process", "spark")),
     _p("posterior.mode", type="choice", choices=("draw", "mean")),
     _p("posterior.datasets", type="int", low=1, high=10_000),
     _p("posterior.sample_seed", type="int", low=0, high=2 ** 63 - 1, nullable=True),

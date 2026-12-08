@@ -622,12 +622,20 @@ SYNTH_DOC = {
     "compute.file": "A compute.yaml with more presets (relative to the spec).",
     "compute.overrides": "Expert settings that replace the preset's fields: device, gpus, devices, backend, precision, "
                          "batch_size, memory_limit, threads, fallback.",
-    "runtime.executor": "none | local | process | spark: none (default) samples in one process as relsynth 1.0; "
-                        "the others generate the facts in partitions (docs/runtime.md): local in this process, "
-                        "process in a pool of worker processes, spark as the tasks of a Spark job. The same seed gives "
-                        "the same data with any executor and number of workers.",
-    "runtime.workers": "Worker processes (process) or tasks at once (spark); default: the CPUs (process) or the "
-                       "Spark context's default parallelism.",
+    "workers": "auto | an integer >= 1: processes the fit, the sample and the assessment may use (docs/runtime.md). "
+               "auto (default) is the CPUs this process may run on (its CPU affinity and a container's CPU limit). The "
+               "same seed gives the same data with any number.",
+    "streams": "keyed | sequential: keyed (default) gives every independent job (a table's attribute fit, a segment's "
+               "copula, a partition of a fact) its own random stream keyed by labels that name it, so jobs run in "
+               "parallel with the same output for any number of workers; sequential is the single fitting stream of "
+               "2.3 and earlier (with runtime.executor none it reproduces the 2.3 draws).",
+    "runtime.executor": "auto | none | local | process | spark: auto (default) generates the facts in partitions "
+                        "(docs/runtime.md), in this process with one worker and in a pool of worker processes with "
+                        "more; none samples in one process as relsynth 1.0 to 2.3; local runs the partitions in this "
+                        "process, process in a pool of worker processes, spark as the tasks of a Spark job. The same "
+                        "seed gives the same data with any executor and number of workers.",
+    "runtime.workers": "Worker processes (process) or tasks at once (spark); default: synthesis.workers (process) or "
+                       "the Spark context's default parallelism.",
     "runtime.partition_rows": "Fact rows per partition (about); part of the output's identity: change it and the "
                               "draws change.",
     "runtime.start": "process executor: fork (default on Linux), spawn or forkserver.",

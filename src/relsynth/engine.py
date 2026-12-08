@@ -572,7 +572,13 @@ class Synthesizer:
     def fit(self, tables: dict[str, pd.DataFrame], stats=None):
         """Fit the model.  `stats` (pushdown) maps fact tables given as uniform
         samples to their exact statistics (relsynth.pushdown.stats.TableStats):
-        the relational model reads those facts only through the statistics."""
+        the relational model reads those facts only through the statistics.
+        Independent jobs run on up to synthesis.workers processes (relsynth.parallel)."""
+        from .parallel import using
+        with using(self.workers() if self.keyed_streams() else 1):
+            return self._fit(tables, stats)
+
+    def _fit(self, tables: dict[str, pd.DataFrame], stats=None):
         t0 = time.time()
         self.__dict__.pop("_nc_guards", None)     # near-copy guards are built from this fit's rows
         self._fit_state = None                    # recorded again at the first draw after this fit
@@ -824,10 +830,14 @@ class Synthesizer:
         self.log["timings"]["gibbs_s"] = round(time.time() - t1, 2)
         # ---- per-segment attribute models
         t2 = time.time()
+        keyed = self.keyed_streams()
         for e in self.entities:
             if e not in self.copied:
                 say(f"fit: attributes of {e} ({len(tables[e]):,} rows, {len(self.tm[e].cols)} modelled columns)")
-                self.tm[e].fit(groups=E[e].z, rng=rng, per_group_copula=True)
+                # keyed streams: each table's attribute fit draws from its own stream (its segments' copulas
+                # run in parallel inside it); sequential: the fitting stream, as 2.3
+                self.tm[e].fit(groups=E[e].z, rng=self.job_stream("attributes", e) if keyed else rng,
+                               per_group_copula=True)
         self._post_edges()
         self.fact_entity: dict = {}
         for f in self.fact_order:
@@ -3327,6 +3337,32 @@ class Synthesizer:
         return ["0"] * len(df)
 
     # ================================================================== sample
+    def workers(self) -> int:
+        """The worker processes of this model's fit and sample (synthesis.workers; relsynth.parallel)."""
+        from .parallel import resolve_workers
+        return resolve_workers(self.cfg.get("workers", "auto"))
+
+    def keyed_streams(self) -> bool:
+        """synthesis.streams is keyed: independent jobs draw from their own streams (and may run in parallel)."""
+        return self.cfg.get("streams", "keyed") == "keyed"
+
+    def job_stream(self, *labels) -> np.random.Generator:
+        """The random stream of one independent job of the fit, keyed by (seed, 'fit', labels)
+        (relsynth.runtime.streams; Prop. 950): the same whichever process runs it and in whatever order."""
+        from .runtime.streams import stream
+        return stream(int(self.cfg["seed"]), "fit", *labels)
+
+    def _runtime_executor(self, rt: dict) -> dict:
+        """The executor section of synthesis.runtime with auto resolved: the partitions in this process with one
+        worker, in a pool of processes with more; runtime.workers defaults to synthesis.workers."""
+        ex = dict(rt)
+        workers = int(rt["workers"]) if rt.get("workers") is not None else self.workers()
+        if ex.get("executor", "auto") == "auto":
+            ex["executor"] = "process" if workers > 1 else "local"
+        if ex["executor"] == "process":
+            ex["workers"] = workers
+        return ex
+
     def sample(self, scale=None, index=None, scenario=None):
         """One synthetic dataset: every parameter drawn once from its posterior
         (or set to its posterior mean) from the dataset's parameter stream, then
@@ -3344,9 +3380,10 @@ class Synthesizer:
             finally:
                 self.cfg["scenario"] = keep
         rt = self.cfg.get("runtime") or {}
-        if rt.get("executor", "none") != "none":
+        if rt.get("executor", "auto") != "none":
             from .runtime import sample_partitioned
-            return sample_partitioned(self, scale, index, executor=rt, partition_rows=rt.get("partition_rows") or 1_000_000)[0]
+            return sample_partitioned(self, scale, index, executor=self._runtime_executor(rt),
+                                      partition_rows=rt.get("partition_rows") or 1_000_000)[0]
         ctx = self._sample_entities(scale, index)
         out, zs, keys, sc = ctx["out"], ctx["zs"], ctx["keys"], ctx["scale"]
         fact_rows = {}

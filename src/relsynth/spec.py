@@ -114,10 +114,19 @@ DEFAULT_SYNTHESIS = {
     # samples and scores every candidate with `seeds` seeds and keeps the best (privacy first)
     "generator_selection": {"mode": "off", "seeds": 1, "candidates": None},
     "compute": {"preset": "cpu", "file": None, "overrides": {}},
-    # where the facts of a dataset are generated (relsynth.runtime): none keeps the
-    # single-process sampler of 1.0; local, process and spark generate them in
-    # partitions of about partition_rows rows, with the same output for any workers
-    "runtime": {"executor": "none", "workers": None, "partition_rows": 1_000_000, "start": None, "master": None},
+    # processes the fit, the sample and the assessment may use (relsynth.parallel): auto is the
+    # CPUs this process may run on (affinity and container limit); the output never depends on it
+    "workers": "auto",
+    # random streams: keyed (2.4 default, Cod3r 2026-12-08) gives every independent job (a table's
+    # attribute fit, a segment's copula, a partition of a fact) its own stream keyed by labels that
+    # name it, so jobs run in parallel with the same output for any worker count; sequential is the
+    # single fitting stream of 2.3 and earlier (with runtime.executor none, the 2.3 draws byte for byte)
+    "streams": "keyed",
+    # where the facts of a dataset are generated (relsynth.runtime): auto (2.4 default) generates
+    # them in partitions of about partition_rows rows, in this process with one worker and in a
+    # pool of processes with more (the same output either way); none keeps the single-process
+    # sampler of 1.0 to 2.3; local, process and spark choose the executor
+    "runtime": {"executor": "auto", "workers": None, "partition_rows": 1_000_000, "start": None, "master": None},
 }
 
 
@@ -1057,8 +1066,13 @@ def _validate_io(spec):
                     blocks(d[k], dv, f"{pre}{k}.")
     blocks(syn, DEFAULT_SYNTHESIS, "")
     rt = syn.get("runtime") if isinstance(syn.get("runtime"), dict) else {}
-    if rt.get("executor", "none") not in ("none", "local", "process", "spark"):
-        errs.append(f"synthesis.runtime.executor must be none, local, process or spark, not {rt.get('executor')!r}")
+    if rt.get("executor", "auto") not in ("auto", "none", "local", "process", "spark"):
+        errs.append(f"synthesis.runtime.executor must be auto, none, local, process or spark, not {rt.get('executor')!r}")
+    w = syn.get("workers", "auto")
+    if not (w == "auto" or (_is_int(w) and w >= 1)):
+        errs.append(f"synthesis.workers must be auto or an integer >= 1, not {w!r}")
+    if syn.get("streams", "keyed") not in ("keyed", "sequential"):
+        errs.append(f"synthesis.streams must be keyed or sequential, not {syn.get('streams')!r}")
     for k in ("workers", "partition_rows"):
         if rt.get(k) is not None and not (_is_int(rt[k]) and rt[k] >= 1):
             errs.append(f"synthesis.runtime.{k} must be an integer >= 1")

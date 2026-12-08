@@ -189,7 +189,7 @@ jobs:
 
   settings-autotune:
     # Engine settings and autotune (docs/settings.md, docs/autotune.md):
-    # 1. byte identity of the synthetic output with main under default settings
+    # 1. byte identity of the synthetic output with main under the 2.3 settings, and between 1 and 4 workers
     #    (every fake scenario and the quickstart, two seeds);
     # 2. autotune on Chinook as given (no crash, a report), and from a planted bad
     #    setting, which the search must find and undo.
@@ -204,8 +204,16 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
       - run: pip install -e ".[dev,bench]" datasketches
-      - name: Byte identity with main under default settings
-        run: python tools/identity_check.py --base base-main/src --head src --json identity.json
+      # 2.4 changed the default draws once (keyed streams, partitioned facts; Cod3r 2026-12-08): main's draws are
+      # checked under the settings that keep them, and the new default for independence from the worker count
+      - name: Byte identity with main under the 2.3 settings (streams sequential, runtime none)
+        run: >-
+          python tools/identity_check.py --base base-main/src --head src --json identity.json
+          --head-set synthesis.streams=sequential synthesis.runtime.executor=none
+      - name: Same output with 1 and 4 workers under the default settings
+        run: >-
+          python tools/identity_check.py --base src --head src --json identity-workers.json
+          --base-set synthesis.workers=1 --head-set synthesis.workers=4
       - name: Cache the downloaded databases (pinned by SHA-256 in bench/datasets.py)
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -220,6 +228,7 @@ jobs:
           name: settings-autotune
           path: |
             identity.json
+            identity-workers.json
             tune-out/
 
   integration:
