@@ -10,6 +10,8 @@ relsynth reads production databases and writes data that is meant to be shared. 
 | Source data | Synthetic rows that copy real ones; rare values that identify a person; bundles that carry rows | Bayesian synthesis (no row is copied), memorisation guards for text, privacy attacks per person ([privacy.md](privacy.md)), optional differential privacy ([dp.md](dp.md)), and aggregate-only bundles |
 | The machine running relsynth | A malicious spec (YAML tricks, rule expressions, regexes) or a malicious file name | Safe YAML loading, a sandboxed expression language, regex vetting, and confined paths |
 | The target database | SQL injection through table or column names or values | SQLAlchemy Core with quoted identifiers and bound values everywhere |
+| The host or cluster running the images | A compromised or vulnerable container: root in the container, writable system files, extra capabilities, known-vulnerable packages, tampered or substituted images | Non-root images that run read-only with every capability dropped, no build tools or package manager, a vulnerability gate, and signed images with SBOM and provenance (see [Containers](#containers)) |
+| Data held by worker processes | Rows or credentials reaching processes or machines that should not hold them | Forked workers on the same machine share the driver's memory and send back only results; models pickled for other processes or machines carry no source or target location (see [Credentials](#credentials)) |
 | The source database | Accidental writes, or heavy load | relsynth never writes to a source (as long as the run's target is not the source itself): it issues `SELECT` queries, read-only schema reflection (SQLite `PRAGMA`s, MySQL `SHOW`) and per-connection session settings (SQLite `PRAGMA foreign_keys=ON`, MySQL `SET time_zone`); pushdown reads are aggregate queries, a seeded sample and the first row of each order or running-balance group |
 
 ## Credentials
@@ -91,6 +93,25 @@ Tests: `test_spec_cannot_name_service_files` (6 forms).
   Every suppressed finding is annotated in the code with its test ID and a reason, for example `# nosec B608` where a query is built with SQLAlchemy and not by string formatting.
 - The package and the CLI connect only to the databases, warehouses and storage you name, and send no telemetry. The service also contacts the OIDC identity provider and the Vault server you configure, and exports traces only when you turn on OpenTelemetry (`relsynth[service-otel]`) and give it an endpoint.
 - `subprocess` runs fixed argument lists, never a shell, in four places: `pdflatex` (when present) for the exported model's PDF, the OPA binary when the policy engine is `opa`, the GPU listing commands of `relsynth compute`, and the service worker's job runner.
+
+## Containers
+
+The CLI image (`ghcr.io/nick-developer/relsynth`, from `Dockerfile`) and the service image (`ghcr.io/nick-developer/relsynth-service`, from `deploy/docker/Dockerfile.service`) are built so that a restricted platform can run them unchanged:
+
+- **Unprivileged.** Both run as uid 10001 with group 0, and work under any other uid with group 0 (OpenShift's restricted profile). They need no Linux capability (`--cap-drop ALL`) and run with `no-new-privileges`.
+- **Read-only root filesystem.** The CLI writes only to the folders you mount and to `/tmp`; the service only to `/var/lib/relsynth` (a volume) and `/tmp`.
+- **Nothing to build or install with.** The final layers hold no compiler, `curl`, `gpg`, `pip` or package cache, and no copy of the installed wheels. An image built `FROM` one of them gets pip back with `python -m ensurepip`.
+- **Patched.** Debian security updates published after the pinned base image are applied at build time. Trivy scans both images on every pull request that touches them, every week, and in the release workflow; any HIGH or CRITICAL finding that has a fixed version fails the job and stops a release before anything is pushed.
+- **Verifiable.** Release images are built for linux/amd64 and linux/arm64 from the same wheel that is published on PyPI, pushed with BuildKit's SBOM and SLSA provenance attestations, signed with cosign (keyless, the certificate names `build-images.yml` at the release tag), verified with cosign in the same job, and recorded as GitHub artifact attestations. The release dry run signs and verifies against a registry inside the job.
+
+  ```bash
+  cosign verify ghcr.io/nick-developer/relsynth:X.Y.Z \
+    --certificate-identity-regexp '^https://github.com/nick-developer/relsynth/.github/workflows/build-images.yml@refs/tags/v' \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com
+  ```
+- **The service refuses to start unauthenticated.** Its default authentication is OIDC; without an issuer it exits. Development authentication needs two explicit settings (`RELSYNTH_SVC_AUTH_MODE=dev` and `RELSYNTH_SVC_ALLOW_DEV_AUTH=true`).
+
+Tests (`tests/container`, run by `.github/workflows/docker.yml` on the built images): the end-to-end CLI suite and every command's `--help` run inside the CLI image under a host uid with group 0, read-only, with no capabilities; SQLite, CSV, Parquet and PostgreSQL sources; `test_runs_as_uid_10001_group_0_with_a_read_only_root`, `test_no_new_privileges_and_no_capabilities`, `test_labels_and_no_build_tools_or_caches`; for the service `test_starts_hardened_under_an_arbitrary_uid_and_becomes_healthy`, `test_api_requires_authentication`, `test_root_filesystem_is_read_only_and_data_dir_writable` and `test_refuses_to_start_without_an_identity_provider`.
 
 ## Reporting a vulnerability
 

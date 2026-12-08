@@ -943,6 +943,59 @@ claims:
       - code: src/relsynth/runtime/partitioned.py::for_workers
       - test: tests/unit/test_runtime.py::test_workers_get_no_source_or_target_location
 
+  - id: SEC-20
+    doc: docs/security.md
+    area: security
+    quote:
+      - "| The host or cluster running the images | A compromised or vulnerable container: root in the container, writable system files, extra capabilities, known-vulnerable packages, tampered or substituted images | Non-root images that run read-only with every capability dropped, no build tools or package manager, a vulnerability gate, and signed images with SBOM and provenance (see Containers) |"
+      - "The final layers hold no compiler, curl, gpg, pip or package cache, and no copy of the installed wheels."
+      - "Tests (tests/container, run by .github/workflows/docker.yml on the built images): the end-to-end CLI suite and every command's --help run inside the CLI image under a host uid with group 0, read-only, with no capabilities; SQLite, CSV, Parquet and PostgreSQL sources; test_runs_as_uid_10001_group_0_with_a_read_only_root, test_no_new_privileges_and_no_capabilities, test_labels_and_no_build_tools_or_caches; for the service test_starts_hardened_under_an_arbitrary_uid_and_becomes_healthy, test_api_requires_authentication, test_root_filesystem_is_read_only_and_data_dir_writable and test_refuses_to_start_without_an_identity_provider."
+    status: supported
+    evidence:
+      - test: tests/container/test_cli_image.py::test_runs_as_uid_10001_group_0_with_a_read_only_root
+      - test: tests/container/test_cli_image.py::test_no_new_privileges_and_no_capabilities
+      - test: tests/container/test_cli_image.py::test_labels_and_no_build_tools_or_caches
+      - test: tests/container/test_cli_image.py::test_e2e_cli_suite_in_the_image
+      - test: tests/container/test_cli_image.py::test_every_command_and_subcommand_starts_in_the_image
+      - test: tests/container/test_service_image.py::test_starts_hardened_under_an_arbitrary_uid_and_becomes_healthy
+      - test: tests/container/test_service_image.py::test_root_filesystem_is_read_only_and_data_dir_writable
+    note: The container tests run only where the image variables are set (the docker workflow); elsewhere they are skipped.
+
+  - id: SEC-21
+    doc: docs/security.md
+    area: security
+    quote:
+      - "Trivy scans both images on every pull request that touches them, every week, and in the release workflow; any HIGH or CRITICAL finding that has a fixed version fails the job and stops a release before anything is pushed."
+      - "Release images are built for linux/amd64 and linux/arm64 from the same wheel that is published on PyPI, pushed with BuildKit's SBOM and SLSA provenance attestations, signed with cosign (keyless, the certificate names build-images.yml at the release tag), verified with cosign in the same job, and recorded as GitHub artifact attestations."
+    status: supported
+    evidence:
+      - test: tests/unit/test_image_workflows.py::test_docker_workflow_gates_on_fixable_high_and_critical
+      - test: tests/unit/test_image_workflows.py::test_release_images_are_scanned_multi_arch_attested_signed_and_verified
+      - test: tests/unit/test_image_workflows.py::test_pypi_upload_waits_for_the_images
+      - source: ".github/workflows/docker.yml, step 'Vulnerability gate (fixable HIGH/CRITICAL fail)'"
+      - source: ".github/workflows/build-images.yml, steps 'Vulnerability gate', 'Build and push', 'Sign and verify (cosign keyless)'"
+    note: Workflow configuration, exercised by every pull request (scan) and every release dry run (scan, push to a registry in the job, sign, verify); not a unit test.
+
+  - id: SEC-22
+    doc: docs/security.md
+    area: security
+    quote:
+      - "- The service refuses to start unauthenticated."
+    status: supported
+    evidence:
+      - test: tests/container/test_service_image.py::test_refuses_to_start_without_an_identity_provider
+      - test: tests/container/test_service_image.py::test_api_requires_authentication
+
+  - id: SEC-23
+    doc: docs/security.md
+    area: security
+    quote:
+      - "| Data held by worker processes | Rows or credentials reaching processes or machines that should not hold them | Forked workers on the same machine share the driver's memory and send back only results; models pickled for other processes or machines carry no source or target location (see Credentials) |"
+    status: supported
+    evidence:
+      - test: tests/unit/test_runtime.py::test_workers_get_no_source_or_target_location
+      - code: src/relsynth/parallel.py::pmap
+
   # ------------------------------------------------------------------ docs/governance/guide.md (T08)
 
   - id: GOV-01
