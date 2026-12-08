@@ -99,12 +99,13 @@ jobs:
         run: |
           for r in docker/setup-qemu-action docker/setup-buildx-action docker/build-push-action docker/login-action \
                    sigstore/cosign-installer actions/attest-build-provenance; do
-            echo "== $r"; git ls-remote --tags --refs "https://github.com/$r" | sort -t/ -k3 -V | tail -3
+            echo "== $r"; git ls-remote --tags "https://github.com/$r" | sort -t/ -k3 -V | tail -4
           done
           for r in sigstore/cosign aquasecurity/trivy; do
             echo "== $r latest: $(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/$r/releases/latest")"
           done
           docker buildx version; which qemu-aarch64-static qemu-aarch64 || true; ls /proc/sys/fs/binfmt_misc/ || true
+          docker run --rm --entrypoint pip python:3.14-slim-bookworm list 2>/dev/null | head -20
           for i in tonistiigi/binfmt:latest aquasec/trivy:latest; do
             echo "== $i"; docker buildx imagetools inspect "$i" | head -4
           done

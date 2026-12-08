@@ -1,0 +1,94 @@
+name: docker
+
+# The two images (Dockerfile: the CLI with every driver; deploy/docker/Dockerfile.service: API, UI and
+# worker), built and tested as users run them (2.4.0 Alpha, workstream C):
+#   * a vulnerability gate: any HIGH or CRITICAL finding with a fixed version fails (Trivy);
+#   * tests/container: every CLI command in the image against SQLite, CSV, Parquet and PostgreSQL, the
+#     uid, read-only root filesystem, no capabilities, no-new-privileges, labels, no build tools; the
+#     service image under an arbitrary uid, healthy, authenticated, refusing to start without an identity
+#     provider.
+# The release workflow publishes the same images (multi-arch, signed); service-e2e.yml runs the
+# service's full flows on compose and kind. It runs when the images, the package or the tests change,
+# weekly (new vulnerabilities), by hand, and on a branch push whose commit message holds "[docker: run]".
+
+on:
+  pull_request:
+    paths:
+      - "Dockerfile"
+      - ".dockerignore"
+      - "deploy/docker/**"
+      - "src/**"
+      - "pyproject.toml"
+      - "tests/container/**"
+      - ".github/workflows/docker.yml"
+  push:
+    branches-ignore: [main]
+  schedule:
+    - cron: "0 3 * * 3"          # weekly, Wednesdays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TRIVY: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+
+jobs:
+  images:
+    if: "${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[docker: run]') }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    services:
+      postgres:
+        image: postgres:16-alpine@sha256:f377d590e5474681d4d7838635031a2b50647923b7abfa803ce9b5ff35d5c663
+        env: { POSTGRES_USER: relsynth, POSTGRES_PASSWORD: RelSynthTest1, POSTGRES_DB: relsynth }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U relsynth" --health-interval 5s --health-retries 30
+    env:
+      RELSYNTH_IMAGE: relsynth:test
+      RELSYNTH_SERVICE_IMAGE: relsynth-service:test
+      RELSYNTH_TEST_PG_URL: postgresql://relsynth:RelSynthTest1@localhost:5432/relsynth
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[dev,postgres,parquet]"
+      - name: Version
+        id: v
+        run: |
+          v=$(python3 -c "import re, pathlib; print(re.search(r'__version__\s*=\s*[\"\']([^\"\']+)', pathlib.Path('src/relsynth/_version.py').read_text()).group(1))")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "RELSYNTH_IMAGE_VERSION=$v" >> "$GITHUB_ENV"
+      - name: Build the CLI image
+        env: { V: "${{ steps.v.outputs.version }}", SHA: "${{ github.sha }}" }
+        run: docker build --build-arg VERSION="$V" --build-arg REVISION="$SHA" -t "$RELSYNTH_IMAGE" .
+      - name: Build the service image
+        env: { V: "${{ steps.v.outputs.version }}", SHA: "${{ github.sha }}" }
+        run: |
+          docker build --build-arg VERSION="$V" --build-arg REVISION="$SHA" -f deploy/docker/Dockerfile.service \
+            -t "$RELSYNTH_SERVICE_IMAGE" .
+      - name: Sizes and layers
+        run: |
+          docker image ls --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep ':test'
+          for i in "$RELSYNTH_IMAGE" "$RELSYNTH_SERVICE_IMAGE"; do
+            echo "== $i"; docker history --format '{{.Size}}\t{{.CreatedBy}}' "$i" | cut -c1-140 | head -12
+          done
+      - name: Vulnerability gate (fixable HIGH/CRITICAL fail)
+        run: |
+          docker pull -q "$TRIVY"
+          rc=0
+          for i in "$RELSYNTH_IMAGE" "$RELSYNTH_SERVICE_IMAGE"; do
+            echo "== $i"
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY" image --quiet \
+              --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format table "$i" || rc=1
+          done
+          exit $rc
+      - name: Container tests
+        if: always()
+        run: python -m pytest tests/container -p no:randomly --basetemp /tmp/rs-container -ra
