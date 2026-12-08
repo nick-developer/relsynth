@@ -3390,6 +3390,7 @@ class Synthesizer:
         index = self._runs if index is None else index
         self._runs = index + 1
         prng, drng = run_streams(cfg["seed"], pc.get("sample_seed"), index)
+        self._stream_base = (int(cfg["seed"] if pc.get("sample_seed") is None else pc["sample_seed"]), int(index))
         self.redraw(mode, prng, index)
         self.rng = rng = drng
         self.run_cache = RunCache(mode)
@@ -5379,7 +5380,7 @@ class Synthesizer:
         cols = [c for c in self.tm[f].out_cols if c in df.columns]
         if not cols or "__seg__" not in df.columns:
             return df, ok, 0
-        rng = np.random.default_rng(self.rng.integers(2**63))
+        rng = self._side_rng(1916, f)
         seg = pd.to_numeric(df["__seg__"]).to_numpy()
         pos = {c: df.columns.get_loc(c) for c in cols}
         filled = 0
@@ -7709,6 +7710,15 @@ class Synthesizer:
                 viol[r["expr"]] = int((~rule_ok(df, r, self._resolver(t, df, out), T[t].get("primary_key"))).sum())
             out[t] = df[[c for c in T[t]["columns"]]]
 
+    def _side_rng(self, tag, name):
+        """A stream of its own for a repair that runs only when declared (tag: the proposition
+        number), keyed by seed, dataset index and table: drawing from it leaves the data stream,
+        and so every other table, as without the repair."""
+        import zlib
+        sb = getattr(self, "_stream_base", None)
+        base, index = sb if isinstance(sb, tuple) else (int((getattr(self, "cfg", None) or {}).get("seed") or 0), 0)
+        return np.random.default_rng(np.random.SeedSequence([base, int(tag), index, zlib.crc32(str(name).encode())]))
+
     def _relabel_strata(self, t, df, late, out):
         """scope: any rules over the table's stratum column (_attribute_strata: a disposition's
         type), which the late redraw cannot change because the column is set with the row's
@@ -7747,7 +7757,7 @@ class Synthesizer:
             return ok
 
         total = 0
-        rng = np.random.default_rng(self.rng.integers(2**63))
+        rng = self._side_rng(1915, t)
         for r in rules:
             df, n_, left = relabel_any(df, r, col, rng, pk, self._resolver(t, df, out), locked, accept)
             total += n_
