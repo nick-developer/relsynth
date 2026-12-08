@@ -13,8 +13,21 @@ theory (propositions and proofs).
 """
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from ._lazy import lazy_package
 from ._version import __version__
+
+if TYPE_CHECKING:  # the names type checkers see; at run time they load on first use
+    from . import privacy
+    from .api import (Diagnosis, EvaluationReport, FittedModel, QualityReport, RunResult, Spec, SyntheticData,
+                      assess_quality, clone_schema, connect, doctor, evaluate, export_model, extend, fit, introspect,
+                      ping, profile, run, sample, tune, validate_spec, verify)
+    from .engine import Synthesizer
+    from .errors import EngineError, QualityGateError, RelsynthError, SourceError
+    from .settings import Settings, SettingsError
+    from .spec import SpecError, dump_spec, load_spec
+    from .verify import VerifyReport
 
 # public names load on first use (relsynth._lazy), so `import relsynth` and `relsynth --help` stay fast
 lazy_package(__name__, {
