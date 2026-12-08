@@ -197,11 +197,23 @@ def cli_start(runs: int = 10) -> dict:
             "import_relsynth_cli_s": round(total / 1e6, 3), "slowest_imports": top}
 
 
+def _cpu_model() -> str:
+    """The CPU model name (Linux /proc/cpuinfo), else the platform's processor or machine."""
+    try:
+        for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
+            if line.startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor() or platform.machine()
+
+
 def machine() -> dict:
     import psutil
     return {"cores_logical": os.cpu_count(), "cores_physical": psutil.cpu_count(logical=False),
             "memory_gib": round(psutil.virtual_memory().total / (1 << 30), 1), "platform": platform.platform(),
-            "python": platform.python_version(), "cpu": platform.processor() or platform.machine()}
+            "python": platform.python_version(), "cpu": platform.processor() or platform.machine(),
+            "cpu_model": _cpu_model()}
 
 
 def _json_in(text: str) -> dict:
