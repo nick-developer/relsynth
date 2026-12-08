@@ -129,7 +129,7 @@ def quality_checks(rep: dict) -> list[dict]:
     return out
 
 
-def run_quality(name, location, syn_dir, overrides) -> list[dict]:
+def run_quality(name, location, syn_dir, overrides) -> tuple[list[dict], dict]:
     import relsynth as rs
     from .datasets import DATASETS
     spec = load_spec(name, location, overrides)
@@ -209,7 +209,7 @@ def with_generator(spec: dict, generator: str) -> dict:
     return s
 
 
-def run_privacy(name, location, seed, overrides) -> list[dict]:
+def run_privacy(name, location, seed, overrides) -> tuple[list[dict], dict]:
     """The attacks on the spec's own generator, then on every other generator
     the dataset lists under privacy.generators (cart, independent)."""
     from relsynth.privacy import assess

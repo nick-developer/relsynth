@@ -3730,7 +3730,7 @@ claims:
     quote:
       - "- auto applies rules to each table's traits, in this order, and skips a rule whose generator is not installed or cannot model the table (Prop. 1936):"
       - "- trial fits, samples and scores every candidate on the real data, with seeds seeds (the spec's seed and the next ones), and chooses per table (Prop. 1935)."
-      - "Each candidate is drawn on every selectable table it can model; each table then takes the candidate with the fewest failed privacy items among that table's own scorecard items (distance to closest record, exact matches, rare-text copies), then the highest mean quick score (the score of metrics.md over the scorecard items) of those items, then the spec's own generator, then the registry's order."
+      - "Each candidate is drawn on every selectable table it can model; each table then takes the candidate with the fewest failed privacy items among that table's own scorecard items (distance to closest record, exact matches, rare-text copies), then the highest mean quick score (the score of metrics.md over the scorecard items) of those items, then the highest mean of their area scores (a tie-break when one area is 0 for every candidate), then the spec's own generator, then the registry's order."
       - "Items that name no table count for every table."
       - "When every table prefers one generator that is not the best on the whole scorecard, the best single candidate is used as well (no extra fit: both are already scored)."
       - "So the release never has more failed privacy items, or with as many a lower quick score, than the best single candidate on the trial seeds."

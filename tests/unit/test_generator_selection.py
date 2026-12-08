@@ -286,6 +286,42 @@ def test_table_traits_on_a_fact_and_rare_levels():
     assert not ta["family"] and ta["families"] == 0 and ta["categorical"] == 1.0
 
 
+def test_table_traits_use_in_database_counts_for_pushed_tables():
+    """A pushed table's frame is a sample: level and family counts come from the statistics (code review)."""
+    import pandas as pd
+    from relsynth.pushdown.stats import FrameStats
+    spec = {"tables": {"a": {"role": "entity", "columns": {"k": {"type": "id"}}},
+                       "f": {"role": "fact", "fact": {"anchor": "a"},
+                             "columns": {"a_id": {"type": "id"}, "c": {"type": "categorical"}}}},
+            "relationships": [{"child": "f", "child_key": "a_id", "parent": "a", "parent_key": "k"}]}
+    full = pd.DataFrame({"a_id": [i // 10 for i in range(4000)], "c": [f"l{i % 40}" for i in range(4000)]})
+    sample = full.sample(40, random_state=0).reset_index(drop=True)   # every level and family looks tiny
+    tr_sample = S.table_traits(spec, "f", {"f": sample})
+    assert tr_sample["rare_share"] == 1.0 and tr_sample["family_mean"] < 2
+    tr = S.table_traits(spec, "f", {"f": sample}, {"f": FrameStats(full, "f")})
+    assert tr["rows"] == 4000 and tr["rare_share"] == 0.0     # 40 levels of 100 rows
+    assert tr["families"] == 400 and tr["family_mean"] == 10.0
+
+
+def test_trial_breaks_a_zero_quick_score_tie_by_the_area_mean(shop):
+    """An area at 0 for every candidate (a failed integrity item) makes every quick score 0; the arithmetic
+    mean of the areas still ranks the candidates (code review; Prop. 1935)."""
+    sc_good = [{"area": "x", "metric": "rows_removed_share", "pass": False, "value": 0.05, "limit": 0.01},
+               {"area": "x.c", "metric": "marginal_ks", "pass": True, "value": 0.01, "limit": 0.1}]
+    sc_bad = [{"area": "x", "metric": "rows_removed_share", "pass": False, "value": 0.05, "limit": 0.01},
+              {"area": "x.c", "metric": "marginal_ks", "pass": False, "value": 0.9, "limit": 0.1}]
+    (qg, _, mg), (qb, _, mb) = S._quick(sc_good), S._quick(sc_bad)
+    assert qg == qb == 0.0 and mg > mb
+    s = load_spec(_sel(shop, mode="trial", candidates=["copula", "cart"]))
+
+    def fse(spec, real, stats):
+        g = next(T.get("generator") for T in spec["tables"].values() if T.get("generator"))
+        items = sc_good if g == "cart" else sc_bad
+        return {"scorecard": {"passed": 1, "total": 2, "items": [{**i, "area": ""} for i in items]}}
+    sel = S.trial(s, None, fit_sample_evaluate=fse)
+    assert set(sel.chosen.values()) == {"cart"}
+
+
 def test_item_table_mapping():
     tabs = ["invoice", "invoice_line", "track"]
     assert S.item_table({"area": "invoice"}, tabs) == "invoice"

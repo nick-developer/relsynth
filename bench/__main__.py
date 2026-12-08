@@ -201,10 +201,11 @@ def agreement(paths: list[Path], default: str = "copula") -> dict:
                              "agree": ag == tg, "gap": round(pt[tg]["score"] - pt[ag]["score"], 3),
                              "privacy_worse": d is not None and pt[ag]["privacy_failed"] > d["privacy_failed"]})
     n = len(rows)
+    diff = [x["gap"] for x in rows if not x["agree"]]
     return {"tables": n, "agree": sum(x["agree"] for x in rows),
             "agreement": round(sum(x["agree"] for x in rows) / n, 4) if n else None,
-            "mean_gap": round(sum(x["gap"] for x in rows) / n, 3) if n else None,
-            "max_gap": max((x["gap"] for x in rows), default=None),
+            "mean_gap": round(sum(diff) / len(diff), 3) if diff else None,      # over the tables that differ
+            "max_gap": max(diff, default=None),
             "privacy_worse": [x for x in rows if x["privacy_worse"]], "rows": rows}
 
 

@@ -79,14 +79,13 @@ synthesis:
   The rules are a summary of published comparisons, not a guarantee for one dataset. They fit no model and are
   deterministic: the same data and installed generators give the same choice. The traits each rule read (rows,
   categorical share, families and their mean size, rare share) are recorded with the choice. On a table fitted
-  from in-database statistics the rare share is counted on the sample, which overstates rarity and leans
-  towards the copula.
+  from in-database statistics the level and family counts come from the database, not from the sample.
 - **trial** fits, samples and scores every candidate on the real data, with `seeds` seeds (the spec's seed and
   the next ones), and chooses **per table** (Prop. 1935). Each candidate is drawn on every selectable table it
   can model; each table then takes the candidate with the fewest failed privacy items among that table's own
   scorecard items (distance to closest record, exact matches, rare-text copies), then the highest mean quick
   score (the score of [metrics.md](metrics.md#score-and-grade-props-1930-1934) over the scorecard items) of
-  those items, then the spec's own generator, then the registry's order. Items that name no table count for
+  those items, then the highest mean of their area scores (a tie-break when one area is 0 for every candidate), then the spec's own generator, then the registry's order. Items that name no table count for
   every table. When the tables choose different generators, the combination is fitted, drawn and scored too,
   and kept only if it is at least as good on the whole scorecard as the best single candidate; otherwise the
   best single candidate is used. When every table prefers one generator that is not the best on the whole

@@ -10,7 +10,7 @@ classed (engine, spec, io, crash) in the summary. Runs that never reached relsyn
 built or its spec drafted) and the document sets are not generation runs. A failed domain, schema or
 quality check after a successful run is a quality result, not a generation failure.
 
-The counter keeps a ledger of runs keyed by (commit, record start time, dataset, seed), so the same record
+The counter keeps a ledger of runs keyed by (commit, record start time, label, dataset, seed), so the same record
 counted twice adds nothing. The claim "fewer than 0.1% of runs fail" is supported at 95% confidence when the
 one-sided Clopper-Pearson upper bound on the failure rate is below 0.001; with no failures in N runs that
 bound is 1 - 0.05^(1/N), about 3/N, so it needs about 3,000 runs.
@@ -55,7 +55,8 @@ def outcome(run: dict) -> str | None:
 
 
 def failure_class(run: dict) -> str:
-    """engine (exit 4), spec (2), io (3) or crash (anything else, including no result)."""
+    """engine (exit 4), spec (2), io (3), reported (a result listing errors, other exit code) or crash
+    (anything else, including no result)."""
     err = str(run.get("error") or "")
     rc = run.get("returncode")
     for code, name in ((4, "engine"), (2, "spec"), (3, "io")):
@@ -63,6 +64,8 @@ def failure_class(run: dict) -> str:
             return name
     if "invalid spec" in err:
         return "spec"
+    if err.startswith("["):
+        return "reported"            # relsynth wrote a result that lists errors, with another exit code
     return "crash"
 
 
@@ -115,7 +118,7 @@ def add(ledger: dict, record: dict, source: str = "") -> int:
         o = outcome(r)
         if o is None:
             continue
-        key = f"{git}|{started}|{r.get('dataset')}|{r.get('seed')}"
+        key = f"{git}|{started}|{record.get('label', '')}|{r.get('dataset')}|{r.get('seed')}"
         if key in ledger["runs"]:
             continue
         e = {"dataset": r.get("dataset"), "seed": r.get("seed"), "git": git, "started": started,
@@ -145,7 +148,7 @@ def summary(ledger: dict) -> dict:
             "confidence": CONFIDENCE, "target": TARGET, "supported": n > 0 and ub < TARGET,
             "runs_needed": runs_needed(f), "removed_runs": len(rem),
             "removed_over_limit": sum(v > REMOVED_LIMIT for v in rem),
-            "classes": {c: sum(e.get("class") == c for e in runs) for c in ("engine", "spec", "io", "crash")},
+            "classes": {c: sum(e.get("class") == c for e in runs) for c in ("engine", "spec", "io", "reported", "crash")},
             "datasets": {k: {"runs": v[0], "failures": v[1]} for k, v in sorted(per.items())},
             "failed": [e for e in runs if e["outcome"] == "failed"][-20:]}
 

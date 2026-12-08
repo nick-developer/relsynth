@@ -170,6 +170,9 @@ def table_traits(spec: dict, t: str, real: dict | None, stats: dict | None = Non
     ordered         the fact has a time column (its families are sequences)
     rare_share      the largest share, over the modelled categorical columns, of non-null rows whose level
                     has fewer than RARE_COUNT rows (rare levels are where copies disclose a person)
+
+    Level and family counts are exact in-database counts for a table fitted from statistics (its loaded
+    frame is only a sample), else counts over the loaded rows.
     """
     T = spec["tables"][t]
     cols = {c: cs for c, cs in T.get("columns", {}).items() if cs.get("type") in MODELLED}
@@ -186,21 +189,34 @@ def table_traits(spec: dict, t: str, real: dict | None, stats: dict | None = Non
                    and isinstance(r["child_key"], str)), None)
         out["family"] = fk is not None
         out["ordered"] = bool(fa.get("time_column"))
-        if fk is not None and df is not None and fk in df.columns and len(df):
-            sizes = df[fk].dropna().value_counts()
+        sizes = _level_counts(stats, t, fk, df) if fk is not None else None
+        if sizes is not None:
             if len(sizes):
                 out.update(families=int(len(sizes)), family_mean=round(float(sizes.mean()), 3),
                            family_max=int(sizes.max()))
-    if df is not None and len(df):
-        shares = []
-        for c in cat_cols:
-            if c in df.columns:
-                v = df[c].dropna()
-                if len(v):
-                    vc = v.value_counts()
-                    shares.append(float(vc[vc < RARE_COUNT].sum()) / len(v))
-        out["rare_share"] = round(max(shares), 4) if shares else 0.0
+    shares = []
+    for c in cat_cols:
+        vc = _level_counts(stats, t, c, df)
+        if vc is not None and vc.sum() > 0:
+            shares.append(float(vc[vc < RARE_COUNT].sum()) / float(vc.sum()))
+    out["rare_share"] = round(max(shares), 4) if shares else 0.0
     return out
+
+
+def _level_counts(stats, t, col, df):
+    """Rows per non-null value of col: exact in-database counts when the table is fitted from statistics
+    (a pushed table's frame is only a sample, where every level looks rare and every family small), else
+    the loaded rows; None when neither has the column."""
+    if stats and t in stats:
+        try:
+            g = stats[t].counts(col)
+            g = g[g[col].notna()]
+            return g["n"].astype("int64").reset_index(drop=True)
+        except Exception as e:  # noqa: BLE001 - a store without the column: fall back to the loaded rows
+            log.debug("generator selection: in-database counts of %s.%s unavailable (%s)", t, col, type(e).__name__)
+    if df is not None and col in df.columns and len(df):
+        return df[col].dropna().value_counts().reset_index(drop=True)
+    return None
 
 
 def auto_rule(spec, t, n_rows, available, device=None, traits: dict | None = None) -> tuple[str | None, str]:
@@ -289,22 +305,28 @@ def item_table(item: dict, tables) -> str | None:
     return best
 
 
-def _quick(items: list) -> tuple[float, int]:
-    """(quick score 0-100, failed privacy items) of scorecard items (relsynth.quality.score)."""
+def _quick(items: list) -> tuple[float, int, float]:
+    """(quick score 0-100, failed privacy items, arithmetic mean of the area scores) of scorecard items
+    (relsynth.quality.score). The quick score is a geometric mean, so one area at 0 (a failed integrity
+    item, which scores 0 or 1) makes it 0 for every candidate; the arithmetic mean of the areas still
+    separates them and breaks such ties (Prop. 1935)."""
     from ..quality.score import from_scorecard
     norm = [{"area": "", "value": None, "limit": None, **i} for i in items]
     sc = from_scorecard({"scorecard": {"items": norm}}) if items else None
     score = float(sc["overall"]) if sc and sc["overall"] is not None else 0.0     # no item earns nothing
-    return score, sum(1 for i in items if i.get("metric") in PRIVACY_METRICS and not i.get("pass"))
+    areas = [float(v) for v in (sc or {}).get("areas", {}).values() if v is not None]
+    return (score, sum(1 for i in items if i.get("metric") in PRIVACY_METRICS and not i.get("pass")),
+            sum(areas) / len(areas) if areas else 0.0)
 
 
 def _score(spec, real, stats, seeds, fit_sample_evaluate, tables=()) -> dict:
     """Mean quick score and most failed privacy items over the seeds, for the whole scorecard and for
     each of `tables` on its own items (items of no table count for every table)."""
     whole: list[float] = []
+    whole_mean: list[float] = []
     priv: list[int] = []
     failed: list[float] = []
-    per: dict[str, tuple[list[float], list[int]]] = {t: ([], []) for t in tables}
+    per: dict[str, tuple[list[float], list[int], list[float]]] = {t: ([], [], []) for t in tables}
     base = int(spec["synthesis"].get("seed", 0))
     names = list(spec["tables"])
     for k in range(seeds):
@@ -315,18 +337,22 @@ def _score(spec, real, stats, seeds, fit_sample_evaluate, tables=()) -> dict:
         items = list(sc.get("items") or [])
         total = sc.get("total") or len(items)
         passed = sc.get("passed") or 0
-        sw, pw = _quick(items)
+        sw, pw, mw = _quick(items)
         whole.append(sw if total else 0.0)
+        whole_mean.append(mw if total else 0.0)
         priv.append(pw)
         failed.append(total - passed)
         owner = [item_table(i, names) for i in items]
         for t in tables:
-            st, pt = _quick([i for i, o in zip(items, owner) if o in (t, None)])
+            st, pt, mt = _quick([i for i, o in zip(items, owner) if o in (t, None)])
             per[t][0].append(st)
             per[t][1].append(pt)
+            per[t][2].append(mt)
     return {"score": round(sum(whole) / len(whole), 3), "privacy_failed": max(priv),
+            "area_mean": round(sum(whole_mean) / len(whole_mean), 3),
             "failed": round(sum(failed) / len(failed), 2),
-            "per_table": {t: {"score": round(sum(v[0]) / len(v[0]), 3), "privacy_failed": max(v[1])}
+            "per_table": {t: {"score": round(sum(v[0]) / len(v[0]), 3), "privacy_failed": max(v[1]),
+                              "area_mean": round(sum(v[2]) / len(v[2]), 3)}
                           for t, v in per.items()}}
 
 
@@ -373,7 +399,8 @@ def trial(spec, real, stats=None, pushed=(), fit_sample_evaluate=None) -> Select
 
     def rank(r, t=None):
         x = r if t is None else r["per_table"][t]
-        return (x["privacy_failed"], -x["score"], r["generator"] != own, order[r["generator"]])
+        return (x["privacy_failed"], -x["score"], -x.get("area_mean", 0.0), r["generator"] != own,
+                order[r["generator"]])
     per_choice = {}
     for t in tables:
         cands = [r for r in ok if t in r["tables"]]
@@ -404,7 +431,8 @@ def trial(spec, real, stats=None, pushed=(), fit_sample_evaluate=None) -> Select
         comb = next(r for r in ok if r["generator"] in picked)
     if comb is not None:
         kept = "error" not in comb and \
-            (comb["privacy_failed"], -comb["score"]) <= (best["privacy_failed"], -best["score"])
+            (comb["privacy_failed"], -comb["score"], -comb.get("area_mean", 0.0)) <= \
+            (best["privacy_failed"], -best["score"], -best.get("area_mean", 0.0))
         if sel.combined:
             sel.combined["kept"] = kept
         if not kept:
