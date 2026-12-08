@@ -421,4 +421,8 @@ def test_bench_agreement_report(tmp_path):
     p.write_text(json.dumps({"runs": [run]}))
     a = agreement([p])
     assert a["tables"] == 2 and a["agree"] == 1 and a["max_gap"] == 3.5 and not a["privacy_worse"]
-    assert "1 of 2 tables agree" in agreement_table([p])
+    assert a["mean_gap"] == 3.5 and a["privacy_unassessed"] == 0      # over the differing table only
+    t = agreement_table([p])
+    assert "1 of 2 tables agree" in t and "| d seed 1 | b | copula | copula | yes |" in t   # agreeing rows shown
+    a2 = agreement([p], default="tvae")                                # the default was not a candidate
+    assert a2["privacy_unassessed"] == 2 and not a2["privacy_worse"]

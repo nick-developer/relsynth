@@ -41,7 +41,9 @@ def test_ledger_dedupes_and_summarises(tmp_path):
                 {"dataset": "chinook", "seed": 2, "generation": "failed", "returncode": 4, "error": "boom"},
                 {"dataset": "adult", "seed": 1, "error": "build: x"}])
     assert F.add(led, rec) == 2 and F.add(led, rec) == 0                       # same record twice adds nothing
-    assert F.add(led, _rec(rec["runs"], started="2026-12-14T00:00:00Z")) == 2  # a later run adds
+    # a rerun of the same commit, dataset and seed is not a new trial (Prop. 1937)
+    assert F.add(led, _rec(rec["runs"], started="2026-12-14T00:00:00Z")) == 0
+    assert F.add(led, _rec(rec["runs"], sha="def5678")) == 2                   # a new commit is
     s = F.summary(led)
     assert (s["runs"], s["failures"], s["classes"]["engine"]) == (4, 2, 2)
     assert s["removed_over_limit"] == 2 and s["datasets"]["chinook"] == {"runs": 4, "failures": 2}
@@ -69,4 +71,26 @@ def test_cli_writes_the_ledger(tmp_path, capsys):
     assert len(json.loads(out.read_text())["runs"]) == 1
     assert main(["failures", str(r), "--ledger", str(out), "--out", str(out)]) == 0
     assert len(json.loads(out.read_text())["runs"]) == 1
-    assert "0 new run(s)" in capsys.readouterr().out
+    assert "0 new trial(s)" in capsys.readouterr().out
+
+
+def test_rerun_failure_wins_and_overrides_make_a_new_trial():
+    led = F.empty()
+    F.add(led, _rec([{"dataset": "chinook", "seed": 1, "generation": "ok"}]))
+    F.add(led, _rec([{"dataset": "chinook", "seed": 1, "generation": "failed", "returncode": -9, "error": "x"}],
+                    started="2026-12-08T00:00:00Z"))
+    s = F.summary(led)
+    assert (s["runs"], s["failures"]) == (1, 1)                                # never hides a failure
+    rec = _rec([{"dataset": "chinook", "seed": 1, "generation": "ok", "overrides": ["synthesis.scale.default=2"]}])
+    assert F.add(led, rec) == 1
+
+
+def test_interrupted_generation_counts_and_fake_is_excluded():
+    led = F.empty()
+    rec = _rec([{"dataset": "fake", "seed": 1, "error": "pytest wrote no junit report"}])
+    rec["pending"] = {"tpcds_sf1|1": {"dataset": "tpcds_sf1", "seed": 1, "generation": None},
+                      "mimic_demo|1": {"dataset": "mimic_demo", "seed": 1, "generation": "ok"}}
+    assert F.add(led, rec) == 2
+    s = F.summary(led)
+    assert (s["runs"], s["failures"], s["classes"]["interrupted"]) == (2, 1, 1)
+    assert "fake" not in s["datasets"]

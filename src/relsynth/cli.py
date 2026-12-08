@@ -395,6 +395,7 @@ def cmd_run_dp(a, out, s, gv):
     """`run` in differential privacy mode (docs/dp.md)."""
     from . import dp
     spec = s.resolved
+    score_cfg = _score_config(a, spec)          # validated before any budget is spent
     if getattr(a, "scenario", None):
         # stage 2 is the ordinary engine on the DP seed: a scenario is post-processing
         from .scenarios import active
@@ -466,8 +467,12 @@ def cmd_run_dp(a, out, s, gv):
     if rep is not None:
         out.put(scorecard={"passed": rep.passed, "total": rep.total, "score": rep.score, "failed": rep.failed})
         _scorecard_lines(out, rep)
+        # the quick score reads the scorecard already computed for this release: no further assessment
+        from .quality.score import from_scorecard, to_markdown as score_md
+        sc = from_scorecard(rep.raw, config=score_cfg)
+        _score_out(out, sc)
         if a.report:
-            Path(a.report).write_text(rep.to_markdown(), encoding="utf-8")
+            Path(a.report).write_text(rep.to_markdown() + "\n" + score_md(sc), encoding="utf-8")
     if gv is not None:
         from .governance.accounting import dec
         if accounts:

@@ -11,7 +11,7 @@ Overall 96.8 (A) is the weighted geometric mean of fidelity 99.4, utility 90, pr
 | privacy | 98 | 0.25 |
 | integrity | 100 | 0.25 |
 
-**How it is computed.** Each check scores 1 within its limit and less the further it is beyond it (s = L/T). An area's score is 100 times the mean, over its check families, of each family's mean check score. The overall score is the weighted geometric mean of the area scores. Grades: A >= 90, B >= 80, C >= 70, D >= 60, E >= 50, F below. Gates: a privacy check failed -> at most D, an integrity check failed -> at most C, privacy was not assessed -> at most C.
+**How it is computed.** Each check scores 1 within its limit and less the further it is beyond it: s = L/T for distances and gaps, s = (L - 0.5)/(T - 0.5) for accuracies and AUCs centred on 0.5 (a detector or attacker at chance), s = T/L where higher is better, and 1 or 0 for identities (keys, rules, copies). An area's score is 100 times the mean, over its check families, of each family's mean check score. The overall score is the weighted geometric mean of the area scores. Grades: A >= 90, B >= 80, C >= 70, D >= 60, E >= 50, F below. Gates: a privacy check failed -> at most D, an integrity check failed -> at most C, privacy was not assessed -> at most C.
 
 **Sensitivity.** With one area weighted 0.4 and the others 0.2: fidelity heavier -> 97.3 (A); utility heavier -> 95.4 (A); privacy heavier -> 97 (A); integrity heavier -> 97.4 (A). The grade does not move.
 

@@ -378,7 +378,8 @@ def compute(checks: Iterable[dict], *, privacy_passthrough: Iterable[dict] = (),
         "left_out": [a for a in AREAS if areas[a] is None],
         "bands": cfg["bands"], "gates": cfg["gates"], "privacy_context": cfg["privacy_context"],
         "formula": "S = prod_k A_k^w_k (weighted geometric mean); A_k = 100 x mean over check families of the "
-                   "family mean of s_i; s_i = min(1, L_i/T_i) (Props 1930-1933)",
+                   "family mean of s_i; s_i = min(1, L_i/T_i), centred (L_i-0.5)/(T_i-0.5) for accuracies and AUCs, "
+                   "T_i/L_i where higher is better, 1/0 for identities (Props 1930-1933)",
         "families": {a: {f: {"score": round(100 * m, 1), "checks": n} for f, (m, n) in fam.items()}
                      for a, fam in families.items()},
         "worst_checks": worst,
@@ -396,9 +397,12 @@ def from_quality_report(raw: dict, *, quick_privacy: dict | None = None, privacy
     """The full score of a 2.0 quality report (raw dict).  The privacy report embedded whole in the
     quality report is used when `privacy_report` is not given."""
     pr = privacy_report
-    if pr is None and isinstance(raw.get("privacy"), dict) and "contexts" in raw["privacy"] \
-            and "checks" in next(iter(raw["privacy"]["contexts"].values()), {}):
-        pr = raw["privacy"]
+    emb = raw.get("privacy")
+    if isinstance(emb, dict) and isinstance(emb.get("report"), dict):
+        emb = emb["report"]                       # the schema's wrapper {schema, report}
+    if pr is None and isinstance(emb, dict) and isinstance(emb.get("contexts"), dict) \
+            and "checks" in next(iter(emb["contexts"].values()), {}):
+        pr = emb
     return compute(raw.get("checks") or [], privacy_passthrough=raw.get("privacy_passthrough") or [],
                    quick_privacy=quick_privacy, privacy_report=pr, config=config, kind="full")
 
@@ -467,7 +471,9 @@ def to_markdown(sc: dict) -> str:
     for a in AREAS:
         L.append(f"| {a} | {_fmt(sc['areas'][a])} | {sc['weights_used'].get(a, 0):.3g} |")
     L += ["", "**How it is computed.** Each check scores 1 within its limit and less the further it is beyond "
-          "it (s = L/T). An area's score is 100 times the mean, over its check families, of each family's mean "
+          "it: s = L/T for distances and gaps, s = (L - 0.5)/(T - 0.5) for accuracies and AUCs centred on 0.5 "
+          "(a detector or attacker at chance), s = T/L where higher is better, and 1 or 0 for identities "
+          "(keys, rules, copies). An area's score is 100 times the mean, over its check families, of each family's mean "
           "check score. The overall score is the weighted geometric mean of the area scores. Grades: "
           + ", ".join(f"{g} >= {sc['bands'][g]:g}" for g in GRADES[:-1]) + ", F below. Gates: "
           + ", ".join(f"{GATE_TEXT[k]} -> at most {v}" for k, v in sc["gates"].items() if v) + ".", ""]

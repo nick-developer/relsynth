@@ -10,8 +10,11 @@ classed (engine, spec, io, crash) in the summary. Runs that never reached relsyn
 built or its spec drafted) and the document sets are not generation runs. A failed domain, schema or
 quality check after a successful run is a quality result, not a generation failure.
 
-The counter keeps a ledger of runs keyed by (commit, record start time, label, dataset, seed), so the same record
-counted twice adds nothing. The claim "fewer than 0.1% of runs fail" is supported at 95% confidence when the
+The counter keeps a ledger of trials keyed by (commit, dataset, seed, overrides): relsynth draws the same
+dataset again for the same seed, so a rerun is not a new trial, and the same record counted twice adds
+nothing. A rerun that fails turns its trial into a failure. A generation that a record marks as started but
+not finished (cut off by the job's time limit) counts as an interrupted failure. The claim "fewer than
+0.1% of runs fail" is supported at 95% confidence when the
 one-sided Clopper-Pearson upper bound on the failure rate is below 0.001; with no failures in N runs that
 bound is 1 - 0.05^(1/N), about 3/N, so it needs about 3,000 runs.
 
@@ -19,6 +22,7 @@ bound is 1 - 0.05^(1/N), about 3/N, so it needs about 3,000 runs.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -27,6 +31,7 @@ TARGET = 0.001            # the claimed failure rate (docs/acceptance-metrics.md
 CONFIDENCE = 0.95
 REMOVED_LIMIT = 0.01      # rows_removed_share per table (same document)
 SCHEMA = 1
+_CLASSES = ("engine", "spec", "io", "reported", "crash", "interrupted")
 
 _NOT_GENERATION = ("build:", "spec:")
 _AFTER_GENERATION = ("domain checks failed", "schema checks failed", "quality assessment failed",
@@ -39,8 +44,8 @@ def outcome(run: dict) -> str | None:
     g = run.get("generation")
     if g in ("ok", "failed"):
         return g
-    if "skipped" in run or str(run.get("dataset", "")).startswith("mongodb"):
-        return None
+    if "skipped" in run or str(run.get("dataset", "")).startswith("mongodb") or run.get("dataset") == "fake":
+        return None                      # not a `relsynth run`: skipped, document sets, the statistical suite
     err = str(run.get("error") or "")
     if err.startswith(_NOT_GENERATION):
         return None
@@ -55,9 +60,11 @@ def outcome(run: dict) -> str | None:
 
 
 def failure_class(run: dict) -> str:
-    """engine (exit 4), spec (2), io (3), reported (a result listing errors, other exit code) or crash
-    (anything else, including no result)."""
+    """engine (exit 4), spec (2), io (3), reported (a result listing errors, other exit code),
+    interrupted (cut off by the job's time limit) or crash (anything else, including no result)."""
     err = str(run.get("error") or "")
+    if run.get("interrupted"):
+        return "interrupted"
     rc = run.get("returncode")
     for code, name in ((4, "engine"), (2, "spec"), (3, "io")):
         if rc == code or err.startswith(f"relsynth exited with {code}:"):
@@ -108,19 +115,39 @@ def empty() -> dict:
     return {"schema": SCHEMA, "runs": {}}
 
 
+def _overrides_id(record: dict, run: dict) -> str:
+    """A short digest of the spec overrides of a run (its own, else its record's): a run with other
+    overrides draws another dataset, so it is another trial."""
+    ov = run.get("overrides") or record.get("overrides") or []
+    return hashlib.sha256(json.dumps(sorted(map(str, ov))).encode()).hexdigest()[:12] if ov else "-"
+
+
 def add(ledger: dict, record: dict, source: str = "") -> int:
-    """Add the generation runs of one bench record to the ledger; returns how many were new."""
+    """Add the generation runs of one bench record to the ledger; returns how many trials were new.
+
+    A trial is one (commit, dataset, seed, overrides): relsynth draws the same dataset again for the same
+    seed, so a rerun is not an independent trial (Prop. 1937). A rerun that fails where the trial had
+    succeeded turns the trial into a failure (the count never hides a failure). A generation the record
+    marks as started but not finished (the job's time limit cut it off) is an interrupted failure."""
     g = record.get("git")
     git = str((g.get("sha") if isinstance(g, dict) else g) or "")[:12]
     started = str(record.get("started") or "")
+    done = {(r.get("dataset"), r.get("seed")) for r in record.get("runs") or []}
+    runs = list(record.get("runs") or [])
+    for p in (record.get("pending") or {}).values():
+        if (p.get("dataset"), p.get("seed")) in done:
+            continue
+        o = p.get("generation")
+        runs.append({"dataset": p.get("dataset"), "seed": p.get("seed"),
+                     "generation": o if o in ("ok", "failed") else "failed",
+                     **({} if o in ("ok", "failed") else {"error": "interrupted: the generation did not finish "
+                                                                    "before the job ended", "interrupted": True})})
     new = 0
-    for r in record.get("runs") or []:
+    for r in runs:
         o = outcome(r)
         if o is None:
             continue
-        key = f"{git}|{started}|{record.get('label', '')}|{r.get('dataset')}|{r.get('seed')}"
-        if key in ledger["runs"]:
-            continue
+        key = f"{git}|{r.get('dataset')}|{r.get('seed')}|{_overrides_id(record, r)}"
         e = {"dataset": r.get("dataset"), "seed": r.get("seed"), "git": git, "started": started,
              "label": record.get("label", ""), "outcome": o, "removed_max": removed_max(r)}
         if o == "failed":
@@ -128,8 +155,14 @@ def add(ledger: dict, record: dict, source: str = "") -> int:
             e["class"] = failure_class(r)
         if source:
             e["source"] = source
-        ledger["runs"][key] = e
-        new += 1
+        old = ledger["runs"].get(key)
+        if old is None:
+            ledger["runs"][key] = e
+            new += 1
+        elif old["outcome"] == "ok" and o == "failed":
+            ledger["runs"][key] = {**e, "reruns": old.get("reruns", 0) + 1}
+        else:
+            old["reruns"] = old.get("reruns", 0) + 1
     return new
 
 
@@ -148,7 +181,7 @@ def summary(ledger: dict) -> dict:
             "confidence": CONFIDENCE, "target": TARGET, "supported": n > 0 and ub < TARGET,
             "runs_needed": runs_needed(f), "removed_runs": len(rem),
             "removed_over_limit": sum(v > REMOVED_LIMIT for v in rem),
-            "classes": {c: sum(e.get("class") == c for e in runs) for c in ("engine", "spec", "io", "reported", "crash")},
+            "classes": {c: sum(e.get("class") == c for e in runs) for c in _CLASSES},
             "datasets": {k: {"runs": v[0], "failures": v[1]} for k, v in sorted(per.items())},
             "failed": [e for e in runs if e["outcome"] == "failed"][-20:]}
 

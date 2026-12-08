@@ -156,18 +156,24 @@ def _assess(suite: str, name: str, location: str, arg: str, overrides: list[str]
                            **({"score_parts": doc["score_parts"]} if doc.get("score_parts") else {})}
 
 
-def run_score(rec: dict, pcheck: dict | None) -> dict | None:
+def run_score(rec: dict, pcheck: dict | None, items: list | None = None) -> dict | None:
     """The universal score of one run (relsynth.quality.score): the quality suite's fidelity, utility and
     integrity check scores, and the privacy area from the privacy suite (internal context) and the quick
-    check of `relsynth run`.  Kept in the record as an aggregate, outside the judged checks, so it never
+    check of `relsynth run`, and the run's own scorecard privacy items (`items`: distance to closest
+    record, exact copies, rare-text copies; a failed one sets the privacy gate).  Kept in the record as an
+    aggregate, outside the judged checks, so it never
     changes a regression verdict.  None without a quality suite."""
     from relsynth.quality import score as S
     qp = (rec.get("quality") or {}).pop("score_parts", None)
     if not qp:
         return None
     pp = (rec.get("privacy") or {}).pop("score_parts", None) or {}
+    from relsynth.generators.selection import PRIVACY_METRICS
     entries = list(pp.get("privacy_checks") or [])
-    quick, _notes = S.privacy_entries(quick=pcheck)
+    from relsynth.quality.report import _scorecard_checks          # the 2.0 report's reading (direction)
+    passthrough = [c for c in _scorecard_checks({"scorecard": {"items": [
+        {"value": None, "limit": None, **i} for i in items or [] if i.get("metric") in PRIVACY_METRICS]}})]
+    quick, _notes = S.privacy_entries(passthrough=passthrough, quick=pcheck)
     entries += quick
     areas = {a: qp["areas"].get(a) for a in ("fidelity", "utility", "integrity")}
     areas["privacy"] = S.area_score([(e["family"], e["score"]) for e in entries])[0]
@@ -229,7 +235,10 @@ def run_documents(name: str, seed: int) -> dict:
 
 
 def run_real(name: str, seed: int, pushdown: str = "auto", overrides: tuple[str, ...] = (),
-             suites: tuple[str, ...] = SUITES) -> dict:
+             suites: tuple[str, ...] = SUITES, on_generation=None) -> dict:
+    """One dataset and seed.  on_generation(outcome): called with None just before `relsynth run` starts
+    and with "ok" or "failed" when it ends, so that the record marks a generation interrupted by a
+    timeout (bench/failures.py)."""
     ds = DATASETS[name]
     if ds.kind == "documents":
         return run_documents(name, seed)
@@ -261,6 +270,8 @@ def run_real(name: str, seed: int, pushdown: str = "auto", overrides: tuple[str,
                                           echo=True)
             return rc, so, se, cost, round(time.time() - t0, 1)
 
+        mark = on_generation or (lambda outcome: None)
+        mark(None)
         rc, stdout, stderr, cost, rec["seconds"] = synth(out)
         rec["cost"] = cost
         # generation outcome (fit + sample + write) for the failure counter (bench/failures.py)
@@ -269,6 +280,7 @@ def run_real(name: str, seed: int, pushdown: str = "auto", overrides: tuple[str,
             doc = json.loads(stdout)
         except json.JSONDecodeError:
             rec["error"] = _tail(stderr or stdout, 2000)
+            mark("failed")
             return rec
         rec["exit_code"] = doc.get("exit_code")
         rec["rows"] = doc.get("rows")
@@ -279,6 +291,7 @@ def run_real(name: str, seed: int, pushdown: str = "auto", overrides: tuple[str,
             rec["error"] = f"relsynth exited with {rc}: " + _tail(stderr or "", 2000)
         else:
             rec["generation"] = "ok"
+        mark(rec["generation"])
         sc = doc.get("scorecard") or {}
         rec["scorecard"] = {"passed": sc.get("passed"), "total": sc.get("total")}
         if doc.get("generator_selection"):
@@ -334,7 +347,7 @@ def run_real(name: str, seed: int, pushdown: str = "auto", overrides: tuple[str,
         for k in ("quality", "privacy"):
             if (rec.get(k) or {}).get("error") and not rec.get("error"):
                 rec["error"] = rec[k]["error"]
-        sc = run_score(rec, pcheck)
+        sc = run_score(rec, pcheck, items)
         if sc is not None:
             rec["score"] = sc
         rec["checks"] = checks
@@ -459,7 +472,15 @@ def run(datasets: list[str], seeds: list[int] | None, *, fake: bool = True, push
     def one(task):
         name, seed = task
         say(f"{name} seed {seed} ...")
-        r = run_real(name, seed, pushdown, overrides, suites)
+
+        def mark(outcome):
+            # a generation in progress is in the saved record, so a run cut off by the job's time limit
+            # still counts as an interrupted generation (bench/failures.py)
+            with lock:
+                pend = record.setdefault("pending", {})
+                pend[f"{name}|{seed}"] = {"dataset": name, "seed": seed, "generation": outcome}
+                save()
+        r = run_real(name, seed, pushdown, overrides, suites, on_generation=mark)
         sc = r.get("scorecard") or {}
         failed = lambda *p: sum(1 for c in r.get("checks", []) if c["id"].startswith(p) and c["pass"] is False)  # noqa: E731
         say(f"{name} seed {seed}: scorecard {sc.get('passed')}/{sc.get('total')}, {failed('domain')} domain "
@@ -475,6 +496,7 @@ def run(datasets: list[str], seeds: list[int] | None, *, fake: bool = True, push
         for why, ids in acc.items():
             say(f"{name} seed {seed}: {len(ids)} failed check(s) are accepted drift: {why} (e.g. {ids[0]})")
         with lock:
+            (record.get("pending") or {}).pop(f"{name}|{seed}", None)
             record["runs"].append(r)
             # the record lists runs in task order, whichever finished first
             record["runs"].sort(key=lambda x: order.get((x["dataset"], x.get("seed")), -1))

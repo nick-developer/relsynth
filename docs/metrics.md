@@ -92,13 +92,16 @@ limits and the synthetic data stay as they are.
 3. **Overall score** S = prod_k A_k^(w_k), the weighted geometric mean of the
    areas, with weights 0.25 each by default. A weak area pulls S down more than
    a plain average would, so excellent fidelity cannot make up for poor
-   privacy; an area at 0 makes S = 0. An area without checks is left out and
+   privacy; an area at 0 with a positive weight makes S = 0 (an area weighted
+   0 does not enter S, though its gates still apply). An area without checks is left out and
    the other weights are rescaled to sum to 1; the report says so.
 4. **Grade**: A >= 90, B >= 80, C >= 70, D >= 60, E >= 50, F below. Then the
    **gates**: a failed privacy check caps the grade at D, a failed integrity
    check at C, and a release whose privacy was not assessed at C. A privacy
-   result of REVIEW (the limit inside the confidence interval) lowers the score
-   but does not cap the grade. The report names the gate that capped the grade.
+   result of REVIEW (the limit inside the confidence interval) does not cap the
+   grade; it lowers the score only when its point estimate is beyond the limit
+   (an estimate within the limit scores 1, so a full score does not mean that
+   every privacy check returned PASS: read the privacy officer view). The report names the gate that capped the grade.
 5. **Sensitivity**: the score is recomputed under the four weightings that give
    one area 0.4 and the others 0.2, and the report says whether the grade moves
    (the robustness step of the JRC 10-step guide). Benchmark runs give the

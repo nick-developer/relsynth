@@ -1105,7 +1105,8 @@ def _validate_io(spec):
     from .generators.selection import config as selection_config, validate as validate_selection
     sel_errs = validate_selection(spec)
     errs += sel_errs
-    sc_cfg = (syn.get("evaluation") or {}).get("score")
+    ev = syn.get("evaluation")
+    sc_cfg = ev.get("score") if isinstance(ev, dict) else None    # a non-mapping block is reported above
     if sc_cfg is not None:
         from .quality.score import ScoreConfigError, resolve as resolve_score
         if not isinstance(sc_cfg, dict):

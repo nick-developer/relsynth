@@ -196,7 +196,7 @@
    }
   }
  },
- "formula": "S = prod_k A_k^w_k (weighted geometric mean); A_k = 100 x mean over check families of the family mean of s_i; s_i = min(1, L_i/T_i) (Props 1930-1933)",
+ "formula": "S = prod_k A_k^w_k (weighted geometric mean); A_k = 100 x mean over check families of the family mean of s_i; s_i = min(1, L_i/T_i), centred (L_i-0.5)/(T_i-0.5) for accuracies and AUCs, T_i/L_i where higher is better, 1/0 for identities (Props 1930-1933)",
  "gate_flags": {
   "integrity_fail": false,
   "privacy_fail": false,

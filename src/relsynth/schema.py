@@ -232,7 +232,11 @@ S = {
                         "that led to no admission, a payment with no invoice). drop: left out of the model and the "
                         "output. keep: modelled with the orphan rows as a table of their own (their attributes and "
                         "which of their other keys are set or null), and the output has that share of rows with a "
-                        "null anchor; their other set keys are taken from synthetic fact rows."),
+                        "null anchor; their other set keys are taken from synthetic fact rows, a key read through "
+                        "the anchor keeps its modelled state (set or null, as in the source rows), and other lookups "
+                        "through the anchor are null there. Not applied where `orphans` keep is not (order header, "
+                        "composite links, offset keys, statistics, fewer rows than facts.orphans_min_rows). "
+                        "Prop. 1902."),
         "joint_links": ("auto | off", "auto", "Extra links of the fact to the same parent table (a role-playing "
                         "dimension: payment and receiving currency, origin and destination) drawn jointly over "
                         "their observed combinations; combinations held by fewer than "

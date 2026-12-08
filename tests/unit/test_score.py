@@ -292,6 +292,13 @@ def test_bench_run_score_and_summary():
     sc2 = run_score({"quality": {"score_parts": {"areas": {"fidelity": 95.0, "utility": 95.0, "integrity": 100.0},
                                                  "integrity_fail": False}}}, None)
     assert sc2["grade"] == "C" and sc2["gates_applied"] == ["privacy_missing"]
+    # a failed scorecard privacy item of the run sets the privacy gate (CodeRabbit round 1)
+    sc3 = run_score({"quality": {"score_parts": {"areas": {"fidelity": 100.0, "utility": 100.0, "integrity": 100.0},
+                                                 "integrity_fail": False}}},
+                    {"status": "pass", "attacks": {}},
+                    [{"area": "t", "metric": "dcr_ratio", "pass": False, "value": 0.25, "limit": 0.5},
+                     {"area": "t.c", "metric": "marginal_ks", "pass": True, "value": 0.01, "limit": 0.1}])
+    assert sc3["grade"] == "D" and "privacy_fail" in sc3["gates_applied"]
     summ = regress.score_summary([{"score": sc}, {"score": {**sc, "overall": 70.0, "grade": "C"}}, {}])
     assert summ["score"]["mean"] == pytest.approx(round((sc["overall"] + 70.0) / 2, 1))
     assert summ["score"]["min"] == 70.0 and summ["score"]["grades"] == ["B", "C"]

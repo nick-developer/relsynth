@@ -606,6 +606,9 @@ class QualityReport:
         return txt
 
 
+PRIVACY_SCHEMA = "relsynth.privacy-report/1"
+
+
 def assess_quality(spec, synthetic: SyntheticData | Mapping, *, real: Mapping | None = None,
             holdout: Mapping | None = None, config: dict | None = None, privacy: bool = True,
             privacy_report: dict | str | Path | None = None, score: dict | None = None) -> QualityReport:
@@ -643,8 +646,14 @@ def assess_quality(spec, synthetic: SyntheticData | Mapping, *, real: Mapping | 
         raise SpecError(f"score: {e}") from e
     if isinstance(privacy_report, (str, Path)):
         privacy_report = json.loads(Path(privacy_report).read_text(encoding="utf-8"))
+    embedded = None
+    if isinstance(privacy_report, Mapping):
+        # embedded whole, in the schema's wrapper; never the pseudonym salt (privacy.report.to_json drops it)
+        inner = privacy_report.get("report") if privacy_report.get("schema") == PRIVACY_SCHEMA \
+            and isinstance(privacy_report.get("report"), Mapping) else privacy_report
+        embedded = {"schema": PRIVACY_SCHEMA, "report": {k: v for k, v in inner.items() if k != "_salt"}}
     raw = assess(s, real, syn, holdout=hold, base=base, config=config, real_stats=stats,
-                 privacy=privacy_report, score_config=sc_cfg)
+                 privacy=embedded, score_config=sc_cfg)
     return QualityReport(raw, EvaluationReport(base))
 
 

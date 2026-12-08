@@ -199,26 +199,31 @@ def agreement(paths: list[Path], default: str = "copula") -> dict:
                 d = pt.get(default)
                 rows.append({"run": f"{r.get('dataset')} seed {r.get('seed')}", "table": t, "auto": ag, "trial": tg,
                              "agree": ag == tg, "gap": round(pt[tg]["score"] - pt[ag]["score"], 3),
-                             "privacy_worse": d is not None and pt[ag]["privacy_failed"] > d["privacy_failed"]})
+                             # a count comparison (the trial keeps counts per table, not item identities);
+                             # None when the default generator was not a candidate: not assessed
+                             "privacy_worse": None if d is None else pt[ag]["privacy_failed"] > d["privacy_failed"]})
     n = len(rows)
     diff = [x["gap"] for x in rows if not x["agree"]]
     return {"tables": n, "agree": sum(x["agree"] for x in rows),
             "agreement": round(sum(x["agree"] for x in rows) / n, 4) if n else None,
             "mean_gap": round(sum(diff) / len(diff), 3) if diff else None,      # over the tables that differ
             "max_gap": max(diff, default=None),
-            "privacy_worse": [x for x in rows if x["privacy_worse"]], "rows": rows}
+            "privacy_worse": [x for x in rows if x["privacy_worse"]],
+            "privacy_unassessed": sum(x["privacy_worse"] is None for x in rows), "rows": rows}
 
 
 def agreement_table(paths: list[Path]) -> str:
     a = agreement(paths)
     if not a["tables"]:
         return "No trial run recorded an auto choice."
+    un = a["privacy_unassessed"]
     lines = [f"**auto vs trial**: {a['agree']} of {a['tables']} tables agree ({a['agreement']:.0%}); quick-score gap "
-             f"when they differ (trial minus auto): mean {a['mean_gap']}, max {a['max_gap']}; auto choices that "
-             f"fail a privacy item the default passes: {len(a['privacy_worse'])}.", "",
-             "| run | table | auto | trial | gap |", "|---|---|---|---|---|"]
-    lines += [f"| {x['run']} | {x['table']} | {x['auto']} | {x['trial']} | {x['gap']} |"
-              for x in sorted(a["rows"], key=lambda x: (x["run"], x["table"])) if not x["agree"]]
+             f"when they differ (trial minus auto): mean {a['mean_gap']}, max {a['max_gap']}; tables where auto's "
+             f"choice has more failed privacy items than the default generator: {len(a['privacy_worse'])}"
+             + (f" ({un} table(s) not assessed: the default generator was not a candidate)" if un else "") + ".",
+             "", "| run | table | auto | trial | agree | gap |", "|---|---|---|---|---|---|"]
+    lines += [f"| {x['run']} | {x['table']} | {x['auto']} | {x['trial']} | {'yes' if x['agree'] else 'no'} | "
+              f"{x['gap']} |" for x in sorted(a["rows"], key=lambda x: (x["run"], x["table"]))]
     return "\n".join(lines)
 
 
@@ -309,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             if isinstance(rec, dict) and "runs" in rec:
                 added += fl.add(ledger, rec, source=Path(r).name)
-        table = fl.to_markdown(fl.summary(ledger)) + f"\n\n{added} new run(s) from {len(a.records)} record(s)."
+        table = fl.to_markdown(fl.summary(ledger)) + f"\n\n{added} new trial(s) from {len(a.records)} record(s)."
         print(table)
         summary = os.environ.get("GITHUB_STEP_SUMMARY")
         if summary:

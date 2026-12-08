@@ -69,7 +69,8 @@ class Selection:
         out = {"mode": self.mode, "chosen": dict(self.chosen), "reasons": dict(self.reasons),
                "candidates": [dict(c) for c in self.candidates], "seconds": round(self.seconds, 1)}
         if self.traits:
-            out["traits"] = {t: dict(v) for t, v in self.traits.items()}
+            out["traits"] = {t: {k: round(x, 4) if isinstance(x, float) else x for k, x in v.items()}
+                             for t, v in self.traits.items()}       # rounded for display only
         if self.combined is not None:
             out["combined"] = dict(self.combined)
         if self.auto:
@@ -177,7 +178,7 @@ def table_traits(spec: dict, t: str, real: dict | None, stats: dict | None = Non
     T = spec["tables"][t]
     cols = {c: cs for c, cs in T.get("columns", {}).items() if cs.get("type") in MODELLED}
     cat_cols = [c for c, cs in cols.items() if cs["type"] in ("categorical", "boolean")]
-    out = {"rows": _rows(t, real, stats), "categorical": round(len(cat_cols) / len(cols), 4) if cols else 0.0,
+    out = {"rows": _rows(t, real, stats), "categorical": len(cat_cols) / len(cols) if cols else 0.0,
            "family": False, "families": 0, "family_mean": 0.0, "family_max": 0, "ordered": False,
            "rare_share": 0.0}
     df = real.get(t) if real is not None else None
@@ -192,14 +193,14 @@ def table_traits(spec: dict, t: str, real: dict | None, stats: dict | None = Non
         sizes = _level_counts(stats, t, fk, df) if fk is not None else None
         if sizes is not None:
             if len(sizes):
-                out.update(families=int(len(sizes)), family_mean=round(float(sizes.mean()), 3),
+                out.update(families=int(len(sizes)), family_mean=float(sizes.mean()),
                            family_max=int(sizes.max()))
     shares = []
     for c in cat_cols:
         vc = _level_counts(stats, t, c, df)
         if vc is not None and vc.sum() > 0:
             shares.append(float(vc[vc < RARE_COUNT].sum()) / float(vc.sum()))
-    out["rare_share"] = round(max(shares), 4) if shares else 0.0
+    out["rare_share"] = max(shares) if shares else 0.0     # unrounded: the rules compare it with thresholds
     return out
 
 
