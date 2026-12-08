@@ -1,0 +1,143 @@
+name: build-images
+
+# The release images, as a reusable workflow called by pypi_upload.yml after build-release.yml:
+#
+#   ghcr.io/nick-developer/relsynth          the CLI with every database driver (Dockerfile)
+#   ghcr.io/nick-developer/relsynth-service  API, web UI and worker (deploy/docker/Dockerfile.service)
+#
+# Each image is built for linux/amd64 and linux/arm64 from the release wheel (the same file PyPI
+# receives, passed as the release-wheel build context), scanned (any HIGH or CRITICAL finding with a fixed
+# version stops the release before anything is pushed), pushed with BuildKit's SBOM and SLSA provenance
+# attestations, signed with cosign (keyless: the certificate names this workflow at the release ref),
+# verified with cosign, and recorded as a GitHub artifact attestation. Verify a published image with:
+#
+#   cosign verify ghcr.io/nick-developer/relsynth:X.Y.Z \
+#     --certificate-identity-regexp '^https://github.com/nick-developer/relsynth/.github/workflows/build-images.yml@refs/tags/v' \
+#     --certificate-oidc-issuer https://token.actions.githubusercontent.com
+#   gh attestation verify oci://ghcr.io/nick-developer/relsynth:X.Y.Z --repo nick-developer/relsynth
+#
+# A dry run (registry: local) does every step against a registry inside the job, so signing and
+# verification are exercised on every dry run without publishing anything.
+
+on:
+  workflow_call:
+    inputs:
+      registry:
+        description: "ghcr (publish) or local (a registry in the job: the dry run)"
+        type: string
+        default: local
+
+permissions:
+  contents: read
+
+env:
+  TRIVY: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  COSIGN_VERSION: v3.1.6
+
+jobs:
+  image:
+    if: github.repository == 'nick-developer/relsynth'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { name: relsynth, file: Dockerfile }
+          - { name: relsynth-service, file: deploy/docker/Dockerfile.service }
+    permissions:
+      contents: read
+      packages: write            # push to ghcr.io
+      id-token: write            # cosign keyless signing, attestations
+      attestations: write        # GitHub artifact attestation of the image digest
+    services:
+      registry:
+        image: registry:3@sha256:REGISTRY_DIGEST
+        ports: ["5000:5000"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: release-dist, path: dist/ }
+      - name: Names
+        id: n
+        env:
+          REG: ${{ inputs.registry }}
+          NAME: ${{ matrix.name }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          v=$(python3 -c "import re, pathlib; print(re.search(r'__version__\s*=\s*[\"\']([^\"\']+)', pathlib.Path('src/relsynth/_version.py').read_text()).group(1))")
+          ls dist/relsynth-"$v"-py3-none-any.whl          # the release wheel of this version
+          rm -f dist/*.tar.gz                             # the build context holds the wheel only
+          if [ "$REG" = "ghcr" ]; then host="ghcr.io/${OWNER,,}"; else host="localhost:5000/${OWNER,,}"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "image=$host/$NAME" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with: { platforms: arm64 }
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with: { driver-opts: network=host }
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: inputs.registry == 'ghcr'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Build for the scan (linux/amd64, loaded locally)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          build-contexts: release-wheel=dist
+          build-args: |
+            WHEEL=release-wheel
+            VERSION=${{ steps.n.outputs.version }}
+            REVISION=${{ github.sha }}
+          platforms: linux/amd64
+          load: true
+          tags: scan:${{ matrix.name }}
+      - name: Vulnerability gate (fixable HIGH/CRITICAL stop the release)
+        env: { NAME: "${{ matrix.name }}" }
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY" image --quiet \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format table "scan:$NAME"
+      - name: Build and push (linux/amd64 + linux/arm64, SBOM and provenance)
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          build-contexts: release-wheel=dist
+          build-args: |
+            WHEEL=release-wheel
+            VERSION=${{ steps.n.outputs.version }}
+            REVISION=${{ github.sha }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          sbom: true
+          provenance: mode=max
+          tags: |
+            ${{ steps.n.outputs.image }}:${{ steps.n.outputs.version }}
+            ${{ steps.n.outputs.image }}:latest
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with: { cosign-release: "${{ env.COSIGN_VERSION }}" }
+      - name: Sign and verify (cosign keyless)
+        env:
+          REF: ${{ steps.n.outputs.image }}@${{ steps.push.outputs.digest }}
+          SIGNER: https://github.com/${{ github.repository }}/.github/workflows/build-images.yml@${{ github.ref }}
+          INSECURE: ${{ inputs.registry != 'ghcr' }}
+        run: |
+          flags=""; [ "$INSECURE" = "true" ] && flags="--allow-http-registry --allow-insecure-registry"
+          cosign sign --yes $flags "$REF"
+          cosign verify $flags --certificate-identity "$SIGNER" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$REF" > /dev/null
+          echo "signed and verified: $REF"
+      - name: Platforms of the pushed image
+        env: { REF: "${{ steps.n.outputs.image }}@${{ steps.push.outputs.digest }}" }
+        run: docker buildx imagetools inspect "$REF" | grep -E "Platform|Name|Digest" | head -20
+      - name: GitHub artifact attestation of the image
+        if: inputs.registry == 'ghcr'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.n.outputs.image }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true

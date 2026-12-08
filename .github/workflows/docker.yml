@@ -30,8 +30,9 @@ on:
 permissions:
   contents: read
 
+# a branch push gets its own group, so a later untagged push cannot cancel a requested run
 concurrency:
-  group: docker-${{ github.ref }}
+  group: docker-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 env:

@@ -12,7 +12,10 @@ name: pypi_upload
 #     identity of build-release.yml) and the bundles attached to the release;
 #   * GitHub artifact attestations record SLSA v1 build provenance for the
 #     artefacts and link the SBOM to the wheel (verify with `gh attestation verify`);
-#   * PyPI trusted publishing uploads the same files with PEP 740 attestations.
+#   * PyPI trusted publishing uploads the same files with PEP 740 attestations;
+#   * the Docker images are built from the same wheel for amd64 and arm64, scanned, pushed to
+#     ghcr.io with SBOM and provenance attestations, and signed and verified with cosign
+#     (build-images.yml).
 #
 # The file name is part of the PyPI trusted-publisher configuration (workflow
 # "pypi_upload.yml", environment "pypi"): do not rename it.
@@ -69,6 +72,19 @@ jobs:
     with:
       attest: true
 
+  images:
+    # the CLI and service images from the same wheel, multi-arch, scanned, signed and attested
+    # (build-images.yml); a dry run pushes to a registry inside the job and verifies the signatures there
+    needs: build
+    uses: $/.github/workflows/build-images.yml
+    permissions:
+      contents: read
+      packages: write            # push to ghcr.io
+      id-token: write            # cosign keyless signing, attestations
+      attestations: write        # GitHub artifact attestations of the image digests
+    with:
+      registry: ${{ github.event_name == 'release' && 'ghcr' || 'local' }}
+
   release-assets:
     needs: build
     if: github.event_name == 'release'
@@ -87,7 +103,8 @@ jobs:
         run: gh release upload "$TAG" dist/* meta/* --repo "$GITHUB_REPOSITORY" --clobber
 
   publish:
-    needs: build
+    # after the images: a release whose images fail the vulnerability gate or signing uploads nothing
+    needs: [build, images]
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
     environment:

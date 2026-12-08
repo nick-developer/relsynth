@@ -106,8 +106,8 @@ jobs:
           done
           docker buildx version; which qemu-aarch64-static qemu-aarch64 || true; ls /proc/sys/fs/binfmt_misc/ || true
           docker run --rm --entrypoint pip python:3.14-slim-bookworm list 2>/dev/null | head -20
-          for i in tonistiigi/binfmt:latest aquasec/trivy:latest; do
-            echo "== $i"; docker buildx imagetools inspect "$i" | head -4
+          for i in registry:3 tonistiigi/binfmt:latest aquasec/trivy:latest; do
+            echo "== $i"; docker buildx imagetools inspect "$i" | grep -E "^(Name|Digest)"
           done
 
   summary:
