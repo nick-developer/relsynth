@@ -239,6 +239,10 @@ rate, its one-sided 95% Clopper-Pearson upper bound and whether the claim is sup
   it needs more (the summary says how many).
 - The summary also counts the runs whose sampler removed more than 1% of a table's rows (the metric's
   second part).
+- In CI the ledger carries forward from run to run: the `failure-ledger` job of `bench.yml`, on main only,
+  downloads the `bench-failure-ledger` artifact of the latest earlier main run, adds the run's records and
+  uploads it again (kept 90 days, so a bench run at least every 90 days keeps it). With no ledger left it
+  starts again from the committed `bench/history/` records. The job summary shows the count and the bound.
 
 ## Changing the baseline
 
