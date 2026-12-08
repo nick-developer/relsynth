@@ -5355,12 +5355,69 @@ class Synthesizer:
                     df[c] = col
             ok = self._row_validity(f, df, ents)
             rounds += 1
+        filled = 0
+        if not ok.all() and _setting(self, "rules", "donor_fill", "off") == "on":
+            df, ok, filled = self._donor_fill(f, df, ents, ok)
         self._sequences(f, df)
         for c in ("__group__", "__seg__", "__anchor_row__", "__blk__"):
             df[c] = pd.to_numeric(df[c]).astype(np.int64)
-        self.sample_log.setdefault("redrawn_rows", {})[f] = {"invalid_first_draw": first_bad, "rounds": rounds,
-                                                            "still_invalid": int((~ok).sum())}
+        rec = {"invalid_first_draw": first_bad, "rounds": rounds, "still_invalid": int((~ok).sum())}
+        if filled:
+            rec["donor_filled"] = filled
+        self.sample_log.setdefault("redrawn_rows", {})[f] = rec
         return df
+
+    def _donor_fill(self, f, df, ents, ok, tries=8):
+        """Rows of fact f still invalid after the rejection rounds take the attributes of a
+        valid row of the same latent segment (rules.donor_fill, Prop. 1916).  Rejection draws
+        each row from Q(x | z, valid); the valid rows of segment z are draws from that law
+        given their own anchors, so a donor whose attributes keep this row's rules and unique
+        keys is a draw from the pool of accepted draws, restricted to what is valid for this
+        row's links and keys.  Up to `tries` donors are tried per row; rows that none fits
+        stay invalid and are handled as before.  Only modelled attributes are copied (keys,
+        links and anchors are the row's own) and the row's hidden draws are made again."""
+        cols = [c for c in self.tm[f].out_cols if c in df.columns]
+        if not cols or "__seg__" not in df.columns:
+            return df, ok, 0
+        rng = np.random.default_rng(self.rng.integers(2**63))
+        seg = pd.to_numeric(df["__seg__"]).to_numpy()
+        pos = {c: df.columns.get_loc(c) for c in cols}
+        filled = 0
+        for _ in range(tries):
+            bad = np.flatnonzero(~ok)
+            if not len(bad):
+                break
+            good = np.flatnonzero(ok)
+            if not len(good):
+                break
+            # a donor per invalid row: a valid row of its segment, else any valid row
+            by_seg = pd.Series(good).groupby(seg[good]).apply(lambda s: s.to_numpy())
+            donors = np.empty(len(bad), np.int64)
+            for j, i in enumerate(bad):
+                pool = by_seg.get(seg[i], good)
+                donors[j] = pool[int(rng.integers(len(pool)))]
+            old = {c: df.iloc[bad, pos[c]].to_numpy(dtype=object, copy=True) for c in cols}
+            for c in cols:
+                col = df[c].to_numpy(dtype=object, copy=True)
+                col[bad] = col[donors]
+                try:
+                    df[c] = pd.Series(col, index=df.index).astype(df[c].dtype)
+                except (TypeError, ValueError):
+                    df[c] = col
+            _mark_fresh(df, bad)
+            ok2 = self._row_validity(f, df, ents)
+            now = ok2[bad]
+            back = bad[~now]
+            for c in cols:
+                col = df[c].to_numpy(dtype=object, copy=True)
+                col[back] = old[c][~now]
+                try:
+                    df[c] = pd.Series(col, index=df.index).astype(df[c].dtype)
+                except (TypeError, ValueError):
+                    df[c] = col
+            filled += int(now.sum())
+            ok = self._row_validity(f, df, ents)
+        return df, ok, filled
 
     def _index_of(self, df, st, idx):
         """Partner row index of rows idx (occupancy facts keep their pair)."""

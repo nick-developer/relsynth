@@ -618,6 +618,10 @@ SYNTH_DOC = {
                                 "for a categorical column the rule reads, a level that makes every attribute rule hold, "
                                 "drawn with its frequency among the valid rows of the row's segment; off: the row is "
                                 "kept and counted (Prop. 1890).",
+    "rules.donor_fill": "off | on: a fact row that still breaks a check rule or unique key after "
+                        "rules.max_rejection_rounds takes the modelled attributes of a valid row of its latent segment "
+                        "that keep its rules and keys (its keys and links stay its own); off: the row is removed or "
+                        "counted as before (Prop. 1916).",
     "generator": "Default generator plug-in of every table's attribute columns (a table's own `generator` wins): "
                  "copula (Bayesian Gaussian copula, relsynth 1.0), independent, cart, or an installed plug-in.",
     "generator_selection.mode": "off | auto | trial: how each table's generator is chosen when the table names "

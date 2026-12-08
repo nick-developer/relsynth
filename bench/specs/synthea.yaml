@@ -1031,5 +1031,9 @@ rules:
   expr: notnull(AMOUNT) == (TYPE == 'CHARGE' or TYPE == 'TRANSFERIN')
 synthesis:
   seed: 7
+  # Rows the rejection rounds cannot place (a payer period after an early death, a repeated allergy of a
+  # patient) take the attributes of a valid row of their segment instead of being removed (Prop. 1916).
+  rules:
+    donor_fill: 'on'
   scale:
     default: 1.0

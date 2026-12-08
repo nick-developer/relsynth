@@ -2279,6 +2279,17 @@ claims:
       - test: tests/unit/test_strata_relabel.py::test_relabel_any_fixes_failing_groups_with_free_rows_only
       - test: tests/unit/test_strata_relabel.py::test_every_household_gets_a_head_and_vehicles_stay_on_heads
 
+  - id: SET-DONOR-1
+    doc: docs/settings-reference.md
+    area: structure
+    quote: "a fact row that still breaks a check rule or unique key after rules.max_rejection_rounds takes the modelled attributes of a valid row of its latent segment"
+    status: supported
+    evidence:
+      - prop: prop:donorfill
+      - check: C1916
+      - test: tests/unit/test_donor_fill.py::test_donor_fill_keeps_the_rows_the_rejection_could_not_place
+      - test: tests/unit/test_donor_fill.py::test_donor_fill_off_is_the_default_and_changes_nothing
+
   - id: SPEC-UNK-1
     doc: docs/spec-reference.md
     area: structure

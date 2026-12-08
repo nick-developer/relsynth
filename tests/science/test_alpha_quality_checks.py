@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Checks C1910-C1913 and C1915: generated keys skip reserved labels, first- and last-row rules, declared
+"""Checks C1910-C1913, C1915 and C1916: generated keys skip reserved labels, first- and last-row rules, declared
 copies out of the disclosure checks, run copies counted in the generator's token space
-and stratum relabelling for rules on some row
-(docs/proofs/sec_v79_alphaquality.tex, Props. 1910-1915), tested on the shipped code over several seeds.
+stratum relabelling for rules on some row and donor fill of fact rows
+(docs/proofs/sec_v79_alphaquality.tex, Props. 1910-1916), tested on the shipped code over several seeds.
 
     pytest -m science tests/science/test_alpha_quality_checks.py
 """
@@ -19,6 +19,7 @@ pytestmark = [pytest.mark.science]
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from unit.test_reserved_unknown_keys import _db as _forum, _spec as _forum_spec  # noqa: E402
+from unit.test_donor_fill import _check as _clinic_check, _clinic, _spec as _clinic_spec  # noqa: E402
 from unit.test_strata_relabel import HEAD, _spec as _town_spec, _town  # noqa: E402
 from unit.test_scoped_rules import RULE, _bank, _first_share, _spec as _bank_spec  # noqa: E402
 
@@ -138,3 +139,21 @@ def test_c1915_relabel_closes_groups_and_touches_only_childless_stratum_rows(tmp
         # (b) no relabelled person has a vehicle; at most one relabel per household
         assert not p.loc[diff, "pid"].isin(out["vehicle"]["pid"]).any()
         assert p.loc[diff, "hh"].is_unique
+
+
+def test_c1916_donor_fill_keeps_rows_valid_and_leaves_valid_rows_alone(tmp_path):
+    db = _clinic(tmp_path, n=300, seed=5)
+    for seed in (1, 2, 3):
+        off = rs.fit(_clinic_spec(db, "off", rounds=1), seed=seed).sample().to_dict()
+        m = rs.fit(_clinic_spec(db, "on", rounds=1), seed=seed)
+        on = m.sample().to_dict()
+        rec = m.synthesizer.sample_log["redrawn_rows"]["allergy"]
+        # (a) every kept row is valid; (b) the parents are the same draws
+        a, viol = _clinic_check(on)
+        assert viol == 0 and not a.duplicated(["pid", "sub"]).any()
+        assert on["patient"].equals(off["patient"])
+        assert rec["still_invalid"] + rec.get("donor_filled", 0) > 0
+        # (b) counts per anchor: every row of the off run is in the on run with the same key and attributes
+        cols = ["pid", "start", "sub", "cat"]
+        kept = off["allergy"][cols].merge(on["allergy"][cols], how="left", indicator=True)
+        assert (kept["_merge"] == "both").all()
