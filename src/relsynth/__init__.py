@@ -11,23 +11,23 @@
 See README.md and docs/ for the user guide, the CLI, the connectors and the
 theory (propositions and proofs).
 """
+from __future__ import annotations
+
+from ._lazy import lazy_package
 from ._version import __version__
 
-# Submodules named like API functions are loaded first: importing a submodule for
-# the first time binds its name on the package, which would hide the function.
-from . import doctor as _doctor_module  # noqa: F401
-from . import evaluate as _evaluate_module  # noqa: F401
-from . import introspect as _introspect_module  # noqa: F401
-from . import verify as _verify_module  # noqa: F401
-from .api import (Diagnosis, EvaluationReport, FittedModel, QualityReport, RunResult, Spec, SyntheticData, clone_schema,
-                  connect, doctor, evaluate, export_model, extend, fit, introspect, ping, profile, assess_quality, run,
-                  sample, tune, validate_spec, verify)
-from .engine import Synthesizer
-from .errors import EngineError, QualityGateError, RelsynthError, SourceError
-from .spec import SpecError, dump_spec, load_spec
-from .verify import VerifyReport
-from .settings import Settings, SettingsError
-from . import privacy  # noqa: E402  (rs.privacy.assess, rs.privacy.write_report)
+# public names load on first use (relsynth._lazy), so `import relsynth` and `relsynth --help` stay fast
+lazy_package(__name__, {
+    **dict.fromkeys(("Diagnosis", "EvaluationReport", "FittedModel", "QualityReport", "RunResult", "Spec",
+                     "SyntheticData", "clone_schema", "connect", "doctor", "evaluate", "export_model", "extend", "fit",
+                     "introspect", "ping", "profile", "assess_quality", "run", "sample", "tune", "validate_spec",
+                     "verify"), ".api"),
+    "Synthesizer": ".engine",
+    **dict.fromkeys(("EngineError", "QualityGateError", "RelsynthError", "SourceError"), ".errors"),
+    **dict.fromkeys(("SpecError", "dump_spec", "load_spec"), ".spec"),
+    "VerifyReport": ".verify",
+    **dict.fromkeys(("Settings", "SettingsError"), ".settings"),
+}, modules=("privacy",))   # rs.privacy.assess, rs.privacy.write_report
 
 __all__ = ["__version__", "Spec", "FittedModel", "SyntheticData", "EvaluationReport", "QualityReport", "RunResult",
            "Diagnosis", "introspect", "validate_spec", "fit", "sample", "evaluate", "assess_quality", "run", "doctor", "tune",

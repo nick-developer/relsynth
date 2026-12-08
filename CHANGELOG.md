@@ -9,6 +9,10 @@ All notable user-visible changes are recorded here, following [Keep a Changelog 
 - **Fact rows with a null anchor** (`fact.null_anchor: keep`, `synthesis.facts.null_anchor`; docs/spec-reference.md; Prop. 1902). A fact is generated per anchor row, so source rows whose anchor key is null (an emergency-department visit that led to no admission) were left out. With `keep` they are modelled with the orphan rows as a table of their own and returned with a null anchor; their other set keys come from synthetic fact rows, a key read through the anchor keeps its modelled state (a patient held by the source rows stays set) and the source's rows per value (a few patients with several such visits each), and other lookups through the anchor are null there. The rows are kept only when they reach `facts.orphans_min_rows`; the internal table models their own columns and key states, not offsets through the null anchor. The default (`drop`) is unchanged. The MIMIC-IV demo spec keeps the 4.5% of `transfers` rows without an admission, with their patient.
 - **Quality report: utility on few rows is flagged** (`small_rows`, default 200; docs/metrics.md). TSTR/TRTS and multi-table utility checks whose real training and held-out rows together number fewer carry a note that the score varies widely between seeds (on the 100-patient MIMIC demo a change of seed moves a gap by tenths). Verdicts and values are unchanged.
 
+### Changed
+
+- **Faster CLI start**: `import relsynth` and the CLI load pandas, SciPy and the engine only when a command or public name needs them (PEP 562 lazy names, `relsynth._lazy`); `relsynth --help` and `--version` take 0.09 s instead of 1.27 s. Public names are unchanged (`relsynth.doctor` and the other API functions keep their meaning after the submodule of the same name is imported).
+
 ### Deprecated
 
 - `relsynth.cli._dataset_target` and `relsynth.cli.run_pipeline` (kept for model scripts exported by earlier versions) now warn with a `DeprecationWarning`; use `relsynth.pipeline.dataset_target` and `relsynth.pipeline.run_pipeline`. New model exports import from `relsynth.pipeline`.

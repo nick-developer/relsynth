@@ -15,6 +15,8 @@
 
 See docs/documents.md.
 """
-from .pipeline import DocumentSynthesizer
+from .._lazy import lazy_package
+
+lazy_package(__name__, {"DocumentSynthesizer": ".pipeline"})
 
 __all__ = ["DocumentSynthesizer"]

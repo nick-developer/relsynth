@@ -8,7 +8,10 @@
 """
 from __future__ import annotations
 
-from .loop import AutotuneResult, autotune
-from .objectives import Objectives, ObjectivesError, load as load_objectives, parse as parse_objectives
+from .._lazy import lazy_package
+
+lazy_package(__name__, {"autotune": ".loop", "AutotuneResult": ".loop", "Objectives": ".objectives",
+                        "ObjectivesError": ".objectives", "load_objectives": ".objectives:load",
+                        "parse_objectives": ".objectives:parse"})
 
 __all__ = ["autotune", "AutotuneResult", "Objectives", "ObjectivesError", "load_objectives", "parse_objectives"]

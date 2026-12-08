@@ -40,13 +40,45 @@ import time
 from pathlib import Path
 
 from ._version import __version__
-from .diagnostics import read_bundle, write_bundle
 from .errors import EXIT_GATE, EXIT_OK, EXIT_SPEC, RelsynthError, exit_code_for
-from .introspect import introspect
-from .pipeline import parse_source, tune, write_model
 from .spec import SpecError
 
-D = importlib.import_module("relsynth.doctor")  # the module, not the API function
+
+# The commands' heavy modules (pandas, SciPy, the engine) load when a command runs, not at start: `relsynth
+# --help` and argument errors answer without them.  The wrappers keep the names that callers and tests patch.
+def read_bundle(*args, **kwargs):
+    from .diagnostics import read_bundle as f
+    return f(*args, **kwargs)
+
+
+def write_bundle(*args, **kwargs):
+    from .diagnostics import write_bundle as f
+    return f(*args, **kwargs)
+
+
+def introspect(*args, **kwargs):
+    from .introspect import introspect as f
+    return f(*args, **kwargs)
+
+
+def parse_source(*args, **kwargs):
+    from .pipeline import parse_source as f
+    return f(*args, **kwargs)
+
+
+def tune(*args, **kwargs):
+    from .pipeline import tune as f
+    return f(*args, **kwargs)
+
+
+def write_model(*args, **kwargs):
+    from .pipeline import write_model as f
+    return f(*args, **kwargs)
+
+
+def _doctor_module():
+    """relsynth.doctor, the module (the package attribute of that name is the API function)."""
+    return importlib.import_module("relsynth.doctor")
 
 log = logging.getLogger("relsynth")
 
@@ -635,9 +667,9 @@ def _write_like(doc, spec: dict, dest) -> None:
 def cmd_doctor(a, out):
     from .spec import from_ir, read_yaml
     b = read_bundle(a.bundle)
-    issues = D.diagnose(b)
-    patches = D.merge_patches(issues)
-    md = D.render(issues, patches, b)
+    issues = _doctor_module().diagnose(b)
+    patches = _doctor_module().merge_patches(issues)
+    md = _doctor_module().render(issues, patches, b)
     if a.report:
         Path(a.report).write_text(md, encoding="utf-8")
     out.line(md)
@@ -647,7 +679,7 @@ def cmd_doctor(a, out):
         doc = read_yaml(a.spec) if a.spec else b["spec"]
         raw = from_ir(doc)
         _no_dp(raw, "doctor --apply")
-        new = D.apply_patches(raw, patches)
+        new = _doctor_module().apply_patches(raw, patches)
         dest = a.out or (str(Path(a.spec).with_suffix("")) + ".fixed.yaml" if a.spec else "spec.fixed.yaml")
         _write_like(doc, new, dest)
         out.line(f"applied {len(patches)} change(s) -> {dest}")
