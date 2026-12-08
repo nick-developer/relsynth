@@ -115,7 +115,7 @@ attacks:
   membership:
     domias: true
     shadow: {enabled: true, n_train: 32, n_test: 32, n_test_gated: 128, shadow_size: 1000,
-             targets_vulnerable: 10, targets_random: 10, n_jobs: 1}
+             targets_vulnerable: 10, targets_random: 10, n_jobs: auto}
 small_population: 1000                # below: warning, and external contexts fail without DP
 contexts:
   internal: {per_person: info, sign_off: true, thresholds: {risk: 0.10, attribute_leakage: 0.05, mia_auc: 0.65, mia_tpr_at_fpr_0.01: 0.10, record_auc: 0.85}}
@@ -133,7 +133,7 @@ Profile column names are `Column` for the unit table, `Parent.Column` for its pa
 
 ## Cost
 
-Shadow modelling fits the generator `n_train + n_test` times (64 by default) on about `shadow_size` people each. One set of fits serves every target (Prop. 602). Fits run in parallel with `--jobs` and are cached with `--cache`, so a second run with the same settings costs only the attacks. Measured on 4 cores (`benchmarks/privacy`, see `roadmap/reports/T06.md`): Adult (48,790 people) 5 minutes in total, of which shadow fits 3 minutes. Use `--no-shadow` for a quick run without generator-level membership inference.
+Shadow modelling fits the generator `n_train + n_test` times (64 by default) on about `shadow_size` people each. One set of fits serves every target (Prop. 602). Fits run in parallel, on every CPU the process may use by default (`n_jobs: auto` follows `synthesis.workers`; set a number with `--jobs`; the report does not depend on it), and are cached with `--cache`, so a second run with the same settings costs only the attacks. Measured on 4 cores (`benchmarks/privacy`, see `roadmap/reports/T06.md`): Adult (48,790 people) 5 minutes in total, of which shadow fits 3 minutes. Use `--no-shadow` for a quick run without generator-level membership inference.
 
 ## Relation to the existing guards
 

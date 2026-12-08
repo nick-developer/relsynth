@@ -149,11 +149,12 @@ usage: relsynth run [-h] [--set KEY=VALUE] [--settings FILE] [--scale SCALE] [--
                     [--target-password-env TARGET_PASSWORD_ENV] [--target-url-env TARGET_URL_ENV]
                     [--bundle BUNDLE] [--report REPORT] [--no-privacy] [--no-privacy-check]
                     [--no-write] [--datasets DATASETS] [--mode {draw,mean}]
-                    [--pushdown {auto,on,off}] [--seed SEED] [--fail-under SHARE]
-                    [--scenario SCENARIO] [--registry REGISTRY] [--context CONTEXT]
-                    [--release-target RELEASE_TARGET] [--source-id SOURCE_ID] [--key KEY]
-                    [--privacy-report PRIVACY_REPORT] [--assess] [--privacy-config PRIVACY_CONFIG]
-                    [--dp] [--epsilon EPSILON] [--dp-unit DP_UNIT] [--dp-measure {copula,mst,aim}]
+                    [--pushdown {auto,on,off}] [--seed SEED] [--workers N|auto]
+                    [--fail-under SHARE] [--scenario SCENARIO] [--registry REGISTRY]
+                    [--context CONTEXT] [--release-target RELEASE_TARGET] [--source-id SOURCE_ID]
+                    [--key KEY] [--privacy-report PRIVACY_REPORT] [--assess]
+                    [--privacy-config PRIVACY_CONFIG] [--dp] [--epsilon EPSILON]
+                    [--dp-unit DP_UNIT] [--dp-measure {copula,mst,aim}]
                     [--dp-statement DP_STATEMENT] [--json]
                     [--log-level {debug,info,warning,error}]
                     spec
@@ -179,6 +180,7 @@ usage: relsynth run [-h] [--set KEY=VALUE] [--settings FILE] [--scale SCALE] [--
 | `--mode` draw\|mean |  |  | posterior draw (default) or posterior means |
 | `--pushdown` auto\|on\|off |  |  | override synthesis.pushdown.mode |
 | `--seed` SEED |  |  | override synthesis.seed |
+| `--workers` N\|auto |  |  | override synthesis.workers: processes to use (default auto, the available CPUs) |
 | `--fail-under` SHARE |  |  | quality gate: exit 1 when the share of passed checks is below SHARE (0-1) |
 | `--scenario` SCENARIO |  |  | apply this scenario of synthesis.scenarios (docs/scenarios.md) |
 | `--registry` REGISTRY |  |  | record a signed manifest of this run in this registry |
@@ -202,7 +204,7 @@ Continue the event histories of a synthetic dataset step by step (new rows per d
 ```
 usage: relsynth extend [-h] [--set KEY=VALUE] [--settings FILE] --until UNTIL [--start START]
                        [--step {hour,day,week,month}] [--dataset DATASET] [--out OUT]
-                       [--with-base] [--seed SEED] [--json]
+                       [--with-base] [--seed SEED] [--workers N|auto] [--json]
                        [--log-level {debug,info,warning,error}]
                        spec
 ```
@@ -219,6 +221,7 @@ usage: relsynth extend [-h] [--set KEY=VALUE] [--settings FILE] --until UNTIL [-
 | `--out` OUT |  | `deltas` | folder for delta-<period>/<table>.csv |
 | `--with-base` |  |  | also write the base dataset to <out>/base |
 | `--seed` SEED |  |  | override synthesis.seed |
+| `--workers` N\|auto |  |  | override synthesis.workers: processes to use (default auto, the available CPUs) |
 
 ## verify
 
@@ -226,8 +229,9 @@ Model checks on real data (R1-R7): scorecard, convergence, posterior predictive 
 
 ```
 usage: relsynth verify [-h] [--set KEY=VALUE] [--settings FILE] [--draws DRAWS] [--no-stability]
-                       [--pushdown {auto,on,off}] [--seed SEED] [--no-privacy] [--target TARGET]
-                       [--target-schema TARGET_SCHEMA] [--target-password-env TARGET_PASSWORD_ENV]
+                       [--pushdown {auto,on,off}] [--seed SEED] [--workers N|auto] [--no-privacy]
+                       [--target TARGET] [--target-schema TARGET_SCHEMA]
+                       [--target-password-env TARGET_PASSWORD_ENV]
                        [--target-url-env TARGET_URL_ENV] [--report REPORT] [--bundle BUNDLE]
                        [--json] [--log-level {debug,info,warning,error}]
                        spec
@@ -242,6 +246,7 @@ usage: relsynth verify [-h] [--set KEY=VALUE] [--settings FILE] [--draws DRAWS] 
 | `--no-stability` |  |  | skip the two extra fits (R6, R7) |
 | `--pushdown` auto\|on\|off |  |  | default off: every table is loaded whole |
 | `--seed` SEED |  |  | override synthesis.seed |
+| `--workers` N\|auto |  |  | override synthesis.workers: processes to use (default auto, the available CPUs) |
 | `--no-privacy` |  |  | skip distance-to-closest-record checks |
 | `--target` TARGET |  |  | also write the first synthetic database here |
 | `--target-schema` TARGET_SCHEMA |  |  | database schema |
@@ -271,7 +276,7 @@ usage: relsynth privacy [-h] [--set KEY=VALUE] [--settings FILE] [--config CONFI
 | `--config` CONFIG |  |  | privacy.yaml: privacy unit, sensitive attributes, quasi-identifiers, contexts and limits (docs/privacy.md) |
 | `--out` OUT |  | `privacy_report` | folder for privacy_report.json, .md and .html |
 | `--cache` CACHE |  |  | folder that keeps shadow fits between runs |
-| `--jobs` JOBS |  |  | parallel shadow fits |
+| `--jobs` JOBS |  |  | parallel shadow fits (default: synthesis.workers, every available CPU) |
 | `--no-shadow` |  |  | skip shadow-model membership inference (fast) |
 | `--salt-file` SALT_FILE |  |  | secret salt for person labels (hex); reused when it exists, else a new one is written there (default: OUT/privacy_salt.key) |
 | `--context` CONTEXT |  |  | gate on this release context (internal, partner, public): exit 1 when its verdict reaches --fail-on |

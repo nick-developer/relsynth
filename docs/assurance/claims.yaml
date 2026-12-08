@@ -263,6 +263,16 @@ claims:
       - prop: prop:pudp
       - source: "NIST SP 800-226, sec. 1.1 (DP protects against all attacks, including with auxiliary data)"
 
+  - id: PRV-51
+    doc: docs/privacy.md
+    area: privacy-measured
+    quote: "Fits run in parallel, on every CPU the process may use by default (n_jobs: auto follows synthesis.workers; set a number with --jobs; the report does not depend on it), and are cached with --cache, so a second run with the same settings costs only the attacks."
+    status: supported
+    evidence:
+      - test: tests/unit/test_privacy.py::test_shadow_attack_does_not_depend_on_n_jobs
+      - test: tests/unit/test_privacy.py::test_shadow_jobs_follow_synthesis_workers
+      - test: tests/unit/test_privacy.py::test_shadow_cache_reuses_fits
+
   # ------------------------------------------------------------------ docs/privacy.md: the quick check of every run (G5)
 
   - id: PRV-40

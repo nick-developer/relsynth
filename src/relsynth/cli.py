@@ -1008,7 +1008,7 @@ def build_parser() -> argparse.ArgumentParser:
                                     "contexts and limits (docs/privacy.md)")
     s.add_argument("--out", default="privacy_report", help="folder for privacy_report.json, .md and .html")
     s.add_argument("--cache", help="folder that keeps shadow fits between runs")
-    s.add_argument("--jobs", type=int, help="parallel shadow fits")
+    s.add_argument("--jobs", type=int, help="parallel shadow fits (default: synthesis.workers, every available CPU)")
     s.add_argument("--no-shadow", action="store_true", help="skip shadow-model membership inference (fast)")
     s.add_argument("--salt-file", help="secret salt for person labels (hex); reused when it exists, else a new "
                                        "one is written there (default: OUT/privacy_salt.key)")
