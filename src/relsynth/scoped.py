@@ -149,16 +149,25 @@ def relabel_any(df: pd.DataFrame, rule: dict, col: str, rng, pk: str | None = No
     todo = np.asarray(rows, dtype=int)
     df = df.copy()
     done = 0
-    col_pos = df.columns.get_loc(col)
+    dtype = df[col].dtype
+
+    def put(rows, vals):
+        col_vals = df[col].to_numpy(dtype=object, copy=True)
+        col_vals[rows] = vals
+        try:
+            df[col] = pd.Series(col_vals, index=df.index).astype(dtype)
+        except (TypeError, ValueError):
+            df[col] = col_vals
+
     for _ in range(rounds):
         if not len(todo):
             break
-        old = np.asarray(df.iloc[todo, col_pos], dtype=object)
-        df.iloc[todo, col_pos] = levels[rng.choice(len(levels), size=len(todo), p=p)]
+        old = df[col].to_numpy(dtype=object)[todo]
+        put(todo, levels[rng.choice(len(levels), size=len(todo), p=p)])
         ok = np.asarray(check_mask(df, rule["expr"], resolve), dtype=bool)[todo]
         if accept is not None and ok.any():
             ok &= np.asarray(accept(df, todo), dtype=bool)
-        df.iloc[todo[~ok], col_pos] = old[~ok]
+        put(todo[~ok], old[~ok])
         done += int(ok.sum())
         todo = todo[~ok]
     left = int((scope_mask(df, rule, pk, resolve) & ~np.asarray(check_mask(df, rule["expr"], resolve), dtype=bool)).sum())
