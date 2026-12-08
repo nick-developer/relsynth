@@ -145,11 +145,32 @@ def test_partitioned_law_matches_the_whole_sampler(tmp_path):
     assert b.passed / b.total > 0.9
 
 
-def test_default_runtime_keeps_the_1_0_sampler(shop):
-    a = shop.sample(index=0)
-    b = shop.sample(index=0)
+def test_executor_none_keeps_the_1_0_sampler(shop):
+    keep = dict(shop.cfg["runtime"])
+    shop.cfg["runtime"]["executor"] = "none"
+    try:
+        a = shop.sample(index=0)
+        b = shop.sample(index=0)
+        assert _digest(a) == _digest(b)
+        assert "runtime" not in shop.sample_log
+    finally:
+        shop.cfg["runtime"] = keep
+
+
+def test_default_runtime_is_partitioned_and_worker_independent(shop):
+    """runtime.executor auto (2.4 default, Prop. 1952): partitions in this process with one worker and in a
+    process pool with more, the same dataset either way."""
+    keep = shop.cfg.get("workers")
+    try:
+        shop.cfg["workers"] = 1
+        a = shop.sample(index=0)
+        assert shop.sample_log["runtime"]["executor"]["executor"] == "local"
+        shop.cfg["workers"] = 3
+        b = shop.sample(index=0)
+        assert shop.sample_log["runtime"]["executor"]["executor"] == "process"
+    finally:
+        shop.cfg["workers"] = keep
     assert _digest(a) == _digest(b)
-    assert "runtime" not in shop.sample_log
 
 
 def test_runtime_settings_are_validated():

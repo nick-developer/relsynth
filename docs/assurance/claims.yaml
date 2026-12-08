@@ -1405,7 +1405,7 @@ claims:
     status: supported
     evidence:
       - test: tests/unit/test_settings.py::test_promoted_constants_keep_the_1_0_values
-      - test: tests/unit/test_runtime.py::test_default_runtime_keeps_the_1_0_sampler
+      - test: tests/unit/test_runtime.py::test_executor_none_keeps_the_1_0_sampler
       - test: tests/unit/test_generators.py::test_copula_is_the_default_and_naming_it_changes_nothing
       - test: tests/unit/test_autotune.py::test_systematic_versus_sporadic
       - test: tests/unit/test_small_dims.py::test_segment_prior_off_by_default_and_wired_per_table
@@ -2710,7 +2710,7 @@ claims:
   - id: RT-01
     doc: docs/runtime.md
     area: structure
-    quote: "The output depends on the seed, the dataset index and partition_rows, and never on the executor or the number of workers."
+    quote: "The output depends on the seed, the dataset index and partition_rows, never on the executor or the number of workers (Props. 950, 1950-1952)."
     status: supported
     evidence:
       - prop: prop:rtdet
@@ -2752,11 +2752,46 @@ claims:
   - id: RT-05
     doc: docs/runtime.md
     area: structure
-    quote: "With executor: none (the default) the sampler and its output are those of 1.0, byte for byte."
-    status: partial
+    quote: "With executor: none the facts are sampled in one process by the sampler of 1.0 to 2.3 (byte for byte with streams: sequential)."
+    status: supported
     evidence:
-      - test: tests/unit/test_runtime.py::test_default_runtime_keeps_the_1_0_sampler
-    note: "The test shows the default run does not enter the partitioned runtime and repeats byte for byte; identity with the 1.0 release's own output is not compared."
+      - test: tests/unit/test_runtime.py::test_executor_none_keeps_the_1_0_sampler
+      - code: tools/identity_check.py::main
+      - source: "CI job settings-autotune, step 'Byte identity with main under the 2.3 settings' (--head-set synthesis.streams=sequential synthesis.runtime.executor=none)"
+
+  - id: RT-10
+    doc: docs/runtime.md
+    area: structure
+    quote: "Since 2.4 relsynth uses every CPU it may run on by default, and the output never depends on how many it uses."
+    status: supported
+    evidence:
+      - prop: prop:pardet
+      - prop: prop:parsample
+      - test: tests/unit/test_parallel.py::test_same_output_for_one_and_three_workers
+      - test: tests/unit/test_parallel.py::test_container_cpu_limit_caps_the_count
+      - test: tests/unit/test_runtime.py::test_default_runtime_is_partitioned_and_worker_independent
+      - code: tools/identity_check.py::main
+      - source: "CI job settings-autotune, step 'Same output with 1 and 4 workers under the default settings'"
+
+  - id: RT-11
+    doc: docs/runtime.md
+    area: statistics
+    quote: "synthesis.streams: keyed (default) gives every independent job its own random stream, keyed by labels that name it: a table's attribute fit (seed, fit, attributes, table), a segment's copula, a partition of a fact (seed, dataset, fact, partition)."
+    status: supported
+    evidence:
+      - prop: prop:pardet
+      - prop: prop:parlaw
+      - test: tests/unit/test_parallel.py::test_job_streams_do_not_depend_on_order
+
+  - id: RT-12
+    doc: docs/runtime.md
+    area: structure
+    quote: "Reproducing 2.3 output. streams: sequential with runtime.executor: none runs the 2.3 code path: the same seed gives the 2.3 datasets byte for byte (checked in CI on every fake scenario and the quickstart)."
+    status: supported
+    evidence:
+      - code: tools/identity_check.py::main
+      - source: "CI job settings-autotune, step 'Byte identity with main under the 2.3 settings'"
+      - test: tests/unit/test_parallel.py::test_keyed_and_sequential_streams_differ_but_both_validate
 
   - id: RT-06
     doc: docs/runtime.md
