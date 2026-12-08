@@ -153,7 +153,7 @@ def relabel_any(df: pd.DataFrame, rule: dict, col: str, rng, pk: str | None = No
     for _ in range(rounds):
         if not len(todo):
             break
-        old = df.iloc[todo, col_pos].to_numpy(dtype=object)
+        old = np.asarray(df.iloc[todo, col_pos], dtype=object)
         df.iloc[todo, col_pos] = levels[rng.choice(len(levels), size=len(todo), p=p)]
         ok = np.asarray(check_mask(df, rule["expr"], resolve), dtype=bool)[todo]
         if accept is not None and ok.any():

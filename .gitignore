@@ -10,3 +10,4 @@ coverage.xml
 htmlcov/
 mutants/
 bench/.cache/
+diagnostics_bundle.json
