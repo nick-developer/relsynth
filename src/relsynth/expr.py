@@ -323,6 +323,25 @@ _OPS = {ast.Eq: np.equal, ast.NotEq: np.not_equal, ast.Lt: np.less, ast.LtE: np.
         ast.Gt: np.greater, ast.GtE: np.greater_equal}
 
 
+# text only: hashing Timestamp objects costs more than converting them (measured), and distinct texts are equal
+# only when they are the same text
+_REPEATED_KINDS = frozenset({"string"})
+
+
+def _per_distinct_text(fn, x):
+    """fn(x) for an object array x, computed once per distinct text when every non-null value is text and
+    values repeat (a date literal broadcast over every row, a date column with a few thousand days, read again
+    on every refill round); fn must be elementwise.  None when that does not apply.  Nulls map to NaN, as fn
+    gives them."""
+    if len(x) < 64 or pd.api.types.infer_dtype(x, skipna=True) not in _REPEATED_KINDS:
+        return None
+    codes, uniq = pd.factorize(x)                 # nulls get code -1
+    if len(uniq) * 2 > len(x):
+        return None
+    vals = np.append(fn(np.asarray(uniq, dtype=object)).astype(float), np.nan)
+    return vals[codes]                             # code -1 reads the trailing NaN
+
+
 def _text_as_number(obj, what="compare"):
     """Text compared with a number or a date (day numbers here): numbers when every
     value is a number, else day numbers when every value is a date; else an error."""
@@ -330,6 +349,11 @@ def _text_as_number(obj, what="compare"):
     vals = obj[m]
     if not len(vals):
         return np.full(len(obj), np.nan)
+    fast = _per_distinct_text(lambda u: _text_as_number(u, what), vals)
+    if fast is not None:
+        out = np.full(len(obj), np.nan)
+        out[m] = fast
+        return out
     tf = {"true": 1.0, "false": 0.0}
     vals = np.array([tf.get(v.strip().lower(), v) if isinstance(v, str) else v for v in vals], dtype=object)
     f = pd.to_numeric(pd.Series(vals, dtype=object), errors="coerce").to_numpy(dtype=float)
@@ -490,6 +514,9 @@ def _days(x):
     pass through.  Lets rules compare and shift dates whatever their storage."""
     if x.dtype != object:
         return x
+    fast = _per_distinct_text(_days, x)
+    if fast is not None:
+        return fast
     s = pd.Series(x, dtype=object)
     d = pd.to_datetime(s, errors="coerce", format="mixed")
     if d.dt.tz is not None:

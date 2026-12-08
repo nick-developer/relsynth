@@ -12,6 +12,7 @@ All notable user-visible changes are recorded here, following [Keep a Changelog 
 ### Changed
 
 - **Faster CLI start**: `import relsynth` and the CLI load pandas, SciPy and the engine only when a command or public name needs them (PEP 562 lazy names, `relsynth._lazy`); `relsynth --help` and `--version` take 0.09 s instead of 1.27 s. Public names are unchanged (`relsynth.doctor` and the other API functions keep their meaning after the submodule of the same name is imported).
+- **Faster rules on text dates**: rules and derived columns convert each distinct text once (a date literal compared with every row, an ISO date column with a few thousand days) instead of once per row on every refill round. Output is byte-identical; `relsynth run` on TPC-H SF0.1 samples in 519 s instead of 625 s.
 
 ### Deprecated
 
