@@ -618,6 +618,10 @@ SYNTH_DOC = {
                                 "for a categorical column the rule reads, a level that makes every attribute rule hold, "
                                 "drawn with its frequency among the valid rows of the row's segment; off: the row is "
                                 "kept and counted (Prop. 1890).",
+    "rules.derived_link_rules": "on | off: an entity's check rule that reads a link and a column derived from its "
+                                "modelled attributes (a date offset from another date) is enforced by redrawing the "
+                                "attributes, like a rule on the attributes themselves; off: only rules naming a modelled "
+                                "column directly are (2.3) (Prop. 1917).",
     "rules.donor_fill": "off | on: a fact row that still breaks a check rule or unique key after "
                         "rules.max_rejection_rounds takes the modelled attributes of a valid row of its latent segment "
                         "that keep its rules and keys (its keys and links stay its own); off: the row is removed or "

@@ -77,7 +77,7 @@ DEFAULT_SYNTHESIS = {
     "text": {"order": 3, "min_token_rows": 3, "max_copy_ngram": 8,  # nosec B105 - token counts, not passwords
              "backoff_strength": 2.0, "max_retries": 30},
     "rules": {"max_rejection_rounds": 25, "rake_max_levels": 50, "rake_max_cells": 2000, "balance_floor": "auto",
-              "late": "enforce", "categorical_repair": "on", "donor_fill": "off"},
+              "late": "enforce", "categorical_repair": "on", "donor_fill": "off", "derived_link_rules": "on"},
     # effort spent repairing a draw before it is kept as it is (relsynth 1.0 constants)
     "repair": {"pair_tries": 200, "constraint_rounds": 200, "thin_rounds": 200, "tree_redraws": 40,
                "unique_code_rounds": 50, "participation_rounds": 4, "occupancy_rounds": 20},
@@ -241,6 +241,8 @@ def normalise(raw: dict) -> dict:
     sr = spec["synthesis"].get("rules")
     if isinstance(sr, dict) and isinstance(sr.get("categorical_repair"), bool):
         sr["categorical_repair"] = "on" if sr["categorical_repair"] else "off"   # unquoted on / off
+    if isinstance(sr, dict) and isinstance(sr.get("derived_link_rules"), bool):
+        sr["derived_link_rules"] = "on" if sr["derived_link_rules"] else "off"   # unquoted on / off
     if isinstance(sr, dict) and isinstance(sr.get("donor_fill"), bool):
         sr["donor_fill"] = "on" if sr["donor_fill"] else "off"   # unquoted on / off
     sf = spec["synthesis"].get("facts")

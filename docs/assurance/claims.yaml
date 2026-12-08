@@ -2290,6 +2290,16 @@ claims:
       - test: tests/unit/test_donor_fill.py::test_donor_fill_keeps_the_rows_the_rejection_could_not_place
       - test: tests/unit/test_donor_fill.py::test_donor_fill_off_is_the_default_and_changes_nothing
 
+  - id: SET-DLR-1
+    doc: docs/settings-reference.md
+    area: structure
+    quote: "an entity's check rule that reads a link and a column derived from its modelled attributes (a date offset from another date) is enforced by redrawing the attributes"
+    status: supported
+    evidence:
+      - prop: prop:derivedlinkrules
+      - check: C1917
+      - test: tests/unit/test_derived_link_rules.py::test_link_rule_on_a_derived_date_holds_and_off_restores_the_old_draw
+
   - id: SPEC-UNK-1
     doc: docs/spec-reference.md
     area: structure

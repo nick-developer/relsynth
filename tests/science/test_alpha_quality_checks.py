@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Checks C1910-C1913, C1915 and C1916: generated keys skip reserved labels, first- and last-row rules, declared
+"""Checks C1910-C1913 and C1915-C1917: generated keys skip reserved labels, first- and last-row rules, declared
 copies out of the disclosure checks, run copies counted in the generator's token space
-stratum relabelling for rules on some row and donor fill of fact rows
-(docs/proofs/sec_v79_alphaquality.tex, Props. 1910-1916), tested on the shipped code over several seeds.
+stratum relabelling for rules on some row donor fill of fact rows and link rules on derived dates
+(docs/proofs/sec_v79_alphaquality.tex, Props. 1910-1917), tested on the shipped code over several seeds.
 
     pytest -m science tests/science/test_alpha_quality_checks.py
 """
@@ -19,6 +19,7 @@ pytestmark = [pytest.mark.science]
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from unit.test_reserved_unknown_keys import _db as _forum, _spec as _forum_spec  # noqa: E402
+from unit.test_derived_link_rules import RULE as WARD_RULE, _rate as _ward_rate, _spec as _ward_spec, _ward  # noqa: E402
 from unit.test_donor_fill import _check as _clinic_check, _clinic, _spec as _clinic_spec  # noqa: E402
 from unit.test_strata_relabel import HEAD, _spec as _town_spec, _town  # noqa: E402
 from unit.test_scoped_rules import RULE, _bank, _first_share, _spec as _bank_spec  # noqa: E402
@@ -157,3 +158,18 @@ def test_c1916_donor_fill_keeps_rows_valid_and_leaves_valid_rows_alone(tmp_path)
         cols = ["pid", "start", "sub", "cat"]
         kept = off["allergy"][cols].merge(on["allergy"][cols], how="left", indicator=True)
         assert (kept["_merge"] == "both").all()
+
+
+def test_c1917_link_rules_on_derived_dates_hold_and_leave_links_alone(tmp_path):
+    db = _ward(tmp_path, n=200, seed=4)
+    for seed in (1, 2, 3):
+        m = rs.fit(_ward_spec(db), seed=seed)
+        on = m.sample().to_dict()
+        off = rs.fit(_ward_spec(db, "off"), seed=seed).sample().to_dict()
+        left = m.synthesizer.sample_log["rule_violations"]["orders"][WARD_RULE]
+        # (a) only reported leftovers break the rule; (d) off keeps the 2.3 breaks
+        assert _ward_rate(db, on) == pytest.approx(left / len(on["orders"])) and left <= 0.005 * len(on["orders"])
+        assert _ward_rate(db, off, "off") > 0.02
+        # (b) links, keys and parents are the same draws
+        assert on["stay"].equals(off["stay"])
+        assert on["orders"][["oid", "stay"]].equals(off["orders"][["oid", "stay"]])

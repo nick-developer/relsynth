@@ -266,6 +266,7 @@ META: dict[str, dict] = dict([
     _p("rules.balance_floor", type="choice", choices=("auto", "off")),
     _p("rules.late", type="choice", choices=("enforce", "report"), affects=_RULES),
     _p("rules.categorical_repair", type="choice", choices=("on", "off"), affects=_RULES),
+    _p("rules.derived_link_rules", type="choice", choices=("on", "off"), affects=_RULES),
     _p("rules.donor_fill", type="choice", choices=("off", "on"), affects=_RULES + ("rows_removed_share",)),
     _p("repair.pair_tries", type="int", low=0, high=1e7, tunable=True, scale="log",
        affects=("pair_repeat_share_diff", "unique_duplicate_rate"), direction={"pair_repeat_share_diff": +1,

@@ -5368,14 +5368,16 @@ class Synthesizer:
         self.sample_log.setdefault("redrawn_rows", {})[f] = rec
         return df
 
-    def _donor_fill(self, f, df, ents, ok, tries=8):
+    def _donor_fill(self, f, df, ents, ok, tries=16):
         """Rows of fact f still invalid after the rejection rounds take the attributes of a
         valid row of the same latent segment (rules.donor_fill, Prop. 1916).  Rejection draws
         each row from Q(x | z, valid); the valid rows of segment z are draws from that law
         given their own anchors, so a donor whose attributes keep this row's rules and unique
         keys is a draw from the pool of accepted draws, restricted to what is valid for this
         row's links and keys.  Up to `tries` donors are tried per row; rows that none fits
-        stay invalid and are handled as before.  Only modelled attributes are copied (keys,
+        stay invalid and are handled as before; the first half of the tries draw donors from the
+        row's segment, the second half from every valid row (a parent whose window is short, such
+        as an early death, may leave no fitting donor in its segment).  Only modelled attributes are copied (keys,
         links and anchors are the row's own) and the row's hidden draws are made again."""
         cols = [c for c in self.tm[f].out_cols if c in df.columns]
         if not cols or "__seg__" not in df.columns:
@@ -5384,7 +5386,7 @@ class Synthesizer:
         seg = pd.to_numeric(df["__seg__"]).to_numpy()
         pos = {c: df.columns.get_loc(c) for c in cols}
         filled = 0
-        for _ in range(tries):
+        for k_try in range(tries):
             bad = np.flatnonzero(~ok)
             if not len(bad):
                 break
@@ -5395,7 +5397,7 @@ class Synthesizer:
             by_seg = pd.Series(good).groupby(seg[good]).apply(lambda s: s.to_numpy())
             donors = np.empty(len(bad), np.int64)
             for j, i in enumerate(bad):
-                pool = by_seg.get(seg[i], good)
+                pool = by_seg.get(seg[i], good) if k_try < tries // 2 else good
                 donors[j] = pool[int(rng.integers(len(pool)))]
             old = {c: df.iloc[bad, pos[c]].to_numpy(dtype=object, copy=True) for c in cols}
             for c in cols:
@@ -5759,8 +5761,23 @@ class Synthesizer:
         akeys += [u for u in cons.get("unique", []) if T["role"] != "fact" and not set(u) <= {r["child_key"] for r in self.fk[t]}]
         # an entity's rows whose attributes are redrawn must keep the link rules that read
         # those attributes (the customer active on the order date): rejection on all of them
-        xrules = [r_ for r_ in cons.get("key_rules", []) if T["role"] != "fact"
-                  and names_in(r_["expr"]) & set(tm.out_cols)] if arules or akeys else []
+        # columns a redraw changes: the modelled attributes and the derived columns computed from them
+        # (a date offset from another: storetime = starttime + offset), so a link rule that reads a
+        # derived date is enforced like one that reads the attribute (Prop. 1917)
+        dep = set(tm.out_cols)
+        derives = [split_assignment(r_["expr"]) for r_ in self.spec["rules"] if r_["table"] == t and r_["type"] == "derive"]
+        grew = True
+        while grew:
+            grew = False
+            for lhs_, rhs_ in derives:
+                lhs_ = lhs_.strip()
+                if lhs_ not in dep and names_in(rhs_) & dep:
+                    dep.add(lhs_)
+                    grew = True
+        xrules = [r_ for r_ in cons.get("key_rules", []) if T["role"] != "fact" and names_in(r_["expr"]) & dep] \
+            if (arules or akeys or _setting(self, "rules", "derived_link_rules", "on") == "on") else []
+        if _setting(self, "rules", "derived_link_rules", "on") != "on":
+            xrules = [r_ for r_ in xrules if names_in(r_["expr"]) & set(tm.out_cols)]
 
         # near-copy guard (G3): rows whose attributes are redrawn here must not become
         # near copies, so the guard joins the rejection for those rows only
@@ -5798,7 +5815,7 @@ class Synthesizer:
                 ri = np.flatnonzero(touched(frame))
                 ok[ri] &= ~ncg.near_copies(frame.iloc[ri])
             return ~ok
-        if arules or akeys:
+        if arules or akeys or xrules:
             # rejection on the attributes jointly for all attribute rules (each redraw
             # is from the row's own conditional, so the accepted law is Q(x | rules))
             bad = attr_bad(df)
