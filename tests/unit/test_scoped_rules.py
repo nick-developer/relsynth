@@ -141,3 +141,10 @@ def test_any_scope_fails_once_per_group_without_a_satisfying_row():
                                    "columns": {"did": {"type": "id"}, "acc": {"type": "id"},
                                                "type": {"type": "categorical"}}}},
                "relationships": [], "rules": [rule]})
+
+
+def test_scoped_rule_survives_the_ir_round_trip(tmp_path):
+    from relsynth.ir import v1
+    s = _spec(_bank(tmp_path, n_acc=5))
+    back, losses = v1.lower(v1.lift(s))
+    assert [r for r in back["rules"] if r.get("scope")] == [RULE] and not losses

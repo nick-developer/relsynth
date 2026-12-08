@@ -631,8 +631,10 @@ class Rule(Node):
     source: str | None = _f("aggregate: the child entity.")
     of: str | None = _f("aggregate: what is aggregated.")
     via: str | None = _f("aggregate: relationship name when there are several.")
-    by: str | list[str] | None = _f("cumulative: the group.")
-    order: str | None = _f("cumulative: the order.")
+    scope: str | None = _f("check: the rule holds on one row of each group only: the first or last in order, "
+                           "or some row of the group (Prop. 1911).", enum=("first", "last", "any"))
+    by: str | list[str] | None = _f("cumulative, scoped check: the group.")
+    order: str | None = _f("cumulative, scoped check: the order.")
     step: str | None = _f("cumulative: change per record.")
     opening: float | None = _f("cumulative: first value of each group.")
     floor: float | None = _f("cumulative: lowest allowed balance.")

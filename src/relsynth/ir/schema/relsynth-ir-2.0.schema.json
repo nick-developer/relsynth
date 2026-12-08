@@ -1709,6 +1709,15 @@
           "type": "string",
           "description": "aggregate: relationship name when there are several."
         },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "first",
+            "last",
+            "any"
+          ],
+          "description": "check: the rule holds on one row of each group only: the first or last in order, or some row of the group (Prop. 1911)."
+        },
         "by": {
           "anyOf": [
             {
@@ -1721,11 +1730,11 @@
               }
             }
           ],
-          "description": "cumulative: the group."
+          "description": "cumulative, scoped check: the group."
         },
         "order": {
           "type": "string",
-          "description": "cumulative: the order."
+          "description": "cumulative, scoped check: the order."
         },
         "step": {
           "type": "string",
