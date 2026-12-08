@@ -22,7 +22,7 @@ import numpy as np
 from scipy.special import betaln, expit, gammaln
 
 from .copula import split_rhat
-from .kernels import count_table, dirichlet_rows, gauss_ll
+from .kernels import cat_ll, count_table, dirichlet_rows, gauss_ll, stack_categorical
 
 GAMMA_DIR = 1.0          # total Dirichlet concentration for segment weights
 NIG = dict(k0=0.1, a0=2.0, b0=1.0)   # attribute normal-score prior
@@ -399,14 +399,19 @@ class Entity:
         for j, V in enumerate(self.ncat):
             cnt = count_table(self.z, self.Xc[:, j], K, V)
             self.theta.append(np.log(dirichlet_rows(rng, 0.5 + cnt)))
+        # V x K copies, so the sweep gathers contiguous rows (the same numbers as theta[j][:, x].T)
+        self._thetaT = [np.ascontiguousarray(t.T) for t in self.theta]
+        self._theta_stacked = stack_categorical(self._thetaT)
 
     def attr_loglik(self, lo=0, hi=None):
         hi = self.n if hi is None else hi
         L = np.zeros((hi - lo, self.K))
         gauss_ll(L, self.Xn[lo:hi], self.mu, self.s2)
-        for j in range(len(self.ncat)):
-            L += self.theta[j][:, self.Xc[lo:hi, j]].T
-        return L
+        thetaT = getattr(self, "_thetaT", None)
+        if thetaT is None or len(thetaT) != len(self.theta):
+            thetaT = self._thetaT = [np.ascontiguousarray(t.T) for t in self.theta]
+            self._theta_stacked = stack_categorical(thetaT)
+        return cat_ll(L, self.Xc[lo:hi, :len(thetaT)], thetaT, getattr(self, "_theta_stacked", None))
 
     def attr_stats(self, z, K):
         """Additive per-segment sufficient statistics of the attributes (merge score)."""

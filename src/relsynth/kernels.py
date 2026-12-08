@@ -18,9 +18,15 @@ except Exception:                       # noqa: BLE001
 
 
 def _gauss_ll_numpy(L, X, mu, s2, a):
+    # L += a_j - 0.5 * (x - mu_j) ** 2 / s2_j, the same operations in the same order, in one buffer
+    t = np.empty(L.shape, dtype=np.result_type(X, mu, s2, a))   # the dtype the expression computes in
     for j in range(X.shape[1]):
-        x = X[:, j][:, None]
-        L += a[:, j] - 0.5 * (x - mu[:, j]) ** 2 / s2[:, j]
+        np.subtract(X[:, j][:, None], mu[:, j], out=t)
+        np.square(t, out=t)
+        np.multiply(0.5, t, out=t)
+        np.divide(t, s2[:, j], out=t)
+        np.subtract(a[:, j], t, out=t)
+        L += t
     return L
 
 
@@ -35,6 +41,46 @@ if HAVE_NUMBA:
                     d = x - mu[k, j]
                     L[i, k] = L[i, k] + (a[k, j] - (0.5 * (d * d)) / s2[k, j])
         return L
+
+
+def _cat_ll_numpy(L, Xc, thetaT):
+    for j in range(len(thetaT)):
+        L += thetaT[j][Xc[:, j]]
+    return L
+
+
+if HAVE_NUMBA:
+    @numba.njit(cache=False, nogil=True)
+    def _cat_ll_nb(L, Xc, T):
+        n, K = L.shape
+        for j in range(Xc.shape[1]):
+            for i in range(n):
+                row = Xc[i, j]
+                for k in range(K):
+                    L[i, k] = L[i, k] + T[j, row, k]
+        return L
+
+
+def stack_categorical(thetaT):
+    """The V_j x K tables of a sweep's categorical columns padded into one ncat x max(V) x K array, for
+    the compiled kernel (None without numba or without categorical columns)."""
+    if not HAVE_NUMBA or not thetaT:
+        return None
+    V = max(t.shape[0] for t in thetaT)
+    T = np.zeros((len(thetaT), V, thetaT[0].shape[1]))
+    for j, t in enumerate(thetaT):
+        T[j, :t.shape[0]] = t
+    return T
+
+
+def cat_ll(L, Xc, thetaT, stacked=None):
+    """L[i, k] += sum_j thetaT[j][Xc[i, j], k], column by column (the categorical terms of the segment
+    sweep). `stacked` is stack_categorical(thetaT), used by the compiled kernel."""
+    if not len(thetaT) or L.size == 0:
+        return L
+    if stacked is not None and L.dtype == np.float64:
+        return _cat_ll_nb(L, np.ascontiguousarray(Xc, dtype=np.int64), stacked)
+    return _cat_ll_numpy(L, Xc, thetaT)
 
 
 def gauss_ll(L, X, mu, s2):
