@@ -3717,7 +3717,8 @@ class Synthesizer:
         string keys.  Labels the table reserves for its unknown members (copied back after
         sampling, Transform.unknown_external) are skipped, so a generated key never repeats
         a reserved one (Prop. 1910)."""
-        unk = getattr(self.plan, "unknown_rows", {}).get(t)
+        # getattr: the science checks call this on bare objects without a plan
+        unk = (getattr(getattr(self, "plan", None), "unknown_rows", None) or {}).get(t)
         pk = self.spec["tables"][t].get("primary_key")
         reserved = set() if unk is None or pk not in unk else set(_keystr(unk[pk]).dropna().tolist())
         m = n + len(reserved)
