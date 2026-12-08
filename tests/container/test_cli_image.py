@@ -13,6 +13,7 @@ import importlib.util
 import inspect
 import json
 import os
+import sys
 from pathlib import Path
 
 import pytest
@@ -55,8 +56,10 @@ def image_main(cli_image, monkeypatch, tmp_path_factory):
     def main(argv):
         env = {k: v for k, v in os.environ.items() if k.startswith("RS_")}
         env["HOME"] = "/tmp"  # noqa: S108 - the container's tmpfs
-        return echo(run_in_image(cli_image, argv, mounts=(base, str(ROOT)), user=f"{os.getuid()}:0", env=env,
-                                 workdir=base))
+        r = run_in_image(cli_image, argv, mounts=(base, str(ROOT)), user=f"{os.getuid()}:0", env=env, workdir=base)
+        if r.returncode:  # the e2e test reads the output through capsys: keep a copy in the job log
+            sys.__stderr__.write(f"\n[image exit {r.returncode}] relsynth {' '.join(map(str, argv))}\n{r.stderr[-1500:]}\n")
+        return echo(r)
     monkeypatch.setattr(E2E, "main", main)
     return main
 

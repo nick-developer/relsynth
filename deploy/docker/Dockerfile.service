@@ -67,11 +67,13 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends \
     fi \
  && apt-get clean && rm -rf /var/lib/apt/lists/* /var/log/*
 COPY LICENSE NOTICE /usr/share/doc/relsynth/
-# the wheels are bind-mounted, so no copy of them stays in a layer; a release build replaces the
-# relsynth wheel with the one published on PyPI (release-wheel build context, see the top)
+# the wheels are bind-mounted, so no copy of them stays in a layer (pip is removed after the install: nothing
+# installs packages at run time; an image built FROM this one gets it back with `python -m ensurepip`); a
+# release build replaces the relsynth wheel with the one published on PyPI (release-wheel build context)
 RUN --mount=type=bind,from=wheels,target=/wheels --mount=type=bind,from=wheel,target=/release \
     rel="$(ls /release/relsynth-*.whl 2>/dev/null | head -n 1)"; \
-    pip install --no-cache-dir --no-index --find-links /wheels "${rel:-relsynth}[${EXTRAS}]" && rm -rf /root/.cache \
+    pip install --no-cache-dir --no-index --find-links /wheels "${rel:-relsynth}[${EXTRAS}]" \
+ && pip uninstall -y pip && rm -rf /root/.cache \
  && useradd --uid 10001 --gid 0 --no-create-home --home-dir /var/lib/relsynth relsynth \
  && mkdir -p /var/lib/relsynth && chown 10001:0 /var/lib/relsynth && chmod 0770 /var/lib/relsynth
 USER 10001:0
