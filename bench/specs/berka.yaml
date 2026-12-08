@@ -19,10 +19,9 @@
 # Not written as rules: trans.balance is the balance after each transaction, but the source does
 # not record the order of transactions within a day (trans_id order gives the running balance on
 # 49 % of rows), so no cumulative rule is declared. "Only the owner can issue permanent orders and
-# ask for a loan" holds by construction: every account has exactly one OWNER disposition. A rule
-# "some disposition of each account is the OWNER" (scope: any) is not declared: the disposition type
-# stratifies the dispositions (only OWNER dispositions hold cards), so the late redraw cannot change it
-# and the rule would only report the accounts left without an owner (bench check F1 counts them).
+# ask for a loan" holds by construction: every account has exactly one OWNER disposition. The unique
+# key (account_id, type) keeps it to at most one; the scope: any rule below asks for at least one
+# (bench check F1).
 version: 1
 name: berka
 source:
@@ -280,6 +279,14 @@ rules:
   scope: first
   by: account_id
   order: date
+# Every account has an OWNER disposition (4,500 of 4,500 in the source; bench check F1). The type
+# stratifies the dispositions (only OWNER dispositions hold cards), so an account left without one
+# gets one of its dispositions without a card relabelled (Prop. 1915).
+- table: disp
+  type: check
+  expr: notnull(type) and type == 'OWNER'
+  scope: any
+  by: account_id
 # Checks below hold on every source row (card 892, trans 1,056,320, order 6,471).
 # In the source every card is on an OWNER disposition (892 of 892; 16 % of dispositions are
 # DISPONENT), and a card is issued after its account opens.

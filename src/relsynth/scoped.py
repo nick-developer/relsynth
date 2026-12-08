@@ -110,3 +110,56 @@ def describe(rule: dict) -> str:
     if rule["scope"] == "any":
         return f"some row by {by}: {rule['expr']}"
     return f"{rule['scope']} row by {by} in order of {rule['order']}: {rule['expr']}"
+
+
+def relabel_any(df: pd.DataFrame, rule: dict, col: str, rng, pk: str | None = None, resolve=None,
+                locked: np.ndarray | None = None, accept=None, rounds: int = 20) -> tuple[pd.DataFrame, int, int]:
+    """Repair a ``scope: any`` rule over a stratum column (Prop. 1915): in each group where no row
+    satisfies the rule, one row that no child row references is given a level of ``col`` drawn from
+    the levels the table's own satisfying rows carry, with their frequencies.  A draw is kept only
+    when the row then satisfies the rule and ``accept(df, rows)`` (other rules, unique keys) holds
+    on it; otherwise another level is drawn, at most ``rounds`` times.  Returns the table, the rows
+    relabelled and the groups left failing.  The other rows and columns are not changed."""
+    from .expr import check_mask
+    from .prepare import _keystr
+    n = len(df)
+    sat = np.asarray(check_mask(df, rule["expr"], resolve), dtype=bool)
+    fail = scope_mask(df, rule, pk, resolve) & ~sat
+    if not fail.any():
+        return df, 0, 0
+    pool = df.loc[sat, col]
+    pool = pool[pool.notna()]
+    if not len(pool):
+        return df, 0, int(fail.sum())
+    vc = pool.value_counts()
+    levels, p = vc.index.to_numpy(dtype=object), (vc.to_numpy(dtype=float) / vc.sum())
+    by = rule["by"] if isinstance(rule["by"], list) else [rule["by"]]
+    key = pd.Series(list(zip(*[_keystr(df[b]) for b in by]))) if len(by) > 1 else _keystr(df[by[0]])
+    codes = pd.factorize(key, use_na_sentinel=True)[0]
+    free = np.ones(n, bool) if locked is None else ~np.asarray(locked, dtype=bool)
+    # one free row per failing group: the group's in-scope row when it is free, else its first free row
+    rows = []
+    for g in np.unique(codes[fail]):
+        members = np.flatnonzero(codes == g)
+        head = members[fail[members]]
+        cand = head[free[head]] if len(head) else head
+        cand = cand if len(cand) else members[free[members]]
+        if len(cand):
+            rows.append(int(cand[0]))
+    todo = np.asarray(rows, dtype=int)
+    df = df.copy()
+    done = 0
+    col_pos = df.columns.get_loc(col)
+    for _ in range(rounds):
+        if not len(todo):
+            break
+        old = df.iloc[todo, col_pos].to_numpy(dtype=object)
+        df.iloc[todo, col_pos] = levels[rng.choice(len(levels), size=len(todo), p=p)]
+        ok = np.asarray(check_mask(df, rule["expr"], resolve), dtype=bool)[todo]
+        if accept is not None and ok.any():
+            ok &= np.asarray(accept(df, todo), dtype=bool)
+        df.iloc[todo[~ok], col_pos] = old[~ok]
+        done += int(ok.sum())
+        todo = todo[~ok]
+    left = int((scope_mask(df, rule, pk, resolve) & ~np.asarray(check_mask(df, rule["expr"], resolve), dtype=bool)).sum())
+    return df, done, left

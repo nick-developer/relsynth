@@ -33,7 +33,7 @@ from .pii import PiiGenerator
 from .prepare import (_index, _keystr, _tuple_frame, compute_aggregate, lookup_column, lookup_deps, make_resolver,
                       prepare_source)
 from .scenarios import active as scenario_active
-from .scoped import is_scoped, rule_ok, scope_columns, scope_mask
+from .scoped import describe, is_scoped, relabel_any, rule_ok, scope_columns, scope_mask
 from .relational import (STRUCT_KAPPA, Entity, OccRel, PairRel, RelationalModel, SingleRel, TreeRel,
                          dispersion_alpha, gumbel_argmax, multiplicity_marginal, poisson_dup_test,
                          sparse_dirichlet_draw, tree_depth)
@@ -7652,6 +7652,53 @@ class Synthesizer:
                 viol[r["expr"]] = int((~rule_ok(df, r, self._resolver(t, df, out), T[t].get("primary_key"))).sum())
             out[t] = df[[c for c in T[t]["columns"]]]
 
+    def _relabel_strata(self, t, df, late, out):
+        """scope: any rules over the table's stratum column (_attribute_strata: a disposition's
+        type), which the late redraw cannot change because the column is set with the row's
+        segment.  In each group with no satisfying row, one row that no child row references
+        gets a level drawn from the satisfying rows' levels (Prop. 1915), kept only when every
+        other check rule of the table that held on the row still holds and unique keys over the
+        column stay unique.  Returns the table and the rows relabelled."""
+        col = getattr(self, "attr_strata", {}).get(t)
+        rules = [r for r in late if r.get("scope") == "any" and col and set(names_in(r["expr"])) == {col}]
+        if not rules:
+            return df, 0
+        from .prepare import _keystr
+        T = self.spec["tables"]
+        pk = T[t].get("primary_key")
+        # a row with child rows keeps its level: a child's rules and counts read it
+        locked = np.zeros(len(df), bool)
+        for r in self.spec["relationships"]:
+            if r["parent"] != t or r["child"] not in out or isinstance(r["child_key"], list):
+                continue
+            if isinstance(r["parent_key"], list) or r["parent_key"] not in df.columns:
+                locked[:] = True
+                break
+            ks = set(_keystr(out[r["child"]][r["child_key"]]).dropna())
+            locked |= _keystr(df[r["parent_key"]]).isin(ks).to_numpy()
+        others = [r for r in self.spec["rules"] if r["table"] == t and r["type"] == "check" and r not in rules]
+        before = {i: rule_ok(df, r, self._resolver(t, df, out), pk) for i, r in enumerate(others)}
+        ukeys = [list(u) for u in T[t].get("unique", []) if col in u]
+
+        def accept(d, rows):
+            ok = np.ones(len(rows), bool)
+            res = self._resolver(t, d, out)
+            for i, r in enumerate(others):
+                ok &= ~before[i][rows] | rule_ok(d, r, res, pk)[rows]
+            for u in ukeys:
+                ok &= ~(d.duplicated(subset=u, keep=False) & d[u].notna().all(axis=1)).to_numpy()[rows]
+            return ok
+
+        total = 0
+        rng = np.random.default_rng(self.rng.integers(2**63))
+        for r in rules:
+            df, n_, left = relabel_any(df, r, col, rng, pk, self._resolver(t, df, out), locked, accept)
+            total += n_
+            if left:
+                self.sample_log["warnings"].append(f"{t}: {left} groups still break the rule {describe(r)!r}: "
+                                            "no free row took a satisfying level")
+        return df, total
+
     def _late_blocker(self, t, df, out):
         """Why the rows of t cannot be redrawn after the aggregates (None when they
         can): the redraw replaces the row's modelled attributes, so it is made only
@@ -7806,6 +7853,17 @@ class Synthesizer:
                 if not bad.any():
                     continue
                 rec = log.setdefault(t, {"violating": int(bad.sum()), "redrawn": 0, "rounds": 0})
+                df, nrel = self._relabel_strata(t, df, late, out)
+                if nrel:
+                    out[t] = df
+                    changed = True
+                    rec["relabelled"] = rec.get("relabelled", 0) + nrel
+                    res = self._resolver(t, df, out)
+                    bad = np.zeros(len(df), bool)
+                    for r in late:
+                        bad |= ~rule_ok(df, r, res, pk)
+                    if not bad.any():
+                        continue
                 why = self._late_blocker(t, df, out)
                 if why is not None:
                     rec["not_enforced"] = why

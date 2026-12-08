@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Checks C1910-C1913: generated keys skip reserved labels, first- and last-row rules, declared
+"""Checks C1910-C1913 and C1915: generated keys skip reserved labels, first- and last-row rules, declared
 copies out of the disclosure checks, run copies counted in the generator's token space
-(docs/proofs/sec_v79_alphaquality.tex, Props. 1910-1913), tested on the shipped code over several seeds.
+and stratum relabelling for rules on some row
+(docs/proofs/sec_v79_alphaquality.tex, Props. 1910-1915), tested on the shipped code over several seeds.
 
     pytest -m science tests/science/test_alpha_quality_checks.py
 """
@@ -18,6 +19,7 @@ pytestmark = [pytest.mark.science]
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from unit.test_reserved_unknown_keys import _db as _forum, _spec as _forum_spec  # noqa: E402
+from unit.test_strata_relabel import HEAD, _spec as _town_spec, _town  # noqa: E402
 from unit.test_scoped_rules import RULE, _bank, _first_share, _spec as _bank_spec  # noqa: E402
 
 import relsynth as rs  # noqa: E402
@@ -117,3 +119,22 @@ def test_c1913_guarded_text_has_no_run_copies_and_verbatim_copies_still_count():
     syn = pd.DataFrame({"t": [texts[3]]})
     r = text_metrics(real, syn, "t", None, k=3, L=8)
     assert r["rare_ngram_copies"] == 1 and r["rare_exact_copies"] == 1 and r["rare_token_leaks"] == 1
+
+
+def test_c1915_relabel_closes_groups_and_touches_only_childless_stratum_rows(tmp_path):
+    db = _town(tmp_path, n_hh=250, seed=3)
+    for seed in (1, 2, 3):
+        m = rs.fit(_town_spec(db), seed=seed)
+        out = m.sample().to_dict()
+        base = rs.fit(_town_spec(db, rule=False), seed=seed).sample().to_dict()
+        p, b = out["person"], base["person"]
+        # (a) every household has a head
+        assert not (~rule_ok(p, HEAD, pk="pid")).any()
+        # (c) only the role of the relabelled rows differs; every other table and column is identical
+        diff = (p["role"] != b["role"]).to_numpy()
+        assert diff.sum() == m.synthesizer.sample_log["late_rules"]["person"]["relabelled"] > 0
+        assert p.drop(columns="role").equals(b.drop(columns="role"))
+        assert out["vehicle"].equals(base["vehicle"]) and out["household"].equals(base["household"])
+        # (b) no relabelled person has a vehicle; at most one relabel per household
+        assert not p.loc[diff, "pid"].isin(out["vehicle"]["pid"]).any()
+        assert p.loc[diff, "hh"].is_unique

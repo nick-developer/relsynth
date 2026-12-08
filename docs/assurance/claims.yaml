@@ -2268,6 +2268,17 @@ claims:
       - test: tests/unit/test_owner_participation.py::test_every_account_keeps_a_disposition_and_an_owner
       - test: tests/unit/test_owner_participation.py::test_unique_repair_can_be_turned_off
 
+  - id: SPEC-ANY-1
+    doc: docs/spec-reference.md
+    area: structure
+    quote: "a group with no satisfying row gets one of its rows without children relabelled (Prop. 1915)"
+    status: supported
+    evidence:
+      - prop: prop:stratarelabel
+      - check: C1915
+      - test: tests/unit/test_strata_relabel.py::test_relabel_any_fixes_failing_groups_with_free_rows_only
+      - test: tests/unit/test_strata_relabel.py::test_every_household_gets_a_head_and_vehicles_stay_on_heads
+
   - id: SPEC-UNK-1
     doc: docs/spec-reference.md
     area: structure
