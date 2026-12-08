@@ -789,6 +789,10 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `evaluation.discriminator_rows` | `5000` | Rows sampled per side for the discriminator AUC. |
 | `evaluation.privacy_check` | `True` | Run the quick membership privacy check after `relsynth run` / `relsynth.run` (a proxy release fitted on a third of a sample of people; docs/privacy.md). Never changes the synthetic data. |
 | `evaluation.privacy_check_people` | `3000` | People sampled for the quick privacy check (a third fit the proxy, a third are unseen, a third are the attacker's reference). |
+| `evaluation.score.weights` | `None` | Weights of the overall score {fidelity, utility, privacy, integrity}: non-negative, summing to 1 (null: 0.25 each). The overall score is their weighted geometric mean (docs/metrics.md, Score and grade). |
+| `evaluation.score.bands` | `None` | Lowest overall score of each grade {A, B, C, D, E}, falling strictly (null: 90, 80, 70, 60, 50; below E is F). |
+| `evaluation.score.gates` | `None` | Highest grade when a gate is hit {privacy_fail, integrity_fail, privacy_missing}; a grade A-F or null to turn the gate off (null: D, C, C). |
+| `evaluation.score.privacy_context` | `internal` | Release context of the privacy report the score judges (internal, partner, public or one the privacy config defines). |
 | `per_table` | `{}` | Per-table settings {table: {copula: {...}, marginals: {...}, text: {...}}}. |
 | `settings_file` | `None` | A settings file merged under this block (a path relative to the spec, or preset:fast / preset:thorough). The spec's own keys win. See docs/settings.md. |
 | `binary.generator` | `placeholder` | Content of binary columns (images, files), default placeholder: none keeps NULL (2.1); placeholder writes a valid tiny file of the value's MIME type padded with zero bytes to a length drawn from the source's length law (never longer than the suppress_small_counts-th longest source value), and random bytes for a type without a placeholder (PNG, GIF, JPEG and PDF have one); random writes random bytes of such a length. Never copies source bytes; changes only the binary columns (docs/binary.md). |

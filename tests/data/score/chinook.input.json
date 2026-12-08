@@ -1,0 +1,3094 @@
+{
+"checks": [
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "association_max_diff:Album",
+"limit": 0.2325,
+"metric": "association_max_diff",
+"pass": true,
+"scope": {
+"name": "Album"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "association_max_diff:Artist",
+"limit": 0.2611,
+"metric": "association_max_diff",
+"pass": true,
+"scope": {
+"name": "Artist"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:Customer.City",
+"limit": 1.3079,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "Customer.City"
+},
+"value": 0.5085
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:Customer.City",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "Customer.City"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:Customer.State",
+"limit": 1.4444,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "Customer.State"
+},
+"value": 0.5745
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:Customer.State",
+"limit": 0.2245,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "Customer.State"
+},
+"value": 0.2203
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:Customer.Country",
+"limit": 0.7797,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "Customer.Country"
+},
+"value": 0.3559
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:Customer.Country",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "Customer.Country"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "association_max_diff:Customer",
+"limit": 0.9899,
+"metric": "association_max_diff",
+"pass": true,
+"scope": {
+"name": "Customer"
+},
+"value": 0.412
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "discriminator_auc:Customer",
+"limit": 0.7127,
+"metric": "discriminator_auc",
+"pass": true,
+"scope": {
+"name": "Customer"
+},
+"value": 0.4899
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:Employee.Title",
+"limit": 0.9253,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "Employee.Title"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:Employee.Title",
+"limit": 0.2052,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "Employee.Title"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_ks:Employee.BirthDate",
+"limit": 1.5818,
+"metric": "marginal_ks",
+"pass": true,
+"scope": {
+"name": "Employee.BirthDate"
+},
+"value": 0.25
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:Employee.BirthDate",
+"limit": 0.2052,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "Employee.BirthDate"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_ks:Employee.HireDate",
+"limit": 1.5818,
+"metric": "marginal_ks",
+"pass": true,
+"scope": {
+"name": "Employee.HireDate"
+},
+"value": 0.375
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:Employee.HireDate",
+"limit": 0.2052,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "Employee.HireDate"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:Employee.City",
+"limit": 0.6047,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "Employee.City"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:Employee.City",
+"limit": 0.2052,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "Employee.City"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "association_max_diff:Employee",
+"limit": 1.8641,
+"metric": "association_max_diff",
+"pass": true,
+"scope": {
+"name": "Employee"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:Genre.Name",
+"limit": 1.3686,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "Genre.Name"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:Genre.Name",
+"limit": 0.069,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "Genre.Name"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "association_max_diff:Genre",
+"limit": 0.866,
+"metric": "association_max_diff",
+"pass": true,
+"scope": {
+"name": "Genre"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_ks:Invoice.InvoiceDate",
+"limit": 0.2267,
+"metric": "marginal_ks",
+"pass": true,
+"scope": {
+"name": "Invoice.InvoiceDate"
+},
+"value": 0.0461
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:Invoice.InvoiceDate",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "Invoice.InvoiceDate"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_ks:Invoice.Total",
+"limit": 0.2267,
+"metric": "marginal_ks",
+"pass": true,
+"scope": {
+"name": "Invoice.Total"
+},
+"value": 0.0413
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:Invoice.Total",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "Invoice.Total"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "association_max_diff:Invoice",
+"limit": 0.1741,
+"metric": "association_max_diff",
+"pass": true,
+"scope": {
+"name": "Invoice"
+},
+"value": 0.0106
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "discriminator_auc:Invoice",
+"limit": 0.65,
+"metric": "discriminator_auc",
+"pass": true,
+"scope": {
+"name": "Invoice"
+},
+"value": 0.4966
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:InvoiceLine.Quantity",
+"limit": 0.08,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.Quantity"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:InvoiceLine.Quantity",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.Quantity"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "association_max_diff:InvoiceLine",
+"limit": 0.15,
+"metric": "association_max_diff",
+"pass": true,
+"scope": {
+"name": "InvoiceLine"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "discriminator_auc:InvoiceLine",
+"limit": 0.65,
+"metric": "discriminator_auc",
+"pass": true,
+"scope": {
+"name": "InvoiceLine"
+},
+"value": 0.5
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:MediaType.Name",
+"limit": 1.2079,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "MediaType.Name"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:MediaType.Name",
+"limit": 0.3153,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "MediaType.Name"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "association_max_diff:MediaType",
+"limit": 1.9365,
+"metric": "association_max_diff",
+"pass": true,
+"scope": {
+"name": "MediaType"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:Playlist.Name",
+"limit": 1.1638,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "Playlist.Name"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:Playlist.Name",
+"limit": 0.0949,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "Playlist.Name"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "association_max_diff:Playlist",
+"limit": 1.0206,
+"metric": "association_max_diff",
+"pass": true,
+"scope": {
+"name": "Playlist"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "association_max_diff:PlaylistTrack",
+"limit": 0.15,
+"metric": "association_max_diff",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_ks:Track.Milliseconds",
+"limit": 0.08,
+"metric": "marginal_ks",
+"pass": true,
+"scope": {
+"name": "Track.Milliseconds"
+},
+"value": 0.0143
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:Track.Milliseconds",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "Track.Milliseconds"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_ks:Track.Bytes",
+"limit": 0.08,
+"metric": "marginal_ks",
+"pass": true,
+"scope": {
+"name": "Track.Bytes"
+},
+"value": 0.0211
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:Track.Bytes",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "Track.Bytes"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_ks:Track.UnitPrice",
+"limit": 0.08,
+"metric": "marginal_ks",
+"pass": true,
+"scope": {
+"name": "Track.UnitPrice"
+},
+"value": 0.0029
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:Track.UnitPrice",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "Track.UnitPrice"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "association_max_diff:Track",
+"limit": 0.15,
+"metric": "association_max_diff",
+"pass": true,
+"scope": {
+"name": "Track"
+},
+"value": 0.0195
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "discriminator_auc:Track",
+"limit": 0.65,
+"metric": "discriminator_auc",
+"pass": true,
+"scope": {
+"name": "Track"
+},
+"value": 0.4997
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_ks:InvoiceLine.joined:TrackId.Milliseconds",
+"limit": 0.1,
+"metric": "join_ks",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.joined:TrackId.Milliseconds"
+},
+"value": 0.0317
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_ks:InvoiceLine.joined:TrackId.Bytes",
+"limit": 0.1,
+"metric": "join_ks",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.joined:TrackId.Bytes"
+},
+"value": 0.0298
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_ks:InvoiceLine.joined:TrackId.UnitPrice",
+"limit": 0.1,
+"metric": "join_ks",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.joined:TrackId.UnitPrice"
+},
+"value": 0.0006
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_ks:InvoiceLine.joined:InvoiceId.InvoiceDate",
+"limit": 0.1455,
+"metric": "join_ks",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.joined:InvoiceId.InvoiceDate"
+},
+"value": 0.0688
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_ks:InvoiceLine.joined:InvoiceId.Total",
+"limit": 0.1455,
+"metric": "join_ks",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.joined:InvoiceId.Total"
+},
+"value": 0.0313
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_tvd:InvoiceLine.joined:TrackId.MediaTypeId.Name",
+"limit": 0.9622,
+"metric": "join_tvd",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.joined:TrackId.MediaTypeId.Name"
+},
+"value": 0.0113
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_tvd:InvoiceLine.joined:TrackId.GenreId.Name",
+"limit": 2.1548,
+"metric": "join_tvd",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.joined:TrackId.GenreId.Name"
+},
+"value": 0.0487
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_tvd:InvoiceLine.joined:InvoiceId.CustomerId.City",
+"limit": 1.3408,
+"metric": "join_tvd",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.joined:InvoiceId.CustomerId.City"
+},
+"value": 0.5243
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_tvd:InvoiceLine.joined:InvoiceId.CustomerId.State",
+"limit": 0.8995,
+"metric": "join_tvd",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.joined:InvoiceId.CustomerId.State"
+},
+"value": 0.5667
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_tvd:InvoiceLine.joined:InvoiceId.CustomerId.Country",
+"limit": 0.7992,
+"metric": "join_tvd",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.joined:InvoiceId.CustomerId.Country"
+},
+"value": 0.3635
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_tvd:InvoiceLine.joined:InvoiceId.CustomerId.SupportRepId.Title",
+"limit": 0.1,
+"metric": "join_tvd",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.joined:InvoiceId.CustomerId.SupportRepId.Title"
+},
+"value": 0.0192
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_ks:InvoiceLine.joined:InvoiceId.CustomerId.SupportRepId.BirthDate",
+"limit": 1.2365,
+"metric": "join_ks",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.joined:InvoiceId.CustomerId.SupportRepId.BirthDate"
+},
+"value": 0.3554
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_ks:InvoiceLine.joined:InvoiceId.CustomerId.SupportRepId.HireDate",
+"limit": 1.2365,
+"metric": "join_ks",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.joined:InvoiceId.CustomerId.SupportRepId.HireDate"
+},
+"value": 0.6446
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_tvd:InvoiceLine.joined:InvoiceId.CustomerId.SupportRepId.City",
+"limit": 0.1,
+"metric": "join_tvd",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.joined:InvoiceId.CustomerId.SupportRepId.City"
+},
+"value": 0.0192
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_assoc_max_z:InvoiceLine.joined",
+"limit": 3.34,
+"metric": "join_assoc_max_z",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.joined"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_ks:PlaylistTrack.joined:TrackId.Milliseconds",
+"limit": 0.1,
+"metric": "join_ks",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack.joined:TrackId.Milliseconds"
+},
+"value": 0.0165
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_ks:PlaylistTrack.joined:TrackId.Bytes",
+"limit": 0.1,
+"metric": "join_ks",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack.joined:TrackId.Bytes"
+},
+"value": 0.0235
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_ks:PlaylistTrack.joined:TrackId.UnitPrice",
+"limit": 0.1,
+"metric": "join_ks",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack.joined:TrackId.UnitPrice"
+},
+"value": 0.0031
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_tvd:PlaylistTrack.joined:PlaylistId.Name",
+"limit": 1.0781,
+"metric": "join_tvd",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack.joined:PlaylistId.Name"
+},
+"value": 0.0077
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_tvd:PlaylistTrack.joined:TrackId.MediaTypeId.Name",
+"limit": 1.0153,
+"metric": "join_tvd",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack.joined:TrackId.MediaTypeId.Name"
+},
+"value": 0.012
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_tvd:PlaylistTrack.joined:TrackId.GenreId.Name",
+"limit": 2.1265,
+"metric": "join_tvd",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack.joined:TrackId.GenreId.Name"
+},
+"value": 0.0246
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "join_assoc_max_z:PlaylistTrack.joined",
+"limit": 3.0,
+"metric": "join_assoc_max_z",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack.joined"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "higher",
+"id": "fk_integrity:Album.ArtistId->Artist",
+"limit": 1.0,
+"metric": "fk_integrity",
+"pass": true,
+"scope": {
+"name": "Album.ArtistId->Artist"
+},
+"value": 1.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_ks:Album.ArtistId->Artist",
+"limit": 0.1387,
+"metric": "cardinality_ks",
+"pass": true,
+"scope": {
+"name": "Album.ArtistId->Artist"
+},
+"value": 0.1018
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_mean_rel_err:Album.ArtistId->Artist",
+"limit": 0.2781,
+"metric": "cardinality_mean_rel_err",
+"pass": true,
+"scope": {
+"name": "Album.ArtistId->Artist"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_fk_diff:Album.ArtistId->Artist",
+"limit": 0.03,
+"metric": "null_fk_diff",
+"pass": true,
+"scope": {
+"name": "Album.ArtistId->Artist"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "higher",
+"id": "fk_integrity:Customer.SupportRepId->Employee",
+"limit": 1.0,
+"metric": "fk_integrity",
+"pass": true,
+"scope": {
+"name": "Customer.SupportRepId->Employee"
+},
+"value": 1.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_ks:Customer.SupportRepId->Employee",
+"limit": 0.7909,
+"metric": "cardinality_ks",
+"pass": true,
+"scope": {
+"name": "Customer.SupportRepId->Employee"
+},
+"value": 0.125
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_mean_rel_err:Customer.SupportRepId->Employee",
+"limit": 1.6145,
+"metric": "cardinality_mean_rel_err",
+"pass": true,
+"scope": {
+"name": "Customer.SupportRepId->Employee"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_fk_diff:Customer.SupportRepId->Employee",
+"limit": 0.03,
+"metric": "null_fk_diff",
+"pass": true,
+"scope": {
+"name": "Customer.SupportRepId->Employee"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "higher",
+"id": "fk_integrity:Invoice.CustomerId->Customer",
+"limit": 1.0,
+"metric": "fk_integrity",
+"pass": true,
+"scope": {
+"name": "Invoice.CustomerId->Customer"
+},
+"value": 1.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_ks:Invoice.CustomerId->Customer",
+"limit": 0.2984,
+"metric": "cardinality_ks",
+"pass": true,
+"scope": {
+"name": "Invoice.CustomerId->Customer"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_mean_rel_err:Invoice.CustomerId->Customer",
+"limit": 0.1742,
+"metric": "cardinality_mean_rel_err",
+"pass": true,
+"scope": {
+"name": "Invoice.CustomerId->Customer"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_fk_diff:Invoice.CustomerId->Customer",
+"limit": 0.03,
+"metric": "null_fk_diff",
+"pass": true,
+"scope": {
+"name": "Invoice.CustomerId->Customer"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "higher",
+"id": "fk_integrity:InvoiceLine.TrackId->Track",
+"limit": 1.0,
+"metric": "fk_integrity",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.TrackId->Track"
+},
+"value": 1.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_ks:InvoiceLine.TrackId->Track",
+"limit": 0.12,
+"metric": "cardinality_ks",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.TrackId->Track"
+},
+"value": 0.0143
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_mean_rel_err:InvoiceLine.TrackId->Track",
+"limit": 0.1,
+"metric": "cardinality_mean_rel_err",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.TrackId->Track"
+},
+"value": 0.0237
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_fk_diff:InvoiceLine.TrackId->Track",
+"limit": 0.03,
+"metric": "null_fk_diff",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.TrackId->Track"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "higher",
+"id": "fk_integrity:InvoiceLine.InvoiceId->Invoice",
+"limit": 1.0,
+"metric": "fk_integrity",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.InvoiceId->Invoice"
+},
+"value": 1.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_ks:InvoiceLine.InvoiceId->Invoice",
+"limit": 0.12,
+"metric": "cardinality_ks",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.InvoiceId->Invoice"
+},
+"value": 0.0388
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_mean_rel_err:InvoiceLine.InvoiceId->Invoice",
+"limit": 0.1405,
+"metric": "cardinality_mean_rel_err",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.InvoiceId->Invoice"
+},
+"value": 0.0237
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_fk_diff:InvoiceLine.InvoiceId->Invoice",
+"limit": 0.03,
+"metric": "null_fk_diff",
+"pass": true,
+"scope": {
+"name": "InvoiceLine.InvoiceId->Invoice"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "higher",
+"id": "fk_integrity:PlaylistTrack.TrackId->Track",
+"limit": 1.0,
+"metric": "fk_integrity",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack.TrackId->Track"
+},
+"value": 1.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_ks:PlaylistTrack.TrackId->Track",
+"limit": 0.12,
+"metric": "cardinality_ks",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack.TrackId->Track"
+},
+"value": 0.0111
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_mean_rel_err:PlaylistTrack.TrackId->Track",
+"limit": 0.1,
+"metric": "cardinality_mean_rel_err",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack.TrackId->Track"
+},
+"value": 0.0062
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_fk_diff:PlaylistTrack.TrackId->Track",
+"limit": 0.03,
+"metric": "null_fk_diff",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack.TrackId->Track"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "higher",
+"id": "fk_integrity:PlaylistTrack.PlaylistId->Playlist",
+"limit": 1.0,
+"metric": "fk_integrity",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack.PlaylistId->Playlist"
+},
+"value": 1.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_ks:PlaylistTrack.PlaylistId->Playlist",
+"limit": 0.5354,
+"metric": "cardinality_ks",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack.PlaylistId->Playlist"
+},
+"value": 0.1111
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_mean_rel_err:PlaylistTrack.PlaylistId->Playlist",
+"limit": 1.7927,
+"metric": "cardinality_mean_rel_err",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack.PlaylistId->Playlist"
+},
+"value": 0.0062
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_fk_diff:PlaylistTrack.PlaylistId->Playlist",
+"limit": 0.03,
+"metric": "null_fk_diff",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack.PlaylistId->Playlist"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "higher",
+"id": "fk_integrity:Track.MediaTypeId->MediaType",
+"limit": 1.0,
+"metric": "fk_integrity",
+"pass": true,
+"scope": {
+"name": "Track.MediaTypeId->MediaType"
+},
+"value": 1.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_ks:Track.MediaTypeId->MediaType",
+"limit": 0.9856,
+"metric": "cardinality_ks",
+"pass": true,
+"scope": {
+"name": "Track.MediaTypeId->MediaType"
+},
+"value": 0.2
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_mean_rel_err:Track.MediaTypeId->MediaType",
+"limit": 2.6247,
+"metric": "cardinality_mean_rel_err",
+"pass": true,
+"scope": {
+"name": "Track.MediaTypeId->MediaType"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_fk_diff:Track.MediaTypeId->MediaType",
+"limit": 0.03,
+"metric": "null_fk_diff",
+"pass": true,
+"scope": {
+"name": "Track.MediaTypeId->MediaType"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "higher",
+"id": "fk_integrity:Track.GenreId->Genre",
+"limit": 1.0,
+"metric": "fk_integrity",
+"pass": true,
+"scope": {
+"name": "Track.GenreId->Genre"
+},
+"value": 1.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_ks:Track.GenreId->Genre",
+"limit": 0.4559,
+"metric": "cardinality_ks",
+"pass": true,
+"scope": {
+"name": "Track.GenreId->Genre"
+},
+"value": 0.08
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_mean_rel_err:Track.GenreId->Genre",
+"limit": 1.365,
+"metric": "cardinality_mean_rel_err",
+"pass": true,
+"scope": {
+"name": "Track.GenreId->Genre"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_fk_diff:Track.GenreId->Genre",
+"limit": 0.03,
+"metric": "null_fk_diff",
+"pass": true,
+"scope": {
+"name": "Track.GenreId->Genre"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "higher",
+"id": "fk_integrity:Track.AlbumId->Album",
+"limit": 1.0,
+"metric": "fk_integrity",
+"pass": true,
+"scope": {
+"name": "Track.AlbumId->Album"
+},
+"value": 1.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_ks:Track.AlbumId->Album",
+"limit": 0.1235,
+"metric": "cardinality_ks",
+"pass": true,
+"scope": {
+"name": "Track.AlbumId->Album"
+},
+"value": 0.0951
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "cardinality_mean_rel_err:Track.AlbumId->Album",
+"limit": 0.1325,
+"metric": "cardinality_mean_rel_err",
+"pass": true,
+"scope": {
+"name": "Track.AlbumId->Album"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_fk_diff:Track.AlbumId->Album",
+"limit": 0.03,
+"metric": "null_fk_diff",
+"pass": true,
+"scope": {
+"name": "Track.AlbumId->Album"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "tree_depth_tvd:Employee.ReportsTo->Employee",
+"limit": 0.12,
+"metric": "tree_depth_tvd",
+"pass": true,
+"scope": {
+"name": "Employee.ReportsTo->Employee"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "tree_fanout_ks:Employee.ReportsTo->Employee",
+"limit": 0.7909,
+"metric": "tree_fanout_ks",
+"pass": true,
+"scope": {
+"name": "Employee.ReportsTo->Employee"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "lower",
+"id": "tree_cycles:Employee.ReportsTo->Employee",
+"limit": 0,
+"metric": "tree_cycles",
+"pass": true,
+"scope": {
+"name": "Employee.ReportsTo->Employee"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "attr_by_depth_tvd:Employee.ReportsTo->Employee:Title",
+"limit": 0.5974,
+"metric": "attr_by_depth_tvd",
+"pass": true,
+"scope": {
+"name": "Employee.ReportsTo->Employee:Title"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "attr_by_depth_tvd:Employee.ReportsTo->Employee:City",
+"limit": 0.3698,
+"metric": "attr_by_depth_tvd",
+"pass": true,
+"scope": {
+"name": "Employee.ReportsTo->Employee:City"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "lower",
+"id": "rule_violation_rate:Invoice: Total = sum(InvoiceLine)",
+"limit": 0.0,
+"metric": "rule_violation_rate",
+"pass": true,
+"scope": {
+"name": "Invoice: Total = sum(InvoiceLine)"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "lower",
+"id": "rule_violation_rate:Invoice: BillingAddress = CustomerId.Address",
+"limit": 0.0,
+"metric": "rule_violation_rate",
+"pass": true,
+"scope": {
+"name": "Invoice: BillingAddress = CustomerId.Address"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "lower",
+"id": "rule_violation_rate:Invoice: BillingCity = CustomerId.City",
+"limit": 0.0,
+"metric": "rule_violation_rate",
+"pass": true,
+"scope": {
+"name": "Invoice: BillingCity = CustomerId.City"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "lower",
+"id": "rule_violation_rate:Invoice: BillingState = CustomerId.State",
+"limit": 0.0,
+"metric": "rule_violation_rate",
+"pass": true,
+"scope": {
+"name": "Invoice: BillingState = CustomerId.State"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "lower",
+"id": "rule_violation_rate:Invoice: BillingCountry = CustomerId.Country",
+"limit": 0.0,
+"metric": "rule_violation_rate",
+"pass": true,
+"scope": {
+"name": "Invoice: BillingCountry = CustomerId.Country"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "lower",
+"id": "rule_violation_rate:Invoice: BillingPostalCode = CustomerId.PostalCode",
+"limit": 0.0,
+"metric": "rule_violation_rate",
+"pass": true,
+"scope": {
+"name": "Invoice: BillingPostalCode = CustomerId.PostalCode"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "lower",
+"id": "rule_violation_rate:InvoiceLine: UnitPrice = TrackId.UnitPrice",
+"limit": 0.0,
+"metric": "rule_violation_rate",
+"pass": true,
+"scope": {
+"name": "InvoiceLine: UnitPrice = TrackId.UnitPrice"
+},
+"value": 0.0
+},
+{
+"area": "integrity",
+"direction": "lower",
+"id": "unique_duplicate_rate:PlaylistTrack: unique ['PlaylistId', 'TrackId']",
+"limit": 0.0,
+"metric": "unique_duplicate_rate",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack: unique ['PlaylistId', 'TrackId']"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "pair_repeat_share_diff:InvoiceLine: pairs (InvoiceId, TrackId)",
+"limit": 0.01,
+"metric": "pair_repeat_share_diff",
+"pass": true,
+"scope": {
+"name": "InvoiceLine: pairs (InvoiceId, TrackId)"
+},
+"value": 0.0018
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "novel_combination_rate:InvoiceLine: support (TrackId.GenreId, TrackId.MediaTypeId)",
+"limit": 0.005,
+"metric": "novel_combination_rate",
+"pass": true,
+"scope": {
+"name": "InvoiceLine: support (TrackId.GenreId, TrackId.MediaTypeId)"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "pair_repeat_share_diff:PlaylistTrack: pairs (PlaylistId, TrackId)",
+"limit": 0.01,
+"metric": "pair_repeat_share_diff",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack: pairs (PlaylistId, TrackId)"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "novel_combination_rate:PlaylistTrack: support (PlaylistId, TrackId.GenreId)",
+"limit": 0.005,
+"metric": "novel_combination_rate",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack: support (PlaylistId, TrackId.GenreId)"
+},
+"value": 0.0018
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "novel_combination_rate:PlaylistTrack: support (PlaylistId, TrackId.MediaTypeId)",
+"limit": 0.005,
+"metric": "novel_combination_rate",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack: support (PlaylistId, TrackId.MediaTypeId)"
+},
+"value": 0.0009
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "novel_combination_rate:PlaylistTrack: support (TrackId.GenreId, TrackId.MediaTypeId)",
+"limit": 0.005,
+"metric": "novel_combination_rate",
+"pass": true,
+"scope": {
+"name": "PlaylistTrack: support (TrackId.GenreId, TrackId.MediaTypeId)"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:Customer:City",
+"limit": 0.695514,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "City",
+"table": "Customer"
+},
+"value": 0.592414
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:Customer:State",
+"limit": 0.498744,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "State",
+"table": "Customer"
+},
+"value": 0.420375
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:Customer:Country",
+"limit": 0.507728,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "Country",
+"table": "Customer"
+},
+"value": 0.426086
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "kway2_tvd_mean:Customer",
+"limit": 0.607216,
+"metric": "kway2_tvd_mean",
+"pass": true,
+"scope": {
+"table": "Customer"
+},
+"value": 0.423729
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "kway2_tvd_max:Customer",
+"limit": 0.685566,
+"metric": "kway2_tvd_max",
+"pass": true,
+"scope": {
+"table": "Customer"
+},
+"value": 0.440678
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "kway3_tvd_mean:Customer",
+"limit": 0.685566,
+"metric": "kway3_tvd_mean",
+"pass": true,
+"scope": {
+"table": "Customer"
+},
+"value": 0.508475
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "alpha_precision_gap:Customer",
+"limit": 0.368437,
+"metric": "alpha_precision_gap",
+"pass": true,
+"scope": {
+"table": "Customer"
+},
+"value": 0.115336
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "beta_recall_gap:Customer",
+"limit": 0.899617,
+"metric": "beta_recall_gap",
+"pass": true,
+"scope": {
+"table": "Customer"
+},
+"value": 0.134147
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_raw_sd:Invoice:InvoiceDate",
+"limit": 0.134823,
+"metric": "w1_raw_sd",
+"pass": true,
+"scope": {
+"column": "InvoiceDate",
+"table": "Invoice"
+},
+"value": 0.068405
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_rank_normal:Invoice:InvoiceDate",
+"limit": 0.150126,
+"metric": "w1_rank_normal",
+"pass": true,
+"scope": {
+"column": "InvoiceDate",
+"table": "Invoice"
+},
+"value": 0.072102
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:Invoice:InvoiceDate",
+"limit": 0.20396,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "InvoiceDate",
+"table": "Invoice"
+},
+"value": 0.136064
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_raw_sd:Invoice:Total",
+"limit": 0.058106,
+"metric": "w1_raw_sd",
+"pass": true,
+"scope": {
+"column": "Total",
+"table": "Invoice"
+},
+"value": 0.047232
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_rank_normal:Invoice:Total",
+"limit": 0.065911,
+"metric": "w1_rank_normal",
+"pass": true,
+"scope": {
+"column": "Total",
+"table": "Invoice"
+},
+"value": 0.062247
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:Invoice:Total",
+"limit": 0.130963,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "Total",
+"table": "Invoice"
+},
+"value": 0.058198
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "kway2_tvd_mean:Invoice",
+"limit": 0.253724,
+"metric": "kway2_tvd_mean",
+"pass": true,
+"scope": {
+"table": "Invoice"
+},
+"value": 0.082524
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "kway2_tvd_max:Invoice",
+"limit": 0.253724,
+"metric": "kway2_tvd_max",
+"pass": true,
+"scope": {
+"table": "Invoice"
+},
+"value": 0.082524
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "alpha_precision_gap:Invoice",
+"limit": 0.1,
+"metric": "alpha_precision_gap",
+"pass": true,
+"scope": {
+"table": "Invoice"
+},
+"value": 0.025194
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "beta_recall_gap:Invoice",
+"limit": 0.151405,
+"metric": "beta_recall_gap",
+"pass": true,
+"scope": {
+"table": "Invoice"
+},
+"value": 0.018155
+},
+{
+"area": "utility",
+"direction": "lower",
+"id": "tstr_gap:Invoice:Total",
+"limit": 0.062573,
+"metric": "tstr_gap",
+"pass": true,
+"scope": {
+"table": "Invoice",
+"target": "Total"
+},
+"value": -0.005128
+},
+{
+"area": "utility",
+"direction": "lower",
+"id": "trts_gap:Invoice:Total",
+"limit": 0.076755,
+"metric": "trts_gap",
+"pass": true,
+"scope": {
+"table": "Invoice",
+"target": "Total"
+},
+"value": 0.002155
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:InvoiceLine:Quantity",
+"limit": 0.05,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "Quantity",
+"table": "InvoiceLine"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "alpha_precision_gap:InvoiceLine",
+"limit": 0.1,
+"metric": "alpha_precision_gap",
+"pass": true,
+"scope": {
+"table": "InvoiceLine"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "beta_recall_gap:InvoiceLine",
+"limit": 0.1,
+"metric": "beta_recall_gap",
+"pass": true,
+"scope": {
+"table": "InvoiceLine"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_raw_sd:Track:Milliseconds",
+"limit": 1.73844,
+"metric": "w1_raw_sd",
+"pass": true,
+"scope": {
+"column": "Milliseconds",
+"table": "Track"
+},
+"value": 0.010443
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_rank_normal:Track:Milliseconds",
+"limit": 0.401168,
+"metric": "w1_rank_normal",
+"pass": true,
+"scope": {
+"column": "Milliseconds",
+"table": "Track"
+},
+"value": 0.016108
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:Track:Milliseconds",
+"limit": 0.226536,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "Milliseconds",
+"table": "Track"
+},
+"value": 0.03833
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_raw_sd:Track:Bytes",
+"limit": 8.096632,
+"metric": "w1_raw_sd",
+"pass": true,
+"scope": {
+"column": "Bytes",
+"table": "Track"
+},
+"value": 0.017211
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_rank_normal:Track:Bytes",
+"limit": 0.440263,
+"metric": "w1_rank_normal",
+"pass": true,
+"scope": {
+"column": "Bytes",
+"table": "Track"
+},
+"value": 0.027808
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:Track:Bytes",
+"limit": 0.227989,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "Bytes",
+"table": "Track"
+},
+"value": 0.047049
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_raw_sd:Track:UnitPrice",
+"limit": 1795548999.453012,
+"metric": "w1_raw_sd",
+"pass": true,
+"scope": {
+"column": "UnitPrice",
+"table": "Track"
+},
+"value": 0.011946
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_rank_normal:Track:UnitPrice",
+"limit": 0.817713,
+"metric": "w1_rank_normal",
+"pass": true,
+"scope": {
+"column": "UnitPrice",
+"table": "Track"
+},
+"value": 0.005564
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:Track:UnitPrice",
+"limit": 0.171722,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "UnitPrice",
+"table": "Track"
+},
+"value": 0.005018
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "kway2_tvd_mean:Track",
+"limit": 0.130071,
+"metric": "kway2_tvd_mean",
+"pass": true,
+"scope": {
+"table": "Track"
+},
+"value": 0.03026
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "kway2_tvd_max:Track",
+"limit": 0.15,
+"metric": "kway2_tvd_max",
+"pass": true,
+"scope": {
+"table": "Track"
+},
+"value": 0.065943
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "kway3_tvd_mean:Track",
+"limit": 0.144233,
+"metric": "kway3_tvd_mean",
+"pass": true,
+"scope": {
+"table": "Track"
+},
+"value": 0.065943
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "alpha_precision_gap:Track",
+"limit": 0.191541,
+"metric": "alpha_precision_gap",
+"pass": true,
+"scope": {
+"table": "Track"
+},
+"value": 0.024313
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "beta_recall_gap:Track",
+"limit": 0.217882,
+"metric": "beta_recall_gap",
+"pass": false,
+"scope": {
+"table": "Track"
+},
+"value": 0.292686
+},
+{
+"area": "utility",
+"direction": "lower",
+"id": "tstr_gap:Track:UnitPrice",
+"limit": 3.028989,
+"metric": "tstr_gap",
+"pass": true,
+"scope": {
+"table": "Track",
+"target": "UnitPrice"
+},
+"value": -0.479075
+},
+{
+"area": "utility",
+"direction": "lower",
+"id": "trts_gap:Track:UnitPrice",
+"limit": 107403525495613.61,
+"metric": "trts_gap",
+"pass": true,
+"scope": {
+"table": "Track",
+"target": "UnitPrice"
+},
+"value": 1.515632
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_w1_rel:Album.ArtistId->Artist",
+"limit": 0.659915,
+"metric": "fanout_w1_rel",
+"pass": true,
+"scope": {
+"relationship": "Album.ArtistId->Artist"
+},
+"value": 0.207493
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_zero_share_diff:Album.ArtistId->Artist",
+"limit": 0.315772,
+"metric": "fanout_zero_share_diff",
+"pass": true,
+"scope": {
+"relationship": "Album.ArtistId->Artist"
+},
+"value": 0.007273
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_dispersion_log_ratio:Album.ArtistId->Artist",
+"limit": 1.318697,
+"metric": "fanout_dispersion_log_ratio",
+"pass": true,
+"scope": {
+"relationship": "Album.ArtistId->Artist"
+},
+"value": 0.885749
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_w1_rel:Customer.SupportRepId->Employee",
+"limit": 1.900788,
+"metric": "fanout_w1_rel",
+"pass": true,
+"scope": {
+"relationship": "Customer.SupportRepId->Employee"
+},
+"value": 0.135593
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_zero_share_diff:Customer.SupportRepId->Employee",
+"limit": 0.867256,
+"metric": "fanout_zero_share_diff",
+"pass": true,
+"scope": {
+"relationship": "Customer.SupportRepId->Employee"
+},
+"value": 0.125
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_dispersion_log_ratio:Customer.SupportRepId->Employee",
+"limit": 2.338509,
+"metric": "fanout_dispersion_log_ratio",
+"pass": true,
+"scope": {
+"relationship": "Customer.SupportRepId->Employee"
+},
+"value": 0.011021
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_w1_rel:Invoice.CustomerId->Customer",
+"limit": 0.1,
+"metric": "fanout_w1_rel",
+"pass": true,
+"scope": {
+"relationship": "Invoice.CustomerId->Customer"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_zero_share_diff:Invoice.CustomerId->Customer",
+"limit": 0.03,
+"metric": "fanout_zero_share_diff",
+"pass": true,
+"scope": {
+"relationship": "Invoice.CustomerId->Customer"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_dispersion_log_ratio:Invoice.CustomerId->Customer",
+"limit": 10.898358,
+"metric": "fanout_dispersion_log_ratio",
+"pass": true,
+"scope": {
+"relationship": "Invoice.CustomerId->Customer"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_w1_rel:InvoiceLine.TrackId->Track",
+"limit": 0.413556,
+"metric": "fanout_w1_rel",
+"pass": true,
+"scope": {
+"relationship": "InvoiceLine.TrackId->Track"
+},
+"value": 0.023661
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_zero_share_diff:InvoiceLine.TrackId->Track",
+"limit": 0.347263,
+"metric": "fanout_zero_share_diff",
+"pass": true,
+"scope": {
+"relationship": "InvoiceLine.TrackId->Track"
+},
+"value": 0.014273
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_dispersion_log_ratio:InvoiceLine.TrackId->Track",
+"limit": 0.582819,
+"metric": "fanout_dispersion_log_ratio",
+"pass": true,
+"scope": {
+"relationship": "InvoiceLine.TrackId->Track"
+},
+"value": 0.029974
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_w1_rel:InvoiceLine.InvoiceId->Invoice",
+"limit": 0.1,
+"metric": "fanout_w1_rel",
+"pass": true,
+"scope": {
+"relationship": "InvoiceLine.InvoiceId->Invoice"
+},
+"value": 0.023661
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_zero_share_diff:InvoiceLine.InvoiceId->Invoice",
+"limit": 0.03,
+"metric": "fanout_zero_share_diff",
+"pass": true,
+"scope": {
+"relationship": "InvoiceLine.InvoiceId->Invoice"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_dispersion_log_ratio:InvoiceLine.InvoiceId->Invoice",
+"limit": 0.25,
+"metric": "fanout_dispersion_log_ratio",
+"pass": true,
+"scope": {
+"relationship": "InvoiceLine.InvoiceId->Invoice"
+},
+"value": 0.016766
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_w1_rel:PlaylistTrack.TrackId->Track",
+"limit": 0.112186,
+"metric": "fanout_w1_rel",
+"pass": true,
+"scope": {
+"relationship": "PlaylistTrack.TrackId->Track"
+},
+"value": 0.008032
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_zero_share_diff:PlaylistTrack.TrackId->Track",
+"limit": 0.03,
+"metric": "fanout_zero_share_diff",
+"pass": true,
+"scope": {
+"relationship": "PlaylistTrack.TrackId->Track"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_dispersion_log_ratio:PlaylistTrack.TrackId->Track",
+"limit": 0.362202,
+"metric": "fanout_dispersion_log_ratio",
+"pass": true,
+"scope": {
+"relationship": "PlaylistTrack.TrackId->Track"
+},
+"value": 0.048198
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_w1_rel:PlaylistTrack.PlaylistId->Playlist",
+"limit": 7.565229,
+"metric": "fanout_w1_rel",
+"pass": true,
+"scope": {
+"relationship": "PlaylistTrack.PlaylistId->Playlist"
+},
+"value": 0.012163
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_zero_share_diff:PlaylistTrack.PlaylistId->Playlist",
+"limit": 0.419401,
+"metric": "fanout_zero_share_diff",
+"pass": true,
+"scope": {
+"relationship": "PlaylistTrack.PlaylistId->Playlist"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_dispersion_log_ratio:PlaylistTrack.PlaylistId->Playlist",
+"limit": 1.747279,
+"metric": "fanout_dispersion_log_ratio",
+"pass": true,
+"scope": {
+"relationship": "PlaylistTrack.PlaylistId->Playlist"
+},
+"value": 0.012606
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_w1_rel:Track.MediaTypeId->MediaType",
+"limit": 42.090101,
+"metric": "fanout_w1_rel",
+"pass": true,
+"scope": {
+"relationship": "Track.MediaTypeId->MediaType"
+},
+"value": 0.01827
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_zero_share_diff:Track.MediaTypeId->MediaType",
+"limit": 0.03,
+"metric": "fanout_zero_share_diff",
+"pass": true,
+"scope": {
+"relationship": "Track.MediaTypeId->MediaType"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_dispersion_log_ratio:Track.MediaTypeId->MediaType",
+"limit": 9.992687,
+"metric": "fanout_dispersion_log_ratio",
+"pass": true,
+"scope": {
+"relationship": "Track.MediaTypeId->MediaType"
+},
+"value": 0.026738
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_w1_rel:Track.GenreId->Genre",
+"limit": 1.208389,
+"metric": "fanout_w1_rel",
+"pass": true,
+"scope": {
+"relationship": "Track.GenreId->Genre"
+},
+"value": 0.039966
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_zero_share_diff:Track.GenreId->Genre",
+"limit": 0.03,
+"metric": "fanout_zero_share_diff",
+"pass": true,
+"scope": {
+"relationship": "Track.GenreId->Genre"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_dispersion_log_ratio:Track.GenreId->Genre",
+"limit": 3.997077,
+"metric": "fanout_dispersion_log_ratio",
+"pass": true,
+"scope": {
+"relationship": "Track.GenreId->Genre"
+},
+"value": 0.008554
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_w1_rel:Track.AlbumId->Album",
+"limit": 0.265714,
+"metric": "fanout_w1_rel",
+"pass": true,
+"scope": {
+"relationship": "Track.AlbumId->Album"
+},
+"value": 0.086783
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_zero_share_diff:Track.AlbumId->Album",
+"limit": 0.03,
+"metric": "fanout_zero_share_diff",
+"pass": true,
+"scope": {
+"relationship": "Track.AlbumId->Album"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout_dispersion_log_ratio:Track.AlbumId->Album",
+"limit": 1.179372,
+"metric": "fanout_dispersion_log_ratio",
+"pass": true,
+"scope": {
+"relationship": "Track.AlbumId->Album"
+},
+"value": 0.025427
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout2_w1_rel:Album.ArtistId->Artist | Track.AlbumId->Album",
+"limit": 0.395372,
+"metric": "fanout2_w1_rel",
+"pass": true,
+"scope": {
+"path": "Album.ArtistId->Artist | Track.AlbumId->Album"
+},
+"value": 0.2672
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout2_w1_rel:Customer.SupportRepId->Employee | Invoice.CustomerId->Customer",
+"limit": 1.589446,
+"metric": "fanout2_w1_rel",
+"pass": true,
+"scope": {
+"path": "Customer.SupportRepId->Employee | Invoice.CustomerId->Customer"
+},
+"value": 0.135922
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout2_w1_rel:Invoice.CustomerId->Customer | InvoiceLine.InvoiceId->Invoice",
+"limit": 0.15,
+"metric": "fanout2_w1_rel",
+"pass": false,
+"scope": {
+"path": "Invoice.CustomerId->Customer | InvoiceLine.InvoiceId->Invoice"
+},
+"value": 0.258482
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout2_w1_rel:Track.MediaTypeId->MediaType | InvoiceLine.TrackId->Track",
+"limit": 2196.591982,
+"metric": "fanout2_w1_rel",
+"pass": true,
+"scope": {
+"path": "Track.MediaTypeId->MediaType | InvoiceLine.TrackId->Track"
+},
+"value": 0.023661
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout2_w1_rel:Track.MediaTypeId->MediaType | PlaylistTrack.TrackId->Track",
+"limit": 53.691739,
+"metric": "fanout2_w1_rel",
+"pass": true,
+"scope": {
+"path": "Track.MediaTypeId->MediaType | PlaylistTrack.TrackId->Track"
+},
+"value": 0.019736
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout2_w1_rel:Track.GenreId->Genre | InvoiceLine.TrackId->Track",
+"limit": 4.719842,
+"metric": "fanout2_w1_rel",
+"pass": true,
+"scope": {
+"path": "Track.GenreId->Genre | InvoiceLine.TrackId->Track"
+},
+"value": 0.081696
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout2_w1_rel:Track.GenreId->Genre | PlaylistTrack.TrackId->Track",
+"limit": 2.856874,
+"metric": "fanout2_w1_rel",
+"pass": true,
+"scope": {
+"path": "Track.GenreId->Genre | PlaylistTrack.TrackId->Track"
+},
+"value": 0.037177
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout2_w1_rel:Track.AlbumId->Album | InvoiceLine.TrackId->Track",
+"limit": 0.439109,
+"metric": "fanout2_w1_rel",
+"pass": true,
+"scope": {
+"path": "Track.AlbumId->Album | InvoiceLine.TrackId->Track"
+},
+"value": 0.042411
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "fanout2_w1_rel:Track.AlbumId->Album | PlaylistTrack.TrackId->Track",
+"limit": 0.18208,
+"metric": "fanout2_w1_rel",
+"pass": true,
+"scope": {
+"path": "Track.AlbumId->Album | PlaylistTrack.TrackId->Track"
+},
+"value": 0.093402
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_gap:Customer.SupportRepId->Employee:1",
+"limit": 0.645715,
+"metric": "hop_trend_gap",
+"pass": true,
+"scope": {
+"hops": 1,
+"path": "Customer.SupportRepId->Employee"
+},
+"value": 0.576271
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_worst_gap:Customer.SupportRepId->Employee:1",
+"limit": 0.707005,
+"metric": "hop_trend_worst_gap",
+"pass": false,
+"scope": {
+"hops": 1,
+"path": "Customer.SupportRepId->Employee"
+},
+"value": 0.79661
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_gap:Invoice.CustomerId->Customer:1",
+"limit": 0.543863,
+"metric": "hop_trend_gap",
+"pass": true,
+"scope": {
+"hops": 1,
+"path": "Invoice.CustomerId->Customer"
+},
+"value": 0.478155
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_worst_gap:Invoice.CustomerId->Customer:1",
+"limit": 0.720287,
+"metric": "hop_trend_worst_gap",
+"pass": true,
+"scope": {
+"hops": 1,
+"path": "Invoice.CustomerId->Customer"
+},
+"value": 0.686893
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_gap:InvoiceLine.TrackId->Track:1",
+"limit": 0.141722,
+"metric": "hop_trend_gap",
+"pass": true,
+"scope": {
+"hops": 1,
+"path": "InvoiceLine.TrackId->Track"
+},
+"value": 0.003246
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_worst_gap:InvoiceLine.TrackId->Track:1",
+"limit": 0.168144,
+"metric": "hop_trend_worst_gap",
+"pass": true,
+"scope": {
+"hops": 1,
+"path": "InvoiceLine.TrackId->Track"
+},
+"value": 0.004805
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_gap:InvoiceLine.InvoiceId->Invoice:1",
+"limit": 0.151457,
+"metric": "hop_trend_gap",
+"pass": true,
+"scope": {
+"hops": 1,
+"path": "InvoiceLine.InvoiceId->Invoice"
+},
+"value": 0.074803
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_worst_gap:InvoiceLine.InvoiceId->Invoice:1",
+"limit": 0.23786,
+"metric": "hop_trend_worst_gap",
+"pass": true,
+"scope": {
+"hops": 1,
+"path": "InvoiceLine.InvoiceId->Invoice"
+},
+"value": 0.101396
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_gap:Track.MediaTypeId->MediaType:1",
+"limit": 0.707107,
+"metric": "hop_trend_gap",
+"pass": true,
+"scope": {
+"hops": 1,
+"path": "Track.MediaTypeId->MediaType"
+},
+"value": 0.011228
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_worst_gap:Track.MediaTypeId->MediaType:1",
+"limit": 0.707107,
+"metric": "hop_trend_worst_gap",
+"pass": true,
+"scope": {
+"hops": 1,
+"path": "Track.MediaTypeId->MediaType"
+},
+"value": 0.013132
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_gap:Track.GenreId->Genre:1",
+"limit": 0.707107,
+"metric": "hop_trend_gap",
+"pass": true,
+"scope": {
+"hops": 1,
+"path": "Track.GenreId->Genre"
+},
+"value": 0.029213
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_worst_gap:Track.GenreId->Genre:1",
+"limit": 0.707107,
+"metric": "hop_trend_worst_gap",
+"pass": true,
+"scope": {
+"hops": 1,
+"path": "Track.GenreId->Genre"
+},
+"value": 0.030545
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_gap:Customer.SupportRepId->Employee | Invoice.CustomerId->Customer:2",
+"limit": 0.084524,
+"metric": "hop_trend_gap",
+"pass": true,
+"scope": {
+"hops": 2,
+"path": "Customer.SupportRepId->Employee | Invoice.CustomerId->Customer"
+},
+"value": 0.044526
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_worst_gap:Customer.SupportRepId->Employee | Invoice.CustomerId->Customer:2",
+"limit": 0.15,
+"metric": "hop_trend_worst_gap",
+"pass": true,
+"scope": {
+"hops": 2,
+"path": "Customer.SupportRepId->Employee | Invoice.CustomerId->Customer"
+},
+"value": 0.097087
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_gap:Invoice.CustomerId->Customer | InvoiceLine.InvoiceId->Invoice:2",
+"limit": 0.5397,
+"metric": "hop_trend_gap",
+"pass": true,
+"scope": {
+"hops": 2,
+"path": "Invoice.CustomerId->Customer | InvoiceLine.InvoiceId->Invoice"
+},
+"value": 0.399601
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_worst_gap:Invoice.CustomerId->Customer | InvoiceLine.InvoiceId->Invoice:2",
+"limit": 0.728793,
+"metric": "hop_trend_worst_gap",
+"pass": true,
+"scope": {
+"hops": 2,
+"path": "Invoice.CustomerId->Customer | InvoiceLine.InvoiceId->Invoice"
+},
+"value": 0.52427
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_gap:Track.MediaTypeId->MediaType | InvoiceLine.TrackId->Track:2",
+"limit": 0.711378,
+"metric": "hop_trend_gap",
+"pass": true,
+"scope": {
+"hops": 2,
+"path": "Track.MediaTypeId->MediaType | InvoiceLine.TrackId->Track"
+},
+"value": 0.011319
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_worst_gap:Track.MediaTypeId->MediaType | InvoiceLine.TrackId->Track:2",
+"limit": 0.711378,
+"metric": "hop_trend_worst_gap",
+"pass": true,
+"scope": {
+"hops": 2,
+"path": "Track.MediaTypeId->MediaType | InvoiceLine.TrackId->Track"
+},
+"value": 0.011319
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_gap:Track.GenreId->Genre | InvoiceLine.TrackId->Track:2",
+"limit": 0.711378,
+"metric": "hop_trend_gap",
+"pass": true,
+"scope": {
+"hops": 2,
+"path": "Track.GenreId->Genre | InvoiceLine.TrackId->Track"
+},
+"value": 0.048704
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "hop_trend_worst_gap:Track.GenreId->Genre | InvoiceLine.TrackId->Track:2",
+"limit": 0.711378,
+"metric": "hop_trend_worst_gap",
+"pass": true,
+"scope": {
+"hops": 2,
+"path": "Track.GenreId->Genre | InvoiceLine.TrackId->Track"
+},
+"value": 0.048704
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "dda_accuracy:Album:logistic",
+"limit": 0.6,
+"metric": "dda_accuracy",
+"pass": true,
+"scope": {
+"classifier": "logistic",
+"table": "Album"
+},
+"value": 0.530259
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "dda_accuracy:Artist:logistic",
+"limit": 0.6,
+"metric": "dda_accuracy",
+"pass": true,
+"scope": {
+"classifier": "logistic",
+"table": "Artist"
+},
+"value": 0.550909
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "dda_accuracy:Customer:logistic",
+"limit": 0.704991,
+"metric": "dda_accuracy",
+"pass": false,
+"scope": {
+"classifier": "logistic",
+"table": "Customer"
+},
+"value": 0.745763
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "dda_accuracy:Genre:logistic",
+"limit": 0.764327,
+"metric": "dda_accuracy",
+"pass": true,
+"scope": {
+"classifier": "logistic",
+"table": "Genre"
+},
+"value": 0.18
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "dda_accuracy:Invoice:logistic",
+"limit": 0.6,
+"metric": "dda_accuracy",
+"pass": true,
+"scope": {
+"classifier": "logistic",
+"table": "Invoice"
+},
+"value": 0.5
+},
+{
+"area": "utility",
+"direction": "lower",
+"id": "mt_tstr_gap:Invoice:Total",
+"limit": 0.05,
+"metric": "mt_tstr_gap",
+"pass": true,
+"scope": {
+"table": "Invoice",
+"target": "Total"
+},
+"value": -0.001633
+},
+{
+"area": "utility",
+"direction": "lower",
+"id": "mt_trts_gap:Invoice:Total",
+"limit": 0.065178,
+"metric": "mt_trts_gap",
+"pass": true,
+"scope": {
+"table": "Invoice",
+"target": "Total"
+},
+"value": 0.018578
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "dda_accuracy:Track:logistic",
+"limit": 0.6,
+"metric": "dda_accuracy",
+"pass": true,
+"scope": {
+"classifier": "logistic",
+"table": "Track"
+},
+"value": 0.492435
+},
+{
+"area": "utility",
+"direction": "lower",
+"id": "mt_tstr_gap:Track:UnitPrice",
+"limit": 0.652976,
+"metric": "mt_tstr_gap",
+"pass": true,
+"scope": {
+"table": "Track",
+"target": "UnitPrice"
+},
+"value": -0.076565
+},
+{
+"area": "utility",
+"direction": "lower",
+"id": "mt_trts_gap:Track:UnitPrice",
+"limit": 501101674836072.5,
+"metric": "mt_trts_gap",
+"pass": true,
+"scope": {
+"table": "Track",
+"target": "UnitPrice"
+},
+"value": 0.062229
+}
+],
+"privacy_passthrough": [
+{
+"area": "privacy",
+"direction": "lower",
+"id": "text_rare_token_leaks:Album.Title",
+"limit": 0,
+"metric": "text_rare_token_leaks",
+"pass": true,
+"value": 0.0
+},
+{
+"area": "privacy",
+"direction": "lower",
+"id": "text_rare_ngram_copies:Album.Title",
+"limit": 0,
+"metric": "text_rare_ngram_copies",
+"pass": true,
+"value": 0.0
+},
+{
+"area": "privacy",
+"direction": "lower",
+"id": "text_rare_exact_copies:Album.Title",
+"limit": 0,
+"metric": "text_rare_exact_copies",
+"pass": true,
+"value": 0.0
+},
+{
+"area": "privacy",
+"direction": "lower",
+"id": "text_rare_token_leaks:Artist.Name",
+"limit": 0,
+"metric": "text_rare_token_leaks",
+"pass": true,
+"value": 0.0
+},
+{
+"area": "privacy",
+"direction": "lower",
+"id": "text_rare_ngram_copies:Artist.Name",
+"limit": 0,
+"metric": "text_rare_ngram_copies",
+"pass": true,
+"value": 0.0
+},
+{
+"area": "privacy",
+"direction": "lower",
+"id": "text_rare_exact_copies:Artist.Name",
+"limit": 0,
+"metric": "text_rare_exact_copies",
+"pass": true,
+"value": 0.0
+},
+{
+"area": "privacy",
+"direction": "lower",
+"id": "text_rare_token_leaks:Track.Name",
+"limit": 0,
+"metric": "text_rare_token_leaks",
+"pass": true,
+"value": 0.0
+},
+{
+"area": "privacy",
+"direction": "lower",
+"id": "text_rare_ngram_copies:Track.Name",
+"limit": 0,
+"metric": "text_rare_ngram_copies",
+"pass": true,
+"value": 0.0
+},
+{
+"area": "privacy",
+"direction": "lower",
+"id": "text_rare_exact_copies:Track.Name",
+"limit": 0,
+"metric": "text_rare_exact_copies",
+"pass": true,
+"value": 0.0
+},
+{
+"area": "privacy",
+"direction": "lower",
+"id": "text_rare_token_leaks:Track.Composer",
+"limit": 0,
+"metric": "text_rare_token_leaks",
+"pass": true,
+"value": 0.0
+},
+{
+"area": "privacy",
+"direction": "lower",
+"id": "text_rare_ngram_copies:Track.Composer",
+"limit": 0,
+"metric": "text_rare_ngram_copies",
+"pass": true,
+"value": 0.0
+},
+{
+"area": "privacy",
+"direction": "lower",
+"id": "text_rare_exact_copies:Track.Composer",
+"limit": 0,
+"metric": "text_rare_exact_copies",
+"pass": true,
+"value": 0.0
+},
+{
+"area": "privacy",
+"direction": "higher",
+"id": "dcr_ratio:Track",
+"limit": 0.5,
+"metric": "dcr_ratio",
+"pass": true,
+"value": 1.8585
+},
+{
+"area": "privacy",
+"direction": "lower",
+"id": "exact_match_rate:Track",
+"limit": 0.01,
+"metric": "exact_match_rate",
+"pass": true,
+"value": 0.0
+}
+],
+"quick_privacy": {
+"attack": "closest_distance",
+"attacks": {
+"closest_distance": {
+"auc": 0.663158,
+"auc_ci": [
+0.482875,
+0.843441
+],
+"identified": true
+},
+"domias": {
+"auc": 0.557895,
+"auc_ci": [
+0.372097,
+0.743693
+],
+"identified": true
+}
+},
+"auc": 0.663158,
+"auc_ci": [
+0.482875,
+0.843441
+],
+"checks": [
+{
+"attack": "domias",
+"ci": [
+0.372097,
+0.743693
+],
+"limit": 0.65,
+"metric": "auc",
+"status": "review",
+"value": 0.557895
+},
+{
+"attack": "closest_distance",
+"ci": [
+0.482875,
+0.843441
+],
+"limit": 0.65,
+"metric": "auc",
+"status": "review",
+"value": 0.663158
+}
+],
+"confidence": 0.95,
+"context": "internal",
+"limits": {
+"mia_auc": 0.65,
+"mia_tpr_at_fpr_0.01": 0.1
+},
+"people": {
+"members": 19,
+"non_members": 20,
+"reference": 20,
+"total": 59
+},
+"proxy_tables": [
+"Album",
+"Artist",
+"Customer",
+"Employee",
+"Genre",
+"Invoice",
+"InvoiceLine",
+"MediaType",
+"Track"
+],
+"seconds": 5.24,
+"status": "review",
+"unit": "Customer",
+"warning": "59 people, fewer than 1000: the test has little power, and a release outside the organisation needs differential privacy"
+}
+}

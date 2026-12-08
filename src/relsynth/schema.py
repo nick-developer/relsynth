@@ -232,7 +232,11 @@ S = {
                         "that led to no admission, a payment with no invoice). drop: left out of the model and the "
                         "output. keep: modelled with the orphan rows as a table of their own (their attributes and "
                         "which of their other keys are set or null), and the output has that share of rows with a "
-                        "null anchor; their other set keys are taken from synthetic fact rows."),
+                        "null anchor; their other set keys are taken from synthetic fact rows, a key read through "
+                        "the anchor keeps its modelled state (set or null, as in the source rows), and other lookups "
+                        "through the anchor are null there. Not applied where `orphans` keep is not (order header, "
+                        "composite links, offset keys, statistics, fewer rows than facts.orphans_min_rows). "
+                        "Prop. 1902."),
         "joint_links": ("auto | off", "auto", "Extra links of the fact to the same parent table (a role-playing "
                         "dimension: payment and receiving currency, origin and destination) drawn jointly over "
                         "their observed combinations; combinations held by fewer than "
@@ -704,6 +708,15 @@ SYNTH_DOC = {
                                 "the synthetic data.",
     "evaluation.privacy_check_people": "People sampled for the quick privacy check (a third fit the proxy, a third "
                                        "are unseen, a third are the attacker's reference).",
+    "evaluation.score.weights": "Weights of the overall score {fidelity, utility, privacy, integrity}: non-negative, "
+                                "summing to 1 (null: 0.25 each). The overall score is their weighted geometric mean "
+                                "(docs/metrics.md, Score and grade).",
+    "evaluation.score.bands": "Lowest overall score of each grade {A, B, C, D, E}, falling strictly (null: 90, 80, "
+                              "70, 60, 50; below E is F).",
+    "evaluation.score.gates": "Highest grade when a gate is hit {privacy_fail, integrity_fail, privacy_missing}; a "
+                              "grade A-F or null to turn the gate off (null: D, C, C).",
+    "evaluation.score.privacy_context": "Release context of the privacy report the score judges (internal, partner, "
+                                        "public or one the privacy config defines).",
     "per_table": "Per-table settings {table: {copula: {...}, marginals: {...}, text: {...}}}.",
     "settings_file": "A settings file merged under this block (a path relative to the spec, or preset:fast / "
                      "preset:thorough). The spec's own keys win. See docs/settings.md.",

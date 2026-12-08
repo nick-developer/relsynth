@@ -170,14 +170,61 @@ def selections_table(paths: list[Path]) -> tuple[str, list[str]]:
                 missing.append(run)
                 continue
             chosen = ", ".join(sorted(set(sel["chosen"].values()))) or "-"
-            cands = "; ".join(f"{c['generator']} {c['score']:.3f} ({c['privacy_failed']} privacy, {c['seconds']} s)"
+            cands = "; ".join(f"{c['generator']} {c['score']:.1f} ({c['privacy_failed']} privacy, {c['seconds']} s)"
                               if "error" not in c else f"{c['generator']}: {c['error'][:60]}"
                               for c in sel.get("candidates", []))
             sc = r.get("scorecard") or {}
             rows.append(f"| {run} | {sel['mode']} | {chosen} | {sc.get('passed')}/{sc.get('total')} | {cands} |")
-    head = ["| run | mode | chosen | release scorecard | candidates (share, failed privacy items, time) |",
+    head = ["| run | mode | chosen | release scorecard | candidates (quick score, failed privacy items, time) |",
             "|---|---|---|---|---|"]
-    return "\n".join(head + sorted(rows)), missing
+    return "\n".join(head + sorted(rows) + ["", agreement_table(paths)]), missing
+
+
+def agreement(paths: list[Path], default: str = "copula") -> dict:
+    """Per table of every trial run: the auto choice against the trial's, the quick-score gap (trial's
+    choice minus auto's, from the trial's per-table results) and whether auto's choice fails a privacy item
+    that the default generator passes (the 2.4 acceptance rule)."""
+    rows = []
+    for p in paths:
+        for r in json.loads(p.read_text()).get("runs", []):
+            sel = r.get("generator_selection") or {}
+            if sel.get("mode") != "trial" or not sel.get("auto"):
+                continue
+            res = {c["generator"]: c for c in sel.get("candidates", []) if "error" not in c}
+            for t, tg in sel.get("chosen", {}).items():
+                ag = sel["auto"].get(t)
+                pt = {g: (res[g].get("per_table") or {}).get(t) for g in res}
+                if ag not in pt or pt.get(ag) is None or pt.get(tg) is None:
+                    continue
+                d = pt.get(default)
+                rows.append({"run": f"{r.get('dataset')} seed {r.get('seed')}", "table": t, "auto": ag, "trial": tg,
+                             "agree": ag == tg, "gap": round(pt[tg]["score"] - pt[ag]["score"], 3),
+                             # a count comparison (the trial keeps counts per table, not item identities);
+                             # None when the default generator was not a candidate: not assessed
+                             "privacy_worse": None if d is None else pt[ag]["privacy_failed"] > d["privacy_failed"]})
+    n = len(rows)
+    diff = [x["gap"] for x in rows if not x["agree"]]
+    return {"tables": n, "agree": sum(x["agree"] for x in rows),
+            "agreement": round(sum(x["agree"] for x in rows) / n, 4) if n else None,
+            "mean_gap": round(sum(diff) / len(diff), 3) if diff else None,      # over the tables that differ
+            "max_gap": max(diff, default=None),
+            "privacy_worse": [x for x in rows if x["privacy_worse"]],
+            "privacy_unassessed": sum(x["privacy_worse"] is None for x in rows), "rows": rows}
+
+
+def agreement_table(paths: list[Path]) -> str:
+    a = agreement(paths)
+    if not a["tables"]:
+        return "No trial run recorded an auto choice."
+    un = a["privacy_unassessed"]
+    lines = [f"**auto vs trial**: {a['agree']} of {a['tables']} tables agree ({a['agreement']:.0%}); quick-score gap "
+             f"when they differ (trial minus auto): mean {a['mean_gap']}, max {a['max_gap']}; tables where auto's "
+             f"choice has more failed privacy items than the default generator: {len(a['privacy_worse'])}"
+             + (f" ({un} table(s) not assessed: the default generator was not a candidate)" if un else "") + ".",
+             "", "| run | table | auto | trial | agree | gap |", "|---|---|---|---|---|---|"]
+    lines += [f"| {x['run']} | {x['table']} | {x['auto']} | {x['trial']} | {'yes' if x['agree'] else 'no'} | "
+              f"{x['gap']} |" for x in sorted(a["rows"], key=lambda x: (x["run"], x["table"]))]
+    return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -224,6 +271,10 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("selections", help="the generators trial mode chose, from run records (Markdown)")
     p.add_argument("records", nargs="+")
     p.add_argument("--require", action="store_true", help="exit 1 when a run has no selection record or an error")
+    p = sub.add_parser("failures", help="generation failure counter over run records (Markdown; bench/failures.py)")
+    p.add_argument("records", nargs="*")
+    p.add_argument("--ledger", default=None, help="earlier ledger to add to (JSON)")
+    p.add_argument("--out", default=None, help="write the updated ledger here (JSON)")
     m = sub.add_parser("matrix")
     m.add_argument("--tier", required=True, choices=TIERS)
     m.add_argument("--only", default="", help="comma-separated datasets of the tier to keep (and fake)")
@@ -251,6 +302,27 @@ def main(argv: list[str] | None = None) -> int:
         if missing:
             print("runs without a selection: " + ", ".join(missing), file=sys.stderr)
         return 1 if a.require and missing else 0
+    if a.cmd == "failures":
+        from . import failures as fl
+        ledger = fl.load(a.ledger)
+        added = 0
+        for r in a.records:
+            try:
+                rec = json.loads(Path(r).read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as e:
+                print(f"{r}: skipped ({type(e).__name__})", file=sys.stderr)
+                continue
+            if isinstance(rec, dict) and "runs" in rec:
+                added += fl.add(ledger, rec, source=Path(r).name)
+        table = fl.to_markdown(fl.summary(ledger)) + f"\n\n{added} new trial(s) from {len(a.records)} record(s)."
+        print(table)
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as f:
+                f.write(table + "\n")
+        if a.out:
+            Path(a.out).write_text(json.dumps(ledger, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        return 0
     if a.cmd == "matrix":
         print(json.dumps(matrix(a.tier, [x for x in a.only.split(",") if x] or None, _seeds(a.seeds or None))))
         return 0

@@ -220,6 +220,33 @@ single-failure rule.
   parallel, then one `compare --full` over all the records. The records are
   uploaded as artefacts.
 
+## Generation failure counter
+
+The acceptance metric `generation_failures` claims that fewer than 0.1% of runs fail
+([acceptance-metrics.md](../acceptance-metrics.md)). `python -m bench failures RECORDS... [--ledger IN]
+[--out OUT]` counts the generation runs of bench records into a ledger and prints the count, the failure
+rate, its one-sided 95% Clopper-Pearson upper bound and whether the claim is supported (Prop. 1937).
+
+- A generation run is one `relsynth run` of a dataset and seed. Runs whose dataset could not be built or
+  whose spec could not be drafted never reach relsynth and are not counted; nor are the document sets.
+- A run fails when relsynth writes no result, reports errors or exits with a code other than 0 or 1. That
+  is stricter than the metric's engine errors (exit code 4): invalid specs (2), file errors (3), crashes and interrupted generations
+  count too, and each failure is classed so the engine errors can be read on their own. A failed domain,
+  schema or quality check after a successful run is a quality result, not a generation failure.
+- The ledger counts trials: one per commit, dataset, seed and spec overrides. relsynth draws the same
+  dataset again for the same seed, so a rerun is not a new trial (counting a record twice changes nothing),
+  and a rerun that fails turns its trial into a failure.
+- A record marks each generation when it starts, so a generation cut off by the job's time limit counts as
+  an interrupted failure; a run cut off after its generation finished counts its generation's outcome.
+- With no failures the bound is about 3/N, so the claim needs 2,995 runs without a failure; with failures
+  it needs more (the summary says how many).
+- The summary also counts the runs whose sampler removed more than 1% of a table's rows (the metric's
+  second part).
+- In CI the ledger carries forward from run to run: the `failure-ledger` job of `bench.yml`, on main only,
+  downloads the `bench-failure-ledger` artifact of the latest earlier main run, adds the run's records and
+  uploads it again (kept 90 days, so a bench run at least every 90 days keeps it). With no ledger left it
+  starts again from the committed `bench/history/` records. The job summary shows the count and the bound.
+
 ## Changing the baseline
 
 A change that improves results, or that changes them on purpose, updates the

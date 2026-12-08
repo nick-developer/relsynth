@@ -585,6 +585,17 @@ class QualityReport:
             raise QualityGateError(f"quality vector fails ({msg})", report=self)
         return self
 
+    @property
+    def score(self) -> dict | None:
+        """The score section: area scores 0-100, the overall score, the grade, the gates, the method
+        and the sensitivity to the weights (relsynth.quality.score; docs/metrics.md)."""
+        return self.raw.get("score")
+
+    def score_markdown(self) -> str:
+        """The score section as Markdown (headline, method, privacy officer and data scientist views)."""
+        from .quality.score import to_markdown
+        return to_markdown(self.raw["score"])
+
     def to_dict(self) -> dict:
         return self.raw
 
@@ -595,14 +606,22 @@ class QualityReport:
         return txt
 
 
+PRIVACY_SCHEMA = "relsynth.privacy-report/1"
+
+
 def assess_quality(spec, synthetic: SyntheticData | Mapping, *, real: Mapping | None = None,
-            holdout: Mapping | None = None, config: dict | None = None, privacy: bool = True) -> QualityReport:
+            holdout: Mapping | None = None, config: dict | None = None, privacy: bool = True,
+            privacy_report: dict | str | Path | None = None, score: dict | None = None) -> QualityReport:
     """The calibrated 2.0 quality report of synthetic tables (relsynth.quality.assess).
     real: the tables the model was fitted on (default: the spec's source);
     holdout: real tables the model did not see, for TSTR/TRTS (default: an internal
     split, reported as optimistic); config: overrides of relsynth.quality.DEFAULTS
-    (scale defaults to the spec's synthesis.scale)."""
+    (scale defaults to the spec's synthesis.scale); privacy_report: the report of `relsynth privacy`
+    for this release (a dict or its JSON path), scored in the privacy area at the score's release
+    context; score: the score's weights, bands, gates and privacy context over the spec's
+    synthesis.evaluation.score."""
     from .data import coerce
+    from .quality.score import ScoreConfigError, resolve as resolve_score
     from .evaluate import evaluate as _evaluate
     from .quality import assess
     from .quality.report import resolve_config
@@ -619,7 +638,23 @@ def assess_quality(spec, synthetic: SyntheticData | Mapping, *, real: Mapping | 
     config = dict(config or {})
     if config.get("scale") is None:
         config["scale"] = s["synthesis"]["scale"]       # the size the synthetic data was drawn at
-    raw = assess(s, real, syn, holdout=hold, base=base, config=config, real_stats=stats)
+    sc_cfg = {**{k: v for k, v in (s["synthesis"]["evaluation"].get("score") or {}).items() if v is not None},
+              **{k: v for k, v in (score or {}).items() if v is not None}}
+    try:
+        resolve_score(sc_cfg)
+    except ScoreConfigError as e:
+        raise SpecError(f"score: {e}") from e
+    if isinstance(privacy_report, (str, Path)):
+        privacy_report = json.loads(Path(privacy_report).read_text(encoding="utf-8"))
+    embedded = None
+    if isinstance(privacy_report, Mapping):
+        # embedded whole, in the schema's wrapper; never the pseudonym salt (privacy.report.to_json drops it)
+        wrapped = privacy_report.get("report")
+        inner: Mapping = wrapped if privacy_report.get("schema") == PRIVACY_SCHEMA \
+            and isinstance(wrapped, Mapping) else privacy_report
+        embedded = {"schema": PRIVACY_SCHEMA, "report": {k: v for k, v in inner.items() if k != "_salt"}}
+    raw = assess(s, real, syn, holdout=hold, base=base, config=config, real_stats=stats,
+                 privacy=embedded, score_config=sc_cfg)
     return QualityReport(raw, EvaluationReport(base))
 
 
@@ -643,6 +678,18 @@ class RunResult:
     def privacy_check(self) -> dict | None:
         """The quick privacy check (relsynth.privacy.quick), None when it did not run."""
         return self.bundle.get("privacy_check")
+
+    def quick_score(self, config: dict | None = None) -> dict | None:
+        """The quick score of this run (relsynth.quality.score.from_scorecard): the 1.0 scorecard and the
+        quick privacy check in the score's four areas.  `relsynth evaluate --quality` gives the calibrated
+        score.  None when the run produced no scorecard."""
+        if self.report is None:
+            return None
+        from .quality.score import from_scorecard
+        cfg = config
+        if cfg is None and self.model is not None:
+            cfg = (self.model.spec.get("synthesis", {}).get("evaluation") or {}).get("score")
+        return from_scorecard(self.report.raw, quick_privacy=self.privacy_check, config=cfg)
 
     def save_bundle(self, path: str | Path) -> Path:
         from .diagnostics import write_bundle
