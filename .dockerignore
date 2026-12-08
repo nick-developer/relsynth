@@ -1,0 +1,14 @@
+# Both images (Dockerfile, deploy/docker/Dockerfile.service) build from the repository root and need
+# only these files: everything else (the git history, caches, bench data, local secrets) stays out of
+# the build context.
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!NOTICE
+!src/
+!deploy/docker/wheelhouse/
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/*.egg-info

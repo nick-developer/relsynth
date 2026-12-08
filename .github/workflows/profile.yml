@@ -89,6 +89,26 @@ jobs:
         if: always()
         with: { name: profile-images, path: profile-out/ }
 
+  probe:
+    # TEMPORARY (removed before review): versions and pins for the image release workflow
+    if: "${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[profile: probe]') }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Tags of the actions and tools
+        run: |
+          for r in docker/setup-qemu-action docker/setup-buildx-action docker/build-push-action docker/login-action \
+                   sigstore/cosign-installer actions/attest-build-provenance; do
+            echo "== $r"; git ls-remote --tags --refs "https://github.com/$r" | sort -t/ -k3 -V | tail -3
+          done
+          for r in sigstore/cosign aquasecurity/trivy; do
+            echo "== $r latest: $(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/$r/releases/latest")"
+          done
+          docker buildx version; which qemu-aarch64-static qemu-aarch64 || true; ls /proc/sys/fs/binfmt_misc/ || true
+          for i in tonistiigi/binfmt:latest aquasec/trivy:latest; do
+            echo "== $i"; docker buildx imagetools inspect "$i" | head -4
+          done
+
   summary:
     # the report of this run's records; a push whose commit message holds "[profile: report=<run id>]"
     # runs only this job, on the records of that earlier run

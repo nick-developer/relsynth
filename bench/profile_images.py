@@ -114,7 +114,8 @@ def scan(tag: str) -> dict:
     fixable = [v for v in vulns if v.get("FixedVersion")]
     return {"high_critical": len(vulns), "high_critical_fixable": len(fixable),
             "fixable": sorted({f"{v['PkgName']} {v['InstalledVersion']} -> {v['FixedVersion']} ({v['VulnerabilityID']},"
-                               f" {v['Severity']})" for v in fixable})[:50]}
+                               f" {v['Severity']}{', ' + v['PkgPath'] if v.get('PkgPath') else ''})"
+                               for v in fixable})[:50]}
 
 
 def main(argv: list[str] | None = None) -> int:
