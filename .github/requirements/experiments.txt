@@ -2,7 +2,7 @@
 # the build requirements of relsynth (setuptools, wheel; the editable install runs without build isolation) and the
 # dependencies of torch. torch itself comes from the PyTorch CPU index, hash-locked in torch-cpu.txt.
 # Regenerate: uv pip compile --generate-hashes --python-platform x86_64-manylinux_2_28 --python-version 3.12 --no-header experiments.in -o .github/requirements/experiments.txt
-# where experiments.in lists: numpy==2.5.5 pandas==3.1.1 scipy==1.18.1 SQLAlchemy==2.1.9 PyYAML==6.0.4 duckdb==2.0.1 duckdb-engine==0.17.0 py7zr==1.1.4 defusedxml==0.7.1 openpyxl==3.1.5 xgboost==3.4.1 filelock typing-extensions setuptools>=77 wheel sympy networkx jinja2 fsspec
+# where experiments.in lists: numpy==2.5.5 pandas==3.1.1 scipy==1.18.1 SQLAlchemy==2.1.9 PyYAML==6.0.4 duckdb==2.0.1 duckdb-engine==0.17.0 threadpoolctl==3.8.0 py7zr==1.1.4 defusedxml==0.7.1 openpyxl==3.1.5 xgboost==3.4.1 filelock typing-extensions setuptools>=77 wheel sympy networkx jinja2 fsspec
 backports-zstd==1.8.1 \
     --hash=sha256:00c73c9a60cc4e75d515b38afa516b9c6de5945f0ba8579d23959bebd311321f \
     --hash=sha256:04b2f99a3e03a8d2a431f668d681fc111c89bff859e3bc834230cabde4b8824b \
@@ -1099,6 +1099,10 @@ texttable==1.7.3 \
     --hash=sha256:b8eaebd6d32565ce85b79b17e2aa52815889249b37bb6dd0894d3eca67c329f8 \
     --hash=sha256:ff99aa7562c6cbcd0982cb6fae9145126b19878182496cdc46b8d6816721c5da
     # via py7zr
+threadpoolctl==3.8.0 \
+    --hash=sha256:01080674ad7ac6182429c918a79de92da789bb448acc02fc0b620b1abd6b6137 \
+    --hash=sha256:f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da
+    # via -r experiments.in
 typing-extensions==4.16.0 \
     --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8 \
     --hash=sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5

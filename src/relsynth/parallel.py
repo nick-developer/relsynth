@@ -103,11 +103,11 @@ def _init_worker(threads: int) -> None:
     _IN_WORKER = True
     for v in _THREAD_VARS:
         os.environ[v] = str(threads)
-    try:                                    # BLAS pools already started in the parent: limit them too
-        from threadpoolctl import threadpool_limits
-        threadpool_limits(threads)
-    except ImportError:
-        pass
+    # The BLAS pool started in the parent is inherited with its full thread count, and the variables above
+    # are read only when a pool starts: limit it in place.  Without this, n workers each run cpus BLAS
+    # threads that spin against each other (a 5600 x 19 logistic fit took 0.5 s instead of 5 ms).
+    from threadpoolctl import threadpool_limits
+    threadpool_limits(threads)
 
 
 def _run(arg: tuple[Callable, Any]) -> Any:

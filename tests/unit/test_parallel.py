@@ -29,6 +29,25 @@ def test_pmap_serial_with_one_worker_or_one_item():
         assert parallel.pmap(_square, [3], shared=1) == [(9, 4)]   # one job: in this process
 
 
+def _blas_threads(shared, x):
+    from threadpoolctl import threadpool_info
+    np.ones((64, 64)) @ np.ones(64)                      # make sure the BLAS library is loaded
+    return sorted({i["num_threads"] for i in threadpool_info() if i["user_api"] == "blas"})
+
+
+def test_workers_limit_the_blas_pool_they_inherit(monkeypatch):
+    """Forked workers inherit the parent's BLAS pool at full size; each must run cpus // workers threads, else
+    the workers' BLAS threads spin against each other."""
+    from threadpoolctl import threadpool_info
+    np.ones((64, 64)) @ np.ones(64)
+    if not any(i["user_api"] == "blas" for i in threadpool_info()):
+        pytest.skip("no BLAS library visible to threadpoolctl")
+    monkeypatch.setattr(parallel, "available_cpus", lambda: 4)
+    with parallel.using(2):
+        out = parallel.pmap(_blas_threads, range(2))
+    assert out == [[2], [2]]
+
+
 def test_resolve_workers():
     assert parallel.resolve_workers(3) == 3
     assert parallel.resolve_workers("auto") == parallel.available_cpus() >= 1
