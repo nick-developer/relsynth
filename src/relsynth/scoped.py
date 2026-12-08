@@ -86,7 +86,7 @@ def scope_mask(df: pd.DataFrame, rule: dict, pk: str | None = None, resolve=None
     keys = [sign * tie[ok], sign * o[ok]]
     if rule["scope"] == "any":
         from .expr import check_mask
-        keys.append((~check_mask(df, rule["expr"], resolve)).astype(np.int8)[ok])
+        keys.append((~check_mask(df, rule["expr"], resolve)).astype(float)[ok])
     idx = ok[np.lexsort((*keys, codes[ok]))]
     head = np.r_[True, codes[idx][1:] != codes[idx][:-1]]
     out[idx[head]] = True
