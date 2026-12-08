@@ -4,17 +4,13 @@ name: profile
 # workstream C: measure first, then propose targets). A measurement only: no job passes or fails
 # on a number. Each dataset job runs `relsynth run` and the bench's quality and privacy
 # assessments under bench.profile (wall, CPU, cores busy, peak memory, time per stage, py-spy
-# samples); the summary job writes one Markdown report. It runs when this workflow or the
-# profiling scripts change on a branch, and on demand.
+# samples); the summary job writes one Markdown report. It runs on demand, and on a push to a
+# branch whose commit message asks for it: "[profile: run]" (every job), "[profile: images]",
+# "[profile: cli]", or "[profile: report=<run id>]" (the report of an earlier run's records).
 
 on:
   push:
     branches-ignore: [main]
-    paths:
-      - .github/workflows/profile.yml
-      - bench/profile.py
-      - bench/profile_images.py
-      - bench/profile_report.py
   workflow_dispatch:
     inputs:
       datasets:
@@ -27,15 +23,14 @@ on:
 permissions:
   contents: read
 
-# one group per commit: a fix to one job's script must not cancel the hours-long dataset jobs of an
-# earlier run; a push whose commit message holds "[profile: images]" or "[profile: cli]" runs only that job
+# one group per commit: a later push must not cancel the hours-long dataset jobs of an earlier run
 concurrency:
   group: profile-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
   dataset:
-    if: "${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[profile: ') }}"
+    if: "${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[profile: run]') }}"
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
@@ -65,7 +60,7 @@ jobs:
         with: { name: "profile-${{ matrix.dataset }}", path: profile-out/ }
 
   cli:
-    if: "${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[profile: ') || contains(github.event.head_commit.message, '[profile: cli]') }}"
+    if: "${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[profile: run]') || contains(github.event.head_commit.message, '[profile: cli]') }}"
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -81,7 +76,7 @@ jobs:
         with: { name: profile-cli, path: profile-out/ }
 
   images:
-    if: "${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[profile: ') || contains(github.event.head_commit.message, '[profile: images]') }}"
+    if: "${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[profile: run]') || contains(github.event.head_commit.message, '[profile: images]') }}"
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -98,7 +93,7 @@ jobs:
     # the report of this run's records; a push whose commit message holds "[profile: report=<run id>]"
     # runs only this job, on the records of that earlier run
     needs: [dataset, cli, images]
-    if: always()
+    if: "${{ always() && (github.event_name != 'push' || contains(github.event.head_commit.message, '[profile: ')) }}"
     runs-on: ubuntu-latest
     permissions:
       contents: read
