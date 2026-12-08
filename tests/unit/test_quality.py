@@ -366,3 +366,17 @@ def test_small_rows_is_validated():
     for bad in (True, -1, 2.5, "200"):
         with pytest.raises(ValueError, match="small_rows"):
             resolve_config({"small_rows": bad})
+
+
+def test_report_does_not_depend_on_the_number_of_workers(shop):
+    """The detection classifiers of each parent table (real vs synthetic, and the real-vs-real calibration
+    splits) run as parallel jobs (relsynth.parallel); the report is the same with 1 and 3 workers."""
+    spec, a, b = shop
+
+    def run(w):
+        s = copy.deepcopy(spec)
+        s["synthesis"]["workers"] = w
+        rep = assess(s, a, b, config={"null_splits": 4, "multi_splits": 3})
+        rep.pop("created_utc", None)
+        return json.dumps(rep, sort_keys=True, default=str)
+    assert run(1) == run(3)

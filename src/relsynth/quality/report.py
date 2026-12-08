@@ -21,6 +21,7 @@ import numpy as np
 from scipy.stats import ks_2samp
 
 from .._version import __version__
+from ..parallel import pmap, resolve_workers, using
 from . import calibrate as cal
 from . import multi as mt
 from . import single as st
@@ -326,6 +327,17 @@ def _bottom_rows(spec, tables, path):
     return len(tables[rel[path.split(" | ")[-1]]])
 
 
+def _detection_job(shared, masks):
+    """One detection accuracy: real against synthetic (masks None), or one half of the real rows against the
+    other (the calibration draw of a split)."""
+    fr, fs, kinds, classifier, max_rows, seed = shared
+    if masks is None:
+        return mt.detection_accuracy(fr, fs, kinds, classifier, max_rows=max_rows, seed=seed)
+    mA, mB = masks
+    return mt.detection_accuracy(fr[mA].reset_index(drop=True), fr[mB].reset_index(drop=True), kinds, classifier,
+                                 max_rows=max_rows, seed=seed)
+
+
 def _detection_checks(b, spec, real, syn, holdout, rng):
     cfg = b.cfg
     R = cfg["multi_splits"] if cfg["calibrate"] else 0
@@ -341,16 +353,15 @@ def _detection_checks(b, spec, real, syn, holdout, rng):
         factors = {name: fanout_factor(spec, cfg, p, c) for name, pp, _k, c, _f in mt.relations(spec) if pp == p}
         fs, _ = mt.aggregated(spec, mt.parent_sample(spec, syn, p, _cap_idx(len(syn[p]), cfg["max_rows"], cfg["seed"])),
                               p, factors)
-        acc = mt.detection_accuracy(fr, fs, kinds, cfg["classifier"], max_rows=mr, seed=cfg["seed"])
+        # the halves' aggregated rows are rows of fr (each parent row's children follow it into
+        # its half), so the split needs only masks; building the half databases and
+        # re-aggregating them copied every fact below the root (12 GiB on TPC-DS SF1).  The masks
+        # are drawn first, in order, from rng; each accuracy is a function of its two tables and
+        # the seed, so the classifiers run as parallel jobs (relsynth.parallel) with the same results
+        masks = [tuple(m[ix] for m in cal.split_masks(spec, real, p, rng)) for _ in range(R)]
+        accs = pmap(_detection_job, [None, *masks], shared=(fr, fs, kinds, cfg["classifier"], mr, cfg["seed"]))
+        acc, draws = accs[0], accs[1:]
         bench[p] = acc
-        draws = []
-        for _ in range(R):
-            # the halves' aggregated rows are rows of fr (each parent row's children follow it into
-            # its half), so the split needs only masks; building the half databases and
-            # re-aggregating them copied every fact below the root (12 GiB on TPC-DS SF1)
-            mA, mB = (m[ix] for m in cal.split_masks(spec, real, p, rng))
-            draws.append(mt.detection_accuracy(fr[mA].reset_index(drop=True), fr[mB].reset_index(drop=True), kinds,
-                                               cfg["classifier"], max_rows=mr, seed=cfg["seed"]))
         N = min(len(fr), len(fs), mr)
         Nh = min(len(fr) // 2, len(fr) - len(fr) // 2, mr)
         b.add("dda_accuracy", {"table": p, "classifier": cfg["classifier"]}, acc, draws if R else None,
@@ -479,7 +490,15 @@ def assess(spec, real, syn, *, holdout=None, base=None, config=None, scorecard=T
     report from relsynth.evaluate (computed when None and scorecard=True);
     config: overrides of DEFAULTS; privacy: the reference to (or the whole of)
     the privacy report of the same data, copied as is (RFC T06-02); real_stats: exact statistics
-    of the tables `real` holds as samples (pushdown), for the per-parent counts."""
+    of the tables `real` holds as samples (pushdown), for the per-parent counts.
+    Independent classifiers run on up to synthesis.workers processes; the report does not depend on it."""
+    with using(resolve_workers((spec.get("synthesis") or {}).get("workers", "auto"))):
+        return _assess(spec, real, syn, holdout=holdout, base=base, config=config, scorecard=scorecard,
+                       privacy=privacy, real_stats=real_stats)
+
+
+def _assess(spec, real, syn, *, holdout=None, base=None, config=None, scorecard=True, privacy=None,
+            real_stats=None):
     cfg = resolve_config(config)
     rng = np.random.default_rng(cfg["seed"])
     spec_1 = spec                                   # the 1.0 evaluator keeps its own rules
