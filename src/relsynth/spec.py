@@ -922,6 +922,9 @@ def validate(spec: dict, keys: bool = True) -> list[str]:
                         errs.append(f"rule {i}: scope column {c} is not a column of {t}")
                     elif tables[t]["columns"][c].get("type") in ("text", "pii"):
                         errs.append(f"rule {i}: scope column {c} is a generated text column")
+                    elif c == rule.get("order") and tables[t]["columns"][c].get("type") not in (
+                            "date", "datetime", "integer", "float", "id", "sequence"):
+                        errs.append(f"rule {i}: order column {c} must be a date, datetime or number column")
         if rule.get("type") == "cumulative":
             for o in ("opening", "floor"):
                 if rule.get(o) is not None and not isinstance(rule[o], (int, float)):

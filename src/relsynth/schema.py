@@ -448,13 +448,14 @@ S = {
         "from": ("table", None, "aggregate: the child table."),
         "of": ("column | expression", None, "aggregate: what is aggregated."),
         "via": ("relationship name", None, "aggregate: which link when there are several."),
-        "scope": ("first | last", None, "check: the rule holds on the first (or last) row of each group in "
-                  "`order` only (an account's first transaction is a cash deposit); ties by a numeric primary key, "
-                  "else row order (Prop. 1911)."),
+        "scope": ("first | last | any", None, "check: the rule holds on the first (or last) row of each group in "
+                  "`order` only (an account's first transaction is a cash deposit), or on some row of each group "
+                  "(any: every account has an owner; `order` optional); ties by a numeric primary key, else row "
+                  "order (Prop. 1911)."),
         "by": ("column | list of columns", None, "cumulative: the group (product); scoped check: the group "
                "(usually the link to the parent)."),
         "order": ("column", None, "cumulative: the order (date); scoped check: the order that picks the first "
-                  "or last row."),
+                  "or last row (date or numeric; optional for any, where it only breaks ties)."),
         "step": ("expression", None, "cumulative: change per row (UnitsIn - UnitsOut)."),
         "opening": ("number", "fitted", "cumulative: first value of each group."),
         "floor": ("number", "fitted", "cumulative: lowest allowed balance."),

@@ -3720,7 +3720,10 @@ class Synthesizer:
         # getattr: the science checks call this on bare objects without a plan
         unk = (getattr(getattr(self, "plan", None), "unknown_rows", None) or {}).get(t)
         pk = self.spec["tables"][t].get("primary_key")
-        reserved = set() if unk is None or pk not in unk else set(_keystr(unk[pk]).dropna().tolist())
+        # the unknown rows hold the user's columns: the reserved labels apply when the internal key is the
+        # user's key (as in _require); a transformed key is renumbered and mapped back elsewhere
+        upk = ((getattr(self, "user_spec", None) or {}).get("tables", {}).get(t) or {}).get("primary_key", pk)
+        reserved = set() if unk is None or pk != upk or pk not in unk else set(_keystr(unk[pk]).dropna().tolist())
         m = n + len(reserved)
         src = self.key_index.get(t)
         if src is not None and len(src) and isinstance(src[0], str):
@@ -7818,7 +7821,9 @@ class Synthesizer:
                     # a fact's time column, links): a redraw cannot change their outcome
                     rec["not_enforced"] = "the late rules read no column the redraw changes"
                     continue
-                moved = sorted({c for r in late if is_scoped(r) for c in scope_columns(r)} & (changes | {pk}))
+                # the primary key moves only when the table's keys are renumbered by key_order after the redraw
+                pk_moves = {pk} if T[t].get("key_order") else set()
+                moved = sorted({c for r in late if is_scoped(r) for c in scope_columns(r)} & (changes | pk_moves))
                 if moved:
                     # a first/last-row rule picks its rows by group and order: a redraw that moves
                     # them would change which rows the rule speaks of
@@ -7826,6 +7831,10 @@ class Synthesizer:
                     continue
                 # the rows each scoped rule speaks of (fixed: the redraw keeps groups and order)
                 in_scope = {i: scope_mask(df, r, pk, res) for i, r in enumerate(late) if is_scoped(r)}
+                # rows in a scope that break their scoped rule: the only rows the donor rounds redraw
+                scoped_bad = np.zeros(len(df), bool)
+                for i, m_ in in_scope.items():
+                    scoped_bad |= m_ & ~check_mask(df, late[i]["expr"], res)
                 others = [r for r in self.spec["rules"] if r["table"] == t and r["type"] == "check"
                           and r not in late]
                 held = {i: check_mask(df, r["expr"], res) for i, r in enumerate(others)}
@@ -7843,7 +7852,9 @@ class Synthesizer:
                 # account's opening deposit)
                 extra = maxr if in_scope else 0
                 while bad.any() and rounds < maxr + extra:
-                    idx = np.flatnonzero(bad)
+                    idx = np.flatnonzero(bad) if rounds < maxr else np.flatnonzero(bad & scoped_bad)
+                    if not len(idx):
+                        break
                     if rounds < maxr:
                         g_idx, gv_idx = groups[idx], (gv.iloc[idx] if gv is not None else None)
                     else:

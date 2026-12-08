@@ -1065,6 +1065,18 @@ def _enforce_checks(spec: dict, plan: Plan, res: dict) -> None:
         for rule in spec.get("rules") or []:
             if rule.get("table") != t or rule.get("type") != "check" or not len(df):
                 continue
+            if rule.get("scope"):
+                # a rule on one row per group: dropping that row only makes another row the one in
+                # scope, so the seed keeps its rows and stage 2 enforces the rule (Prop. 1911)
+                try:
+                    nb = int((~rule_ok(df, rule, make_resolver(spec, t, df, res),
+                                       spec["tables"][t].get("primary_key"))).sum())
+                except (KeyError, ValueError) as e:
+                    log.debug("DP seed: rule %r not checked: %s", rule["expr"], e)
+                    continue
+                if nb:
+                    log.info("DP seed: %s: %d groups break the scoped rule %r (kept)", t, nb, rule["expr"])
+                continue
             try:
                 ok = np.asarray(rule_ok(df, rule, make_resolver(spec, t, df, res),
                                         spec["tables"][t].get("primary_key")), dtype=bool)

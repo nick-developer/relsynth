@@ -310,7 +310,7 @@ class Plan:
                     lhs, rhs = split_assignment(r["expr"])
                     used = names_in(rhs) | {lhs.strip()}
                 else:
-                    used = names_in(r["expr"])
+                    used = names_in(r["expr"]) | (set(scope_columns(r)) if is_scoped(r) else set())
                 if used <= set(cols):
                     ispec["rules"].append({**copy.deepcopy(r), "table": name})
             if any(cs.get("offset_from") is not None for cs in cols.values()):

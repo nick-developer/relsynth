@@ -118,6 +118,7 @@ def test_scoped_rule_is_validated(tmp_path):
                      ({"by": None}, "needs by"),
                      ({"order": None}, "needs order"),
                      ({"by": "nope"}, "nope is not a column"),
+                     ({"order": "op"}, "must be a date, datetime or number"),
                      ({"type": "derive", "expr": "amount = 1"}, "check rules only")):
         s = _spec(db)
         s["rules"][0] = {**s["rules"][0], **bad}
@@ -148,3 +149,21 @@ def test_scoped_rule_survives_the_ir_round_trip(tmp_path):
     s = _spec(_bank(tmp_path, n_acc=5))
     back, losses = v1.lower(v1.lift(s))
     assert [r for r in back["rules"] if r.get("scope")] == [RULE] and not losses
+
+
+def test_dp_seed_keeps_rows_that_break_a_scoped_rule():
+    """Dropping the first row of a group only makes the next row the first: the DP seed keeps
+    the rows and leaves the scoped rule to stage 2 (an unscoped rule still drops its rows)."""
+    from types import SimpleNamespace
+
+    from relsynth.dp.relational import _enforce_checks
+    trans = pd.DataFrame({"tid": [1, 2, 3, 4], "acc": [1, 1, 2, 2],
+                          "day": ["2020-01-01", "2020-01-02", "2020-01-01", "2020-01-05"],
+                          "op": ["W", "DEPOSIT", "DEPOSIT", "W"], "amount": [1.0, 2.0, -3.0, 4.0]})
+    spec = {"tables": {"trans": {"primary_key": "tid", "columns": {}}},
+            "rules": [dict(RULE), {"table": "trans", "type": "check", "expr": "amount >= 0"}]}
+    plan = SimpleNamespace(order=["trans"], tables={"trans": SimpleNamespace(parent_rel=None)})
+    res = {"trans": trans.copy()}
+    _enforce_checks(spec, plan, res)
+    # acc 1's first row breaks the scoped rule and stays; tid 3 breaks amount >= 0 and goes
+    assert res["trans"]["tid"].tolist() == [1, 2, 4]
