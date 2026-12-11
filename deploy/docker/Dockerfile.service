@@ -54,12 +54,16 @@ LABEL org.opencontainers.image.title="relsynth-service" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
 ARG DEBIAN_FRONTEND=noninteractive
-# a failed curl in `curl | gpg` must fail the build, not leave an empty keyring
+# Microsoft's package signing key is used only if its fingerprint is this one (published by Microsoft)
+ARG MS_KEY_FPR=BC528686B50D79E339D3721CEB3E94ADBE1229CF
+# a failed command in a pipe must fail the build
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update && apt-get upgrade -y --no-install-recommends \
  && if [ "$WITH_MSSQL" = "1" ]; then \
       apt-get install -y --no-install-recommends curl gnupg ca-certificates unixodbc \
-      && curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft.gpg \
+      && curl -fsSL -o /tmp/microsoft.asc https://packages.microsoft.com/keys/microsoft.asc \
+      && test "$(gpg --show-keys --with-colons /tmp/microsoft.asc | awk -F: '/^fpr/ {print $10}')" = "$MS_KEY_FPR" \
+      && gpg --dearmor -o /usr/share/keyrings/microsoft.gpg /tmp/microsoft.asc && rm -f /tmp/microsoft.asc \
       && echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/debian/12/prod bookworm main" \
            > /etc/apt/sources.list.d/mssql-release.list \
       && apt-get update && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 \

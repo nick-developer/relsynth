@@ -144,3 +144,19 @@ def test_rows_without_a_partner_do_not_depend_on_the_worker_count(tmp_path):
         model.synthesizer.cfg["runtime"]["workers"] = w
         outs.append(model.sample(dataset=0)["detail"])
     pd.testing.assert_frame_equal(outs[0], outs[1])
+
+
+def test_count_law_names_cannot_collide_across_kinds():
+    """A fact named like another fact's null-partner law (or an edge) keeps its own bootstrap stream."""
+    from types import SimpleNamespace
+
+    from relsynth.runtime.streams import KeyedRunCache
+
+    a, b, c, d = object(), object(), object(), object()
+    syn = SimpleNamespace(
+        fact_info={"x": {"count_dp": a, "null2": {"count_dp": b}}, "x#null_partner": {"count_dp": c}},
+        edge_info={"x": {"count_dp": d}})
+    cache = KeyedRunCache(SimpleNamespace(mode="keyed", store={}), seed=1, index=0).bind(syn)
+    labels = [cache._label(("dp", id(o), 0)) for o in (a, b, c, d)]
+    assert len(set(labels)) == 4
+    assert cache._label(("dp", id(b), 0)) == cache._label(("dp", id(b), 0))

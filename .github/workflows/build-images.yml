@@ -77,9 +77,22 @@ jobs:
         with:
           platforms: arm64
           image: docker.io/tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
+      # Buildx v0.39.0, checked against the SHA-256 of its release (checksums.txt) before it first runs; the
+      # setup action then uses this plugin and downloads nothing
+      - name: Install Buildx (checksum-verified)
+        env:
+          BUILDX_VERSION: v0.39.0
+          BUILDX_SHA256: 5fb31a097304fbf6dd4038649a0decf32c2b9510e4047acd7d68b9d700c46194   # linux-amd64
+        run: |
+          set -euo pipefail
+          dir="$HOME/.docker/cli-plugins"; mkdir -p "$dir"
+          curl -fsSL -o "$RUNNER_TEMP/docker-buildx" \
+            "https://github.com/docker/buildx/releases/download/$BUILDX_VERSION/buildx-$BUILDX_VERSION.linux-amd64"
+          echo "$BUILDX_SHA256  $RUNNER_TEMP/docker-buildx" | sha256sum -c -
+          install -m 0755 "$RUNNER_TEMP/docker-buildx" "$dir/docker-buildx"
+          docker buildx version | grep -F " $BUILDX_VERSION "
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
-          version: v0.39.0
           cache-binary: false   # no Actions-cache copy of the Buildx binary in a release job (zizmor cache-poisoning)
           driver-opts: |
             network=host

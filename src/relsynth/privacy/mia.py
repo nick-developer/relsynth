@@ -174,8 +174,12 @@ def _run_fits(fn, plans, index, n_jobs, progress, total, done):
     are independent; each has its own seed, so the result does not depend on
     n_jobs)."""
     import multiprocessing as mp
+
+    from ..parallel import _fork_available
     global _JOB
-    if n_jobs == 1 or len(plans) < 2 or "fork" not in mp.get_all_start_methods():
+    # forked pools only where relsynth forks elsewhere too (Linux): macOS offers fork, but forking after its
+    # system frameworks have started threads is unsafe, so fits there run one after the other
+    if n_jobs == 1 or len(plans) < 2 or not _fork_available():
         for k, (i, p) in enumerate(zip(index, plans)):
             yield i, fn(*p)
             if progress:

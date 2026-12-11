@@ -12,9 +12,11 @@ if [ "$(uname -s)" != "Linux" ] || ! command -v py-spy >/dev/null 2>&1; then
 fi
 "$@" &
 main=$!
+# the watcher waits with the shell's own read timeout on a private FIFO, so it starts no child process: killing
+# it leaves nothing behind that keeps the step's output open, however early the command exits
 (
-  sleep "$((minutes * 60))" &
-  wait $!
+  fifo=$(mktemp -u); mkfifo -m 600 "$fifo"; exec 3<>"$fifo"; rm -f "$fifo"
+  read -r -t "$((minutes * 60))" -u 3 _ || true
   if kill -0 "$main" 2>/dev/null; then
     echo "::warning::still running after ${minutes} min: stacks of every process follow"
     sudo -n "$(command -v py-spy)" dump --native --subprocesses --pid "$main" 2>&1 || true
@@ -23,7 +25,6 @@ main=$!
 watcher=$!
 wait "$main"
 status=$?
-pkill -P "$watcher" 2>/dev/null   # the timer's sleep, so nothing keeps the step's output open
 kill "$watcher" 2>/dev/null
 wait "$watcher" 2>/dev/null
 exit "$status"

@@ -133,7 +133,7 @@ Profile column names are `Column` for the unit table, `Parent.Column` for its pa
 
 ## Cost
 
-Shadow modelling fits the generator `n_train + n_test` times (64 by default) on about `shadow_size` people each. One set of fits serves every target (Prop. 602). Fits run in parallel, on every CPU the process may use by default (`n_jobs: auto` follows `synthesis.workers`; set a number with `--jobs`; the report does not depend on it; on Windows and macOS, without fork, the fits run one after the other), and are cached with `--cache`, so a second run with the same settings costs only the attacks. Measured on 4 cores (`benchmarks/privacy`, see `roadmap/reports/T06.md`): Adult (48,790 people) 5 minutes in total, of which shadow fits 3 minutes. Use `--no-shadow` for a quick run without generator-level membership inference.
+Shadow modelling fits the generator `n_train + n_test` times (64 by default) on about `shadow_size` people each. One set of fits serves every target (Prop. 602). Fits run in parallel, on every CPU the process may use by default (`n_jobs: auto` follows `synthesis.workers`; set a number with `--jobs`; the report does not depend on it; forked workers are used on Linux only, so on Windows and macOS the fits run one after the other), and are cached with `--cache`, so a second run with the same settings costs only the attacks. Measured on 4 cores (`benchmarks/privacy`, see `roadmap/reports/T06.md`): Adult (48,790 people) 5 minutes in total, of which shadow fits 3 minutes. Use `--no-shadow` for a quick run without generator-level membership inference.
 
 ## Relation to the existing guards
 
