@@ -84,7 +84,7 @@ def window_bounds(spec, t, sq, ent_col):
         return out
     pre = ent_col + "."
     for r in spec["rules"]:
-        if r["table"] != t or r["type"] != "check":
+        if r["table"] != t or r["type"] != "check" or r.get("scope"):
             continue
         m = _CMP.match(str(r["expr"]))
         if not m:

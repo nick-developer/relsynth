@@ -1529,6 +1529,10 @@ rules:
   tolerance: 0.001
 synthesis:
   seed: 7
+  # Event rows the rejection rounds cannot place (a lab result after its admission ended) take the
+  # attributes of a valid row of their segment instead of being removed or kept broken (Prop. 1916).
+  rules:
+    donor_fill: 'on'
   # an ICU stay's first and last care unit agree in 92% of the stays (MIMIC-IV icustays: last_careunit differs
   # only after a transfer); modelled as a pair, the synthetic stays keep that share (0.40-0.49 without)
   marginals:

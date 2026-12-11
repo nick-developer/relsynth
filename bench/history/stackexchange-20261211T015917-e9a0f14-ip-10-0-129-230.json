@@ -1,0 +1,3744 @@
+{
+ "schema": 1,
+ "relsynth": "2.3.0",
+ "git": {
+  "sha": "e9a0f14b7bdb37dc645fffcb566cba19085ca35b",
+  "branch": "claude/project-thread-nt9c0d",
+  "dirty": false
+ },
+ "machine": {
+  "node": "ip-10-0-129-230",
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "cpus": 4,
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "ci": true,
+  "numerics": {
+   "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR"
+  }
+ },
+ "started": "2026-12-11T01:59:17+00:00",
+ "label": "weekly",
+ "seeds": [
+  2
+ ],
+ "suites": [
+  "scorecard",
+  "quality",
+  "privacy",
+  "repro"
+ ],
+ "runs": [
+  {
+   "dataset": "stackexchange",
+   "seed": 2,
+   "pushdown": "auto",
+   "spec_sha256": "25d9c533d533a11bf47bb38520c8330407fa139e233e5c96f4de920900a4b58f",
+   "seconds": 199.9,
+   "cost": {
+    "cpu_seconds": 223.0,
+    "peak_mib": 3197.5
+   },
+   "generation": "ok",
+   "returncode": 0,
+   "exit_code": 0,
+   "rows": {
+    "Badges": 14615,
+    "Comments": 4331,
+    "PostLinks": 538,
+    "Posts": 4525,
+    "Tags": 114,
+    "Users": 11594,
+    "Votes": 22054
+   },
+   "pushed": [],
+   "scorecard": {
+    "passed": 289,
+    "total": 307
+   },
+   "privacy_check": {
+    "status": "pass",
+    "seconds": 38.66
+   },
+   "quality": {
+    "seconds": 756.1,
+    "cpu_seconds": 2917.6,
+    "peak_mib": 481.2
+   },
+   "score": {
+    "areas": {
+     "fidelity": 97.2,
+     "utility": 91.7,
+     "integrity": 100.0,
+     "privacy": 100.0
+    },
+    "overall": 97.2,
+    "grade": "A",
+    "band_grade": "A",
+    "gates_applied": []
+   },
+   "checks": [
+    {
+     "id": "scorecard:Badges.Name|marginal_tvd",
+     "pass": true,
+     "value": 0.0198,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Badges.Name|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Badges.Date|marginal_ks",
+     "pass": true,
+     "value": 0.0159,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Badges.Date|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Badges.Class|marginal_tvd",
+     "pass": true,
+     "value": 0.002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Badges.Class|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Badges.TagBased|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Badges.TagBased|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Badges|association_max_diff",
+     "pass": true,
+     "value": 0.1224,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:Badges|discriminator_auc",
+     "pass": true,
+     "value": 0.4935,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:Comments.Score|marginal_tvd",
+     "pass": true,
+     "value": 0.0226,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Comments.Score|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Comments.CreationDate|marginal_ks",
+     "pass": true,
+     "value": 0.0753,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Comments.CreationDate|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Comments|association_max_diff",
+     "pass": true,
+     "value": 0.0578,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:Comments|discriminator_auc",
+     "pass": true,
+     "value": 0.5246,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:PostLinks.CreationDate|marginal_ks",
+     "pass": true,
+     "value": 0.1089,
+     "limit": 0.1916
+    },
+    {
+     "id": "scorecard:PostLinks.CreationDate|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:PostLinks.LinkTypeId|marginal_tvd",
+     "pass": true,
+     "value": 0.0212,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:PostLinks.LinkTypeId|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:PostLinks|association_max_diff",
+     "pass": true,
+     "value": 0.0715,
+     "limit": 0.7251
+    },
+    {
+     "id": "scorecard:PostLinks|discriminator_auc",
+     "pass": true,
+     "value": 0.537,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:Posts.PostTypeId|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Posts.PostTypeId|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.AcceptedAnswerId|marginal_ks",
+     "pass": true,
+     "value": 0.0211,
+     "limit": 0.1735
+    },
+    {
+     "id": "scorecard:Posts.AcceptedAnswerId|null_rate_diff",
+     "pass": true,
+     "value": 0.0055,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.CreationDate|marginal_ks",
+     "pass": true,
+     "value": 0.0115,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Posts.CreationDate|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.Score|marginal_ks",
+     "pass": true,
+     "value": 0.0124,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Posts.Score|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.ViewCount|marginal_ks",
+     "pass": true,
+     "value": 0.0339,
+     "limit": 0.1198
+    },
+    {
+     "id": "scorecard:Posts.ViewCount|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.LastActivityDate|marginal_ks",
+     "pass": true,
+     "value": 0.0164,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Posts.LastActivityDate|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.Tags|marginal_tvd",
+     "pass": true,
+     "value": 0.44,
+     "limit": 0.9229
+    },
+    {
+     "id": "scorecard:Posts.Tags|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.AnswerCount|marginal_tvd",
+     "pass": true,
+     "value": 0.0325,
+     "limit": 0.0878
+    },
+    {
+     "id": "scorecard:Posts.AnswerCount|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.CommentCount|marginal_tvd",
+     "pass": true,
+     "value": 0.0354,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Posts.CommentCount|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.ContentLicense|marginal_tvd",
+     "pass": true,
+     "value": 0.0018,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Posts.ContentLicense|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.LastEditDate|marginal_ks",
+     "pass": true,
+     "value": 0.0601,
+     "limit": 0.1091
+    },
+    {
+     "id": "scorecard:Posts.LastEditDate|null_rate_diff",
+     "pass": true,
+     "value": 0.0011,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.ClosedDate|marginal_ks",
+     "pass": true,
+     "value": 0.2022,
+     "limit": 0.5369
+    },
+    {
+     "id": "scorecard:Posts.ClosedDate|null_rate_diff",
+     "pass": true,
+     "value": 0.0029,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.FavoriteCount|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Posts.FavoriteCount|null_rate_diff",
+     "pass": true,
+     "value": 0.0009,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.CommunityOwnedDate|marginal_ks",
+     "pass": true,
+     "value": 0.5,
+     "limit": 1.3031
+    },
+    {
+     "id": "scorecard:Posts.CommunityOwnedDate|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts|association_max_diff",
+     "pass": false,
+     "value": 0.1826,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:Posts|discriminator_auc",
+     "pass": true,
+     "value": 0.5231,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:Tags.Count|marginal_ks",
+     "pass": true,
+     "value": 0.0789,
+     "limit": 0.4302
+    },
+    {
+     "id": "scorecard:Tags.Count|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Tags|association_max_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.4056
+    },
+    {
+     "id": "scorecard:Tags|discriminator_auc",
+     "pass": true,
+     "value": 0.4758,
+     "limit": 0.6619
+    },
+    {
+     "id": "scorecard:Users.Reputation|marginal_ks",
+     "pass": true,
+     "value": 0.0083,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Users.Reputation|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Users.CreationDate|marginal_ks",
+     "pass": true,
+     "value": 0.0079,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Users.CreationDate|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Users.LastAccessDate|marginal_ks",
+     "pass": true,
+     "value": 0.0201,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Users.LastAccessDate|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Users.Views|marginal_ks",
+     "pass": true,
+     "value": 0.0026,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Users.Views|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Users.UpVotes|marginal_ks",
+     "pass": true,
+     "value": 0.007,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Users.UpVotes|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Users.DownVotes|marginal_tvd",
+     "pass": true,
+     "value": 0.0016,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Users.DownVotes|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Users.AccountId|marginal_ks",
+     "pass": true,
+     "value": 0.0087,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Users.AccountId|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Users|association_max_diff",
+     "pass": true,
+     "value": 0.0617,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:Users|discriminator_auc",
+     "pass": true,
+     "value": 0.5003,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:Votes.VoteTypeId|marginal_tvd",
+     "pass": true,
+     "value": 0.0041,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Votes.VoteTypeId|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Votes.CreationDate|marginal_ks",
+     "pass": true,
+     "value": 0.0397,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:Votes.CreationDate|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Votes.BountyAmount|marginal_tvd",
+     "pass": true,
+     "value": 0.6897,
+     "limit": 0.7385
+    },
+    {
+     "id": "scorecard:Votes.BountyAmount|null_rate_diff",
+     "pass": true,
+     "value": 0.0011,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Votes|association_max_diff",
+     "pass": true,
+     "value": 0.032,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:Votes|discriminator_auc",
+     "pass": true,
+     "value": 0.5023,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.PostTypeId|join_tvd",
+     "pass": true,
+     "value": 0.0444,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.AcceptedAnswerId|join_ks",
+     "pass": true,
+     "value": 0.0698,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.CreationDate|join_ks",
+     "pass": true,
+     "value": 0.0841,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.Score|join_ks",
+     "pass": false,
+     "value": 0.131,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.ViewCount|join_ks",
+     "pass": true,
+     "value": 0.0599,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.LastActivityDate|join_ks",
+     "pass": true,
+     "value": 0.0585,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.Tags|join_tvd",
+     "pass": true,
+     "value": 0.5383,
+     "limit": 0.7783
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.AnswerCount|join_tvd",
+     "pass": true,
+     "value": 0.0588,
+     "limit": 0.1025
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.CommentCount|join_tvd",
+     "pass": true,
+     "value": 0.0931,
+     "limit": 0.1248
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.ContentLicense|join_tvd",
+     "pass": true,
+     "value": 0.0252,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.LastEditDate|join_ks",
+     "pass": true,
+     "value": 0.0957,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.ClosedDate|join_ks",
+     "pass": false,
+     "value": 0.1588,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.FavoriteCount|join_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.CommunityOwnedDate|join_ks",
+     "pass": false,
+     "value": null,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Comments.joined:UserId.Reputation|join_ks",
+     "pass": true,
+     "value": 0.1416,
+     "limit": 0.2797
+    },
+    {
+     "id": "scorecard:Comments.joined:UserId.CreationDate|join_ks",
+     "pass": true,
+     "value": 0.1161,
+     "limit": 0.2797
+    },
+    {
+     "id": "scorecard:Comments.joined:UserId.LastAccessDate|join_ks",
+     "pass": true,
+     "value": 0.2312,
+     "limit": 0.2797
+    },
+    {
+     "id": "scorecard:Comments.joined:UserId.Views|join_ks",
+     "pass": true,
+     "value": 0.1921,
+     "limit": 0.2797
+    },
+    {
+     "id": "scorecard:Comments.joined:UserId.UpVotes|join_ks",
+     "pass": true,
+     "value": 0.0937,
+     "limit": 0.2797
+    },
+    {
+     "id": "scorecard:Comments.joined:UserId.DownVotes|join_tvd",
+     "pass": true,
+     "value": 0.294,
+     "limit": 0.5759
+    },
+    {
+     "id": "scorecard:Comments.joined:UserId.AccountId|join_ks",
+     "pass": true,
+     "value": 0.223,
+     "limit": 0.2797
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.OwnerUserId.Reputation|join_ks",
+     "pass": true,
+     "value": 0.1451,
+     "limit": 0.1777
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.OwnerUserId.CreationDate|join_ks",
+     "pass": true,
+     "value": 0.0834,
+     "limit": 0.1777
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.OwnerUserId.LastAccessDate|join_ks",
+     "pass": true,
+     "value": 0.1353,
+     "limit": 0.1777
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.OwnerUserId.Views|join_ks",
+     "pass": true,
+     "value": 0.1476,
+     "limit": 0.1777
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.OwnerUserId.UpVotes|join_ks",
+     "pass": true,
+     "value": 0.0941,
+     "limit": 0.1777
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.OwnerUserId.DownVotes|join_tvd",
+     "pass": true,
+     "value": 0.2,
+     "limit": 0.3209
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.OwnerUserId.AccountId|join_ks",
+     "pass": true,
+     "value": 0.0517,
+     "limit": 0.1777
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.LastEditorUserId.Reputation|join_ks",
+     "pass": true,
+     "value": 0.2232,
+     "limit": 0.3921
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.LastEditorUserId.CreationDate|join_ks",
+     "pass": true,
+     "value": 0.0835,
+     "limit": 0.3921
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.LastEditorUserId.LastAccessDate|join_ks",
+     "pass": true,
+     "value": 0.243,
+     "limit": 0.3921
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.LastEditorUserId.Views|join_ks",
+     "pass": true,
+     "value": 0.2516,
+     "limit": 0.3921
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.LastEditorUserId.UpVotes|join_ks",
+     "pass": true,
+     "value": 0.1846,
+     "limit": 0.3921
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.LastEditorUserId.DownVotes|join_tvd",
+     "pass": true,
+     "value": 0.3285,
+     "limit": 0.794
+    },
+    {
+     "id": "scorecard:Comments.joined:PostId.LastEditorUserId.AccountId|join_ks",
+     "pass": true,
+     "value": 0.123,
+     "limit": 0.3921
+    },
+    {
+     "id": "scorecard:Comments.joined|join_assoc_max_z",
+     "pass": true,
+     "value": 1.7775,
+     "limit": 3.34
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.PostTypeId|join_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.AcceptedAnswerId|join_ks",
+     "pass": true,
+     "value": 0.1109,
+     "limit": 0.1467
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.CreationDate|join_ks",
+     "pass": true,
+     "value": 0.106,
+     "limit": 0.1467
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.Score|join_ks",
+     "pass": true,
+     "value": 0.0486,
+     "limit": 0.1467
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.ViewCount|join_ks",
+     "pass": true,
+     "value": 0.038,
+     "limit": 0.1467
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.LastActivityDate|join_ks",
+     "pass": true,
+     "value": 0.0977,
+     "limit": 0.1467
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.Tags|join_tvd",
+     "pass": true,
+     "value": 0.6365,
+     "limit": 1.3302
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.AnswerCount|join_tvd",
+     "pass": true,
+     "value": 0.1369,
+     "limit": 0.23
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.CommentCount|join_tvd",
+     "pass": true,
+     "value": 0.1738,
+     "limit": 0.2385
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.ContentLicense|join_tvd",
+     "pass": true,
+     "value": 0.0425,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.LastEditDate|join_ks",
+     "pass": true,
+     "value": 0.1444,
+     "limit": 0.1467
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.ClosedDate|join_ks",
+     "pass": false,
+     "value": 0.2353,
+     "limit": 0.1467
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.FavoriteCount|join_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.PostTypeId|join_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.AcceptedAnswerId|join_ks",
+     "pass": false,
+     "value": 0.1828,
+     "limit": 0.1735
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.CreationDate|join_ks",
+     "pass": true,
+     "value": 0.1143,
+     "limit": 0.1735
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.Score|join_ks",
+     "pass": true,
+     "value": 0.1554,
+     "limit": 0.1735
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.ViewCount|join_ks",
+     "pass": true,
+     "value": 0.1284,
+     "limit": 0.1735
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.LastActivityDate|join_ks",
+     "pass": true,
+     "value": 0.1306,
+     "limit": 0.1735
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.Tags|join_tvd",
+     "pass": true,
+     "value": 0.6119,
+     "limit": 1.4065
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.AnswerCount|join_tvd",
+     "pass": true,
+     "value": 0.1508,
+     "limit": 0.2926
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.CommentCount|join_tvd",
+     "pass": true,
+     "value": 0.102,
+     "limit": 0.2644
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.ContentLicense|join_tvd",
+     "pass": true,
+     "value": 0.0422,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.LastEditDate|join_ks",
+     "pass": true,
+     "value": 0.1297,
+     "limit": 0.1735
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.ClosedDate|join_ks",
+     "pass": false,
+     "value": 0.4182,
+     "limit": 0.1735
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.FavoriteCount|join_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.OwnerUserId.Reputation|join_ks",
+     "pass": true,
+     "value": 0.1287,
+     "limit": 0.1884
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.OwnerUserId.CreationDate|join_ks",
+     "pass": true,
+     "value": 0.0828,
+     "limit": 0.1884
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.OwnerUserId.LastAccessDate|join_ks",
+     "pass": true,
+     "value": 0.0944,
+     "limit": 0.1884
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.OwnerUserId.Views|join_tvd",
+     "pass": true,
+     "value": 0.3206,
+     "limit": 0.429
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.OwnerUserId.UpVotes|join_ks",
+     "pass": true,
+     "value": 0.0765,
+     "limit": 0.1884
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.OwnerUserId.DownVotes|join_tvd",
+     "pass": true,
+     "value": 0.0794,
+     "limit": 0.2021
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.OwnerUserId.AccountId|join_ks",
+     "pass": true,
+     "value": 0.0896,
+     "limit": 0.1884
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.LastEditorUserId.Reputation|join_ks",
+     "pass": true,
+     "value": 0.3623,
+     "limit": 0.5298
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.LastEditorUserId.CreationDate|join_ks",
+     "pass": true,
+     "value": 0.1478,
+     "limit": 0.5298
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.LastEditorUserId.LastAccessDate|join_ks",
+     "pass": true,
+     "value": 0.3103,
+     "limit": 0.5298
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.LastEditorUserId.Views|join_tvd",
+     "pass": true,
+     "value": 0.6332,
+     "limit": 1.3003
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.LastEditorUserId.UpVotes|join_ks",
+     "pass": true,
+     "value": 0.3629,
+     "limit": 0.5298
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.LastEditorUserId.DownVotes|join_tvd",
+     "pass": true,
+     "value": 0.4575,
+     "limit": 0.9339
+    },
+    {
+     "id": "scorecard:PostLinks.joined:PostId.LastEditorUserId.AccountId|join_ks",
+     "pass": true,
+     "value": 0.2757,
+     "limit": 0.5298
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.OwnerUserId.Reputation|join_ks",
+     "pass": true,
+     "value": 0.2569,
+     "limit": 0.2729
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.OwnerUserId.CreationDate|join_ks",
+     "pass": false,
+     "value": 0.2791,
+     "limit": 0.2729
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.OwnerUserId.LastAccessDate|join_ks",
+     "pass": true,
+     "value": 0.1214,
+     "limit": 0.2729
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.OwnerUserId.Views|join_tvd",
+     "pass": true,
+     "value": 0.4544,
+     "limit": 0.7593
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.OwnerUserId.UpVotes|join_ks",
+     "pass": true,
+     "value": 0.2228,
+     "limit": 0.2729
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.OwnerUserId.DownVotes|join_tvd",
+     "pass": true,
+     "value": 0.2512,
+     "limit": 0.4286
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.OwnerUserId.AccountId|join_ks",
+     "pass": true,
+     "value": 0.1719,
+     "limit": 0.2729
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.LastEditorUserId.Reputation|join_ks",
+     "pass": true,
+     "value": 0.2832,
+     "limit": 0.4864
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.LastEditorUserId.CreationDate|join_ks",
+     "pass": true,
+     "value": 0.2004,
+     "limit": 0.4864
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.LastEditorUserId.LastAccessDate|join_ks",
+     "pass": true,
+     "value": 0.2128,
+     "limit": 0.4864
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.LastEditorUserId.Views|join_tvd",
+     "pass": true,
+     "value": 0.6554,
+     "limit": 1.2845
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.LastEditorUserId.UpVotes|join_ks",
+     "pass": true,
+     "value": 0.356,
+     "limit": 0.4864
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.LastEditorUserId.DownVotes|join_tvd",
+     "pass": true,
+     "value": 0.4935,
+     "limit": 0.8993
+    },
+    {
+     "id": "scorecard:PostLinks.joined:RelatedPostId.LastEditorUserId.AccountId|join_ks",
+     "pass": true,
+     "value": 0.3211,
+     "limit": 0.4864
+    },
+    {
+     "id": "scorecard:PostLinks.joined|join_assoc_max_z",
+     "pass": true,
+     "value": 0.0,
+     "limit": 3.0
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.PostTypeId|join_tvd",
+     "pass": true,
+     "value": 0.0034,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.AcceptedAnswerId|join_ks",
+     "pass": true,
+     "value": 0.0774,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.CreationDate|join_ks",
+     "pass": false,
+     "value": 0.1592,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.Score|join_ks",
+     "pass": false,
+     "value": 0.2208,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.ViewCount|join_ks",
+     "pass": true,
+     "value": 0.0478,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.LastActivityDate|join_ks",
+     "pass": false,
+     "value": 0.1042,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.Tags|join_tvd",
+     "pass": true,
+     "value": 0.4557,
+     "limit": 0.6799
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.AnswerCount|join_tvd",
+     "pass": true,
+     "value": 0.0711,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.CommentCount|join_tvd",
+     "pass": false,
+     "value": 0.1121,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.ContentLicense|join_tvd",
+     "pass": true,
+     "value": 0.0736,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.LastEditDate|join_ks",
+     "pass": false,
+     "value": 0.1093,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.ClosedDate|join_ks",
+     "pass": false,
+     "value": 0.3319,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.FavoriteCount|join_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.CommunityOwnedDate|join_ks",
+     "pass": false,
+     "value": 0.8333,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Votes.joined:UserId.Reputation|join_tvd",
+     "pass": true,
+     "value": 1.0,
+     "limit": 2.0643
+    },
+    {
+     "id": "scorecard:Votes.joined:UserId.CreationDate|join_ks",
+     "pass": true,
+     "value": 0.3056,
+     "limit": 0.9192
+    },
+    {
+     "id": "scorecard:Votes.joined:UserId.LastAccessDate|join_ks",
+     "pass": true,
+     "value": 0.5833,
+     "limit": 0.9192
+    },
+    {
+     "id": "scorecard:Votes.joined:UserId.Views|join_tvd",
+     "pass": true,
+     "value": 0.6111,
+     "limit": 1.5556
+    },
+    {
+     "id": "scorecard:Votes.joined:UserId.UpVotes|join_tvd",
+     "pass": true,
+     "value": 0.8333,
+     "limit": 1.7013
+    },
+    {
+     "id": "scorecard:Votes.joined:UserId.DownVotes|join_tvd",
+     "pass": true,
+     "value": 0.1667,
+     "limit": 0.597
+    },
+    {
+     "id": "scorecard:Votes.joined:UserId.AccountId|join_tvd",
+     "pass": true,
+     "value": 1.0,
+     "limit": 2.1453
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.OwnerUserId.Reputation|join_ks",
+     "pass": false,
+     "value": 0.2168,
+     "limit": 0.1888
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.OwnerUserId.CreationDate|join_ks",
+     "pass": true,
+     "value": 0.1882,
+     "limit": 0.1888
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.OwnerUserId.LastAccessDate|join_ks",
+     "pass": true,
+     "value": 0.1173,
+     "limit": 0.1888
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.OwnerUserId.Views|join_ks",
+     "pass": true,
+     "value": 0.187,
+     "limit": 0.1888
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.OwnerUserId.UpVotes|join_ks",
+     "pass": true,
+     "value": 0.132,
+     "limit": 0.1888
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.OwnerUserId.DownVotes|join_tvd",
+     "pass": true,
+     "value": 0.2631,
+     "limit": 0.3592
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.OwnerUserId.AccountId|join_ks",
+     "pass": true,
+     "value": 0.1221,
+     "limit": 0.1888
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.LastEditorUserId.Reputation|join_ks",
+     "pass": true,
+     "value": 0.2144,
+     "limit": 0.4146
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.LastEditorUserId.CreationDate|join_ks",
+     "pass": true,
+     "value": 0.1411,
+     "limit": 0.4146
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.LastEditorUserId.LastAccessDate|join_ks",
+     "pass": true,
+     "value": 0.1979,
+     "limit": 0.4146
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.LastEditorUserId.Views|join_ks",
+     "pass": true,
+     "value": 0.2996,
+     "limit": 0.4146
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.LastEditorUserId.UpVotes|join_ks",
+     "pass": true,
+     "value": 0.2341,
+     "limit": 0.4146
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.LastEditorUserId.DownVotes|join_tvd",
+     "pass": true,
+     "value": 0.3689,
+     "limit": 0.8491
+    },
+    {
+     "id": "scorecard:Votes.joined:PostId.LastEditorUserId.AccountId|join_ks",
+     "pass": true,
+     "value": 0.1837,
+     "limit": 0.4146
+    },
+    {
+     "id": "scorecard:Votes.joined|join_assoc_max_z",
+     "pass": true,
+     "value": 1.8178,
+     "limit": 3.34
+    },
+    {
+     "id": "scorecard:Badges.UserId->Users|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:Badges.UserId->Users|cardinality_ks",
+     "pass": true,
+     "value": 0.0868,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:Badges.UserId->Users|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.0008,
+     "limit": 0.1067
+    },
+    {
+     "id": "scorecard:Badges.UserId->Users|null_fk_diff",
+     "pass": true,
+     "value": 0.001,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Comments.PostId->Posts|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:Comments.PostId->Posts|cardinality_ks",
+     "pass": true,
+     "value": 0.0354,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:Comments.PostId->Posts|cardinality_mean_rel_err",
+     "pass": false,
+     "value": 0.1312,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Comments.PostId->Posts|null_fk_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Comments.UserId->Users|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:Comments.UserId->Users|cardinality_ks",
+     "pass": true,
+     "value": 0.0022,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:Comments.UserId->Users|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.1359,
+     "limit": 0.4308
+    },
+    {
+     "id": "scorecard:Comments.UserId->Users|null_fk_diff",
+     "pass": true,
+     "value": 0.0053,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:PostLinks.PostId->Posts|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:PostLinks.PostId->Posts|cardinality_ks",
+     "pass": true,
+     "value": 0.0113,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:PostLinks.PostId->Posts|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.135,
+     "limit": 0.2193
+    },
+    {
+     "id": "scorecard:PostLinks.PostId->Posts|null_fk_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:PostLinks.RelatedPostId->Posts|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0.991318
+    },
+    {
+     "id": "scorecard:PostLinks.RelatedPostId->Posts|cardinality_ks",
+     "pass": true,
+     "value": 0.0095,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:PostLinks.RelatedPostId->Posts|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.1337,
+     "limit": 0.2616
+    },
+    {
+     "id": "scorecard:PostLinks.RelatedPostId->Posts|null_fk_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.OwnerUserId->Users|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:Posts.OwnerUserId->Users|cardinality_ks",
+     "pass": true,
+     "value": 0.0107,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:Posts.OwnerUserId->Users|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.0009,
+     "limit": 0.2589
+    },
+    {
+     "id": "scorecard:Posts.OwnerUserId->Users|null_fk_diff",
+     "pass": true,
+     "value": 0.0007,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.LastEditorUserId->Users|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:Posts.LastEditorUserId->Users|cardinality_ks",
+     "pass": true,
+     "value": 0.0049,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:Posts.LastEditorUserId->Users|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.0275,
+     "limit": 0.6819
+    },
+    {
+     "id": "scorecard:Posts.LastEditorUserId->Users|null_fk_diff",
+     "pass": true,
+     "value": 0.0106,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Tags.ExcerptPostId->Posts|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:Tags.ExcerptPostId->Posts|cardinality_ks",
+     "pass": true,
+     "value": 0.0013,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:Tags.ExcerptPostId->Posts|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.0896,
+     "limit": 0.4424
+    },
+    {
+     "id": "scorecard:Tags.ExcerptPostId->Posts|null_fk_diff",
+     "pass": true,
+     "value": 0.0526,
+     "limit": 0.164
+    },
+    {
+     "id": "scorecard:Tags.WikiPostId->Posts|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:Tags.WikiPostId->Posts|cardinality_ks",
+     "pass": true,
+     "value": 0.0004,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:Tags.WikiPostId->Posts|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.0299,
+     "limit": 0.4352
+    },
+    {
+     "id": "scorecard:Tags.WikiPostId->Posts|null_fk_diff",
+     "pass": true,
+     "value": 0.0175,
+     "limit": 0.1632
+    },
+    {
+     "id": "scorecard:Votes.PostId->Posts|fk_integrity",
+     "pass": true,
+     "value": 0.8994,
+     "limit": 0.891146
+    },
+    {
+     "id": "scorecard:Votes.PostId->Posts|cardinality_ks",
+     "pass": true,
+     "value": 0.118,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:Votes.PostId->Posts|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.0037,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:Votes.PostId->Posts|null_fk_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Votes.UserId->Users|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:Votes.UserId->Users|cardinality_ks",
+     "pass": true,
+     "value": 0.001,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:Votes.UserId->Users|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.7778,
+     "limit": 1.423
+    },
+    {
+     "id": "scorecard:Votes.UserId->Users|null_fk_diff",
+     "pass": true,
+     "value": 0.0006,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:Posts.ParentId->Posts|tree_depth_ppc_pvalue",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0.05
+    },
+    {
+     "id": "scorecard:Posts.ParentId->Posts|tree_fanout_ks",
+     "pass": true,
+     "value": 0.0343,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:Posts.ParentId->Posts|tree_cycles",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Posts.ParentId->Posts:PostTypeId|attr_by_depth_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:Posts.ParentId->Posts:Tags|attr_by_depth_tvd",
+     "pass": true,
+     "value": 0.1434,
+     "limit": 0.316
+    },
+    {
+     "id": "scorecard:Posts.ParentId->Posts:ContentLicense|attr_by_depth_tvd",
+     "pass": true,
+     "value": 0.0097,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:Comments|time_bucket_tvd",
+     "pass": true,
+     "value": 0.1796,
+     "limit": 0.3784
+    },
+    {
+     "id": "scorecard:Comments|time_bucket_tvd_conditional",
+     "pass": true,
+     "value": 0.2203,
+     "limit": 0.5277
+    },
+    {
+     "id": "scorecard:PostLinks|time_bucket_tvd",
+     "pass": true,
+     "value": 0.3919,
+     "limit": 0.7489
+    },
+    {
+     "id": "scorecard:PostLinks|time_bucket_tvd_conditional",
+     "pass": true,
+     "value": 0.3919,
+     "limit": 0.7489
+    },
+    {
+     "id": "scorecard:Votes|time_bucket_tvd",
+     "pass": true,
+     "value": 0.0335,
+     "limit": 0.2587
+    },
+    {
+     "id": "scorecard:Votes|time_bucket_tvd_conditional",
+     "pass": true,
+     "value": 0.0512,
+     "limit": 0.3778
+    },
+    {
+     "id": "scorecard:Comments.Text|text_rare_token_leaks",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Comments.Text|text_rare_ngram_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Comments.Text|text_rare_exact_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Posts.Body|text_rare_token_leaks",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Posts.Body|text_rare_ngram_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Posts.Body|text_rare_exact_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Posts.Title|text_rare_token_leaks",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Posts.Title|text_rare_ngram_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Posts.Title|text_rare_exact_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Users.Location|text_rare_token_leaks",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Users.Location|text_rare_ngram_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Users.Location|text_rare_exact_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Users.AboutMe|text_rare_token_leaks",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Users.AboutMe|text_rare_ngram_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Users.AboutMe|text_rare_exact_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:Badges|dcr_ratio",
+     "pass": true,
+     "value": 1.2595,
+     "limit": 0.5
+    },
+    {
+     "id": "scorecard:Badges|exact_match_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0456
+    },
+    {
+     "id": "scorecard:Posts|dcr_ratio",
+     "pass": true,
+     "value": 1.351,
+     "limit": 0.5
+    },
+    {
+     "id": "scorecard:Posts|exact_match_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.01
+    },
+    {
+     "id": "scorecard:Users|dcr_ratio",
+     "pass": true,
+     "value": 9.5893,
+     "limit": 0.5
+    },
+    {
+     "id": "scorecard:Users|exact_match_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.01
+    },
+    {
+     "id": "scorecard:Posts: CommentCount = count(Comments)|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.000442
+    },
+    {
+     "id": "scorecard:Badges: days(UserId.CreationDate) <= days(Date)|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Comments: days(PostId.CreationDate) < days(CreationDate)|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:PostLinks: days(PostId.CreationDate) <= days(CreationDate)|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:PostLinks: days(RelatedPostId.CreationDate) < days(CreationDate)|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Posts: days(CreationDate) <= days(LastActivityDate)|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Posts: days(CreationDate) <= days(LastEditDate)|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Posts: days(OwnerUserId.CreationDate) < days(ClosedDate)|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Users: days(CreationDate) <= days(LastAccessDate)|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Posts: isnull(ParentId) or PostTypeId == 2|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Posts: PostTypeId != 2 or notnull(ParentId)|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Posts: isnull(AcceptedAnswerId) or PostTypeId == 1|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Posts: (PostTypeId == 1) == notnull(Tags)|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Posts: (PostTypeId == 1) == notnull(AnswerCount)|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Posts: isnull(ClosedDate) or PostTypeId == 1|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Votes: isnull(UserId) or VoteTypeId == 8|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Votes: isnull(BountyAmount) or VoteTypeId == 8 or VoteTypeId == 9|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Votes: VoteTypeId != 1 or PostId.PostTypeId == 2|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Tags: isnull(ExcerptPostId) or ExcerptPostId.PostTypeId == 4|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:Tags: isnull(WikiPostId) or WikiPostId.PostTypeId == 5|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:PostLinks|rows_removed_share",
+     "pass": true,
+     "value": 0.0019,
+     "limit": 0.01
+    },
+    {
+     "id": "scorecard:Comments: pairs (PostId, UserId)|pair_repeat_share_diff",
+     "pass": false,
+     "value": 0.1787,
+     "limit": 0.0266
+    },
+    {
+     "id": "scorecard:Votes: pairs (PostId, UserId)|pair_repeat_share_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.389
+    },
+    {
+     "id": "metric:privacy_check_domias_auc",
+     "pass": null,
+     "value": 0.492857,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:privacy_check_closest_distance_auc",
+     "pass": null,
+     "value": 0.5064,
+     "direction": "lower"
+    },
+    {
+     "id": "domain:X1 pk_duplicates|Badges",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|Badges",
+     "pass": null,
+     "value": 0.00016,
+     "real": null
+    },
+    {
+     "id": "domain:X1 pk_duplicates|Comments",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|Comments",
+     "pass": null,
+     "value": 0.000924,
+     "real": null
+    },
+    {
+     "id": "domain:X1 pk_duplicates|PostLinks",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|PostLinks",
+     "pass": null,
+     "value": 0.0,
+     "real": null
+    },
+    {
+     "id": "domain:X1 pk_duplicates|Posts",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|Posts",
+     "pass": null,
+     "value": 0.001748,
+     "real": null
+    },
+    {
+     "id": "domain:X1 pk_duplicates|Tags",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|Tags",
+     "pass": null,
+     "value": 0.014035,
+     "real": null
+    },
+    {
+     "id": "domain:X1 pk_duplicates|Users",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|Users",
+     "pass": null,
+     "value": 0.000877,
+     "real": null
+    },
+    {
+     "id": "domain:X1 pk_duplicates|Votes",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|Votes",
+     "pass": null,
+     "value": 0.000294,
+     "real": null
+    },
+    {
+     "id": "domain:X5 rows_ratio",
+     "pass": null,
+     "value": 0.986139,
+     "real": null
+    },
+    {
+     "id": "domain:X2 fk_orphans|Badges.UserId",
+     "pass": null,
+     "value": 0.0,
+     "real": 0.000137
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|Badges.UserId",
+     "pass": null,
+     "value": 0.224163,
+     "real": 0.158399
+    },
+    {
+     "id": "domain:X2 fk_orphans|Comments.PostId",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|Comments.PostId",
+     "pass": null,
+     "value": 0.04664,
+     "real": 0.052558
+    },
+    {
+     "id": "domain:X2 fk_orphans|Comments.UserId",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|Comments.UserId",
+     "pass": null,
+     "value": 0.229594,
+     "real": 0.329759
+    },
+    {
+     "id": "domain:X2 fk_orphans|PostLinks.PostId",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|PostLinks.PostId",
+     "pass": null,
+     "value": 0.052045,
+     "real": 0.045016
+    },
+    {
+     "id": "domain:X2 fk_orphans|PostLinks.RelatedPostId",
+     "pass": null,
+     "value": 0.0,
+     "real": 0.001608
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|PostLinks.RelatedPostId",
+     "pass": null,
+     "value": 0.046468,
+     "real": 0.07074
+    },
+    {
+     "id": "domain:X2 fk_orphans|Posts.OwnerUserId",
+     "pass": null,
+     "value": 0.0,
+     "real": 0.000227
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|Posts.OwnerUserId",
+     "pass": null,
+     "value": 0.241559,
+     "real": 0.25873
+    },
+    {
+     "id": "domain:X2 fk_orphans|Posts.LastEditorUserId",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|Posts.LastEditorUserId",
+     "pass": null,
+     "value": 0.19587,
+     "real": 0.383247
+    },
+    {
+     "id": "domain:X2 fk_orphans|Posts.ParentId",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X3 selfref_cycle|Posts.ParentId",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X2 fk_orphans|Tags.ExcerptPostId",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|Tags.ExcerptPostId",
+     "pass": null,
+     "value": 0.016393,
+     "real": 0.014925
+    },
+    {
+     "id": "domain:X2 fk_orphans|Tags.WikiPostId",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|Tags.WikiPostId",
+     "pass": null,
+     "value": 0.015385,
+     "real": 0.014925
+    },
+    {
+     "id": "domain:X2 fk_orphans|Votes.PostId",
+     "pass": null,
+     "value": 0.100617,
+     "real": 0.10028
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|Votes.PostId",
+     "pass": null,
+     "value": 0.048291,
+     "real": 0.07068
+    },
+    {
+     "id": "domain:X2 fk_orphans|Votes.UserId",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|Votes.UserId",
+     "pass": null,
+     "value": 0.25,
+     "real": 0.166667
+    },
+    {
+     "id": "metric:cpu_seconds_per_million_rows",
+     "pass": null,
+     "kind": "cost",
+     "value": 3860.1,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:peak_memory_mib",
+     "pass": null,
+     "kind": "cost",
+     "value": 3197.5,
+     "direction": "lower"
+    },
+    {
+     "id": "quality:js_distance:Badges:Name",
+     "pass": true,
+     "value": 0.039789,
+     "limit": 0.069171,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:Badges:Date",
+     "pass": true,
+     "value": 0.015547,
+     "limit": 0.083225,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:Badges:Date",
+     "pass": true,
+     "value": 0.01913,
+     "limit": 0.080779,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Badges:Date",
+     "pass": true,
+     "value": 0.027712,
+     "limit": 0.05394,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Badges:Class",
+     "pass": true,
+     "value": 0.004008,
+     "limit": 0.069021,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Badges:TagBased",
+     "pass": true,
+     "value": 0.005849,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:kway2_tvd_mean:Badges",
+     "pass": true,
+     "value": 0.032581,
+     "limit": 0.05,
+     "alpha": 0.004079
+    },
+    {
+     "id": "quality:kway2_tvd_max:Badges",
+     "pass": true,
+     "value": 0.100376,
+     "limit": 0.15,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:kway3_tvd_mean:Badges",
+     "pass": true,
+     "value": 0.066336,
+     "limit": 0.08,
+     "alpha": 0.000438
+    },
+    {
+     "id": "quality:alpha_precision_gap:Badges",
+     "pass": true,
+     "value": 0.02634,
+     "limit": 0.1,
+     "alpha": 0.00212
+    },
+    {
+     "id": "quality:beta_recall_gap:Badges",
+     "pass": true,
+     "value": 0.046153,
+     "limit": 0.1,
+     "alpha": 0.008526
+    },
+    {
+     "id": "quality:tstr_gap:Badges:Class",
+     "pass": true,
+     "value": 0.00031,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:trts_gap:Badges:Class",
+     "pass": true,
+     "value": 0.002303,
+     "limit": 0.05,
+     "alpha": 0.001857
+    },
+    {
+     "id": "quality:js_distance:Comments:Score",
+     "pass": true,
+     "value": 0.033214,
+     "limit": 0.05,
+     "alpha": 0.005991
+    },
+    {
+     "id": "quality:w1_raw_sd:Comments:CreationDate",
+     "pass": true,
+     "value": 0.088818,
+     "limit": 0.228252,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:Comments:CreationDate",
+     "pass": true,
+     "value": 0.127928,
+     "limit": 0.230343,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Comments:CreationDate",
+     "pass": true,
+     "value": 0.092264,
+     "limit": 0.160174,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:kway2_tvd_mean:Comments",
+     "pass": true,
+     "value": 0.065452,
+     "limit": 0.142409,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:kway2_tvd_max:Comments",
+     "pass": true,
+     "value": 0.065452,
+     "limit": 0.15,
+     "alpha": 0.006864
+    },
+    {
+     "id": "quality:alpha_precision_gap:Comments",
+     "pass": true,
+     "value": 0.050834,
+     "limit": 0.198802,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:beta_recall_gap:Comments",
+     "pass": true,
+     "value": 0.148734,
+     "limit": 0.28182,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:tstr_gap:Comments:CreationDate",
+     "pass": true,
+     "value": -0.041352,
+     "limit": 0.141747,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:trts_gap:Comments:CreationDate",
+     "pass": true,
+     "value": 0.010445,
+     "limit": 0.80737,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:PostLinks:CreationDate",
+     "pass": true,
+     "value": 0.222617,
+     "limit": 0.271397,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:PostLinks:CreationDate",
+     "pass": true,
+     "value": 0.217881,
+     "limit": 0.305064,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:PostLinks:CreationDate",
+     "pass": false,
+     "value": 0.301415,
+     "limit": 0.234552,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:PostLinks:LinkTypeId",
+     "pass": true,
+     "value": 0.044085,
+     "limit": 0.143799,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:kway2_tvd_mean:PostLinks",
+     "pass": true,
+     "value": 0.189956,
+     "limit": 0.224849,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:kway2_tvd_max:PostLinks",
+     "pass": true,
+     "value": 0.189956,
+     "limit": 0.224849,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:alpha_precision_gap:PostLinks",
+     "pass": true,
+     "value": 0.115799,
+     "limit": 0.201021,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:beta_recall_gap:PostLinks",
+     "pass": true,
+     "value": 0.159332,
+     "limit": 0.237814,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:tstr_gap:PostLinks:LinkTypeId",
+     "pass": true,
+     "value": -0.007295,
+     "limit": 0.124248,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:trts_gap:PostLinks:LinkTypeId",
+     "pass": true,
+     "value": 0.096392,
+     "limit": 0.323345,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Posts:PostTypeId",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.10397,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:Posts:AcceptedAnswerId",
+     "pass": true,
+     "value": 0.022182,
+     "limit": 0.416012,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:Posts:AcceptedAnswerId",
+     "pass": true,
+     "value": 0.030645,
+     "limit": 0.372204,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Posts:AcceptedAnswerId",
+     "pass": true,
+     "value": 0.037059,
+     "limit": 0.094033,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:Posts:CreationDate",
+     "pass": true,
+     "value": 0.01276,
+     "limit": 0.300738,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:Posts:CreationDate",
+     "pass": true,
+     "value": 0.018634,
+     "limit": 0.279158,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Posts:CreationDate",
+     "pass": true,
+     "value": 0.033444,
+     "limit": 0.146609,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:Posts:Score",
+     "pass": true,
+     "value": 0.035086,
+     "limit": 0.120879,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:Posts:Score",
+     "pass": true,
+     "value": 0.023037,
+     "limit": 0.12883,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Posts:Score",
+     "pass": true,
+     "value": 0.033818,
+     "limit": 0.071564,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:Posts:ViewCount",
+     "pass": true,
+     "value": 0.067581,
+     "limit": 0.155449,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:Posts:ViewCount",
+     "pass": true,
+     "value": 0.07587,
+     "limit": 0.140217,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Posts:ViewCount",
+     "pass": true,
+     "value": 0.038061,
+     "limit": 0.080485,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:Posts:LastActivityDate",
+     "pass": true,
+     "value": 0.016162,
+     "limit": 0.293542,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:Posts:LastActivityDate",
+     "pass": true,
+     "value": 0.033858,
+     "limit": 0.268607,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Posts:LastActivityDate",
+     "pass": true,
+     "value": 0.04009,
+     "limit": 0.13718,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Posts:Tags",
+     "pass": false,
+     "value": 0.304278,
+     "limit": 0.30408,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Posts:AnswerCount",
+     "pass": true,
+     "value": 0.029627,
+     "limit": 0.074148,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Posts:CommentCount",
+     "pass": true,
+     "value": 0.055707,
+     "limit": 0.063694,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Posts:ContentLicense",
+     "pass": true,
+     "value": 0.001535,
+     "limit": 0.342744,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:Posts:LastEditDate",
+     "pass": true,
+     "value": 0.069737,
+     "limit": 0.258352,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:Posts:LastEditDate",
+     "pass": true,
+     "value": 0.084995,
+     "limit": 0.234595,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Posts:LastEditDate",
+     "pass": true,
+     "value": 0.084286,
+     "limit": 0.100413,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:Posts:ClosedDate",
+     "pass": true,
+     "value": 0.180345,
+     "limit": 0.630132,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:Posts:ClosedDate",
+     "pass": true,
+     "value": 0.280776,
+     "limit": 0.45912,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Posts:ClosedDate",
+     "pass": true,
+     "value": 0.042187,
+     "limit": 0.056596,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Posts:FavoriteCount",
+     "pass": true,
+     "value": 0.004877,
+     "limit": 0.05,
+     "alpha": 0.008392
+    },
+    {
+     "id": "quality:w1_raw_sd:Posts:CommunityOwnedDate",
+     "pass": true,
+     "value": 0.647438,
+     "limit": 5.678413,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:Posts:CommunityOwnedDate",
+     "pass": true,
+     "value": 0.541758,
+     "limit": 1.644571,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Posts:CommunityOwnedDate",
+     "pass": true,
+     "value": 0.033284,
+     "limit": 0.05,
+     "alpha": 0.000344
+    },
+    {
+     "id": "quality:kway2_tvd_mean:Posts",
+     "pass": true,
+     "value": 0.030723,
+     "limit": 0.089626,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:kway2_tvd_max:Posts",
+     "pass": true,
+     "value": 0.086409,
+     "limit": 0.167846,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:kway3_tvd_mean:Posts",
+     "pass": true,
+     "value": 0.052084,
+     "limit": 0.111006,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:alpha_precision_gap:Posts",
+     "pass": true,
+     "value": 0.009425,
+     "limit": 0.231646,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:beta_recall_gap:Posts",
+     "pass": true,
+     "value": 0.04532,
+     "limit": 0.182975,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:tstr_gap:Posts:ContentLicense",
+     "pass": true,
+     "value": 0.010831,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:trts_gap:Posts:ContentLicense",
+     "pass": true,
+     "value": 0.044749,
+     "limit": 0.095287,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:Tags:Count",
+     "pass": true,
+     "value": 0.126446,
+     "limit": 1.439281,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:Tags:Count",
+     "pass": true,
+     "value": 0.123123,
+     "limit": 0.925962,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Tags:Count",
+     "pass": true,
+     "value": 0.263826,
+     "limit": 0.464162,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:alpha_precision_gap:Tags",
+     "pass": true,
+     "value": 0.095555,
+     "limit": 0.695517,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:beta_recall_gap:Tags",
+     "pass": true,
+     "value": 0.076374,
+     "limit": 0.647889,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:Users:Reputation",
+     "pass": true,
+     "value": 0.010816,
+     "limit": 0.054956,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:Users:Reputation",
+     "pass": true,
+     "value": 0.013216,
+     "limit": 0.05,
+     "alpha": 0.007773
+    },
+    {
+     "id": "quality:js_distance:Users:Reputation",
+     "pass": true,
+     "value": 0.010769,
+     "limit": 0.05,
+     "alpha": 0.000343
+    },
+    {
+     "id": "quality:w1_raw_sd:Users:CreationDate",
+     "pass": true,
+     "value": 0.008786,
+     "limit": 0.05,
+     "alpha": 0.008404
+    },
+    {
+     "id": "quality:w1_rank_normal:Users:CreationDate",
+     "pass": true,
+     "value": 0.013774,
+     "limit": 0.05,
+     "alpha": 0.004382
+    },
+    {
+     "id": "quality:js_distance:Users:CreationDate",
+     "pass": true,
+     "value": 0.023039,
+     "limit": 0.05,
+     "alpha": 1.3e-05
+    },
+    {
+     "id": "quality:w1_raw_sd:Users:LastAccessDate",
+     "pass": true,
+     "value": 0.014947,
+     "limit": 0.05,
+     "alpha": 0.002981
+    },
+    {
+     "id": "quality:w1_rank_normal:Users:LastAccessDate",
+     "pass": false,
+     "value": 0.05062,
+     "limit": 0.05,
+     "alpha": 0.002452
+    },
+    {
+     "id": "quality:js_distance:Users:LastAccessDate",
+     "pass": true,
+     "value": 0.039173,
+     "limit": 0.05,
+     "alpha": 3.4e-05
+    },
+    {
+     "id": "quality:w1_raw_sd:Users:Views",
+     "pass": true,
+     "value": 0.011244,
+     "limit": 0.063188,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:Users:Views",
+     "pass": true,
+     "value": 0.005282,
+     "limit": 0.05,
+     "alpha": 0.003905
+    },
+    {
+     "id": "quality:js_distance:Users:Views",
+     "pass": true,
+     "value": 0.003755,
+     "limit": 0.05,
+     "alpha": 0.002164
+    },
+    {
+     "id": "quality:w1_raw_sd:Users:UpVotes",
+     "pass": true,
+     "value": 0.011508,
+     "limit": 0.069182,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:Users:UpVotes",
+     "pass": true,
+     "value": 0.013202,
+     "limit": 0.05,
+     "alpha": 0.001659
+    },
+    {
+     "id": "quality:js_distance:Users:UpVotes",
+     "pass": true,
+     "value": 0.008905,
+     "limit": 0.05,
+     "alpha": 0.003711
+    },
+    {
+     "id": "quality:js_distance:Users:DownVotes",
+     "pass": true,
+     "value": 0.025885,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:w1_raw_sd:Users:AccountId",
+     "pass": true,
+     "value": 0.009374,
+     "limit": 0.05,
+     "alpha": 0.002797
+    },
+    {
+     "id": "quality:w1_rank_normal:Users:AccountId",
+     "pass": true,
+     "value": 0.012146,
+     "limit": 0.05,
+     "alpha": 0.000899
+    },
+    {
+     "id": "quality:js_distance:Users:AccountId",
+     "pass": true,
+     "value": 0.014781,
+     "limit": 0.05,
+     "alpha": 0.000623
+    },
+    {
+     "id": "quality:kway2_tvd_mean:Users",
+     "pass": true,
+     "value": 0.026775,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:kway2_tvd_max:Users",
+     "pass": false,
+     "value": 0.150336,
+     "limit": 0.15
+    },
+    {
+     "id": "quality:kway3_tvd_mean:Users",
+     "pass": true,
+     "value": 0.058538,
+     "limit": 0.08
+    },
+    {
+     "id": "quality:alpha_precision_gap:Users",
+     "pass": true,
+     "value": 0.02132,
+     "limit": 0.1,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:beta_recall_gap:Users",
+     "pass": false,
+     "value": 0.37196,
+     "limit": 0.1,
+     "alpha": 0.000485
+    },
+    {
+     "id": "quality:tstr_gap:Users:AccountId",
+     "pass": true,
+     "value": -0.000478,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:trts_gap:Users:AccountId",
+     "pass": true,
+     "value": 0.017062,
+     "limit": 0.216006,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Votes:VoteTypeId",
+     "pass": true,
+     "value": 0.016446,
+     "limit": 0.212773,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:Votes:CreationDate",
+     "pass": true,
+     "value": 0.006761,
+     "limit": 0.490101,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:Votes:CreationDate",
+     "pass": true,
+     "value": 0.036721,
+     "limit": 0.424464,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Votes:CreationDate",
+     "pass": true,
+     "value": 0.068208,
+     "limit": 0.139394,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:Votes:BountyAmount",
+     "pass": true,
+     "value": 0.02214,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:kway2_tvd_mean:Votes",
+     "pass": true,
+     "value": 0.014767,
+     "limit": 0.136884,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:kway2_tvd_max:Votes",
+     "pass": true,
+     "value": 0.02785,
+     "limit": 0.162264,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:kway3_tvd_mean:Votes",
+     "pass": true,
+     "value": 0.0283,
+     "limit": 0.162575,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:alpha_precision_gap:Votes",
+     "pass": true,
+     "value": 0.014255,
+     "limit": 0.251698,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:beta_recall_gap:Votes",
+     "pass": true,
+     "value": 0.040681,
+     "limit": 0.541274,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:tstr_gap:Votes:BountyAmount",
+     "pass": null,
+     "value": null,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:trts_gap:Votes:BountyAmount",
+     "pass": null,
+     "value": null,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:fanout_w1_rel:Badges.UserId->Users",
+     "pass": false,
+     "value": 0.284541,
+     "limit": 0.1,
+     "alpha": 0.004001
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:Badges.UserId->Users",
+     "pass": false,
+     "value": 0.086769,
+     "limit": 0.083243,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:Badges.UserId->Users",
+     "pass": true,
+     "value": 0.7706,
+     "limit": 1.838182,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:Comments.PostId->Posts",
+     "pass": false,
+     "value": 0.131194,
+     "limit": 0.118304,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:Comments.PostId->Posts",
+     "pass": true,
+     "value": 0.008177,
+     "limit": 0.136353,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:Comments.PostId->Posts",
+     "pass": true,
+     "value": 0.194847,
+     "limit": 0.580053,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:Comments.UserId->Users",
+     "pass": true,
+     "value": 0.303362,
+     "limit": 0.580237,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:Comments.UserId->Users",
+     "pass": true,
+     "value": 0.000259,
+     "limit": 0.069194,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:Comments.UserId->Users",
+     "pass": true,
+     "value": 0.617817,
+     "limit": 20.358872,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:PostLinks.PostId->Posts",
+     "pass": true,
+     "value": 0.135048,
+     "limit": 0.304158,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:PostLinks.PostId->Posts",
+     "pass": true,
+     "value": 0.011271,
+     "limit": 0.055522,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:PostLinks.PostId->Posts",
+     "pass": true,
+     "value": 0.032452,
+     "limit": 0.41054,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:PostLinks.RelatedPostId->Posts",
+     "pass": true,
+     "value": 0.169082,
+     "limit": 0.664124,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:PostLinks.RelatedPostId->Posts",
+     "pass": true,
+     "value": 0.009503,
+     "limit": 0.063655,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:PostLinks.RelatedPostId->Posts",
+     "pass": true,
+     "value": 0.037916,
+     "limit": 3.548268,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:Posts.OwnerUserId->Users",
+     "pass": true,
+     "value": 0.166931,
+     "limit": 0.262582,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:Posts.OwnerUserId->Users",
+     "pass": true,
+     "value": 0.001725,
+     "limit": 0.03,
+     "alpha": 0.002462
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:Posts.OwnerUserId->Users",
+     "pass": true,
+     "value": 0.455069,
+     "limit": 2.012424,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:Posts.LastEditorUserId->Users",
+     "pass": true,
+     "value": 0.484223,
+     "limit": 1.312007,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:Posts.LastEditorUserId->Users",
+     "pass": true,
+     "value": 0.001639,
+     "limit": 0.03,
+     "alpha": 0.007824
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:Posts.LastEditorUserId->Users",
+     "pass": true,
+     "value": 0.671034,
+     "limit": 60.732322,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:Tags.ExcerptPostId->Posts",
+     "pass": true,
+     "value": 0.089552,
+     "limit": 4.614195,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:Tags.ExcerptPostId->Posts",
+     "pass": true,
+     "value": 0.001326,
+     "limit": 0.03435,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:Tags.ExcerptPostId->Posts",
+     "pass": true,
+     "value": 0.001345,
+     "limit": 0.25,
+     "alpha": 0.000189
+    },
+    {
+     "id": "quality:fanout_w1_rel:Tags.WikiPostId->Posts",
+     "pass": true,
+     "value": 0.029851,
+     "limit": 19.487248,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:Tags.WikiPostId->Posts",
+     "pass": true,
+     "value": 0.000442,
+     "limit": 0.197395,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:Tags.WikiPostId->Posts",
+     "pass": true,
+     "value": 0.000449,
+     "limit": 0.25,
+     "alpha": 0.007635
+    },
+    {
+     "id": "quality:fanout_w1_rel:Votes.PostId->Posts",
+     "pass": true,
+     "value": 0.186147,
+     "limit": 0.337039,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:Votes.PostId->Posts",
+     "pass": true,
+     "value": 0.045083,
+     "limit": 0.070629,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:Votes.PostId->Posts",
+     "pass": true,
+     "value": 0.697426,
+     "limit": 0.798389,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:Votes.UserId->Users",
+     "pass": true,
+     "value": 0.777778,
+     "limit": 1.461844,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:Votes.UserId->Users",
+     "pass": true,
+     "value": 0.001035,
+     "limit": 0.03
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:Votes.UserId->Users",
+     "pass": true,
+     "value": 0.286862,
+     "limit": 0.40561,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout2_w1_rel:Posts.OwnerUserId->Users | Comments.PostId->Posts",
+     "pass": true,
+     "value": 0.14613,
+     "limit": 0.432935,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout2_w1_rel:Posts.OwnerUserId->Users | PostLinks.PostId->Posts",
+     "pass": true,
+     "value": 0.131667,
+     "limit": 0.273868,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout2_w1_rel:Posts.OwnerUserId->Users | PostLinks.RelatedPostId->Posts",
+     "pass": true,
+     "value": 0.178151,
+     "limit": 0.577594,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout2_w1_rel:Posts.OwnerUserId->Users | Tags.ExcerptPostId->Posts",
+     "pass": true,
+     "value": 0.952381,
+     "limit": 1.271048,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout2_w1_rel:Posts.OwnerUserId->Users | Tags.WikiPostId->Posts",
+     "pass": true,
+     "value": 0.909091,
+     "limit": 1.661253,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout2_w1_rel:Posts.OwnerUserId->Users | Votes.PostId->Posts",
+     "pass": true,
+     "value": 0.255037,
+     "limit": 0.787957,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout2_w1_rel:Posts.LastEditorUserId->Users | Comments.PostId->Posts",
+     "pass": true,
+     "value": 0.371055,
+     "limit": 1.324099,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout2_w1_rel:Posts.LastEditorUserId->Users | PostLinks.PostId->Posts",
+     "pass": true,
+     "value": 0.665893,
+     "limit": 3.21283,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout2_w1_rel:Posts.LastEditorUserId->Users | PostLinks.RelatedPostId->Posts",
+     "pass": true,
+     "value": 0.498783,
+     "limit": 1.579497,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout2_w1_rel:Posts.LastEditorUserId->Users | Tags.ExcerptPostId->Posts",
+     "pass": true,
+     "value": 0.938462,
+     "limit": 17.16333,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout2_w1_rel:Posts.LastEditorUserId->Users | Tags.WikiPostId->Posts",
+     "pass": true,
+     "value": 1.030303,
+     "limit": 4.337966,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout2_w1_rel:Posts.LastEditorUserId->Users | Votes.PostId->Posts",
+     "pass": true,
+     "value": 0.46319,
+     "limit": 1.717748,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Badges.UserId->Users:1",
+     "pass": false,
+     "value": 0.102679,
+     "limit": 0.065134,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Badges.UserId->Users:1",
+     "pass": false,
+     "value": 0.248854,
+     "limit": 0.15,
+     "alpha": 8.6e-05
+    },
+    {
+     "id": "quality:hop_trend_gap:Comments.PostId->Posts:1",
+     "pass": true,
+     "value": 0.085765,
+     "limit": 0.120999,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Comments.PostId->Posts:1",
+     "pass": false,
+     "value": 0.3784,
+     "limit": 0.345648,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Comments.UserId->Users:1",
+     "pass": true,
+     "value": 0.173097,
+     "limit": 0.182701,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Comments.UserId->Users:1",
+     "pass": true,
+     "value": 0.375397,
+     "limit": 0.430919,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:PostLinks.PostId->Posts:1",
+     "pass": false,
+     "value": 0.16365,
+     "limit": 0.134688,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:PostLinks.PostId->Posts:1",
+     "pass": false,
+     "value": 0.836371,
+     "limit": 0.704564,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:PostLinks.RelatedPostId->Posts:1",
+     "pass": true,
+     "value": 0.16476,
+     "limit": 0.191935,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:PostLinks.RelatedPostId->Posts:1",
+     "pass": false,
+     "value": 0.791457,
+     "limit": 0.495015,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Posts.OwnerUserId->Users:1",
+     "pass": false,
+     "value": 0.149564,
+     "limit": 0.13309,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Posts.OwnerUserId->Users:1",
+     "pass": true,
+     "value": 0.412531,
+     "limit": 0.528301,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Posts.LastEditorUserId->Users:1",
+     "pass": true,
+     "value": 0.111347,
+     "limit": 0.118972,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Posts.LastEditorUserId->Users:1",
+     "pass": false,
+     "value": 0.416579,
+     "limit": 0.397347,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Tags.ExcerptPostId->Posts:1",
+     "pass": true,
+     "value": 0.203062,
+     "limit": 0.413896,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Tags.ExcerptPostId->Posts:1",
+     "pass": true,
+     "value": 0.324561,
+     "limit": 0.562055,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Tags.WikiPostId->Posts:1",
+     "pass": true,
+     "value": 0.222483,
+     "limit": 0.443399,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Tags.WikiPostId->Posts:1",
+     "pass": true,
+     "value": 0.394737,
+     "limit": 0.65658,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Votes.PostId->Posts:1",
+     "pass": true,
+     "value": 0.08966,
+     "limit": 0.409261,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Votes.PostId->Posts:1",
+     "pass": true,
+     "value": 0.34433,
+     "limit": 0.772196,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Votes.UserId->Users:1",
+     "pass": true,
+     "value": 0.107206,
+     "limit": 0.386573,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Votes.UserId->Users:1",
+     "pass": true,
+     "value": 0.666172,
+     "limit": 0.734409,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Posts.OwnerUserId->Users | Comments.PostId->Posts:2",
+     "pass": false,
+     "value": 0.149817,
+     "limit": 0.111193,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Posts.OwnerUserId->Users | Comments.PostId->Posts:2",
+     "pass": false,
+     "value": 0.291337,
+     "limit": 0.283615,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Posts.OwnerUserId->Users | PostLinks.PostId->Posts:2",
+     "pass": true,
+     "value": 0.111793,
+     "limit": 0.147936,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Posts.OwnerUserId->Users | PostLinks.PostId->Posts:2",
+     "pass": true,
+     "value": 0.263313,
+     "limit": 0.335766,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Posts.OwnerUserId->Users | PostLinks.RelatedPostId->Posts:2",
+     "pass": true,
+     "value": 0.164977,
+     "limit": 0.206702,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Posts.OwnerUserId->Users | PostLinks.RelatedPostId->Posts:2",
+     "pass": true,
+     "value": 0.357989,
+     "limit": 0.390679,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Posts.OwnerUserId->Users | Tags.ExcerptPostId->Posts:2",
+     "pass": false,
+     "value": 0.208851,
+     "limit": 0.207596,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Posts.OwnerUserId->Users | Tags.ExcerptPostId->Posts:2",
+     "pass": true,
+     "value": 0.491228,
+     "limit": 0.717414,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Posts.OwnerUserId->Users | Tags.WikiPostId->Posts:2",
+     "pass": true,
+     "value": 0.145827,
+     "limit": 0.358715,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Posts.OwnerUserId->Users | Tags.WikiPostId->Posts:2",
+     "pass": true,
+     "value": 0.412281,
+     "limit": 0.749711,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Posts.OwnerUserId->Users | Votes.PostId->Posts:2",
+     "pass": true,
+     "value": 0.143,
+     "limit": 0.50464,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Posts.OwnerUserId->Users | Votes.PostId->Posts:2",
+     "pass": true,
+     "value": 0.26095,
+     "limit": 0.736641,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Posts.LastEditorUserId->Users | Comments.PostId->Posts:2",
+     "pass": false,
+     "value": 0.136098,
+     "limit": 0.095258,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Posts.LastEditorUserId->Users | Comments.PostId->Posts:2",
+     "pass": false,
+     "value": 0.233264,
+     "limit": 0.226672,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Posts.LastEditorUserId->Users | PostLinks.PostId->Posts:2",
+     "pass": true,
+     "value": 0.203938,
+     "limit": 0.25424,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Posts.LastEditorUserId->Users | PostLinks.PostId->Posts:2",
+     "pass": true,
+     "value": 0.429494,
+     "limit": 0.469435,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Posts.LastEditorUserId->Users | PostLinks.RelatedPostId->Posts:2",
+     "pass": false,
+     "value": 0.167276,
+     "limit": 0.134139,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Posts.LastEditorUserId->Users | PostLinks.RelatedPostId->Posts:2",
+     "pass": false,
+     "value": 0.405264,
+     "limit": 0.272137,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Posts.LastEditorUserId->Users | Tags.ExcerptPostId->Posts:2",
+     "pass": true,
+     "value": 0.233244,
+     "limit": 0.244543,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Posts.LastEditorUserId->Users | Tags.ExcerptPostId->Posts:2",
+     "pass": true,
+     "value": 0.54386,
+     "limit": 0.736106,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Posts.LastEditorUserId->Users | Tags.WikiPostId->Posts:2",
+     "pass": true,
+     "value": 0.166412,
+     "limit": 0.418243,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Posts.LastEditorUserId->Users | Tags.WikiPostId->Posts:2",
+     "pass": true,
+     "value": 0.403509,
+     "limit": 0.728257,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_gap:Posts.LastEditorUserId->Users | Votes.PostId->Posts:2",
+     "pass": true,
+     "value": 0.1032,
+     "limit": 0.700614,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:Posts.LastEditorUserId->Users | Votes.PostId->Posts:2",
+     "pass": true,
+     "value": 0.1856,
+     "limit": 0.993839,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:dda_accuracy:Posts:logistic",
+     "pass": false,
+     "value": 0.612155,
+     "limit": 0.6,
+     "alpha": 0.003939
+    },
+    {
+     "id": "quality:mt_tstr_gap:Posts:ContentLicense",
+     "pass": true,
+     "value": 0.010683,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:mt_trts_gap:Posts:ContentLicense",
+     "pass": true,
+     "value": 0.04236,
+     "limit": 0.05,
+     "alpha": 0.001163
+    },
+    {
+     "id": "quality:dda_accuracy:Users:logistic",
+     "pass": false,
+     "value": 0.6015,
+     "limit": 0.6
+    },
+    {
+     "id": "quality:mt_tstr_gap:Users:AccountId",
+     "pass": true,
+     "value": 0.034947,
+     "limit": 0.342691,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:mt_trts_gap:Users:AccountId",
+     "pass": true,
+     "value": 0.362851,
+     "limit": 0.455386,
+     "alpha": 0.01
+    },
+    {
+     "id": "area:fidelity",
+     "pass": false,
+     "value": 0.9038,
+     "limit": 0
+    },
+    {
+     "id": "metric:fidelity_pass_rate",
+     "pass": null,
+     "value": 0.9038,
+     "direction": "higher"
+    },
+    {
+     "id": "area:utility",
+     "pass": false,
+     "value": 0.875,
+     "limit": 0
+    },
+    {
+     "id": "metric:utility_pass_rate",
+     "pass": null,
+     "value": 0.875,
+     "direction": "higher"
+    },
+    {
+     "id": "area:integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:integrity_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "goal:referential_integrity",
+     "pass": true,
+     "value": 0.8994,
+     "real": 1.0,
+     "limit": 0.891146
+    },
+    {
+     "id": "goal:business_rule_preservation",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0.99
+    },
+    {
+     "id": "goal:distribution_match",
+     "pass": false,
+     "value": 0.9038,
+     "limit": 0.95
+    },
+    {
+     "id": "goal:utility_gap",
+     "pass": true,
+     "value": 0.034947,
+     "limit": 0.05
+    },
+    {
+     "id": "metric:utility_gap_max",
+     "pass": null,
+     "value": 0.034947,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:c2st_agg_accuracy_max",
+     "pass": null,
+     "value": 0.612155,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:cardinality_similarity_mean",
+     "pass": null,
+     "value": 0.974403,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:cardinality_similarity_min",
+     "pass": null,
+     "value": 0.881989,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:k_hop_trend_1-hop",
+     "pass": null,
+     "value": 0.856975,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:k_hop_trend_2-hop",
+     "pass": null,
+     "value": 0.838797,
+     "direction": "higher"
+    }
+   ]
+  }
+ ],
+ "pending": {},
+ "finished": "2026-12-11T02:15:15+00:00"
+}

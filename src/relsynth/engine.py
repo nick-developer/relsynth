@@ -33,6 +33,7 @@ from .pii import PiiGenerator
 from .prepare import (_index, _keystr, _tuple_frame, compute_aggregate, lookup_column, lookup_deps, make_resolver,
                       prepare_source)
 from .scenarios import active as scenario_active
+from .scoped import describe, is_scoped, relabel_any, rule_ok, scope_columns, scope_mask
 from .relational import (STRUCT_KAPPA, Entity, OccRel, PairRel, RelationalModel, SingleRel, TreeRel,
                          dispersion_alpha, gumbel_argmax, multiplicity_marginal, poisson_dup_test,
                          sparse_dirichlet_draw, tree_depth)
@@ -3208,9 +3209,14 @@ class Synthesizer:
             # links fixed by stratification are not moved by the link sampler: a rule that
             # reads only those links and the row's attributes is a rule on the attributes
             fixed = self._fixed_links(t) if T[t]["role"] == "entity" else set()
-            krules, arules = [], []
+            krules, arules, scoped_r = [], [], []
             for r in spec["rules"]:
                 if r["table"] != t or r["type"] != "check":
+                    continue
+                if is_scoped(r):
+                    # a rule on the first or last row of each group needs the table's final rows
+                    # in order: enforced with the late rules, after every table is drawn (Prop. 1911)
+                    scoped_r.append(r)
                     continue
                 used = names_in(r["expr"])
                 if r.get("anchor_link") and T[t]["role"] == "entity":
@@ -3234,10 +3240,14 @@ class Synthesizer:
                         if pc in self.late.get(pt, ()):
                             return True
                 return False
-            late = [r for r in krules + arules if is_late(r)]
+            late = [r for r in krules + arules if is_late(r)] + scoped_r
+            # scoped rules that read no aggregate: enforced even under rules.late: report, which
+            # keeps only the aggregate rules report-only
+            scoped_plain = [r for r in scoped_r if not is_late(r)]
             krules = [r for r in krules if not is_late(r)]
             arules = [r for r in arules if not is_late(r)]
             self.cons[t] = {"unique": ukeys, "key_rules": krules, "attr_rules": arules, "late_rules": late,
+                            "scoped_plain": scoped_plain,
                             "anchor_rules": [r for r in spec["rules"] if r["table"] == t and r.get("anchor_link")
                                              and T[t]["role"] == "entity"]}
             if krules and T[t]["role"] == "entity" and t not in self.copied:
@@ -3443,6 +3453,7 @@ class Synthesizer:
         index = self._runs if index is None else index
         self._runs = index + 1
         prng, drng = run_streams(cfg["seed"], pc.get("sample_seed"), index)
+        self._stream_base = (int(cfg["seed"] if pc.get("sample_seed") is None else pc["sample_seed"]), int(index))
         self.redraw(mode, prng, index)
         self.rng = rng = drng
         self.run_cache = RunCache(mode)
@@ -3766,13 +3777,30 @@ class Synthesizer:
         self.sample_log.setdefault("key_order_renumbered", {})[t] = int((new != cur).sum())
 
     def _make_keys(self, t, n):
+        """n new primary-key labels of entity t: 1..n, or prefix + zero-padded number for
+        string keys.  Labels the table reserves for its unknown members (copied back after
+        sampling, Transform.unknown_external) are skipped, so a generated key never repeats
+        a reserved one (Prop. 1910)."""
+        # getattr: the science checks call this on bare objects without a plan
+        unk = (getattr(getattr(self, "plan", None), "unknown_rows", None) or {}).get(t)
+        pk = self.spec["tables"][t].get("primary_key")
+        # the unknown rows hold the user's columns: the reserved labels apply when the internal key is the
+        # user's key (as in _require); a transformed key is renumbered and mapped back elsewhere
+        upk = ((getattr(self, "user_spec", None) or {}).get("tables", {}).get(t) or {}).get("primary_key", pk)
+        reserved = set() if unk is None or pk != upk or pk not in unk else set(_keystr(unk[pk]).dropna().tolist())
+        m = n + len(reserved)
         src = self.key_index.get(t)
         if src is not None and len(src) and isinstance(src[0], str):
             s0 = str(src[0])
             pre = s0.rstrip("0123456789")
             width = len(s0) - len(pre)
-            return np.array([f"{pre}{i:0{max(width, 1)}d}" for i in range(1, n + 1)], dtype=object)
-        return np.arange(1, n + 1)
+            cand = np.array([f"{pre}{i:0{max(width, 1)}d}" for i in range(1, m + 1)], dtype=object)
+        else:
+            cand = np.arange(1, m + 1)
+        if not reserved:
+            return cand
+        free = ~_keystr(pd.Series(cand)).isin(reserved).to_numpy()
+        return cand[free][:n]
 
     def _weights(self, alpha_k, z, cache, key, ent=None, obs=None):
         """Degree correction for the rows of a segment, rescaled to sum to the
@@ -4533,6 +4561,17 @@ class Synthesizer:
                 try_move(rows, prop, False)
             fallback = before - int((~valid).sum())
 
+        # rows no parent move can place because the unique key also holds the table's stratum
+        # column (a disposition's type in [account, type]): the strata were drawn with one more
+        # owner than there are accounts.  Such a row takes another level of the column (Prop. 1918)
+        relabelled = 0
+        scol = getattr(self, "attr_strata", {}).get(e)
+        if (~valid).any() and scol and scol in ucols \
+                and _setting(self, "uniqueness", "stratum_relabel", "on") == "on":
+            relabelled = self._relabel_unique(e, df, out, scol, ukeys, used, karr, valid, rule_ok)
+            if rake and relabelled:
+                cell = cells_of(rule_ok(df)[1])
+
         def sweep(n):
             for _ in range(n):
                 for b in blocks:
@@ -4563,6 +4602,8 @@ class Synthesizer:
             self.sample_log["uniqueness"][e]["rows_placed_uniformly"] = fallback - free_placed
         if free_placed:
             self.sample_log["uniqueness"][e]["rows_placed_on_free_keys"] = free_placed
+        if relabelled:
+            self.sample_log["uniqueness"][e]["stratum_relabelled"] = relabelled
         if exact_log:
             rlog = exact_log
         if rlog:
@@ -5393,12 +5434,110 @@ class Synthesizer:
                     df[c] = col
             ok = self._row_validity(f, df, ents)
             rounds += 1
+        filled = 0
+        if not ok.all() and _setting(self, "rules", "donor_fill", "off") == "on":
+            df, ok, filled = self._donor_fill(f, df, ents, ok)
         self._sequences(f, df)
         for c in ("__group__", "__seg__", "__anchor_row__", "__blk__"):
             df[c] = pd.to_numeric(df[c]).astype(np.int64)
-        self.sample_log.setdefault("redrawn_rows", {})[f] = {"invalid_first_draw": first_bad, "rounds": rounds,
-                                                            "still_invalid": int((~ok).sum())}
+        rec = {"invalid_first_draw": first_bad, "rounds": rounds, "still_invalid": int((~ok).sum())}
+        if filled:
+            rec["donor_filled"] = filled
+        self.sample_log.setdefault("redrawn_rows", {})[f] = rec
         return df
+
+    def _donor_fill(self, f, df, ents, ok, tries=16):
+        """Rows of fact f still invalid after the rejection rounds take the attributes of a
+        valid row of the same latent segment (rules.donor_fill, Prop. 1916).  Rejection draws
+        each row from Q(x | z, valid); the valid rows of segment z are draws from that law
+        given their own anchors, so a donor whose attributes keep this row's rules and unique
+        keys is a draw from the pool of accepted draws, restricted to what is valid for this
+        row's links and keys.  Up to `tries` donors are tried per row; rows that none fits
+        stay invalid and are handled as before; the first half of the tries draw donors from the
+        row's segment, the second half from every valid row (a parent whose window is short, such
+        as an early death, may leave no fitting donor in its segment).  Only modelled attributes are copied (keys,
+        links and anchors are the row's own) and the row's hidden draws are made again."""
+        cols = [c for c in self.tm[f].out_cols if c in df.columns]
+        if not cols or "__seg__" not in df.columns:
+            return df, ok, 0
+        rng = self._side_rng(1916, f)
+        seg = pd.to_numeric(df["__seg__"]).to_numpy()
+
+        def revert(bad, now, old, hid):
+            # a fill that goes back leaves no trace: its attributes, its hidden draws (stated
+            # distributions, soft-rule choices) and their made/fresh flags as before the round
+            back = bad[~now]
+            for c in cols:
+                col = df[c].to_numpy(dtype=object, copy=True)
+                col[back] = old[c][~now]
+                try:
+                    df[c] = pd.Series(col, index=df.index).astype(df[c].dtype)
+                except (TypeError, ValueError):
+                    df[c] = col
+            for c in _hidden_cols(df):
+                if c in hid:
+                    col = df[c].to_numpy(dtype=object, copy=True)
+                    col[back] = hid[c][~now]
+                    try:
+                        df[c] = pd.Series(col, index=df.index).astype(df[c].dtype)
+                    except (TypeError, ValueError):
+                        df[c] = col
+                elif c != HIDDEN_SET:
+                    _mark_fresh(df, back)
+
+        pos = {c: df.columns.get_loc(c) for c in cols}
+        filled = 0
+        for k_try in range(tries):
+            bad = np.flatnonzero(~ok)
+            if not len(bad):
+                break
+            good = np.flatnonzero(ok)
+            if not len(good):
+                break
+            # a donor per invalid row: a valid row of its segment, else any valid row
+            by_seg = pd.Series(good).groupby(seg[good]).apply(lambda s: s.to_numpy())
+            donors = np.empty(len(bad), np.int64)
+            for j, i in enumerate(bad):
+                pool = by_seg.get(seg[i], good) if k_try < tries // 2 else good
+                donors[j] = pool[int(rng.integers(len(pool)))]
+            old = {c: df.iloc[bad, pos[c]].to_numpy(dtype=object, copy=True) for c in cols}
+            hid = {c: df[c].to_numpy(dtype=object)[bad].copy() for c in _hidden_cols(df)}
+            for c in cols:
+                col = df[c].to_numpy(dtype=object, copy=True)
+                col[bad] = col[donors]
+                try:
+                    df[c] = pd.Series(col, index=df.index).astype(df[c].dtype)
+                except (TypeError, ValueError):
+                    df[c] = col
+            _mark_fresh(df, bad)
+            ok2 = self._row_validity(f, df, ents)
+            now = ok2[bad].copy()
+            lost = ok & ~ok2
+            if lost.any():
+                # a fill took a unique key a valid row held (the first row of a key is the valid
+                # one, so the earlier filled row passes and the holder fails): those fills go back
+                now &= ~self._key_hits(f, df, lost)[bad]
+            revert(bad, now, old, hid)
+            ok3 = self._row_validity(f, df, ents)
+            if (ok & ~ok3).any():
+                # a loss left that the key comparison did not explain: the round's fills go back
+                now[:] = False
+                revert(bad, now, old, hid)
+                ok3 = self._row_validity(f, df, ents)
+            filled += int(now.sum())
+            ok = ok3
+        return df, ok, filled
+
+    def _key_hits(self, f, df, rows):
+        """Rows of fact f that share a declared unique key value with one of `rows` (a mask)."""
+        T = self.spec["tables"][f]
+        hit = np.zeros(len(df), bool)
+        for cols in list(T.get("unique", [])) + [p["columns"] for p in T.get("partial_unique", [])]:
+            if not all(c in df.columns for c in cols):
+                continue
+            kt = pd.Series(_tuple_frame([_keystr(df[c]) for c in cols]))
+            hit |= kt.isin(set(kt[rows].dropna())).to_numpy() & kt.notna().to_numpy()
+        return hit
 
     def _index_of(self, df, st, idx):
         """Partner row index of rows idx (occupancy facts keep their pair)."""
@@ -5739,8 +5878,26 @@ class Synthesizer:
         akeys += [u for u in cons.get("unique", []) if T["role"] != "fact" and not set(u) <= {r["child_key"] for r in self.fk[t]}]
         # an entity's rows whose attributes are redrawn must keep the link rules that read
         # those attributes (the customer active on the order date): rejection on all of them
-        xrules = [r_ for r_ in cons.get("key_rules", []) if T["role"] != "fact"
-                  and names_in(r_["expr"]) & set(tm.out_cols)] if arules or akeys else []
+        # columns a redraw changes: the modelled attributes and the derived columns computed from them
+        # (a date offset from another: storetime = starttime + offset), so a link rule that reads a
+        # derived date is enforced like one that reads the attribute (Prop. 1917)
+        dep = set(tm.out_cols)
+        derives = [split_assignment(r_["expr"]) for r_ in self.spec["rules"] if r_["table"] == t and r_["type"] == "derive"]
+        grew = True
+        while grew:
+            grew = False
+            for lhs_, rhs_ in derives:
+                lhs_ = lhs_.strip()
+                if lhs_ not in dep and names_in(rhs_) & dep:
+                    dep.add(lhs_)
+                    grew = True
+        # 2.3: link rules naming a modelled column, checked when rows are redrawn for attribute rules
+        # or keys.  on (default): a link rule reading a derived column starts the redraw too, and every
+        # link rule reading a column the redraw changes (modelled or derived) is then checked
+        krs = cons.get("key_rules", []) if T["role"] != "fact" else []
+        reads = dep if _setting(self, "rules", "derived_link_rules", "on") == "on" else set(tm.out_cols)
+        start = arules or akeys or any(names_in(r_["expr"]) & (reads - set(tm.out_cols)) for r_ in krs)
+        xrules = [r_ for r_ in krs if names_in(r_["expr"]) & reads] if start else []
 
         # near-copy guard (G3): rows whose attributes are redrawn here must not become
         # near copies, so the guard joins the rejection for those rows only
@@ -5778,7 +5935,7 @@ class Synthesizer:
                 ri = np.flatnonzero(touched(frame))
                 ok[ri] &= ~ncg.near_copies(frame.iloc[ri])
             return ~ok
-        if arules or akeys:
+        if arules or akeys or xrules:
             # rejection on the attributes jointly for all attribute rules (each redraw
             # is from the row's own conditional, so the accepted law is Q(x | rules))
             bad = attr_bad(df)
@@ -6075,7 +6232,7 @@ class Synthesizer:
         res = self._resolver(t, df, out)
         for r in self.spec["rules"]:
             if r["table"] == t and r["type"] == "check" and {n.split(".")[0] for n in names_in(r["expr"])} & changed:
-                bad += int((~check_mask(df, r["expr"], res)).sum())
+                bad += int((~rule_ok(df, r, res, self.spec["tables"][t].get("primary_key"))).sum())
         return df, redone, bad
 
     def _categorical_repair(self, t, df, out, rules, seg, tm, akeys=(), ncg=None):
@@ -6989,8 +7146,13 @@ class Synthesizer:
         for r in self.fk[e]:
             st = getattr(self, "particip", {}).get((e, r["name"]))
             p = r["parent"]
-            if st is None or not len(df) or p not in out or p not in zs or \
-                    any(r["child_key"] in u for u in self.cons.get(e, {}).get("unique", [])):
+            if st is None or not len(df) or p not in out or p not in zs:
+                continue
+            # a link inside a unique key (one disposition per account and type): a row moved to a
+            # parent with no child cannot repeat a key that holds the link, so empty parents are
+            # still filled; the moves onto parents that already have children are not made (Prop. 1914)
+            in_unique = any(r["child_key"] in u for u in self.cons.get(e, {}).get("unique", []))
+            if in_unique and not _setting(self, "structure", "participation_unique", True):
                 continue
             pk = self.spec["tables"][p]["primary_key"]
             zp = np.asarray(zs[p])
@@ -7016,6 +7178,8 @@ class Synthesizer:
                 target = 0 if mand else int(round(float(st["s0"][k]) * len(seg)))
                 empty = seg[(deg[seg] == 0) & elig[seg]]
                 excess = int((deg[seg] == 0).sum()) - target
+                if excess < 0 and in_unique:
+                    continue
                 if excess < 0:
                     # too few empty parents: the children of parents with one child move
                     # to parents of the segment that have children (probability by degree)
@@ -7680,8 +7844,190 @@ class Synthesizer:
                     df = self._cumulative(t, df, r, out)
             viol = self.sample_log["rule_violations"].setdefault(t, {})
             for r in [r for r in self.spec["rules"] if r["table"] == t and r["type"] == "check"]:
-                viol[r["expr"]] = int((~check_mask(df, r["expr"], self._resolver(t, df, out))).sum())
+                viol[r["expr"]] = int((~rule_ok(df, r, self._resolver(t, df, out), T[t].get("primary_key"))).sum())
             out[t] = df[[c for c in T[t]["columns"]]]
+
+    def _side_rng(self, tag, name):
+        """A stream of its own for a repair that runs only when declared (tag: the proposition
+        number), keyed by seed, dataset index and table: drawing from it leaves the data stream,
+        and so every other table, as without the repair."""
+        import zlib
+        sb = getattr(self, "_stream_base", None)
+        base, index = sb if isinstance(sb, tuple) else (int((getattr(self, "cfg", None) or {}).get("seed") or 0), 0)
+        return np.random.default_rng(np.random.SeedSequence([base, int(tag), index, zlib.crc32(str(name).encode())]))
+
+    def _relabel_strata(self, t, df, late, out):
+        """scope: any rules over the table's stratum column (_attribute_strata: a disposition's
+        type), which the late redraw cannot change because the column is set with the row's
+        segment.  In each group with no satisfying row, one row that no child row references
+        gets a level drawn from the satisfying rows' levels (Prop. 1915), kept only when every
+        other check rule of the table that held on the row still holds and unique keys over the
+        column stay unique.  Returns the table and the rows relabelled."""
+        col = getattr(self, "attr_strata", {}).get(t)
+        rules = [r for r in late if r.get("scope") == "any" and col and set(names_in(r["expr"])) == {col}]
+        if not rules or _setting(self, "rules", "scope_any_relabel", "on") != "on":
+            return df, 0
+        T = self.spec["tables"]
+        pk = T[t].get("primary_key")
+        locked = self._child_locked(t, df, out)
+        checks = [r for r in self.spec["rules"] if r["table"] == t and r["type"] == "check"]
+        ukeys = [list(u) for u in T[t].get("unique", []) if col in u]
+
+        def gkey(d, r):
+            by = r["by"] if isinstance(r["by"], list) else [r["by"]]
+            return _tuple_frame([_keystr(d[c]) for c in by])
+
+        total = 0
+        rng = self._side_rng(1915, t)
+        for r in rules:
+            # every other check rule (the other scope: any rules on the column included) that holds
+            # on the table as it is now: a relabel may not break it, on the row or, for a rule on
+            # one row of a group, in any group the row leaves or joins (the row in scope may move)
+            others = [q for q in checks if q is not r]
+            base = df
+            before = [rule_ok(base, q, self._resolver(t, base, out), pk) for q in others]
+            bkeys = {i: gkey(base, q) for i, q in enumerate(others) if is_scoped(q)}
+
+            def accept(d, rows, others=others, before=before, bkeys=bkeys, base=base):
+                ok = np.ones(len(rows), bool)
+                res = self._resolver(t, d, out)
+                for i, q in enumerate(others):
+                    broke = before[i] & ~rule_ok(d, q, res, pk)
+                    if not broke.any():
+                        continue
+                    if i not in bkeys:
+                        ok &= ~broke[rows]
+                        continue
+                    nk = gkey(d, q)
+                    bad = set(bkeys[i][broke].tolist()) | set(nk[broke].tolist())
+                    ok &= np.array([a not in bad and b not in bad
+                                    for a, b in zip(bkeys[i][rows], nk[rows])], dtype=bool)
+                for u in ukeys:
+                    ok &= ~(d.duplicated(subset=u, keep=False) & d[u].notna().all(axis=1)).to_numpy()[rows]
+                return ok
+
+            df, n_, left = relabel_any(df, r, col, rng, pk, self._resolver(t, df, out), locked, accept)
+            total += n_
+            if left:
+                self.sample_log["warnings"].append(f"{t}: {left} groups still break the rule {describe(r)!r}: "
+                                            "no free row took a satisfying level")
+        # a group no accepted draw could satisfy is reported for every rule it still breaks
+        res = self._resolver(t, df, out)
+        for r in rules:
+            left = int((~rule_ok(df, r, res, pk)).sum())
+            if left:
+                self.sample_log.setdefault("late_rules", {}).setdefault(t, {}).setdefault(
+                    "relabel_left", {})[describe(r)] = left
+        return df, total
+
+    def _child_locked(self, t, df, out):
+        """Rows of t that a child row already drawn references: a relabel keeps their level,
+        since a child's rules and counts read it (every row when a parent key is composite)."""
+        from .prepare import _keystr
+        locked = np.zeros(len(df), bool)
+        for r in self.spec["relationships"]:
+            if r["parent"] != t or r["child"] not in out:
+                continue
+            if isinstance(r["child_key"], list) or isinstance(r["parent_key"], list) \
+                    or r["parent_key"] not in df.columns:
+                locked[:] = True
+                break
+            ks = set(_keystr(out[r["child"]][r["child_key"]]).dropna())
+            locked |= _keystr(df[r["parent_key"]]).isin(ks).to_numpy()
+        return locked
+
+    def _relabel_unique(self, e, df, out, scol, ukeys, used, karr, valid, key_ok, tries=20):
+        """Rows the unique-key repair of _constrain_entity left invalid where a unique key holds
+        the table's stratum column (Prop. 1918).  The strata are drawn per row, so their counts
+        can exceed what the key allows (one owner more than there are accounts): no parent move
+        then places the row.  Such a row takes a level of the column drawn from the table's own
+        level frequencies (without replacement, at most ``tries`` levels), kept only when every
+        unique key of the row is then free, its key rules hold, and every check rule of the table
+        that held on any row still holds.  Rows referenced by children already drawn keep their
+        level.  Changes df, karr, used and valid in place; returns the rows relabelled."""
+        pk = self.spec["tables"][e].get("primary_key")
+        vc = df[scol].dropna().value_counts()
+        if len(vc) < 2:
+            return 0
+        levels = vc.index.to_numpy(dtype=object)
+        p = vc.to_numpy(dtype=float) / vc.sum()
+        checks = [r for r in self.spec["rules"] if r["table"] == e and r["type"] == "check"]
+        # the checks are judged on the columns drawn so far: a check that reads a column computed
+        # later (a derive, a lookup) cannot be judged here, so the rows are left to the unresolved-row
+        # path of _finish, as without the repair
+        need = {n for r in checks for n in names_in(r["expr"]) if "." not in n}
+        need |= {c for r in checks if is_scoped(r) for c in scope_columns(r)}
+        if need - set(df.columns):
+            return 0
+        try:
+            before = [rule_ok(df, r, self._resolver(e, df, out), pk) for r in checks]
+        except (KeyError, ValueError):
+            return 0
+        locked = self._child_locked(e, df, out)
+        rng = self._side_rng(1918, e)
+        j = df.columns.get_loc(scol)
+        # a rule on some or one row of a group reads the group's rows (the group the row leaves and,
+        # when the column is one of the group's columns, the group it joins); any other rule the row alone
+        ks = {c: _keystr(df[c]).to_numpy(dtype=object, copy=True) for c in df.columns}
+        byk = {k: (r["by"] if isinstance(r["by"], list) else [r["by"]]) for k, r in enumerate(checks) if is_scoped(r)}
+
+        def members(k, i, lv):
+            old = np.ones(len(df), bool)
+            for c in byk[k]:
+                old &= ks[c] == ks[c][i]
+            if scol not in byk[k]:
+                return np.flatnonzero(old)
+            lk = _keystr(pd.Series([lv], dtype=object)).iat[0]
+            new = ks[scol] == lk
+            for c in byk[k]:
+                if c != scol:
+                    new &= ks[c] == ks[c][i]
+            return np.flatnonzero(old | new)
+
+        def holds(i, lv):
+            for k, (b, r) in enumerate(zip(before, checks)):
+                rows = members(k, i, lv) if k in byk else np.array([i])
+                sub = df.iloc[rows].copy()
+                sub[scol] = sub[scol].astype(object)
+                sub.iloc[int(np.flatnonzero(rows == i)[0]), j] = lv
+                if not (~b[rows] | rule_ok(sub, r, self._resolver(e, sub, out), pk)).all():
+                    return False
+            return True
+
+        def keys_of(i):
+            return [tuple(karr[c][i] for c in u) if len(u) > 1 else karr[u[0]][i] for u in ukeys]
+
+        done = 0
+        for i in rng.permutation(np.flatnonzero(~valid & ~locked)):
+            old = karr[scol][i]
+            order = levels[rng.choice(len(levels), size=min(tries, len(levels)), replace=False, p=p)]
+            for lv in order:
+                if lv == old:
+                    continue
+                karr[scol][i] = lv
+                nk = keys_of(i)
+                if any(not _has_null(k) and used[ui].get(k, i) != i for ui, k in enumerate(nk)):
+                    continue
+                one = df.iloc[[i]].copy()
+                one[scol] = one[scol].astype(object)
+                one.iloc[0, j] = lv
+                if not bool(key_ok(one)[0][0]) or not holds(i, lv):
+                    continue
+                df.iat[i, j] = lv
+                ks[scol][i] = _keystr(pd.Series([lv], dtype=object)).iat[0]
+                for ui, k in enumerate(nk):
+                    if not _has_null(k):
+                        used[ui][k] = i
+                valid[i] = True
+                done += 1
+                break
+            if not valid[i]:
+                karr[scol][i] = old
+        if done:
+            self.sample_log["warnings"].append(
+                f"{e}: {done} rows took another {scol} level so that its unique keys hold "
+                "(the drawn strata held more rows of a level than the key allows)")
+        return done
 
     def _late_blocker(self, t, df, out):
         """Why the rows of t cannot be redrawn after the aggregates (None when they
@@ -7811,10 +8157,13 @@ class Synthesizer:
         A redraw changes a table that an aggregate reads, so the aggregates (and the
         lookups and derives above them) are recomputed and the pass repeated, at
         most three times.  synthesis.rules.late: report keeps the 2.x behaviour."""
-        if _setting(self, "rules", "late", "enforce") != "enforce":
-            return
+        enforce = _setting(self, "rules", "late", "enforce") == "enforce"
+        # rules.late: report leaves the rules that read aggregates as they are drawn; a first/last/any
+        # row rule that reads no aggregate is still enforced
+        lates = {t: (c.get("late_rules") if enforce else c.get("scoped_plain")) or []
+                 for t, c in self.cons.items()}
         T = self.spec["tables"]
-        todo = [t for t in self.all_order if self.cons.get(t, {}).get("late_rules") and t in out
+        todo = [t for t in self.all_order if lates.get(t) and t in out
                 and t not in self.copied and t in T]
         if not todo:
             return
@@ -7827,21 +8176,34 @@ class Synthesizer:
                 df = out[t]
                 if not len(df):
                     continue
-                cons = self.cons[t]
-                late = cons["late_rules"]
+                late = lates[t]
                 res = self._resolver(t, df, out)
+                pk = T[t].get("primary_key")
                 bad = np.zeros(len(df), bool)
                 for r in late:
-                    bad |= ~check_mask(df, r["expr"], res)
+                    bad |= ~rule_ok(df, r, res, pk)
                 if not bad.any():
                     continue
                 rec = log.setdefault(t, {"violating": int(bad.sum()), "redrawn": 0, "rounds": 0})
+                df, nrel = self._relabel_strata(t, df, late, out)
+                if nrel:
+                    out[t] = df
+                    changed = True
+                    rec["relabelled"] = rec.get("relabelled", 0) + nrel
+                    res = self._resolver(t, df, out)
+                    bad = np.zeros(len(df), bool)
+                    for r in late:
+                        bad |= ~rule_ok(df, r, res, pk)
+                    if not bad.any():
+                        continue
                 why = self._late_blocker(t, df, out)
                 if why is not None:
                     rec["not_enforced"] = why
                     continue
                 tm = self.tm[t]
-                cols = [c for c in tm.out_cols if c in df.columns]
+                # columns with a stated distribution keep their draw (drawn apart from the others)
+                cols = [c for c in tm.out_cols if c in df.columns
+                        and not (T[t]["columns"].get(c) or {}).get("distribution")]
                 # every column the redraw can change: attribute columns, lookups and derives
                 changes = set(cols) | set(self.lookups[t]) | {
                     split_assignment(r["expr"])[0] for r in self.spec["rules"]
@@ -7851,20 +8213,74 @@ class Synthesizer:
                     # a fact's time column, links): a redraw cannot change their outcome
                     rec["not_enforced"] = "the late rules read no column the redraw changes"
                     continue
+                # the primary key moves only when the table's keys are renumbered by key_order after the redraw
+                pk_moves = {pk} if T[t].get("key_order") else set()
+                scols = {c for r in late if is_scoped(r) for c in scope_columns(r)}
+                # a first/last-row rule picks its rows by group and order: a modelled group or order
+                # column keeps its value in the redraw (the rest of the row is redrawn), so the rows
+                # the rule speaks of stay the same
+                held_cols = sorted(scols & set(cols))
+                moved = sorted(scols & (changes | pk_moves) - set(held_cols))
+                if moved:
+                    # a group or order column computed from the redrawn columns (a lookup, a derive)
+                    # or a key renumbered after the redraw would change which rows the rule speaks of
+                    rec["not_enforced"] = f"the redraw changes {', '.join(moved)}, which a first/last-row rule orders by"
+                    continue
+                cols = [c for c in cols if c not in held_cols]
+                # the rows each scoped rule speaks of (fixed: the redraw keeps groups and order)
+                in_scope = {i: scope_mask(df, r, pk, res) for i, r in enumerate(late) if is_scoped(r)}
+                # rows in a scope that break their scoped rule: the only rows the donor rounds redraw
+                scoped_bad = np.zeros(len(df), bool)
+                for i, m_ in in_scope.items():
+                    scoped_bad |= m_ & ~check_mask(df, late[i]["expr"], res)
                 others = [r for r in self.spec["rules"] if r["table"] == t and r["type"] == "check"
                           and r not in late]
                 held = {i: check_mask(df, r["expr"], res) for i, r in enumerate(others)}
                 # every unique key the redraw can change (mixed keys of a link and an attribute
                 # included; the link itself is kept)
-                akeys = [u for u in T[t].get("unique", []) if u and set(u) & changes and all(c in df.columns for c in u)]
+                # filtered keys (partial_unique) too: a row holds its key only where the filter holds,
+                # judged on the values it keeps or the values proposed for it
+                akeys = [(u, w) for u, w in [(u, None) for u in T[t].get("unique", [])]
+                         + [(p_["columns"], p_["where"]) for p_ in T[t].get("partial_unique", []) or []]
+                         if u and (set(u) | (names_in(w) if w else set())) & changes
+                         and all(c in df.columns for c in u)]
+
+                def kmember(frame, w, res_):
+                    if w is None:
+                        return np.ones(len(frame), bool)
+                    return check_mask(frame, w, res_) & ~check_mask(frame, f"not ({w})", res_)
+
+                def kvals(frame, u, m):
+                    vals = list(map(_ukey, frame[u].astype(object).itertuples(index=False, name=None)))
+                    return [k if m[j] else None for j, k in enumerate(vals)]
                 groups = np.asarray(ctx["zs"][t]) if T[t]["role"] != "fact" else self._late_groups[t]
                 gv = getattr(self, "_given", {}).get(t) if T[t]["role"] == "fact" else None
                 ncg = self._near_copy_guard(t) if T[t]["role"] != "fact" else None
                 nc_rounds = min(int((self.cfg.get("privacy") or {}).get("near_copy_rounds", 20)), maxr // 2)
                 rounds, fixed = 0, 0
-                while bad.any() and rounds < maxr:
-                    idx = np.flatnonzero(bad)
-                    new = tm.sample(groups[idx], rng, gv.iloc[idx] if gv is not None else None)
+                # rows of a first/last-row rule left after the budget: a further budget drawn from the
+                # groups of the rows in that scope that hold every late rule (Prop. 1911): the row's own
+                # segment may give the required value next to no mass (a segment of withdrawals for an
+                # account's opening deposit)
+                extra = maxr if in_scope else 0
+                while bad.any() and rounds < maxr + extra:
+                    idx = np.flatnonzero(bad) if rounds < maxr else np.flatnonzero(bad & scoped_bad)
+                    if not len(idx):
+                        break
+                    if rounds < maxr:
+                        g_idx, gv_idx = groups[idx], (gv.iloc[idx] if gv is not None else None)
+                    else:
+                        donors = np.zeros(len(df), bool)
+                        for m_ in in_scope.values():
+                            donors |= m_
+                        donors &= ~bad
+                        donors = np.flatnonzero(donors)
+                        if not len(donors):
+                            break
+                        pick = donors[rng.integers(0, len(donors), size=len(idx))]
+                        g_idx, gv_idx = groups[pick], (gv.iloc[pick] if gv is not None else None)
+                        rec["donor_rounds"] = rec.get("donor_rounds", 0) + 1
+                    new = tm.sample(g_idx, rng, gv_idx)
                     sub = df.iloc[idx].copy()
                     for c in cols:
                         try:
@@ -7881,8 +8297,8 @@ class Synthesizer:
                         sub = self._apply_derive(t, sub, r, out)
                     rs = self._resolver(t, sub, out)
                     ok = np.ones(len(idx), bool)
-                    for r in late:
-                        ok &= check_mask(sub, r["expr"], rs)
+                    for i, r in enumerate(late):
+                        ok &= check_mask(sub, r["expr"], rs) | (~in_scope[i][idx] if i in in_scope else False)
                     for i, r in enumerate(others):
                         ok &= check_mask(sub, r["expr"], rs) | ~held[i][idx]
                     if ncg is not None and rounds < nc_rounds and ok.any():
@@ -7893,12 +8309,11 @@ class Synthesizer:
                         # rejecting a row can expose its old key, hence the fixed point
                         rest = np.ones(len(df), bool)
                         rest[idx] = False
-                        outside = [set(map(_ukey, df.loc[rest, u].astype(object).itertuples(index=False, name=None)))
-                                   for u in akeys]
-                        oldk = [list(map(_ukey, df.iloc[idx][u].astype(object).itertuples(index=False, name=None)))
-                                for u in akeys]
-                        newk = [list(map(_ukey, sub[u].astype(object).itertuples(index=False, name=None)))
-                                for u in akeys]
+                        inn = [kmember(df, w, res) for _, w in akeys]
+                        outside = [set(k for k in kvals(df.loc[rest], u, inn[q][rest]) if k is not None)
+                                   for q, (u, _) in enumerate(akeys)]
+                        oldk = [kvals(df.iloc[idx], u, inn[q][idx]) for q, (u, _) in enumerate(akeys)]
+                        newk = [kvals(sub, u, kmember(sub, w, rs)) for u, w in akeys]
                         while True:
                             before_ok = ok.copy()
                             for q in range(len(akeys)):
@@ -7942,8 +8357,8 @@ class Synthesizer:
             df = out[t]
             res = self._resolver(t, df, out)
             bad = np.zeros(len(df), bool)
-            for r in self.cons[t]["late_rules"]:
-                bad |= ~check_mask(df, r["expr"], res)
+            for r in lates[t]:
+                bad |= ~rule_ok(df, r, res, T[t].get("primary_key"))
             rec["still_violating"] = int(bad.sum())
 
     # ================================================================== report

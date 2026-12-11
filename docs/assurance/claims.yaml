@@ -2327,6 +2327,102 @@ claims:
       - test: tests/unit/test_score.py::test_gates_always_cap
     note: "The score summarises the checks; it is not itself a privacy measurement, and a grade is no guarantee for a release."
 
+  - id: RM-77
+    doc: README.md
+    area: structure
+    quote: "A check rule can hold on the first or last row of each group only (`scope: first`: an account's first transaction is a cash deposit, Prop. 1911)."
+    status: supported
+    evidence:
+      - prop: prop:scoped
+      - check: C1911
+      - test: tests/unit/test_scoped_rules.py::test_first_row_rule_holds_on_every_group_and_redraws_only_breaking_rows
+      - test: tests/unit/test_scoped_rules.py::test_scope_mask_picks_first_and_last_rows_with_ties_and_nulls
+      - test: tests/unit/test_scoped_rules.py::test_any_scope_fails_once_per_group_without_a_satisfying_row
+
+  - id: SET-PART-1
+    doc: docs/settings-reference.md
+    area: structure
+    quote: "Fill parents left without children also for a link inside a unique key"
+    status: supported
+    evidence:
+      - prop: prop:uniqueparticip
+      - test: tests/unit/test_owner_participation.py::test_every_account_keeps_a_disposition_and_an_owner
+      - test: tests/unit/test_owner_participation.py::test_unique_repair_can_be_turned_off
+
+  - id: SPEC-ANY-1
+    doc: docs/spec-reference.md
+    area: structure
+    quote: "a group with no satisfying row gets one of its rows without children relabelled (Prop. 1915)"
+    status: supported
+    evidence:
+      - prop: prop:stratarelabel
+      - check: C1915
+      - test: tests/unit/test_strata_relabel.py::test_relabel_any_fixes_failing_groups_with_free_rows_only
+      - test: tests/unit/test_strata_relabel.py::test_every_household_gets_a_head_and_vehicles_stay_on_heads
+
+  - id: SET-DONOR-1
+    doc: docs/settings-reference.md
+    area: structure
+    quote: "8 donors of its segment (any valid row when the segment has none), then 8 of all valid rows; a row no donor fits is removed or counted as before"
+    status: supported
+    evidence:
+      - prop: prop:donorfill
+      - check: C1916
+      - test: tests/unit/test_donor_fill.py::test_donor_fill_keeps_the_rows_the_rejection_could_not_place
+      - test: tests/unit/test_donor_fill.py::test_donor_fill_off_is_the_default_and_changes_nothing
+
+  - id: SET-DLR-1
+    doc: docs/settings-reference.md
+    area: structure
+    quote: "an entity's check rule that reads a link and a column derived from its modelled attributes (a date offset from another date) is enforced by redrawing the attributes"
+    status: supported
+    evidence:
+      - prop: prop:derivedlinkrules
+      - check: C1917
+      - test: tests/unit/test_derived_link_rules.py::test_link_rule_on_a_derived_date_holds_and_off_restores_the_old_draw
+
+  - id: SET-USR-1
+    doc: docs/settings-reference.md
+    area: structure
+    quote: "rows the unique-key sampler cannot place because the key also holds the table's stratum column (one owner more than there are accounts) take another level of that column"
+    status: supported
+    evidence:
+      - prop: prop:uniquestrata
+      - check: C1918
+      - test: tests/unit/test_unique_strata_relabel.py::test_unique_role_key_holds_and_only_relabelled_rows_change
+
+  - id: SPEC-UNK-1
+    doc: docs/spec-reference.md
+    area: structure
+    quote: "generated keys skip the labels of the unknown members, so the key stays unique when a member's key lies in the range the engine numbers new rows with (Prop. 1910);"
+    status: supported
+    evidence:
+      - prop: prop:reservedkeys
+      - check: C1910
+      - test: tests/unit/test_reserved_unknown_keys.py::test_generated_keys_never_repeat_a_reserved_member
+
+  - id: SPEC-UNK-2
+    doc: docs/spec-reference.md
+    area: privacy
+    quote: "the quality report's disclosure checks (distances, exact matches, text copies) leave the copied rows out on both sides and say how many (Prop. 1912)."
+    status: supported
+    evidence:
+      - prop: prop:declaredcopies
+      - check: C1912
+      - test: tests/unit/test_disclosure_scope.py::test_unknown_members_left_out_of_both_sides
+      - test: tests/unit/test_disclosure_scope.py::test_copy_table_text_not_judged
+
+  - id: MET-TOK-1
+    doc: docs/metrics.md
+    area: privacy
+    quote: "counted as a copied run; rare tokens and whole texts are still judged on the raw text (Prop. 1913)."
+    status: supported
+    evidence:
+      - prop: prop:tokenspace
+      - check: C1913
+      - test: tests/unit/test_disclosure_scope.py::test_filled_placeholder_is_not_a_copied_run
+      - test: tests/unit/test_disclosure_scope.py::test_rare_source_run_still_flagged
+
   # ------------------------------------------------------------------ docs/privacy.md, small dimensions (G3)
 
   - id: PRV-20

@@ -354,17 +354,26 @@ def run_real(name: str, seed: int, pushdown: str = "auto", overrides: tuple[str,
     return rec
 
 
+# A domain measure that is a distance from the real data (a total variation, a largest difference): its
+# real value is the distance of the real data from itself, 0 by construction, so it is no identity. It is
+# tracked instead (lower is better), and the drift rule R4 judges it against the baseline.
+_DISTANCE = re.compile(r"total variation|\bTVD\b|distance|\|diff\|", re.IGNORECASE)
+
+
 def domain_item(name: str, real, syn) -> dict:
     """A domain check passes when the synthetic value equals the real one on an
     identity (a share of 0 or 1: every row obeys the rule, or none breaks it);
-    other measures (distributions, counts) are recorded without a verdict."""
+    a distance from the real data is tracked for drift (R4); other measures
+    (distributions, counts) are recorded without a verdict."""
     def f(v):
         try:
             return None if v is None else round(float(v), 6)
         except (TypeError, ValueError):
             return None
     r, s = f(real), f(syn)
-    identity = r is not None and r in (0.0, 1.0) and not name.startswith("T17")
+    if _DISTANCE.search(name) or name.startswith("T17"):     # T17: Contoso's source-vs-synthetic comparisons
+        return {"id": f"domain:{name}", "pass": None, "value": s, "real": r, "direction": "lower"}
+    identity = r is not None and r in (0.0, 1.0)
     return {"id": f"domain:{name}", "pass": (s == r) if identity else None, "value": s, "real": r}
 
 

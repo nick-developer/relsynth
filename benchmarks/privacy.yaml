@@ -13,12 +13,12 @@
 # external contexts stay blocked without DP.
 
 defaults:
-  split: {max_people: 10000}
+  split: {max_people: 40000}
   attacks:
-    record_isolation: {n_attacks: 300}
-    linkage: {n_attacks: 300}
-    inference: {n_attacks: 1000}
-    attribute_inference: {max_rows: 10000}
+    record_isolation: {n_attacks: 1000}
+    linkage: {n_attacks: 1000}
+    inference: {n_attacks: 20000}
+    attribute_inference: {max_rows: 20000}
 
 acs:
   unit: acs
