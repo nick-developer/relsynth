@@ -441,8 +441,9 @@ A business rule. Hard rules (holds 1) hold on every record; soft rules on a shar
 | `source` | string |  | aggregate: the child entity. |
 | `of` | string |  | aggregate: what is aggregated. |
 | `via` | string |  | aggregate: relationship name when there are several. |
-| `by` | string or list of string |  | cumulative: the group. |
-| `order` | string |  | cumulative: the order. |
+| `scope` | `first` \| `last` \| `any` |  | check: the rule holds on one row of each group only: the first or last in order, or some row of the group (Prop. 1911). |
+| `by` | string or list of string |  | cumulative, scoped check: the group. |
+| `order` | string |  | cumulative, scoped check: the order. |
 | `step` | string |  | cumulative: change per record. |
 | `opening` | number |  | cumulative: first value of each group. |
 | `floor` | number |  | cumulative: lowest allowed balance. |

@@ -268,7 +268,23 @@ kept, so a dispatch with `only` rebuilds just those sets and the `pr` tier choic
 rebuilds the PR tier's entries; `python -m bench baseline --replace` writes only
 the records' datasets. A push made with the
 workflow's token starts no other workflow, so push a further commit (or re-run
-CI) before the pull request is reviewed. The current baseline was built this way
+CI) before the pull request is reviewed.
+
+A job runs for at most 6 hours, and three seeds of Synthea or MIMIC-IV with the
+quality suite take longer. Dispatch one seed per run instead (`seeds: 1`, then 2
+and 3; one run per tier runs at a time and one waits, so queue the next when the
+previous starts). Each `rebuild_baseline` dispatch with `records_from_run` replaces
+a dataset's entry with that run's seeds, so after the last one build the entry from
+all the copied records together and commit it:
+
+```bash
+python -m bench baseline bench/history/<dataset>-<seed 1 record>.json \
+    bench/history/<dataset>-<seed 2 record>.json bench/history/<dataset>-<seed 3 record>.json
+```
+
+The 2.4.0 baseline of Berka, StackExchange, Synthea and MIMIC-IV was built this
+way from runs 48694482438, 48694295235 and 48707995066 (one seed each), TPC-DS
+from run 48026014849 and the PR tier from run 48756220104. Before that, the baseline was built
 on GitHub-hosted runners, one job per dataset: the weekly tier from bench run
 43632194351, the PR tier from run 43668622863 (merged into it) and stress_m again
 from run 43669219976 after its schema change (every code list now linked).

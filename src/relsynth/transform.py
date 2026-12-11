@@ -62,6 +62,7 @@ import numpy as np
 import pandas as pd
 
 from .expr import names_in, prefix_paths, split_assignment
+from .scoped import is_scoped, scope_columns
 from .prepare import _keystr
 from .pushdown.loader import canonical_order
 from .spec import SpecError, inherit_scale, null_path_link
@@ -309,7 +310,7 @@ class Plan:
                     lhs, rhs = split_assignment(r["expr"])
                     used = names_in(rhs) | {lhs.strip()}
                 else:
-                    used = names_in(r["expr"])
+                    used = names_in(r["expr"]) | (set(scope_columns(r)) if is_scoped(r) else set())
                 if used <= set(cols):
                     ispec["rules"].append({**copy.deepcopy(r), "table": name})
             if any(cs.get("offset_from") is not None for cs in cols.values()):
@@ -422,6 +423,7 @@ class Plan:
             if r["type"] in ("check", "derive") and r["table"] == f:
                 used = {n.split(".")[0] for n in names_in(split_assignment(r["expr"])[1]
                                                          if r["type"] == "derive" else r["expr"])}
+                used |= set(scope_columns(r)) if is_scoped(r) else set()    # a scope reads its group and order
                 lhs = split_assignment(r["expr"])[0] if r["type"] == "derive" else None
                 if used <= hset and (lhs is None or lhs in hset):
                     r["table"] = H

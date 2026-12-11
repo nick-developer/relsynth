@@ -67,17 +67,18 @@ DEFAULT_SYNTHESIS = {
     "structure": {"structural_prior": 0.9, "structural_pooling": 3.0, "beta_prior": 0.5,
                   "conditional_inclusion": "auto", "inclusion_min_expected": 10.0, "inclusion_fk_levels": True,
                   "inclusion_max_levels": 50, "inclusion_multiplicity": "bonferroni",
-                  "participation": "auto",
+                  "participation": "auto", "participation_unique": True,
                   # links to small copied code lists drawn with the row's attributes or by segment
                   "code_links": "segments", "code_links_max_levels": 64,
                   # link_affinity matches as a hidden row attribute (Prop. 1871) or a share reached afterwards
                   "link_affinity": "rows"},
-    "uniqueness": {"mh_sweeps": 20, "grain": "auto", "rake_rounds": 3, "free_parent_repair": "auto"},
+    "uniqueness": {"mh_sweeps": 20, "grain": "auto", "rake_rounds": 3, "free_parent_repair": "auto", "stratum_relabel": "on"},
     "trees": {"max_depth": "auto", "frailty": "auto"},
     "text": {"order": 3, "min_token_rows": 3, "max_copy_ngram": 8,  # nosec B105 - token counts, not passwords
              "backoff_strength": 2.0, "max_retries": 30},
     "rules": {"max_rejection_rounds": 25, "rake_max_levels": 50, "rake_max_cells": 2000, "balance_floor": "auto",
-              "late": "enforce", "categorical_repair": "on"},
+              "late": "enforce", "categorical_repair": "on", "donor_fill": "off", "derived_link_rules": "on",
+              "scope_any_relabel": "on"},
     # effort spent repairing a draw before it is kept as it is (relsynth 1.0 constants)
     "repair": {"pair_tries": 200, "constraint_rounds": 200, "thin_rounds": 200, "tree_redraws": 40,
                "unique_code_rounds": 50, "participation_rounds": 4, "occupancy_rounds": 20},
@@ -245,6 +246,15 @@ def normalise(raw: dict) -> dict:
     sr = spec["synthesis"].get("rules")
     if isinstance(sr, dict) and isinstance(sr.get("categorical_repair"), bool):
         sr["categorical_repair"] = "on" if sr["categorical_repair"] else "off"   # unquoted on / off
+    if isinstance(sr, dict) and isinstance(sr.get("derived_link_rules"), bool):
+        sr["derived_link_rules"] = "on" if sr["derived_link_rules"] else "off"   # unquoted on / off
+    su = (spec.get("synthesis") or {}).get("uniqueness")
+    if isinstance(su, dict) and isinstance(su.get("stratum_relabel"), bool):
+        su["stratum_relabel"] = "on" if su["stratum_relabel"] else "off"   # unquoted on / off
+    if isinstance(sr, dict) and isinstance(sr.get("scope_any_relabel"), bool):
+        sr["scope_any_relabel"] = "on" if sr["scope_any_relabel"] else "off"   # unquoted on / off
+    if isinstance(sr, dict) and isinstance(sr.get("donor_fill"), bool):
+        sr["donor_fill"] = "on" if sr["donor_fill"] else "off"   # unquoted on / off
     sf = spec["synthesis"].get("facts")
     if isinstance(sf, dict) and sf.get("joint_links") is False:
         sf["joint_links"] = "off"
@@ -462,6 +472,21 @@ def table_edges(spec):
             if r.get("kind") == "many_to_one" and r.get("child") in spec["tables"]
             and r.get("parent") in spec["tables"] and r["child"] != r["parent"]]
 
+
+
+def _order_type(spec, t, c, depth=0):
+    """The type of a scoped rule's order column; a lookup (a header column carried onto its lines
+    when a header is split) has the type of the column it reads."""
+    cs = spec["tables"][t]["columns"][c]
+    ty = cs.get("type")
+    if ty == "lookup" and isinstance(cs.get("lookup"), str) and depth < 8:
+        try:
+            _, (pt, pc) = resolve_path(spec, t, cs["lookup"])
+        except (KeyError, ValueError, SpecError):
+            return ty
+        if pc in spec["tables"].get(pt, {}).get("columns", {}):
+            return _order_type(spec, pt, pc, depth + 1)
+    return ty
 
 def validate(spec: dict, keys: bool = True) -> list[str]:
     from .schema import check_keys
@@ -906,6 +931,29 @@ def validate(spec: dict, keys: bool = True) -> list[str]:
                         errs.append(f"rule {i}: {nme} is not a column of {t}")
             except (SpecError, ValueError, SyntaxError) as e:
                 errs.append(f"rule {i}: {e}")
+        if rule.get("scope") is not None or rule.get("type") == "check" and (rule.get("by") or rule.get("order")):
+            # a check on one row of each group (relsynth.scoped, Prop. 1911)
+            from .scoped import SCOPES
+            if rule.get("type") != "check":
+                errs.append(f"rule {i}: scope applies to check rules only")
+            elif rule.get("scope") not in SCOPES:
+                errs.append(f"rule {i}: scope must be one of {list(SCOPES)} (with by, and order for first/last)")
+            else:
+                by = rule.get("by")
+                by = [by] if isinstance(by, str) else by
+                if not by or not isinstance(by, list) or not all(isinstance(c, str) for c in by):
+                    errs.append(f"rule {i}: a scoped rule needs by: a column or a list of columns of {t}")
+                    by = []
+                if not isinstance(rule.get("order"), str) and (rule["scope"] != "any" or rule.get("order") is not None):
+                    errs.append(f"rule {i}: a scoped rule needs order: a date or number column of {t}")
+                for c in [*by, *([rule["order"]] if isinstance(rule.get("order"), str) else [])]:
+                    if c not in tables[t]["columns"]:
+                        errs.append(f"rule {i}: scope column {c} is not a column of {t}")
+                    elif tables[t]["columns"][c].get("type") in ("text", "pii"):
+                        errs.append(f"rule {i}: scope column {c} is a generated text column")
+                    elif c == rule.get("order") and _order_type(spec, t, c) not in (
+                            "date", "datetime", "integer", "float", "id", "sequence"):
+                        errs.append(f"rule {i}: order column {c} must be a date, datetime or number column")
         if rule.get("type") == "cumulative":
             for o in ("opening", "floor"):
                 if rule.get(o) is not None and not isinstance(rule[o], (int, float)):

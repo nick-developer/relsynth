@@ -30,6 +30,7 @@ tables:
     columns:
       START:
         type: date
+        offset_from: ENCOUNTER.START
       STOP:
         type: constant
       PATIENT:
@@ -158,6 +159,7 @@ tables:
         type: id
       CURRENTILLNESSDATE:
         type: datetime
+        offset_from: APPOINTMENTID.START
       SERVICEDATE:
         type: lookup
         lookup: APPOINTMENTID.START
@@ -187,6 +189,7 @@ tables:
         offset_from: LASTBILLEDDATEP
       LASTBILLEDDATEP:
         type: datetime
+        offset_from: APPOINTMENTID.STOP
       HEALTHCARECLAIMTYPEID1:
         type: categorical
         description: 1 professional, 2 institutional
@@ -442,6 +445,7 @@ tables:
     columns:
       START:
         type: datetime
+        offset_from: ENCOUNTER.START
       STOP:
         type: datetime
         offset_from: START
@@ -619,6 +623,7 @@ tables:
         type: categorical
       START_YEAR:
         type: datetime
+        offset_from: PATIENT.BIRTHDATE
       END_YEAR:
         type: datetime
         offset_from: START_YEAR
@@ -1026,5 +1031,9 @@ rules:
   expr: notnull(AMOUNT) == (TYPE == 'CHARGE' or TYPE == 'TRANSFERIN')
 synthesis:
   seed: 7
+  # Rows the rejection rounds cannot place (a payer period after an early death, a repeated allergy of a
+  # patient) take the attributes of a valid row of their segment instead of being removed (Prop. 1916).
+  rules:
+    donor_fill: 'on'
   scale:
     default: 1.0

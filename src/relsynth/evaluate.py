@@ -1004,11 +1004,17 @@ def _word_counts(counts):
 TEXT_ROWS = 20_000                              # rows tokenised at a time by text_metrics
 
 
-def _text_chunks(values, vocab):
+def _text_chunks(values, vocab, scrubbed=False):
     """Token lists of `values` in chunks of TEXT_ROWS rows, with the interned ids of
-    each chunk as one flat int64 array and the row offsets into it."""
+    each chunk as one flat int64 array and the row offsets into it.  scrubbed=True
+    tokenizes as the text generator does (relsynth.text.tokenize: e-mails and long
+    digit runs are the typed placeholders <EMAIL> and <NUM>)."""
+    if scrubbed:
+        from .text import tokenize as split
+    else:
+        split = WORD.findall
     for i in range(0, len(values), TEXT_ROWS):
-        toks = [WORD.findall(str(t)) for t in values[i:i + TEXT_ROWS]]
+        toks = [split(str(t)) for t in values[i:i + TEXT_ROWS]]
         lens = np.fromiter((len(t) for t in toks), np.int64, len(toks))
         ids = np.fromiter((vocab.setdefault(w, len(vocab)) for t in toks for w in t), np.int64, int(lens.sum()))
         off = np.concatenate([[0], np.cumsum(lens)])
@@ -1045,6 +1051,22 @@ def _find(S1, S2, q1, q2):
     return out
 
 
+def _without_unknown(real_df, syn_df, ts):
+    """Both tables without the rows of the table's unknown members (copied as they are), and how
+    many synthetic rows that removed."""
+    unk = ts.get("unknown_members")
+    pk = ts.get("primary_key")
+    if not unk or not isinstance(pk, str) or pk not in real_df.columns or pk not in syn_df.columns:
+        return real_df, syn_df, 0
+    from .prepare import _keystr
+    ks = set(_keystr(pd.Series(list(unk))).dropna())
+    mr = _keystr(real_df[pk]).isin(ks).to_numpy()
+    ms = _keystr(syn_df[pk]).isin(ks).to_numpy()
+    if not mr.any() and not ms.any():
+        return real_df, syn_df, 0
+    return real_df[~mr].reset_index(drop=True), syn_df[~ms].reset_index(drop=True), int(ms.sum())
+
+
 def text_metrics(real_df, syn_df, col, cond, k=3, L=8, seed=0):
     r = real_df[[col] + ([cond] if cond else [])].dropna(subset=[col])
     s = syn_df[[col] + ([cond] if cond else [])].dropna(subset=[col])
@@ -1053,7 +1075,6 @@ def text_metrics(real_df, syn_df, col, cond, k=3, L=8, seed=0):
     # and the synthetic text's distinct runs, not the token lists of both corpora
     # (a 3-million-row text column held them as Python lists of several GiB).
     # Runs of L tokens are compared by 128-bit hashes of interned ids.
-    from .text import tokenize as _scrub_tokens
     rvals, svals = r[col].tolist(), s[col].tolist()
     vocab = {}
     # synthetic pass 1: distinct runs, distinct texts, bigrams, word counts
@@ -1062,12 +1083,18 @@ def text_metrics(real_df, syn_df, col, cond, k=3, L=8, seed=0):
     syn_words = Counter()
     run1, run2, big = [], [], []
     n_big = 0
-    for toks, ids, lens, off in _text_chunks(svals, vocab):
+    # runs of L tokens are compared in the generator's token space on both sides: a
+    # synthetic e-mail or long number is a filled placeholder (user123@example.com), not
+    # source content, and the source's e-mails and long numbers were never trained on, so
+    # the raw tokens of a filled placeholder ("." "com") must not count as a copied run
+    # (Prop. 1913).  Rare tokens and whole texts are still judged on the raw text.
+    for (toks, ids, lens, off), (_, rid, rlen, roff) in zip(_text_chunks(svals, vocab),
+                                                          _text_chunks(svals, vocab, scrubbed=True)):
         syn_len += int(lens.sum())
         for t in toks:
             syn_text.setdefault(" ".join(t), 0)
             syn_words.update(w.lower() for w in t)
-        h1, h2, _ = _windows(ids, lens, off, L)
+        h1, h2, _ = _windows(rid, rlen, roff, L)
         run1.append(h1)
         run2.append(h2)
         hb1, hb2, _ = _windows(ids, lens, off, 2)
@@ -1095,7 +1122,8 @@ def text_metrics(real_df, syn_df, col, cond, k=3, L=8, seed=0):
     rows_scrubbed = Counter()
     real_words = Counter()
     run_rows = np.zeros(len(S1), np.int64)
-    for i, (toks, ids, lens, off) in enumerate(_text_chunks(rvals, vocab)):
+    for (toks, _ids, lens, _off), (stoks, rid, rlen, roff) in zip(_text_chunks(rvals, vocab),
+                                                              _text_chunks(rvals, vocab, scrubbed=True)):
         real_len += int(lens.sum())
         for t in toks:
             rows_with.update(set(t))
@@ -1103,14 +1131,14 @@ def text_metrics(real_df, syn_df, col, cond, k=3, L=8, seed=0):
             j = " ".join(t)
             if j in syn_text:
                 syn_text[j] += 1
-        for t in rvals[i * TEXT_ROWS:(i + 1) * TEXT_ROWS]:
+        for t in stoks:
             # the generator's guard counts tokens after scrubbing (an id "abc12345" is
             # the word "abc" and a number placeholder there); a token that is rare in
             # the raw text but held by >= k rows once scrubbed is allowed by the guard
             # and is not a leak.  Tokens absent from the scrubbed text (parts of
             # e-mails, long numbers) stay judged on the raw count.
-            rows_scrubbed.update(set(_scrub_tokens(str(t))))
-        h1, h2, row = _windows(ids, lens, off, L)
+            rows_scrubbed.update(set(t))
+        h1, h2, row = _windows(rid, rlen, roff, L)
         j = _find(S1, S2, h1, h2)
         hit = j >= 0
         if hit.any():
@@ -1119,10 +1147,11 @@ def text_metrics(real_df, syn_df, col, cond, k=3, L=8, seed=0):
     rare_run = (run_rows > 0) & (run_rows < k)
     # synthetic pass 2: rows holding a rare token, a rare run of L tokens or a rare text
     leaks = copies = exact = 0
-    for toks, ids, lens, off in _text_chunks(svals, vocab):
+    for (toks, *_), (_, rid, rlen, roff) in zip(_text_chunks(svals, vocab),
+                                                _text_chunks(svals, vocab, scrubbed=True)):
         leaks += sum(any(w in rare for w in t) for t in toks)
         exact += sum(0 < syn_text[" ".join(t)] < k for t in toks)
-        h1, h2, row = _windows(ids, lens, off, L)
+        h1, h2, row = _windows(rid, rlen, roff, L)
         j = _find(S1, S2, h1, h2)
         hit = j >= 0
         flag = np.zeros(len(toks), bool)
@@ -1289,15 +1318,26 @@ def evaluate(spec, real, syn, scale=None, privacy=True, sample_log=None, real_st
         # a categorical determined by another one (city -> country) repeats its
         # information, so distances are taken over the determining columns only
         pcols = determining_columns(real[t], ts, cols)
+        # rows the spec copies on purpose (unknown members: a "no member" row, a system account)
+        # are the source rows by declaration, like a copied table: left out of the disclosure
+        # checks (distances, text copies) on both sides, and named in the report (Prop. 1912)
+        real_p, syn_p, unk_n = _without_unknown(real[t], syn[t], ts)
+        if unk_n:
+            d["unknown_members_excluded_from_privacy"] = unk_n
         if privacy and ts["role"] == "entity" and ts.get("privacy", True) and ts.get("mode") != "copy" \
-                and len(pcols) >= 3 and len(real[t]) >= 50:
-            rep["privacy"][t] = dcr(real[t], syn[t], ts, pcols)
+                and len(pcols) >= 3 and len(real_p) >= 50:
+            rep["privacy"][t] = dcr(real_p, syn_p, ts, pcols)
             nc = ((sample_log or {}).get("near_copies") or {}).get(t)
             if nc and rep["privacy"][t]:
                 # the near-copy guard (relsynth.nearcopy) read these distances while
                 # generating: the ratio no longer tests the generator on its own
                 rep["privacy"][t]["near_copy_guard"] = nc
         for c, cs in ts["columns"].items():
+            if cs["type"] == "text" and ts.get("mode") == "copy":
+                # a copied table's text is the source's by declaration (reference data): no
+                # disclosure check, as for its distances (Prop. 1912)
+                d.setdefault("text_skipped", {})[c] = "copy"
+                continue
             if cs["type"] == "text":
                 o = cs.get("text") or {}
                 tc = spec["synthesis"]["text"]
@@ -1305,7 +1345,7 @@ def evaluate(spec, real, syn, scale=None, privacy=True, sample_log=None, real_st
                 # tokens), never against looser generation settings in the spec
                 cond = o.get("condition_on")
                 cond = cond[0] if isinstance(cond, list) and cond else cond or None
-                rep["text"][f"{t}.{c}"] = text_metrics(real[t], syn[t], c, cond,
+                rep["text"][f"{t}.{c}"] = text_metrics(real_p, syn_p, c, cond,
                                                        k=max(o.get("min_token_rows", tc["min_token_rows"]), 3),
                                                        L=min(o.get("max_copy_ngram", tc["max_copy_ngram"]), 8))
         if ts["role"] == "fact":
@@ -1398,13 +1438,22 @@ def rule_metrics(spec, real, syn, sampled=()):
     sampled = set(sampled)
     from .expr import check_mask, split_assignment
     from .prepare import _same, compute_aggregate, derive, lookup_values
+    from .scoped import is_scoped
     out = {}
     for rule in spec["rules"]:
         t = rule["table"]
         if rule["type"] == "check":
-            def fn(df, res, e=rule["expr"]):
-                return 1 - check_mask(df, e, res).mean()
-            name = f"{t}: {rule['expr']}"
+            from .scoped import describe, rule_ok, scope_mask
+
+            pk_t = spec["tables"][t].get("primary_key")
+
+            def fn(df, res, r_=rule, pk=pk_t):
+                if is_scoped(r_):
+                    # a rule on one row per group: its rate over the rows it speaks of (groups)
+                    m = scope_mask(df, r_, pk, res)
+                    return float(1 - rule_ok(df, r_, res, pk)[m].mean()) if m.any() else 0.0
+                return 1 - check_mask(df, r_["expr"], res).mean()
+            name = f"{t}: {describe(rule)}"
         elif rule["type"] == "cumulative":
             name = f"{t}: {rule['column']} = previous + {rule['step']} (by {rule['by']}, order {rule['order']})"
             out[name] = {"kind": "cumulative"}
@@ -1438,7 +1487,11 @@ def rule_metrics(spec, real, syn, sampled=()):
                 out[name][f"violation_rate_{side}"] = float("nan") if side == "real" and rule["from"] in sampled \
                     else _rule_rate(spec, t, tabs, fn3)
             continue
-        out[name] = {"kind": "check", "violation_rate_real": _rule_rate(spec, t, real, fn),
+        # a rule on one row of each group needs whole groups: on a sampled table the row in scope
+        # may be missing (the account's opening deposit not drawn), so the real rate is unavailable
+        out[name] = {"kind": "check",
+                     "violation_rate_real": float("nan") if is_scoped(rule) and t in sampled
+                     else _rule_rate(spec, t, real, fn),
                      "violation_rate_syn": _rule_rate(spec, t, syn, fn),
                      "rows_real": int(len(real[t])), "rows_syn": int(len(syn[t]))}
     for t, ts in spec["tables"].items():

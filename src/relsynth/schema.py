@@ -452,8 +452,14 @@ S = {
         "from": ("table", None, "aggregate: the child table."),
         "of": ("column | expression", None, "aggregate: what is aggregated."),
         "via": ("relationship name", None, "aggregate: which link when there are several."),
-        "by": ("column", None, "cumulative: the group (product)."),
-        "order": ("column", None, "cumulative: the order (date)."),
+        "scope": ("first | last | any", None, "check: the rule holds on the first (or last) row of each group in "
+                  "`order` only (an account's first transaction is a cash deposit), or on some row of each group "
+                  "(any: every account has an owner; `order` optional); ties by a numeric primary key, else row "
+                  "order (Prop. 1911)."),
+        "by": ("column | list of columns", None, "cumulative: the group (product); scoped check: the group "
+               "(usually the link to the parent)."),
+        "order": ("column", None, "cumulative: the order (date); scoped check: the order that picks the first "
+                  "or last row (date or numeric; optional for any, where it only breaks ties)."),
         "step": ("expression", None, "cumulative: change per row (UnitsIn - UnitsOut)."),
         "opening": ("number", "fitted", "cumulative: first value of each group."),
         "floor": ("number", "fitted", "cumulative: lowest allowed balance."),
@@ -591,11 +597,19 @@ SYNTH_DOC = {
                                         "levels are tested (Prop. 1786); none: inclusion_min_expected per level "
                                         "(2.2).",
     "structure.participation": "auto | none: hurdle on the share of parents without children.",
+    "structure.participation_unique": "Fill parents left without children also for a link inside a unique key "
+                                      "(one disposition per account and type): a row moved to an empty parent "
+                                      "cannot repeat such a key (Prop. 1914). false: such links are not repaired "
+                                      "(2.3).",
     "uniqueness.mh_sweeps": "Sweeps of the unique-key sampler.",
     "uniqueness.grain": "auto | none: unique keys of two foreign keys become grains.",
     "uniqueness.free_parent_repair": "auto | off: rows the unique-key sampler cannot place get a parent drawn by the "
                                      "link model among the parents whose key is still free for the row (one owner "
                                      "per account); off: uniformly over all parents (2.x) (Prop. 1880).",
+    "uniqueness.stratum_relabel": "on | off: rows the unique-key sampler cannot place because the key also holds "
+                                  "the table's stratum column (one owner more than there are accounts) take another "
+                                  "level of that column when every key and rule of the table then holds; off leaves "
+                                  "them duplicated and reported (2.3) (Prop. 1918).",
     "uniqueness.rake_rounds": "Rounds of raking for rule cells.",
     "trees.max_depth": "auto | int: deepest hierarchy level generated.",
     "trees.frailty": "auto | on | off: branching heterogeneity in trees.",
@@ -612,6 +626,19 @@ SYNTH_DOC = {
                                 "for a categorical column the rule reads, a level that makes every attribute rule hold, "
                                 "drawn with its frequency among the valid rows of the row's segment; off: the row is "
                                 "kept and counted (Prop. 1890).",
+    "rules.derived_link_rules": "on | off: an entity's check rule that reads a link and a column derived from its "
+                                "modelled attributes (a date offset from another date) is enforced by redrawing the "
+                                "attributes, like a rule on the attributes themselves; tables without such a rule are drawn "
+                                "as before; off: 2.3 (link rules naming a modelled column are checked only when rows "
+                                "are redrawn for attribute rules or keys) (Prop. 1917).",
+    "rules.scope_any_relabel": "on | off: a group that a scope: any rule over the table's stratum column finds "
+                               "without a satisfying row gets one of its free rows relabelled with a satisfying "
+                               "level (Prop. 1915); off: the group is left and reported.",
+    "rules.donor_fill": "off | on: a fact row that still breaks a check rule or unique key after "
+                        "rules.max_rejection_rounds takes the modelled attributes of a valid row of its latent segment "
+                        "that keep its rules and keys (its keys and links stay its own): 8 donors of its segment "
+                        "(any valid row when the segment has none), then 8 of all valid rows; a row no donor fits "
+                        "is removed or counted as before; off: the row is removed or counted as before (Prop. 1916).",
     "generator": "Default generator plug-in of every table's attribute columns (a table's own `generator` wins): "
                  "copula (Bayesian Gaussian copula, relsynth 1.0), independent, cart, or an installed plug-in.",
     "generator_selection.mode": "off | auto | trial: how each table's generator is chosen when the table names "

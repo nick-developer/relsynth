@@ -711,6 +711,9 @@ tables:
   catalog_page:
     role: entity
     description: catalog pages (clause 2.4.3)
+    # A full grid of catalogs x pages (every catalog number with every page number): a generated
+    # table can only repeat the grid, so it is copied as declared reference data (Cod3r, 2026-12-08).
+    mode: copy
     columns:
       cp_catalog_page_sk:
         type: id
