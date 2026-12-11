@@ -5376,7 +5376,7 @@ class Synthesizer:
                 if c not in df.columns:
                     df[c] = None
                 dt = df[c].dtype
-                if dt != object and _set_rows(df, c, idx, new[c], dt):
+                if not pd.api.types.is_object_dtype(dt) and _set_rows(df, c, idx, new[c], dt):
                     continue
                 col = df[c].to_numpy(dtype=object, copy=True)
                 col[idx] = new[c].to_numpy(dtype=object)
