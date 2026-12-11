@@ -7,7 +7,7 @@ name = "relsynth"
 dynamic = ["version"]
 description = "Bayesian synthetic data for relational databases: star and snowflake schemas, keys, business rules and privacy, fitted in-database for large tables."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "nick-developer" }]
@@ -148,7 +148,7 @@ skip_covered = false
 precision = 1
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.12"
 ignore_missing_imports = true
 warn_unused_configs = true
 # relsynth 1.0 has no annotations in most modules; tools/mypy_ratchet.py keeps
@@ -156,7 +156,7 @@ warn_unused_configs = true
 
 [tool.ruff]
 line-length = 130
-target-version = "py310"
+target-version = "py312"
 src = ["src", "tests"]
 
 [tool.ruff.lint]

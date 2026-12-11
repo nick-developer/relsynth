@@ -524,7 +524,7 @@ def _assess(spec, real, syn, *, holdout=None, base=None, config=None, scorecard=
     extra = {"privacy": privacy} if privacy is not None else {}
     out = {
         "$schema": SCHEMA_ID, "schema_version": SCHEMA_VERSION, "relsynth_version": __version__,
-        "created_utc": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "created_utc": _dt.datetime.now(_dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "config": {k: v for k, v in cfg.items()},
         "data": {"real_rows": {t: int(len(df)) for t, df in real.items()},
                  "synthetic_rows": {t: int(len(df)) for t, df in syn.items()},

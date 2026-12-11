@@ -427,7 +427,7 @@ def run(datasets: list[str], seeds: list[int] | None, *, fake: bool = True, push
         out_dir: Path | None = None, label: str = "", overrides: tuple[str, ...] = (),
         suites: tuple[str, ...] = SUITES, jobs: int = 1) -> Path:
     record = {"schema": SCHEMA, "relsynth": relsynth_version(), "git": git(), "machine": machine(),
-              "started": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "label": label,
+              "started": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), "label": label,
               "seeds": seeds or "per dataset", "suites": list(suites), "runs": []}
     if overrides:
         record["overrides"] = list(overrides)
@@ -524,6 +524,6 @@ def run(datasets: list[str], seeds: list[int] | None, *, fake: bool = True, push
         r = run_fake(os.environ.get("RELSYNTH_SCIENCE_SHARD"))
         say(f"fake suite: {sum(1 for c in r['checks'] if c['pass'])}/{len(r['checks'])} checks pass, {r['seconds']} s")
         record["runs"].append(r)
-    record["finished"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    record["finished"] = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
     save()
     return path
