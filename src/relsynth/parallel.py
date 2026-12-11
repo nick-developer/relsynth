@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import contextlib
 import contextvars
+import gc
 import math
 import os
 import sys
@@ -30,7 +31,7 @@ from typing import Any
 # the count of the running fit / sample / assessment (set by `using`); a context variable, so threads of one
 # process (an application serving several requests) each keep their own
 _WORKERS: contextvars.ContextVar[int] = contextvars.ContextVar("relsynth_workers", default=1)
-_POOL_LOCK = threading.Lock()   # _SHARED is read by the workers when the pool forks: one pool start at a time
+_POOL_LOCK = threading.RLock()  # _SHARED is read by the workers when the pool forks: one pool start at a time
 _IN_WORKER = False      # True inside a pool worker: pmap runs serially there
 _SHARED: Any = None     # the shared state of the running pmap, inherited by forked workers
 _THREAD_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "BLIS_NUM_THREADS",
@@ -102,6 +103,26 @@ def _fork_available() -> bool:
     return sys.platform.startswith("linux") and "fork" in mp.get_all_start_methods()
 
 
+@contextlib.contextmanager
+def fork_guard() -> Iterator[None]:
+    """Fork worker processes inside this block (one fork at a time in this process).
+
+    Garbage that is still uncollected when a process forks is collected later in the child, and its finalizers
+    run there.  Libraries that keep their own threads are not fork-safe: a DuckDB database closed by such a
+    finalizer joins its scheduler threads, which do not exist in the child, and the worker hangs for ever
+    (seen in CI: test_duckfiles, a source read through DuckDB, then a forked copula fit).  So the garbage is
+    collected here, in the parent, where the threads exist, and every object the child inherits is frozen
+    (gc.freeze): the child's collector never finalizes them.  The parent's collector is unfrozen after the
+    fork; freezing also keeps the inherited heap from being copied page by page when the child collects."""
+    with _POOL_LOCK:
+        gc.collect()
+        gc.freeze()
+        try:
+            yield
+        finally:
+            gc.unfreeze()
+
+
 def _init_worker(threads: int) -> None:
     global _IN_WORKER
     _IN_WORKER = True
@@ -130,7 +151,7 @@ def pmap(fn: Callable[[Any, Any], Any], items: Sequence[Any], shared: Any = None
         return [fn(shared, x) for x in items]
     import multiprocessing as mp
     threads = max(1, available_cpus() // n)
-    with _POOL_LOCK:                # the workers are forked here and keep the shared state they see now
+    with fork_guard():              # the workers are forked here and keep the shared state they see now
         _SHARED = shared
         try:
             pool = mp.get_context("fork").Pool(n, initializer=_init_worker, initargs=(threads,))

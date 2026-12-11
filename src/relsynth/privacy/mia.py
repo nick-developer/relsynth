@@ -183,10 +183,12 @@ def _run_fits(fn, plans, index, n_jobs, progress, total, done):
         return
     _JOB = fn
     try:
-        from ..parallel import _init_worker, available_cpus
+        from ..parallel import _init_worker, available_cpus, fork_guard
         n = min(n_jobs, len(plans))
         # each worker limits its BLAS threads to its share and runs its own fit serially (no nested pools)
-        with mp.get_context("fork").Pool(n, initializer=_init_worker, initargs=(max(1, available_cpus() // n),)) as pool:
+        with fork_guard():
+            pool = mp.get_context("fork").Pool(n, initializer=_init_worker, initargs=(max(1, available_cpus() // n),))
+        with pool:
             for k, (i, syn) in enumerate(zip(index, pool.imap(_one_fit, plans))):
                 yield i, syn
                 if progress:

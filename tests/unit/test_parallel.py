@@ -181,3 +181,45 @@ def test_a_pool_worker_samples_its_partitions_locally():
         out = parallel.pmap(_executor_in_worker, ["auto", "process"], shared=Syn())
     assert out == ["local", "local"]
     assert _executor_in_worker(Syn(), "auto") == "process"
+
+
+_DUCKDB_GARBAGE = r'''
+import gc, sys
+import duckdb
+from relsynth import parallel, runtime
+
+class Holder:
+    """A DuckDB database that ran a parallel query (its scheduler threads are up), in a reference cycle."""
+    def __init__(self):
+        self.con = duckdb.connect()
+        self.con.execute("select sum(i) from range(5000000) t(i)").fetchall()
+        self.me = self
+
+def job(shared, i):
+    gc.collect()        # a collection in the worker would finalize the inherited databases
+    return i
+
+gc.disable()            # keep the cycles uncollected until the pool forks
+for _ in range(8):
+    Holder()
+with parallel.using(4):
+    assert parallel.pmap(job, range(8)) == list(range(8))
+from relsynth.runtime.executors import ProcessExecutor
+for _ in range(8):
+    Holder()
+assert ProcessExecutor(4, "fork").map(job, list(range(8))) == list(range(8))
+print("ok")
+'''
+
+
+@pytest.mark.skipif(not parallel._fork_available(), reason="fork pools only on Linux")
+def test_forked_workers_do_not_finalize_inherited_duckdb_garbage(tmp_path):
+    """A DuckDB database left as uncollected garbage when the pool forks used to be finalized in a worker, which
+    joined scheduler threads that do not exist there and hung for ever (fork_guard collects and freezes first)."""
+    pytest.importorskip("duckdb")
+    import subprocess
+    import sys
+    script = tmp_path / "duckdb_garbage.py"
+    script.write_text(_DUCKDB_GARBAGE)
+    out = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=120)
+    assert out.returncode == 0 and out.stdout.strip() == "ok", out.stderr[-2000:]

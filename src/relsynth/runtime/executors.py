@@ -104,11 +104,13 @@ class ProcessExecutor(Executor):
         ctx = mp.get_context(self.start)
         n = min(self.workers, len(items))
         if self.start == "fork":
-            _SHARED = shared
-            try:
-                pool = ctx.Pool(n)
-            finally:
-                _SHARED = None
+            from ..parallel import fork_guard
+            with fork_guard():      # no finalizer of inherited garbage runs in a worker (see fork_guard)
+                _SHARED = shared
+                try:
+                    pool = ctx.Pool(n)
+                finally:
+                    _SHARED = None
         else:
             pool = ctx.Pool(n, initializer=_init_spawned, initargs=(dumps(shared),))
         try:
