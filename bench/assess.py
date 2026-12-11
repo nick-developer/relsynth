@@ -129,7 +129,7 @@ def quality_checks(rep: dict) -> list[dict]:
     return out
 
 
-def run_quality(name, location, syn_dir, overrides) -> list[dict]:
+def run_quality(name, location, syn_dir, overrides) -> tuple[list[dict], dict]:
     import relsynth as rs
     from .datasets import DATASETS
     spec = load_spec(name, location, overrides)
@@ -137,7 +137,15 @@ def run_quality(name, location, syn_dir, overrides) -> list[dict]:
     cfg = {**(targets.get(name) or {}), **DATASETS[name].quality}
     syn = read_synthetic(spec, Path(syn_dir))
     rep = rs.assess_quality(spec, syn, config=cfg, privacy=False).to_dict()
-    return quality_checks(rep)
+    return quality_checks(rep), quality_score_parts(rep)
+
+
+def quality_score_parts(rep: dict) -> dict:
+    """The quality report's share of the run's score (aggregates only): the fidelity, utility and
+    integrity area scores and whether an integrity check failed (bench.runner.run_score)."""
+    sc = rep.get("score") or {}
+    return {"areas": {a: (sc.get("areas") or {}).get(a) for a in ("fidelity", "utility", "integrity")},
+            "integrity_fail": bool((sc.get("gate_flags") or {}).get("integrity_fail"))}
 
 
 def privacy_checks(rep: dict, generator: str | None = None) -> list[dict]:
@@ -201,7 +209,7 @@ def with_generator(spec: dict, generator: str) -> dict:
     return s
 
 
-def run_privacy(name, location, seed, overrides) -> list[dict]:
+def run_privacy(name, location, seed, overrides) -> tuple[list[dict], dict]:
     """The attacks on the spec's own generator, then on every other generator
     the dataset lists under privacy.generators (cart, independent)."""
     from relsynth.privacy import assess
@@ -210,11 +218,15 @@ def run_privacy(name, location, seed, overrides) -> list[dict]:
     own = (spec.get("synthesis") or {}).get("generator", "copula")
     # a table override (--set tables.x.generator=...) means the first run is not the default generator's
     mixed = any((ts or {}).get("generator") not in (None, own) for ts in spec["tables"].values())
-    out = []
+    out, parts = [], {}
     for g in [None, *[g for g in DATASETS[name].privacy.get("generators", ()) if mixed or g != own]]:
         rep = assess(spec if g is None else with_generator(spec, g), privacy_config(name), seed=int(seed))
         out += privacy_checks(rep, g)
-    return out
+        if g is None:
+            # the release's own generator: its internal-context checks make the score's privacy area
+            from relsynth.quality.score import privacy_entries
+            parts = {"privacy_checks": privacy_entries(report=rep, context="internal")[0]}
+    return out, parts
 
 
 def main(argv=None) -> int:
@@ -230,8 +242,9 @@ def main(argv=None) -> int:
     os.environ.setdefault("RELSYNTH_QUIET", "1")
     t0 = time.time()
     fn = run_quality if a.suite == "quality" else run_privacy
-    checks = fn(a.name, a.location, a.arg, a.overrides)
-    Path(a.out).write_text(json.dumps({"checks": checks, "seconds": round(time.time() - t0, 1)}), encoding="utf-8")
+    checks, parts = fn(a.name, a.location, a.arg, a.overrides)
+    Path(a.out).write_text(json.dumps({"checks": checks, "seconds": round(time.time() - t0, 1),
+                                       "score_parts": parts}), encoding="utf-8")
     return 0
 
 

@@ -1,0 +1,480 @@
+{
+ "areas": {
+  "fidelity": 99.5,
+  "integrity": 100.0,
+  "privacy": 99.3,
+  "utility": 100.0
+ },
+ "band_grade": "A",
+ "bands": {
+  "A": 90.0,
+  "B": 80.0,
+  "C": 70.0,
+  "D": 60.0,
+  "E": 50.0
+ },
+ "explanation": "Overall 99.7 (A) is the weighted geometric mean of fidelity 99.5, utility 100, privacy 99.3 and integrity 100, each weighted 0.25. No gate applied.",
+ "families": {
+  "fidelity": {
+   "alpha_precision_gap": {
+    "checks": 4,
+    "score": 100.0
+   },
+   "association_max_diff": {
+    "checks": 11,
+    "score": 100.0
+   },
+   "attr_by_depth_tvd": {
+    "checks": 2,
+    "score": 100.0
+   },
+   "beta_recall_gap": {
+    "checks": 4,
+    "score": 93.6
+   },
+   "cardinality_ks": {
+    "checks": 10,
+    "score": 100.0
+   },
+   "cardinality_mean_rel_err": {
+    "checks": 10,
+    "score": 100.0
+   },
+   "dda_accuracy": {
+    "checks": 6,
+    "score": 97.2
+   },
+   "discriminator_auc": {
+    "checks": 4,
+    "score": 100.0
+   },
+   "fanout2_w1_rel": {
+    "checks": 9,
+    "score": 95.3
+   },
+   "fanout_dispersion_log_ratio": {
+    "checks": 10,
+    "score": 100.0
+   },
+   "fanout_w1_rel": {
+    "checks": 10,
+    "score": 100.0
+   },
+   "fanout_zero_share_diff": {
+    "checks": 10,
+    "score": 100.0
+   },
+   "hop_trend_gap": {
+    "checks": 10,
+    "score": 100.0
+   },
+   "hop_trend_worst_gap": {
+    "checks": 10,
+    "score": 98.9
+   },
+   "join_assoc_max_z": {
+    "checks": 2,
+    "score": 100.0
+   },
+   "join_ks": {
+    "checks": 10,
+    "score": 100.0
+   },
+   "join_tvd": {
+    "checks": 10,
+    "score": 100.0
+   },
+   "js_distance": {
+    "checks": 9,
+    "score": 100.0
+   },
+   "kway2_tvd_max": {
+    "checks": 3,
+    "score": 100.0
+   },
+   "kway2_tvd_mean": {
+    "checks": 3,
+    "score": 100.0
+   },
+   "kway3_tvd_mean": {
+    "checks": 2,
+    "score": 100.0
+   },
+   "marginal_ks": {
+    "checks": 7,
+    "score": 100.0
+   },
+   "marginal_tvd": {
+    "checks": 9,
+    "score": 100.0
+   },
+   "novel_combination_rate": {
+    "checks": 4,
+    "score": 100.0
+   },
+   "null_fk_diff": {
+    "checks": 10,
+    "score": 100.0
+   },
+   "null_rate_diff": {
+    "checks": 16,
+    "score": 100.0
+   },
+   "pair_repeat_share_diff": {
+    "checks": 2,
+    "score": 100.0
+   },
+   "tree_depth_tvd": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "tree_fanout_ks": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "w1_rank_normal": {
+    "checks": 5,
+    "score": 100.0
+   },
+   "w1_raw_sd": {
+    "checks": 5,
+    "score": 100.0
+   }
+  },
+  "integrity": {
+   "fk_integrity": {
+    "checks": 10,
+    "score": 100.0
+   },
+   "rule_violation_rate": {
+    "checks": 7,
+    "score": 100.0
+   },
+   "tree_cycles": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "unique_duplicate_rate": {
+    "checks": 1,
+    "score": 100.0
+   }
+  },
+  "privacy": {
+   "dcr_ratio": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "exact_match_rate": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "quick:auc": {
+    "checks": 2,
+    "score": 96.0
+   },
+   "text_rare_exact_copies": {
+    "checks": 4,
+    "score": 100.0
+   },
+   "text_rare_ngram_copies": {
+    "checks": 4,
+    "score": 100.0
+   },
+   "text_rare_token_leaks": {
+    "checks": 4,
+    "score": 100.0
+   }
+  },
+  "utility": {
+   "mt_trts_gap": {
+    "checks": 2,
+    "score": 100.0
+   },
+   "mt_tstr_gap": {
+    "checks": 2,
+    "score": 100.0
+   },
+   "trts_gap": {
+    "checks": 2,
+    "score": 100.0
+   },
+   "tstr_gap": {
+    "checks": 2,
+    "score": 100.0
+   }
+  }
+ },
+ "formula": "S = prod_k A_k^w_k (weighted geometric mean); A_k = 100 x mean over check families of the family mean of s_i; s_i = min(1, L_i/T_i), centred (L_i-0.5)/(T_i-0.5) for accuracies and AUCs, T_i/L_i where higher is better, 1/0 for identities (Props 1930-1933)",
+ "gate_flags": {
+  "integrity_fail": false,
+  "privacy_fail": false,
+  "privacy_missing": false
+ },
+ "gates": {
+  "integrity_fail": "C",
+  "privacy_fail": "D",
+  "privacy_missing": "C"
+ },
+ "gates_applied": [],
+ "grade": "A",
+ "grade_robust": true,
+ "kind": "full",
+ "left_out": [],
+ "notes": [],
+ "overall": 99.7,
+ "privacy_checks": [
+  {
+   "family": "text_rare_token_leaks",
+   "limit": 0.0,
+   "name": "text_rare_token_leaks",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 0.0,
+   "what": "Rare words copied from the real text"
+  },
+  {
+   "family": "text_rare_ngram_copies",
+   "limit": 0.0,
+   "name": "text_rare_ngram_copies",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 0.0,
+   "what": "Rare phrases copied from the real text"
+  },
+  {
+   "family": "text_rare_exact_copies",
+   "limit": 0.0,
+   "name": "text_rare_exact_copies",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 0.0,
+   "what": "Whole rare texts copied from the real data"
+  },
+  {
+   "family": "text_rare_token_leaks",
+   "limit": 0.0,
+   "name": "text_rare_token_leaks",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 0.0,
+   "what": "Rare words copied from the real text"
+  },
+  {
+   "family": "text_rare_ngram_copies",
+   "limit": 0.0,
+   "name": "text_rare_ngram_copies",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 0.0,
+   "what": "Rare phrases copied from the real text"
+  },
+  {
+   "family": "text_rare_exact_copies",
+   "limit": 0.0,
+   "name": "text_rare_exact_copies",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 0.0,
+   "what": "Whole rare texts copied from the real data"
+  },
+  {
+   "family": "text_rare_token_leaks",
+   "limit": 0.0,
+   "name": "text_rare_token_leaks",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 0.0,
+   "what": "Rare words copied from the real text"
+  },
+  {
+   "family": "text_rare_ngram_copies",
+   "limit": 0.0,
+   "name": "text_rare_ngram_copies",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 0.0,
+   "what": "Rare phrases copied from the real text"
+  },
+  {
+   "family": "text_rare_exact_copies",
+   "limit": 0.0,
+   "name": "text_rare_exact_copies",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 0.0,
+   "what": "Whole rare texts copied from the real data"
+  },
+  {
+   "family": "text_rare_token_leaks",
+   "limit": 0.0,
+   "name": "text_rare_token_leaks",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 0.0,
+   "what": "Rare words copied from the real text"
+  },
+  {
+   "family": "text_rare_ngram_copies",
+   "limit": 0.0,
+   "name": "text_rare_ngram_copies",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 0.0,
+   "what": "Rare phrases copied from the real text"
+  },
+  {
+   "family": "text_rare_exact_copies",
+   "limit": 0.0,
+   "name": "text_rare_exact_copies",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 0.0,
+   "what": "Whole rare texts copied from the real data"
+  },
+  {
+   "family": "dcr_ratio",
+   "limit": 0.5,
+   "name": "dcr_ratio",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 1.8585,
+   "what": "Distance to closest record: synthetic rows are no closer to the training rows than to unseen real rows (a measurement, not a guarantee)"
+  },
+  {
+   "family": "exact_match_rate",
+   "limit": 0.01,
+   "name": "exact_match_rate",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 0.0,
+   "what": "Exact copies: share of synthetic rows that repeat a real row"
+  },
+  {
+   "family": "quick:auc",
+   "limit": 0.65,
+   "name": "domias auc",
+   "score": 1.0,
+   "source": "quick check",
+   "status": "review",
+   "value": 0.557895,
+   "what": "Membership: how well an attacker tells people in the training data from unseen people (0.5 = not at all)"
+  },
+  {
+   "family": "quick:auc",
+   "limit": 0.65,
+   "name": "closest_distance auc",
+   "score": 0.919354,
+   "source": "quick check",
+   "status": "review",
+   "value": 0.663158,
+   "what": "Membership: how well an attacker tells people in the training data from unseen people (0.5 = not at all)"
+  }
+ ],
+ "privacy_context": "internal",
+ "sensitivity": [
+  {
+   "grade": "A",
+   "grade_moves": false,
+   "score": 99.7,
+   "weights": {
+    "fidelity": 0.4,
+    "integrity": 0.2,
+    "privacy": 0.2,
+    "utility": 0.2
+   }
+  },
+  {
+   "grade": "A",
+   "grade_moves": false,
+   "score": 99.8,
+   "weights": {
+    "fidelity": 0.2,
+    "integrity": 0.2,
+    "privacy": 0.2,
+    "utility": 0.4
+   }
+  },
+  {
+   "grade": "A",
+   "grade_moves": false,
+   "score": 99.6,
+   "weights": {
+    "fidelity": 0.2,
+    "integrity": 0.2,
+    "privacy": 0.4,
+    "utility": 0.2
+   }
+  },
+  {
+   "grade": "A",
+   "grade_moves": false,
+   "score": 99.8,
+   "weights": {
+    "fidelity": 0.2,
+    "integrity": 0.4,
+    "privacy": 0.2,
+    "utility": 0.2
+   }
+  }
+ ],
+ "weights": {
+  "fidelity": 0.25,
+  "integrity": 0.25,
+  "privacy": 0.25,
+  "utility": 0.25
+ },
+ "weights_used": {
+  "fidelity": 0.25,
+  "integrity": 0.25,
+  "privacy": 0.25,
+  "utility": 0.25
+ },
+ "worst_checks": {
+  "fidelity": [
+   {
+    "id": "fanout2_w1_rel:Invoice.CustomerId->Customer | InvoiceLine.InvoiceId->Invoice",
+    "limit": 0.15,
+    "metric": "fanout2_w1_rel",
+    "score": 0.5803,
+    "value": 0.258482
+   },
+   {
+    "id": "beta_recall_gap:Track",
+    "limit": 0.217882,
+    "metric": "beta_recall_gap",
+    "score": 0.7444,
+    "value": 0.292686
+   },
+   {
+    "id": "dda_accuracy:Customer:logistic",
+    "limit": 0.704991,
+    "metric": "dda_accuracy",
+    "score": 0.8341,
+    "value": 0.745763
+   },
+   {
+    "id": "hop_trend_worst_gap:Customer.SupportRepId->Employee:1",
+    "limit": 0.707005,
+    "metric": "hop_trend_worst_gap",
+    "score": 0.8875,
+    "value": 0.79661
+   }
+  ],
+  "integrity": [],
+  "utility": []
+ }
+}

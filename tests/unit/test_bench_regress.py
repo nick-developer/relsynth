@@ -113,7 +113,7 @@ def test_private_results_stay_out_of_the_public_record(tmp_path, monkeypatch):
     bi.mkdir()
     (bi / "spec.yaml").write_text("name: x\n")
     monkeypatch.setenv("RELSYNTH_BENCH_BI_DIR", str(bi))
-    monkeypatch.setattr(runner, "run_real", lambda name, seed, *_a: _run(name, seed))
+    monkeypatch.setattr(runner, "run_real", lambda name, seed, *_a, **_k: _run(name, seed))
     path = runner.run(["bi_corep_lr", "chinook"], [1], fake=False, out_dir=tmp_path / "history")
     public = path.read_text()
     assert '"c0"' in public and public.count('"c0"') == 1          # chinook's checks only

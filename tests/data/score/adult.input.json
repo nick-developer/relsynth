@@ -1,0 +1,911 @@
+{
+"checks": [
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_ks:adult.age",
+"limit": 0.08,
+"metric": "marginal_ks",
+"pass": true,
+"scope": {
+"name": "adult.age"
+},
+"value": 0.0138
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:adult.age",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "adult.age"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:adult.workclass",
+"limit": 0.08,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "adult.workclass"
+},
+"value": 0.0036
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:adult.workclass",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "adult.workclass"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_ks:adult.fnlwgt",
+"limit": 0.08,
+"metric": "marginal_ks",
+"pass": true,
+"scope": {
+"name": "adult.fnlwgt"
+},
+"value": 0.0087
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:adult.fnlwgt",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "adult.fnlwgt"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:adult.education",
+"limit": 0.08,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "adult.education"
+},
+"value": 0.0099
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:adult.education",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "adult.education"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:adult.education-num",
+"limit": 0.08,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "adult.education-num"
+},
+"value": 0.0108
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:adult.education-num",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "adult.education-num"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:adult.marital-status",
+"limit": 0.08,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "adult.marital-status"
+},
+"value": 0.0037
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:adult.marital-status",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "adult.marital-status"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:adult.occupation",
+"limit": 0.08,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "adult.occupation"
+},
+"value": 0.0104
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:adult.occupation",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "adult.occupation"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:adult.relationship",
+"limit": 0.08,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "adult.relationship"
+},
+"value": 0.0072
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:adult.relationship",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "adult.relationship"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:adult.race",
+"limit": 0.08,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "adult.race"
+},
+"value": 0.0026
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:adult.race",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "adult.race"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:adult.sex",
+"limit": 0.08,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "adult.sex"
+},
+"value": 0.0014
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:adult.sex",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "adult.sex"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_ks:adult.capital-gain",
+"limit": 0.08,
+"metric": "marginal_ks",
+"pass": true,
+"scope": {
+"name": "adult.capital-gain"
+},
+"value": 0.0022
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:adult.capital-gain",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "adult.capital-gain"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_ks:adult.capital-loss",
+"limit": 0.08,
+"metric": "marginal_ks",
+"pass": true,
+"scope": {
+"name": "adult.capital-loss"
+},
+"value": 0.0017
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:adult.capital-loss",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "adult.capital-loss"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_ks:adult.hours-per-week",
+"limit": 0.08,
+"metric": "marginal_ks",
+"pass": true,
+"scope": {
+"name": "adult.hours-per-week"
+},
+"value": 0.014
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:adult.hours-per-week",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "adult.hours-per-week"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:adult.native-country",
+"limit": 0.08,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "adult.native-country"
+},
+"value": 0.0071
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:adult.native-country",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "adult.native-country"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "marginal_tvd:adult.label",
+"limit": 0.08,
+"metric": "marginal_tvd",
+"pass": true,
+"scope": {
+"name": "adult.label"
+},
+"value": 0.0029
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "null_rate_diff:adult.label",
+"limit": 0.03,
+"metric": "null_rate_diff",
+"pass": true,
+"scope": {
+"name": "adult.label"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "association_max_diff:adult",
+"limit": 0.15,
+"metric": "association_max_diff",
+"pass": false,
+"scope": {
+"name": "adult"
+},
+"value": 0.3927
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "discriminator_auc:adult",
+"limit": 0.65,
+"metric": "discriminator_auc",
+"pass": true,
+"scope": {
+"name": "adult"
+},
+"value": 0.4975
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_raw_sd:adult:age",
+"limit": 0.076651,
+"metric": "w1_raw_sd",
+"pass": true,
+"scope": {
+"column": "age",
+"table": "adult"
+},
+"value": 0.023066
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_rank_normal:adult:age",
+"limit": 0.076685,
+"metric": "w1_rank_normal",
+"pass": true,
+"scope": {
+"column": "age",
+"table": "adult"
+},
+"value": 0.026172
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:adult:age",
+"limit": 0.05,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "age",
+"table": "adult"
+},
+"value": 0.048426
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:adult:workclass",
+"limit": 0.05,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "workclass",
+"table": "adult"
+},
+"value": 0.009751
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_raw_sd:adult:fnlwgt",
+"limit": 0.05,
+"metric": "w1_raw_sd",
+"pass": false,
+"scope": {
+"column": "fnlwgt",
+"table": "adult"
+},
+"value": 0.057945
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_rank_normal:adult:fnlwgt",
+"limit": 0.05,
+"metric": "w1_rank_normal",
+"pass": true,
+"scope": {
+"column": "fnlwgt",
+"table": "adult"
+},
+"value": 0.02384
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:adult:fnlwgt",
+"limit": 0.05,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "fnlwgt",
+"table": "adult"
+},
+"value": 0.02214
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:adult:education",
+"limit": 0.05,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "education",
+"table": "adult"
+},
+"value": 0.018897
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:adult:education-num",
+"limit": 0.05,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "education-num",
+"table": "adult"
+},
+"value": 0.019345
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:adult:marital-status",
+"limit": 0.05,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "marital-status",
+"table": "adult"
+},
+"value": 0.008054
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:adult:occupation",
+"limit": 0.05,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "occupation",
+"table": "adult"
+},
+"value": 0.017509
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:adult:relationship",
+"limit": 0.05,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "relationship",
+"table": "adult"
+},
+"value": 0.010244
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:adult:race",
+"limit": 0.071364,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "race",
+"table": "adult"
+},
+"value": 0.011072
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:adult:sex",
+"limit": 0.05,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "sex",
+"table": "adult"
+},
+"value": 0.000543
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_raw_sd:adult:capital-gain",
+"limit": 0.05,
+"metric": "w1_raw_sd",
+"pass": true,
+"scope": {
+"column": "capital-gain",
+"table": "adult"
+},
+"value": 0.010842
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_rank_normal:adult:capital-gain",
+"limit": 0.09142,
+"metric": "w1_rank_normal",
+"pass": true,
+"scope": {
+"column": "capital-gain",
+"table": "adult"
+},
+"value": 0.007251
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:adult:capital-gain",
+"limit": 0.157754,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "capital-gain",
+"table": "adult"
+},
+"value": 0.000973
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_raw_sd:adult:capital-loss",
+"limit": 0.105392,
+"metric": "w1_raw_sd",
+"pass": true,
+"scope": {
+"column": "capital-loss",
+"table": "adult"
+},
+"value": 0.003717
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_rank_normal:adult:capital-loss",
+"limit": 0.053687,
+"metric": "w1_rank_normal",
+"pass": true,
+"scope": {
+"column": "capital-loss",
+"table": "adult"
+},
+"value": 0.002655
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:adult:capital-loss",
+"limit": 0.05,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "capital-loss",
+"table": "adult"
+},
+"value": 0.0
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_raw_sd:adult:hours-per-week",
+"limit": 0.079584,
+"metric": "w1_raw_sd",
+"pass": true,
+"scope": {
+"column": "hours-per-week",
+"table": "adult"
+},
+"value": 0.028742
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "w1_rank_normal:adult:hours-per-week",
+"limit": 0.076131,
+"metric": "w1_rank_normal",
+"pass": true,
+"scope": {
+"column": "hours-per-week",
+"table": "adult"
+},
+"value": 0.026205
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:adult:hours-per-week",
+"limit": 0.05,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "hours-per-week",
+"table": "adult"
+},
+"value": 0.032579
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:adult:native-country",
+"limit": 0.05,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "native-country",
+"table": "adult"
+},
+"value": 0.023733
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "js_distance:adult:label",
+"limit": 0.132606,
+"metric": "js_distance",
+"pass": true,
+"scope": {
+"column": "label",
+"table": "adult"
+},
+"value": 0.001539
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "kway2_tvd_mean:adult",
+"limit": 0.05,
+"metric": "kway2_tvd_mean",
+"pass": true,
+"scope": {
+"table": "adult"
+},
+"value": 0.046043
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "kway2_tvd_max:adult",
+"limit": 0.15,
+"metric": "kway2_tvd_max",
+"pass": false,
+"scope": {
+"table": "adult"
+},
+"value": 0.27285
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "kway3_tvd_mean:adult",
+"limit": 0.08,
+"metric": "kway3_tvd_mean",
+"pass": false,
+"scope": {
+"table": "adult"
+},
+"value": 0.110557
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "alpha_precision_gap:adult",
+"limit": 0.1,
+"metric": "alpha_precision_gap",
+"pass": true,
+"scope": {
+"table": "adult"
+},
+"value": 0.01602
+},
+{
+"area": "fidelity",
+"direction": "lower",
+"id": "beta_recall_gap:adult",
+"limit": 0.107971,
+"metric": "beta_recall_gap",
+"pass": false,
+"scope": {
+"table": "adult"
+},
+"value": 0.1407
+},
+{
+"area": "utility",
+"direction": "lower",
+"id": "tstr_gap:adult:label",
+"limit": 0.05,
+"metric": "tstr_gap",
+"pass": true,
+"scope": {
+"table": "adult",
+"target": "label"
+},
+"value": 0.042837
+},
+{
+"area": "utility",
+"direction": "lower",
+"id": "trts_gap:adult:label",
+"limit": 388.725507,
+"metric": "trts_gap",
+"pass": true,
+"scope": {
+"table": "adult",
+"target": "label"
+},
+"value": 0.102755
+}
+],
+"privacy_passthrough": [
+{
+"area": "privacy",
+"direction": "higher",
+"id": "dcr_ratio:adult",
+"limit": 0.5,
+"metric": "dcr_ratio",
+"pass": true,
+"value": 2.2264
+},
+{
+"area": "privacy",
+"direction": "lower",
+"id": "exact_match_rate:adult",
+"limit": 0.01,
+"metric": "exact_match_rate",
+"pass": true,
+"value": 0.0
+}
+],
+"quick_privacy": {
+"attack": "domias",
+"attacks": {
+"closest_distance": {
+"auc": 0.5242,
+"auc_ci": [
+0.498917,
+0.549483
+],
+"identified": true,
+"tpr_at_fpr_0.01": 0.008
+},
+"domias": {
+"auc": 0.524579,
+"auc_ci": [
+0.499295,
+0.549863
+],
+"identified": true,
+"tpr_at_fpr_0.01": 0.012
+}
+},
+"auc": 0.524579,
+"auc_ci": [
+0.499295,
+0.549863
+],
+"checks": [
+{
+"attack": "domias",
+"ci": [
+0.499295,
+0.549863
+],
+"limit": 0.65,
+"metric": "auc",
+"status": "pass",
+"value": 0.524579
+},
+{
+"attack": "domias",
+"ci": [
+0.004416,
+0.025935
+],
+"limit": 0.1,
+"metric": "tpr_at_fpr_0.01",
+"status": "pass",
+"value": 0.012
+},
+{
+"attack": "closest_distance",
+"ci": [
+0.498917,
+0.549483
+],
+"limit": 0.65,
+"metric": "auc",
+"status": "pass",
+"value": 0.5242
+},
+{
+"attack": "closest_distance",
+"ci": [
+0.002184,
+0.020356
+],
+"limit": 0.1,
+"metric": "tpr_at_fpr_0.01",
+"status": "pass",
+"value": 0.008
+}
+],
+"confidence": 0.95,
+"context": "internal",
+"limits": {
+"mia_auc": 0.65,
+"mia_tpr_at_fpr_0.01": 0.1
+},
+"people": {
+"members": 1000,
+"non_members": 1000,
+"reference": 1000,
+"total": 32561
+},
+"proxy_tables": [
+"adult"
+],
+"seconds": 15.72,
+"status": "pass",
+"unit": "adult"
+}
+}

@@ -150,10 +150,11 @@ usage: relsynth run [-h] [--set KEY=VALUE] [--settings FILE] [--scale SCALE] [--
                     [--bundle BUNDLE] [--report REPORT] [--no-privacy] [--no-privacy-check]
                     [--no-write] [--datasets DATASETS] [--mode {draw,mean}]
                     [--pushdown {auto,on,off}] [--seed SEED] [--fail-under SHARE]
-                    [--scenario SCENARIO] [--registry REGISTRY] [--context CONTEXT]
-                    [--release-target RELEASE_TARGET] [--source-id SOURCE_ID] [--key KEY]
-                    [--privacy-report PRIVACY_REPORT] [--assess] [--privacy-config PRIVACY_CONFIG]
-                    [--dp] [--epsilon EPSILON] [--dp-unit DP_UNIT] [--dp-measure {copula,mst,aim}]
+                    [--scenario SCENARIO] [--score-weights AREA=W,...] [--score-context NAME]
+                    [--registry REGISTRY] [--context CONTEXT] [--release-target RELEASE_TARGET]
+                    [--source-id SOURCE_ID] [--key KEY] [--privacy-report PRIVACY_REPORT]
+                    [--assess] [--privacy-config PRIVACY_CONFIG] [--dp] [--epsilon EPSILON]
+                    [--dp-unit DP_UNIT] [--dp-measure {copula,mst,aim}]
                     [--dp-statement DP_STATEMENT] [--json]
                     [--log-level {debug,info,warning,error}]
                     spec
@@ -171,7 +172,7 @@ usage: relsynth run [-h] [--set KEY=VALUE] [--settings FILE] [--scale SCALE] [--
 | `--target-password-env` TARGET_PASSWORD_ENV |  |  | environment variable holding the password |
 | `--target-url-env` TARGET_URL_ENV |  |  | environment variable holding the whole URL |
 | `--bundle` BUNDLE |  | `diagnostics_bundle.json` | diagnostics bundle path ('' for none) |
-| `--report` REPORT |  |  | also write the scorecard as Markdown |
+| `--report` REPORT |  |  | also write the scorecard and the quick score as Markdown |
 | `--no-privacy` |  |  | skip distance-to-closest-record checks |
 | `--no-privacy-check` |  |  | skip the quick membership privacy check on a proxy release (docs/privacy.md) |
 | `--no-write` |  |  | score only; write no synthetic data |
@@ -181,6 +182,8 @@ usage: relsynth run [-h] [--set KEY=VALUE] [--settings FILE] [--scale SCALE] [--
 | `--seed` SEED |  |  | override synthesis.seed |
 | `--fail-under` SHARE |  |  | quality gate: exit 1 when the share of passed checks is below SHARE (0-1) |
 | `--scenario` SCENARIO |  |  | apply this scenario of synthesis.scenarios (docs/scenarios.md) |
+| `--score-weights` AREA=W,... |  |  | weights of the overall score, e.g. fidelity=0.4,utility=0.2,privacy=0.2,integrity=0.2 (non-negative, sum 1; default 0.25 each; see docs/metrics.md) |
+| `--score-context` NAME |  |  | release context of the privacy report the score judges (default: internal) |
 | `--registry` REGISTRY |  |  | record a signed manifest of this run in this registry |
 | `--context` CONTEXT |  |  | intended release context from the organisation policy |
 | `--release-target` RELEASE_TARGET |  |  | intended target id from the context's allowed_targets |
@@ -285,8 +288,9 @@ Score synthetic data already written.
 ```
 usage: relsynth evaluate [-h] [--set KEY=VALUE] [--settings FILE] --synthetic SYNTHETIC
                          [--output OUTPUT] [--no-privacy] [--fail-under SHARE] [--quality FILE]
-                         [--quality-config YAML] [--holdout LOC] [--quality-gate] [--json]
-                         [--log-level {debug,info,warning,error}]
+                         [--quality-config YAML] [--privacy-report FILE] [--report FILE]
+                         [--score-weights AREA=W,...] [--score-context NAME] [--holdout LOC]
+                         [--quality-gate] [--json] [--log-level {debug,info,warning,error}]
                          spec
 ```
 
@@ -301,6 +305,10 @@ usage: relsynth evaluate [-h] [--set KEY=VALUE] [--settings FILE] --synthetic SY
 | `--fail-under` SHARE |  |  | quality gate: exit 1 when the share of passed checks is below SHARE (0-1) |
 | `--quality` FILE |  |  | also write the calibrated 2.0 quality report (fidelity, utility, integrity) as JSON |
 | `--quality-config` YAML |  |  | settings of the 2.0 report (see docs/metrics.md) |
+| `--privacy-report` FILE |  |  | privacy_report.json of `relsynth privacy` for this release: scored in the privacy area |
+| `--report` FILE |  |  | also write the scorecard and the score as Markdown |
+| `--score-weights` AREA=W,... |  |  | weights of the overall score, e.g. fidelity=0.4,utility=0.2,privacy=0.2,integrity=0.2 (non-negative, sum 1; default 0.25 each; see docs/metrics.md) |
+| `--score-context` NAME |  |  | release context of the privacy report the score judges (default: internal) |
 | `--holdout` LOC |  |  | real tables the model did not see, for TSTR/TRTS |
 | `--quality-gate` |  |  | with --quality: exit 1 when an area of the 2.0 quality vector fails (the default gate stays --fail-under until 3.0) |
 

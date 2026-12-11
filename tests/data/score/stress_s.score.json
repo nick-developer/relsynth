@@ -1,0 +1,374 @@
+{
+ "areas": {
+  "fidelity": 99.4,
+  "integrity": 100.0,
+  "privacy": 98.0,
+  "utility": 90.0
+ },
+ "band_grade": "A",
+ "bands": {
+  "A": 90.0,
+  "B": 80.0,
+  "C": 70.0,
+  "D": 60.0,
+  "E": 50.0
+ },
+ "explanation": "Overall 96.8 (A) is the weighted geometric mean of fidelity 99.4, utility 90, privacy 98 and integrity 100, each weighted 0.25. No gate applied.",
+ "families": {
+  "fidelity": {
+   "alpha_precision_gap": {
+    "checks": 9,
+    "score": 100.0
+   },
+   "association_max_diff": {
+    "checks": 28,
+    "score": 99.1
+   },
+   "attr_by_depth_tvd": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "beta_recall_gap": {
+    "checks": 9,
+    "score": 100.0
+   },
+   "cardinality_ks": {
+    "checks": 38,
+    "score": 100.0
+   },
+   "cardinality_mean_rel_err": {
+    "checks": 38,
+    "score": 100.0
+   },
+   "dda_accuracy": {
+    "checks": 6,
+    "score": 100.0
+   },
+   "discriminator_auc": {
+    "checks": 9,
+    "score": 100.0
+   },
+   "fanout2_w1_rel": {
+    "checks": 21,
+    "score": 100.0
+   },
+   "fanout_dispersion_log_ratio": {
+    "checks": 38,
+    "score": 97.0
+   },
+   "fanout_w1_rel": {
+    "checks": 38,
+    "score": 99.9
+   },
+   "fanout_zero_share_diff": {
+    "checks": 38,
+    "score": 95.2
+   },
+   "hop_trend_gap": {
+    "checks": 57,
+    "score": 100.0
+   },
+   "hop_trend_worst_gap": {
+    "checks": 57,
+    "score": 100.0
+   },
+   "join_assoc_max_z": {
+    "checks": 8,
+    "score": 100.0
+   },
+   "join_ks": {
+    "checks": 44,
+    "score": 100.0
+   },
+   "join_tvd": {
+    "checks": 99,
+    "score": 100.0
+   },
+   "js_distance": {
+    "checks": 70,
+    "score": 100.0
+   },
+   "kway2_tvd_max": {
+    "checks": 7,
+    "score": 99.5
+   },
+   "kway2_tvd_mean": {
+    "checks": 7,
+    "score": 100.0
+   },
+   "kway3_tvd_mean": {
+    "checks": 6,
+    "score": 98.5
+   },
+   "marginal_ks": {
+    "checks": 49,
+    "score": 100.0
+   },
+   "marginal_tvd": {
+    "checks": 66,
+    "score": 100.0
+   },
+   "novel_combination_rate": {
+    "checks": 31,
+    "score": 100.0
+   },
+   "null_fk_diff": {
+    "checks": 38,
+    "score": 100.0
+   },
+   "null_rate_diff": {
+    "checks": 115,
+    "score": 100.0
+   },
+   "pair_repeat_share_diff": {
+    "checks": 6,
+    "score": 90.2
+   },
+   "time_bucket_tvd": {
+    "checks": 4,
+    "score": 100.0
+   },
+   "time_bucket_tvd_conditional": {
+    "checks": 4,
+    "score": 100.0
+   },
+   "tree_depth_tvd": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "tree_fanout_ks": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "w1_rank_normal": {
+    "checks": 36,
+    "score": 100.0
+   },
+   "w1_raw_sd": {
+    "checks": 36,
+    "score": 100.0
+   }
+  },
+  "integrity": {
+   "fk_integrity": {
+    "checks": 38,
+    "score": 100.0
+   },
+   "tree_cycles": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "unique_duplicate_rate": {
+    "checks": 2,
+    "score": 100.0
+   }
+  },
+  "privacy": {
+   "dcr_ratio": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "exact_match_rate": {
+    "checks": 1,
+    "score": 100.0
+   },
+   "quick:auc": {
+    "checks": 2,
+    "score": 94.1
+   }
+  },
+  "utility": {
+   "mt_trts_gap": {
+    "checks": 5,
+    "score": 80.0
+   },
+   "mt_tstr_gap": {
+    "checks": 5,
+    "score": 80.0
+   },
+   "trts_gap": {
+    "checks": 7,
+    "score": 100.0
+   },
+   "tstr_gap": {
+    "checks": 7,
+    "score": 100.0
+   }
+  }
+ },
+ "formula": "S = prod_k A_k^w_k (weighted geometric mean); A_k = 100 x mean over check families of the family mean of s_i; s_i = min(1, L_i/T_i), centred (L_i-0.5)/(T_i-0.5) for accuracies and AUCs, T_i/L_i where higher is better, 1/0 for identities (Props 1930-1933)",
+ "gate_flags": {
+  "integrity_fail": false,
+  "privacy_fail": false,
+  "privacy_missing": false
+ },
+ "gates": {
+  "integrity_fail": "C",
+  "privacy_fail": "D",
+  "privacy_missing": "C"
+ },
+ "gates_applied": [],
+ "grade": "A",
+ "grade_robust": true,
+ "kind": "full",
+ "left_out": [],
+ "notes": [],
+ "overall": 96.8,
+ "privacy_checks": [
+  {
+   "family": "dcr_ratio",
+   "limit": 0.5,
+   "name": "dcr_ratio",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 1.2495,
+   "what": "Distance to closest record: synthetic rows are no closer to the training rows than to unseen real rows (a measurement, not a guarantee)"
+  },
+  {
+   "family": "exact_match_rate",
+   "limit": 0.0353,
+   "name": "exact_match_rate",
+   "score": 1.0,
+   "source": "scorecard",
+   "status": "pass",
+   "value": 0.0,
+   "what": "Exact copies: share of synthetic rows that repeat a real row"
+  },
+  {
+   "family": "quick:auc",
+   "limit": 0.65,
+   "name": "domias auc",
+   "score": 0.88115,
+   "source": "quick check",
+   "status": "review",
+   "value": 0.670232,
+   "what": "Membership: how well an attacker tells people in the training data from unseen people (0.5 = not at all)"
+  },
+  {
+   "family": "quick:auc",
+   "limit": 0.65,
+   "name": "closest_distance auc",
+   "score": 1.0,
+   "source": "quick check",
+   "status": "review",
+   "value": 0.585561,
+   "what": "Membership: how well an attacker tells people in the training data from unseen people (0.5 = not at all)"
+  }
+ ],
+ "privacy_context": "internal",
+ "sensitivity": [
+  {
+   "grade": "A",
+   "grade_moves": false,
+   "score": 97.3,
+   "weights": {
+    "fidelity": 0.4,
+    "integrity": 0.2,
+    "privacy": 0.2,
+    "utility": 0.2
+   }
+  },
+  {
+   "grade": "A",
+   "grade_moves": false,
+   "score": 95.4,
+   "weights": {
+    "fidelity": 0.2,
+    "integrity": 0.2,
+    "privacy": 0.2,
+    "utility": 0.4
+   }
+  },
+  {
+   "grade": "A",
+   "grade_moves": false,
+   "score": 97.0,
+   "weights": {
+    "fidelity": 0.2,
+    "integrity": 0.2,
+    "privacy": 0.4,
+    "utility": 0.2
+   }
+  },
+  {
+   "grade": "A",
+   "grade_moves": false,
+   "score": 97.4,
+   "weights": {
+    "fidelity": 0.2,
+    "integrity": 0.4,
+    "privacy": 0.2,
+    "utility": 0.2
+   }
+  }
+ ],
+ "weights": {
+  "fidelity": 0.25,
+  "integrity": 0.25,
+  "privacy": 0.25,
+  "utility": 0.25
+ },
+ "weights_used": {
+  "fidelity": 0.25,
+  "integrity": 0.25,
+  "privacy": 0.25,
+  "utility": 0.25
+ },
+ "worst_checks": {
+  "fidelity": [
+   {
+    "id": "fanout_dispersion_log_ratio:sensor_reading.sensor_id->sensor",
+    "limit": 0.25,
+    "metric": "fanout_dispersion_log_ratio",
+    "score": 0.0113,
+    "value": 22.110089
+   },
+   {
+    "id": "fanout_zero_share_diff:wide_profile.w034->ref_0",
+    "limit": 0.03,
+    "metric": "fanout_zero_share_diff",
+    "score": 0.22,
+    "value": 0.136364
+   },
+   {
+    "id": "fanout_zero_share_diff:wide_profile.w039->ref_1",
+    "limit": 0.03,
+    "metric": "fanout_zero_share_diff",
+    "score": 0.3,
+    "value": 0.1
+   },
+   {
+    "id": "pair_repeat_share_diff:fact_1: pairs (b1_id, b2_id)",
+    "limit": 0.0771,
+    "metric": "pair_repeat_share_diff",
+    "score": 0.4143,
+    "value": 0.1861
+   },
+   {
+    "id": "fanout_zero_share_diff:wide_profile.w019->ref_0",
+    "limit": 0.03,
+    "metric": "fanout_zero_share_diff",
+    "score": 0.66,
+    "value": 0.045455
+   }
+  ],
+  "integrity": [],
+  "utility": [
+   {
+    "id": "mt_trts_gap:project:started",
+    "limit": 0.05,
+    "metric": "mt_trts_gap",
+    "score": 0.0,
+    "value": null
+   },
+   {
+    "id": "mt_tstr_gap:project:started",
+    "limit": 0.05,
+    "metric": "mt_tstr_gap",
+    "score": 0.0,
+    "value": null
+   }
+  ]
+ }
+}

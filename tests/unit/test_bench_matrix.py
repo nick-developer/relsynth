@@ -578,8 +578,8 @@ def test_selections_table_lists_choices_and_missing_runs(tmp_path):
     rec = {"runs": [
         {"dataset": "adult", "seed": 1, "scorecard": {"passed": 9, "total": 10},
          "generator_selection": {"mode": "trial", "chosen": {"adult": "cart"}, "candidates": [
-             {"generator": "copula", "score": 0.8, "privacy_failed": 0, "seconds": 3.0},
-             {"generator": "cart", "score": 0.9, "privacy_failed": 0, "seconds": 4.0},
+             {"generator": "copula", "score": 80.0, "privacy_failed": 0, "seconds": 3.0},
+             {"generator": "cart", "score": 90.0, "privacy_failed": 0, "seconds": 4.0},
              {"generator": "ddpm", "error": "cannot model every table"}]}},
         {"dataset": "chinook", "seed": 1, "scorecard": {"passed": 1, "total": 2}},
         {"dataset": "stress_s", "seed": 1, "error": "boom", "generator_selection": {"mode": "trial", "chosen": {}}},
@@ -587,7 +587,7 @@ def test_selections_table_lists_choices_and_missing_runs(tmp_path):
     p = tmp_path / "r.json"
     p.write_text(json.dumps(rec))
     table, missing = selections_table([p])
-    assert "| adult seed 1 | trial | cart | 9/10 |" in table and "cart 0.900 (0 privacy, 4.0 s)" in table
+    assert "| adult seed 1 | trial | cart | 9/10 |" in table and "cart 90.0 (0 privacy, 4.0 s)" in table
     assert "ddpm: cannot model" in table
     assert missing == ["chinook seed 1", "stress_s seed 1"]
 
