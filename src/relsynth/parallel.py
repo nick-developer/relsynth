@@ -18,14 +18,19 @@ the CPUs, so N processes do not each start a thread per CPU.
 from __future__ import annotations
 
 import contextlib
+import contextvars
 import math
 import os
 import sys
+import threading
 from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
-_WORKERS = 1            # the count of the running fit / sample / assessment (set by `using`)
+# the count of the running fit / sample / assessment (set by `using`); a context variable, so threads of one
+# process (an application serving several requests) each keep their own
+_WORKERS: contextvars.ContextVar[int] = contextvars.ContextVar("relsynth_workers", default=1)
+_POOL_LOCK = threading.Lock()   # _SHARED is read by the workers when the pool forks: one pool start at a time
 _IN_WORKER = False      # True inside a pool worker: pmap runs serially there
 _SHARED: Any = None     # the shared state of the running pmap, inherited by forked workers
 _THREAD_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "BLIS_NUM_THREADS",
@@ -79,18 +84,17 @@ def resolve_workers(value: Any = "auto") -> int:
 
 def current() -> int:
     """The worker count in effect (1 inside a worker)."""
-    return 1 if _IN_WORKER else _WORKERS
+    return 1 if _IN_WORKER else _WORKERS.get()
 
 
 @contextlib.contextmanager
 def using(workers: int) -> Iterator[int]:
     """Set the worker count for the work inside the block (restored after it)."""
-    global _WORKERS
-    prev, _WORKERS = _WORKERS, max(1, int(workers))
+    token = _WORKERS.set(max(1, int(workers)))
     try:
-        yield _WORKERS
+        yield _WORKERS.get()
     finally:
-        _WORKERS = prev
+        _WORKERS.reset(token)
 
 
 def _fork_available() -> bool:
@@ -126,11 +130,12 @@ def pmap(fn: Callable[[Any, Any], Any], items: Sequence[Any], shared: Any = None
         return [fn(shared, x) for x in items]
     import multiprocessing as mp
     threads = max(1, available_cpus() // n)
-    _SHARED = shared
-    try:
-        pool = mp.get_context("fork").Pool(n, initializer=_init_worker, initargs=(threads,))
-    finally:
-        _SHARED = None
+    with _POOL_LOCK:                # the workers are forked here and keep the shared state they see now
+        _SHARED = shared
+        try:
+            pool = mp.get_context("fork").Pool(n, initializer=_init_worker, initargs=(threads,))
+        finally:
+            _SHARED = None
     try:
         return pool.map(_run, [(fn, x) for x in items], chunksize=1)
     finally:

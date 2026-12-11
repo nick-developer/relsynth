@@ -3370,8 +3370,15 @@ class Synthesizer:
     def _runtime_executor(self, rt: dict) -> dict:
         """The executor section of synthesis.runtime with auto resolved: the partitions in this process with one
         worker, in a pool of processes with more; runtime.workers defaults to synthesis.workers."""
+        from .parallel import _IN_WORKER
         ex = dict(rt)
         workers = int(rt["workers"]) if rt.get("workers") is not None else self.workers()
+        if _IN_WORKER:
+            # already one of a pool's processes (a shadow fit of a privacy assessment): a daemonic process
+            # cannot start a pool of its own, and the partitions give the same rows in this process
+            workers = 1
+            if ex.get("executor", "auto") == "process":
+                ex["executor"] = "local"
         if ex.get("executor", "auto") == "auto":
             ex["executor"] = "process" if workers > 1 else "local"
         if ex["executor"] == "process":

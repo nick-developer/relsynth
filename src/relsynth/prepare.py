@@ -121,7 +121,12 @@ def _take(col, ix, index):
         ok = got.notna().to_numpy()
         if ok.any():                    # all null: the objects are all None, typed as before
             want = pd.Series(np.array([got.iloc[int(ok.argmax())], None], dtype=object)).dtype
-            return got if got.dtype == want else got.astype(want)
+            if got.dtype == want:
+                return got
+            try:
+                return got.astype(want)
+            except (OverflowError, ValueError):     # e.g. dates beyond the inferred unit's range: as before
+                pass
     vals = np.append(col.to_numpy(dtype=object), None)     # ix == -1 reads the None
     return pd.Series(vals[ix], index=index)
 

@@ -139,3 +139,45 @@ def test_job_streams_do_not_depend_on_order():
     a = [stream(1, "fit", "attributes", t).random(3) for t in ("A", "B")]
     b = [stream(1, "fit", "attributes", t).random(3) for t in ("B", "A")][::-1]
     assert all(np.array_equal(x, y) for x, y in zip(a, b))
+
+
+def test_worker_count_is_per_thread():
+    """Two threads of one process (an application serving two requests) each keep their own worker count."""
+    import threading
+    seen = {}
+    gate = threading.Barrier(2)
+
+    def run(k, n):
+        with parallel.using(n):
+            gate.wait()
+            seen[k] = parallel.current()
+
+    ts = [threading.Thread(target=run, args=(k, n)) for k, n in (("a", 2), ("b", 5))]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    assert seen == {"a": 2, "b": 5}
+    assert parallel.current() == 1
+
+
+def _executor_in_worker(syn, x):
+    return syn._runtime_executor({"executor": x})["executor"]
+
+
+def test_a_pool_worker_samples_its_partitions_locally():
+    """Inside a pool worker (a shadow fit) the runtime never starts a process pool of its own."""
+    if not parallel._fork_available():
+        pytest.skip("pmap runs serially without fork")
+
+    class Syn:
+        from relsynth.engine import Synthesizer
+        _runtime_executor = Synthesizer._runtime_executor
+
+        def workers(self):
+            return 4
+
+    with parallel.using(2):
+        out = parallel.pmap(_executor_in_worker, ["auto", "process"], shared=Syn())
+    assert out == ["local", "local"]
+    assert _executor_in_worker(Syn(), "auto") == "process"
