@@ -82,14 +82,17 @@ source, with large facts as samples plus exact statistics).
 ### `rs.assess_quality`
 
 ```python
-assess_quality(spec, synthetic: SyntheticData | Mapping, *, real: Mapping | None = None, holdout: Mapping | None = None, config: dict | None = None, privacy: bool = True) -> QualityReport
+assess_quality(spec, synthetic: SyntheticData | Mapping, *, real: Mapping | None = None, holdout: Mapping | None = None, config: dict | None = None, privacy: bool = True, privacy_report: dict | str | Path | None = None, score: dict | None = None) -> QualityReport
 ```
 
 The calibrated 2.0 quality report of synthetic tables (relsynth.quality.assess).
 real: the tables the model was fitted on (default: the spec's source);
 holdout: real tables the model did not see, for TSTR/TRTS (default: an internal
 split, reported as optimistic); config: overrides of relsynth.quality.DEFAULTS
-(scale defaults to the spec's synthesis.scale).
+(scale defaults to the spec's synthesis.scale); privacy_report: the report of `relsynth privacy`
+for this release (a dict or its JSON path), scored in the privacy area at the score's release
+context; score: the score's weights, bands, gates and privacy context over the spec's
+synthesis.evaluation.score.
 
 ### `rs.run`
 
@@ -447,7 +450,7 @@ The 2.0 quality report (`raw`, schema quality-report-2.0): every check with
 its definition, null limit and confidence level, and the quality vector
 (fidelity, utility, integrity).  `scorecard` is the 1.0 report it includes.
 
-Properties: `failed`, `ok`, `vector`.
+Properties: `failed`, `ok`, `score`, `vector`.
 
 #### `QualityReport.require`
 
@@ -456,6 +459,14 @@ require(self, areas=('fidelity', 'utility', 'integrity')) -> QualityReport
 ```
 
 Quality gate: raise QualityGateError when one of `areas` fails its pass rule.
+
+#### `QualityReport.score_markdown`
+
+```python
+score_markdown(self) -> str
+```
+
+The score section as Markdown (headline, method, privacy officer and data scientist views).
 
 #### `QualityReport.to_dict`
 
@@ -475,6 +486,16 @@ One pipeline run: the synthetic data, the model, the scorecard, the
 diagnostics bundle (for `doctor`) and the errors of failed steps.
 
 Properties: `ok`, `privacy_check`.
+
+#### `RunResult.quick_score`
+
+```python
+quick_score(self, config: dict | None = None) -> dict | None
+```
+
+The quick score of this run (relsynth.quality.score.from_scorecard): the 1.0 scorecard and the
+quick privacy check in the score's four areas.  `relsynth evaluate --quality` gives the calibrated
+score.  None when the run produced no scorecard.
 
 #### `RunResult.save_bundle`
 
@@ -547,6 +568,24 @@ fit(self, tables: dict[str, pandas.DataFrame], stats=None)
 Fit the model.  `stats` (pushdown) maps fact tables given as uniform
 samples to their exact statistics (relsynth.pushdown.stats.TableStats):
 the relational model reads those facts only through the statistics.
+Independent jobs run on up to synthesis.workers processes (relsynth.parallel).
+
+#### `Synthesizer.job_stream`
+
+```python
+job_stream(self, *labels) -> numpy.random._generator.Generator
+```
+
+The random stream of one independent job of the fit, keyed by (seed, 'fit', labels)
+(relsynth.runtime.streams; Prop. 950): the same whichever process runs it and in whatever order.
+
+#### `Synthesizer.keyed_streams`
+
+```python
+keyed_streams(self) -> bool
+```
+
+synthesis.streams is keyed: independent jobs draw from their own streams (and may run in parallel).
 
 #### `Synthesizer.model_summary`
 
@@ -583,3 +622,11 @@ same steps with the facts split into partitions (sample_partitioned).
 scenario: the name of a scenario of synthesis.scenarios to apply
 (relsynth.scenarios; default synthesis.scenario), or False for none (the
 baseline, also when the spec names a scenario).
+
+#### `Synthesizer.workers`
+
+```python
+workers(self) -> int
+```
+
+The worker processes of this model's fit and sample (synthesis.workers; relsynth.parallel).

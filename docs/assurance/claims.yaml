@@ -2309,6 +2309,24 @@ claims:
       - test: tests/unit/test_null_anchor_facts.py::test_null_anchor_rows_are_kept_with_their_share
       - test: tests/unit/test_null_anchor_facts.py::test_default_drops_null_anchor_rows_as_before
 
+  - id: RM-76
+    doc: README.md
+    area: statistics
+    quote: "Every report also gives a score from 0 to 100 for fidelity, utility, privacy and integrity, an overall score (their weighted geometric mean) and a grade from A to F, capped at D when a privacy check fails (Props. 1930-1934)."
+    status: supported
+    evidence:
+      - prop: prop:checkscore
+      - prop: prop:areascore
+      - prop: prop:overallscore
+      - prop: prop:grade
+      - prop: prop:scoresens
+      - check: C1930
+      - check: C1933
+      - test: tests/unit/test_score.py::test_compute_full_report
+      - test: tests/unit/test_score.py::test_quick_check_fail_caps_d_review_does_not
+      - test: tests/unit/test_score.py::test_gates_always_cap
+    note: "The score summarises the checks; it is not itself a privacy measurement, and a grade is no guarantee for a release."
+
   # ------------------------------------------------------------------ docs/privacy.md, small dimensions (G3)
 
   - id: PRV-20
@@ -3786,10 +3804,8 @@ claims:
     area: privacy-measured
     quote:
       - "synthesis.generator_selection asks the engine to choose the generator of every table whose spec names none."
-      - "- auto applies rules to each table's traits, in this order, and skips a rule whose generator is not installed or cannot model the table:"
-      - "- trial fits, samples and scores every candidate on the real data, with seeds seeds (the spec's seed and the next ones), and keeps the best for every selectable table. \"Best\" is privacy first: the fewest failed privacy items of the scorecard (distance to closest record, exact matches, rare-text copies), then the highest mean share of passed scorecard items, then the spec's own generator, then the registry's order (Prop. 1845)."
       - "The privacy items are computed for every candidate even when the run itself skips privacy evaluation (--no-privacy)."
-      - "A candidate that cannot model some tables is tried on the others, which keep the spec's generator."
+      - "A candidate that cannot model some tables is tried on the others."
       - "Every path that fits a model applies the same selection: relsynth run and verify, relsynth.fit and relsynth.sample in Python, and the model export; the attacks of a governed relsynth run --assess fit the chosen generators too."
       - "The choice and its reasons go into the diagnostics bundle (generator_selection: the generator per table, why, and in trial mode every candidate's score, failed privacy items and time) and into the --json output of relsynth run."
       - "Selection reads the real data, so it is refused in differential privacy mode (synthesis.privacy.dp): name the generator there."
@@ -3805,6 +3821,39 @@ claims:
       - test: tests/unit/test_generator_selection.py::test_every_fit_path_applies_the_selection
       - test: tests/unit/test_generator_selection.py::test_trial_end_to_end_is_paired_with_the_release
       - test: tests/unit/test_generator_selection.py::test_refused_in_differential_privacy_mode
+
+  - id: GEN-08
+    doc: docs/generators.md
+    area: privacy-measured
+    quote:
+      - "- auto applies rules to each table's traits, in this order, and skips a rule whose generator is not installed or cannot model the table (Prop. 1936):"
+      - "- trial fits, samples and scores every candidate on the real data, with seeds seeds (the spec's seed and the next ones), and chooses per table (Prop. 1935)."
+      - "Each candidate is drawn on every selectable table it can model; each table then takes the candidate with the fewest failed privacy items among that table's own scorecard items (distance to closest record, exact matches, rare-text copies), then the highest mean quick score (the score of metrics.md over the scorecard items) of those items, then the highest mean of their area scores (a tie-break when one area is 0 for every candidate), then the spec's own generator, then the registry's order."
+      - "Items that name no table count for every table."
+      - "When every table prefers one generator that is not the best on the whole scorecard, the best single candidate is used as well (no extra fit: both are already scored)."
+      - "So the release never has more failed privacy items, or with as many a lower quick score, than the best single candidate on the trial seeds."
+    status: supported
+    evidence:
+      - prop: prop:trialtable
+      - prop: prop:autorules
+      - check: C1935
+      - check: C1936
+      - test: tests/unit/test_generator_selection.py::test_auto_rules_24
+      - test: tests/unit/test_generator_selection.py::test_rare_rule_overrides_cart_and_neural
+      - test: tests/unit/test_generator_selection.py::test_item_table_mapping
+      - test: tests/unit/test_generator_selection.py::test_trial_chooses_per_table_privacy_first
+      - test: tests/unit/test_generator_selection.py::test_trial_falls_back_when_the_combination_is_worse
+      - test: tests/unit/test_generator_selection.py::test_trial_falls_back_when_one_generator_wins_every_table_but_not_the_whole
+
+  - id: GEN-09
+    doc: docs/generators.md
+    area: statistics
+    quote:
+      - "A manual workflow (.github/workflows/selection-trial.yml) runs the trial, neural candidates included, on every bench dataset a hosted runner can run; python -m bench selections RECORDS prints each table's choice and the agreement of the auto rules with the trial: the share of tables where they agree, the quick score the auto choice gives up where they differ, and the tables where the auto choice has more failed privacy items."
+    status: supported
+    evidence:
+      - test: tests/unit/test_generator_selection.py::test_bench_agreement_report
+      - code: .github/workflows/selection-trial.yml
 
   - id: GEN-05
     doc: docs/generators.md

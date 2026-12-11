@@ -1,0 +1,112 @@
+name: selection-trial
+
+# Manual check of automated generator selection (docs/generators.md, Props 1845, 1935, 1936): every
+# bench dataset that a hosted runner can run (PR and weekly tiers) is synthesised with
+# synthesis.generator_selection.mode=trial, one seed per candidate, CPU torch installed so that the
+# neural candidates take part. The final job writes the per-table choices, the quick score of each
+# candidate and the agreement of the `auto` rules with the trial (rate, score gap, privacy) to the
+# job summary. Started by hand (workflow_dispatch, once this file is on main) or by a push to a
+# branch whose commit message contains [selection-trial] (with the defaults below), as experiments.yml
+# is; it neither gates pull requests nor touches bench/baseline.json.
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated datasets (default: every hosted dataset of the PR and weekly tiers)"
+        default: ""
+      candidates:
+        description: "Candidate generators (YAML list)"
+        default: "[copula, independent, cart, tvae, ctvae]"
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: selection-trial-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[selection-trial]') }}
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.m.outputs.parts }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[bench]"
+      - id: m
+        env:
+          ONLY: ${{ inputs.only }}
+        # the statistical suite ("fake") and the document set have no generator to select
+        run: |
+          parts=$(python - <<'EOF'
+          import json, os, subprocess, sys
+          out = []
+          for tier in ("pr", "weekly"):
+              res = subprocess.run([sys.executable, "-m", "bench", "matrix", "--tier", tier,
+                                    "--only", os.environ.get("ONLY", ""), "--seeds", "1"],
+                                   check=True, capture_output=True, text=True)
+              out += [p for p in json.loads(res.stdout) if p["datasets"] and p["datasets"] != "mongodb_samples"]
+          print(json.dumps(out))
+          EOF
+          )
+          echo "parts=$parts" >> "$GITHUB_OUTPUT"
+
+  trial:
+    needs: plan
+    if: ${{ needs.plan.outputs.parts != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      # CPU torch from its hash-locked file (as the neural job of ci.yml), then the package
+      - run: |
+          pip install --require-hashes --no-deps -r .github/requirements/torch-cpu.txt \
+            --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev,neural,bench,benchmark]" "datasketches==5.2.0"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: bench/.cache
+          key: bench-data-${{ matrix.part.datasets }}-${{ hashFiles('bench/datasets.py', 'bench/builders/**') }}
+      - name: Trial ${{ matrix.part.name }}
+        env:
+          DATASETS: ${{ matrix.part.datasets }}
+          CANDIDATES: ${{ inputs.candidates || '[copula, independent, cart, tvae, ctvae]' }}
+        run: |
+          python -m bench run --datasets "$DATASETS" --seeds 1 --no-fake --suites scorecard \
+            --set synthesis.generator_selection.mode=trial --set synthesis.generator_selection.seeds=1 \
+            --set "synthesis.generator_selection.candidates=$CANDIDATES" \
+            --out-dir trial-out --label selection-trial
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "selection-trial-${{ matrix.part.name }}", path: trial-out/ }
+
+  report:
+    needs: [plan, trial]
+    if: ${{ always() && needs.trial.result != 'skipped' && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[bench]"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: selection-trial-*, path: trial-out }
+      - name: Choices and agreement of the auto rules with the trial
+        run: |
+          shopt -s nullglob
+          python -m bench selections trial-out/*.json trial-out/*/*.json --require

@@ -420,7 +420,7 @@ def quality_vector(checks, q=0.99):
                   "confidence": q, "pass": len(fails) <= allowed and not severe,
                   "failed_checks": [c["id"] for c in fails][:50]}
     out["verdict"] = {"pass": all(out[a]["pass"] for a in AREAS),
-                      "rule": "every area passes; no weighted overall score is computed"}
+                      "rule": "every area passes (the score and grade are in the report's score section)"}
     return out
 
 
@@ -482,7 +482,7 @@ def fanout_factor(spec, cfg, parent, child):
 
 
 def assess(spec, real, syn, *, holdout=None, base=None, config=None, scorecard=True, privacy=None,
-           real_stats=None):
+           real_stats=None, score_config=None, quick_privacy=None):
     """The 2.0 quality report of synthetic tables against real ones.
 
     spec: a resolved spec dict; real, syn: {table: DataFrame}; holdout: real
@@ -490,15 +490,19 @@ def assess(spec, real, syn, *, holdout=None, base=None, config=None, scorecard=T
     report from relsynth.evaluate (computed when None and scorecard=True);
     config: overrides of DEFAULTS; privacy: the reference to (or the whole of)
     the privacy report of the same data, copied as is (RFC T06-02); real_stats: exact statistics
-    of the tables `real` holds as samples (pushdown), for the per-parent counts.
+    of the tables `real` holds as samples (pushdown), for the per-parent counts; score_config: the
+    score's weights, bands, gates and privacy context (default: the spec's
+    synthesis.evaluation.score); quick_privacy: the quick privacy check of the same release, for the
+    score's privacy area.  The score (relsynth.quality.score) reads the checks and changes none.
     Independent classifiers run on up to synthesis.workers processes; the report does not depend on it."""
     with using(resolve_workers((spec.get("synthesis") or {}).get("workers", "auto"))):
         return _assess(spec, real, syn, holdout=holdout, base=base, config=config, scorecard=scorecard,
-                       privacy=privacy, real_stats=real_stats)
+                       privacy=privacy, real_stats=real_stats, score_config=score_config,
+                       quick_privacy=quick_privacy)
 
 
 def _assess(spec, real, syn, *, holdout=None, base=None, config=None, scorecard=True, privacy=None,
-            real_stats=None):
+            real_stats=None, score_config=None, quick_privacy=None):
     cfg = resolve_config(config)
     rng = np.random.default_rng(cfg["seed"])
     spec_1 = spec                                   # the 1.0 evaluator keeps its own rules
@@ -518,7 +522,7 @@ def _assess(spec, real, syn, *, holdout=None, base=None, config=None, scorecard=
     used = sorted({c["metric"] for c in b.checks})
     sc = (base or {}).get("scorecard", {})
     extra = {"privacy": privacy} if privacy is not None else {}
-    return {
+    out = {
         "$schema": SCHEMA_ID, "schema_version": SCHEMA_VERSION, "relsynth_version": __version__,
         "created_utc": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "config": {k: v for k, v in cfg.items()},
@@ -542,6 +546,11 @@ def _assess(spec, real, syn, *, holdout=None, base=None, config=None, scorecard=
         "details": _clean(b.details),
         **extra,
     }
+    if score_config is None:
+        score_config = ((spec.get("synthesis") or {}).get("evaluation") or {}).get("score")
+    from .score import from_quality_report
+    out["score"] = from_quality_report(out, quick_privacy=quick_privacy, config=score_config)
+    return out
 
 
 def _clean(x):

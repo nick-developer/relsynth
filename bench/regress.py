@@ -266,7 +266,7 @@ def compare(baseline: dict, record: dict, full: bool = False,
         mean = statistics.fmean(rates) if rates else float("nan")
         summary[ds] = {"seeds": [r.get("seed") for r in rs], "mean": round(mean, 6), "baseline_mean": b["mean"],
                        "spread": b["spread"], "passed": [sum(c["pass"] for c in judged(r)) for r in rs],
-                       "judged": [len(judged(r)) for r in rs]}
+                       "judged": [len(judged(r)) for r in rs], **score_summary(rs)}
         # the baseline stores mean and spread to 6 decimals: up to 1e-6 of rounding is allowed, so one
         # failed check more than the baseline (spread 1 / judged on one seed) stays within it
         if rates and b["mean"] is not None and mean < b["mean"] - b["spread"] - ROUNDING:
@@ -322,13 +322,36 @@ def compare(baseline: dict, record: dict, full: bool = False,
     return regressions, notes, summary
 
 
+def score_summary(rs: list[dict]) -> dict:
+    """Mean and range over seeds of the universal score (bench.runner.run_score), and the grades; empty
+    when no run has a score.  Informative only: the score never decides a regression."""
+    sc = [r["score"] for r in rs if isinstance(r.get("score"), dict) and r["score"].get("overall") is not None]
+    if not sc:
+        return {}
+    vals = [s["overall"] for s in sc]
+    return {"score": {"mean": round(statistics.fmean(vals), 1), "min": min(vals), "max": max(vals),
+                      "grades": [s["grade"] for s in sc],
+                      "areas": {a: round(statistics.fmean(v), 1) if (v := [s["areas"][a] for s in sc
+                                                                         if s["areas"].get(a) is not None]) else None
+                                for a in ("fidelity", "utility", "privacy", "integrity")}}}
+
+
+def _score_cell(s: dict) -> str:
+    sc = s.get("score")
+    if not sc:
+        return "-"
+    rng = f" ({sc['min']:g}-{sc['max']:g})" if sc["min"] != sc["max"] else ""
+    return f"{sc['mean']:g}{rng} {'/'.join(sc['grades'])}"
+
+
 def report(regressions: list[str], notes: list[str], summary: dict) -> str:
     lines = ["## Benchmark comparison", "",
-             "| Dataset | Seeds | Passed / judged | Mean pass rate | Baseline mean | Spread |", "|---|---|---|---|---|---|"]
+             "| Dataset | Seeds | Passed / judged | Mean pass rate | Baseline mean | Spread | Score: mean (range), grades |",
+             "|---|---|---|---|---|---|---|"]
     for ds, s in summary.items():
         pj = ", ".join(f"{p}/{j}" for p, j in zip(s["passed"], s["judged"]))
         lines.append(f"| {ds} | {', '.join(map(str, s['seeds']))} | {pj} | {s['mean']:.4f} | {s['baseline_mean']:.4f} | "
-                     f"{s['spread']:.4f} |")
+                     f"{s['spread']:.4f} | {_score_cell(s)} |")
     lines += ["", f"**{'REGRESSION' if regressions else 'No regression'}**", ""]
     lines += [f"- {x}" for x in regressions]
     warns = [x for x in notes if x.startswith("warning")]
