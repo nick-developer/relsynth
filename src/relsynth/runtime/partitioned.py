@@ -140,6 +140,12 @@ def partition_rule(syn, f) -> tuple[str, str]:
     for k in keys:
         if not set(k) & anchor:
             return WHOLE, f"unique key {k} does not contain the anchor key {sorted(anchor)}"
+    br = T.get("bridge") or {}
+    if br.get("group") and br["group"] not in anchor:
+        # each partition would scale its own rows of a group to the total, so a group whose rows cross
+        # partitions would sum to a multiple of it
+        return WHOLE, (f"bridge weights of {br.get('weight')} sum to {br.get('total', 1)} per {br['group']}, "
+                       "a group that crosses anchor rows")
     for g in T.get("group_effects") or []:
         if not set(g.get("by", [])) & anchor:
             return WHOLE, f"group effect on {g.get('column')} is shared by groups that cross anchor rows"
@@ -148,6 +154,10 @@ def partition_rule(syn, f) -> tuple[str, str]:
             by = r["by"] if isinstance(r["by"], list) else [r["by"]]
             if not set(by) & anchor:
                 return WHOLE, f"running balance of {r['column']} is kept over groups that cross anchor rows"
+            if r.get("floor") is None and (f, r["column"]) in (getattr(syn, "balance_auto", None) or {}):
+                # rules.balance_floor auto chooses the floor from the table's running sums (Prop. 1787): one
+                # choice for the table, which partitions sampled apart would each make on their own rows
+                return WHOLE, f"balance floor of {r['column']} is chosen once from the whole table's running sums"
     for c, cs in T["columns"].items():
         if cs["type"] == "sequence" and cs.get("within") not in anchor:
             return WHOLE, f"sequence {c} is numbered within {cs.get('within')}, not within the anchor"

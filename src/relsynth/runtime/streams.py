@@ -43,8 +43,19 @@ class KeyedRunCache:
         self._names: dict[int, str] = {}
 
     def bind(self, syn) -> KeyedRunCache:
-        """Names of the count laws of syn's facts in this process."""
-        self._names = {id(info["count_dp"]): f for f, info in syn.fact_info.items() if info.get("count_dp")}
+        """Names of the count laws in this process: each fact's, the law of its rows without a partner, and each
+        relationship edge's (every law whose bootstrap weights are cached under its memory address)."""
+        names: dict[int, str] = {}
+        for f, info in syn.fact_info.items():
+            if info.get("count_dp"):
+                names[id(info["count_dp"])] = f
+            nz = info.get("null2")
+            if isinstance(nz, dict) and nz.get("count_dp"):
+                names[id(nz["count_dp"])] = f"{f}#null_partner"
+        for e, info in (getattr(syn, "edge_info", None) or {}).items():
+            if isinstance(info, dict) and info.get("count_dp"):
+                names[id(info["count_dp"])] = f"edge#{e}"
+        self._names = names
         return self
 
     def _label(self, key):

@@ -661,10 +661,11 @@ SYNTH_DOC = {
                "parallel with the same output for any number of workers; sequential is the single fitting stream of "
                "2.3 and earlier (with runtime.executor none it reproduces the 2.3 draws).",
     "runtime.executor": "auto | none | local | process | spark: auto (default) generates the facts in partitions "
-                        "(docs/runtime.md), in this process with one worker and in a pool of worker processes with "
-                        "more; none samples in one process as relsynth 1.0 to 2.3; local runs the partitions in this "
+                        "(docs/runtime.md), in this process with one worker or without fork (Windows, macOS) and in a "
+                        "pool of forked worker processes with more; none samples in one process as relsynth 1.0 to 2.3; local runs the partitions in this "
                         "process, process in a pool of worker processes, spark as the tasks of a Spark job. The same "
-                        "seed gives the same data with any executor and number of workers.",
+                        "seed gives the same data with auto, local, process or spark and any number of workers "
+                        "(none draws as 2.3 did, so its data differ).",
     "runtime.workers": "Worker processes (process) or tasks at once (spark); default: synthesis.workers (process) or "
                        "the Spark context's default parallelism.",
     "runtime.partition_rows": "Fact rows per partition (about); part of the output's identity: change it and the "

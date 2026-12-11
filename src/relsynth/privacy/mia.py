@@ -181,20 +181,23 @@ def _run_fits(fn, plans, index, n_jobs, progress, total, done):
             if progress:
                 progress(done + k + 1, total)
         return
-    _JOB = fn
-    try:
-        from ..parallel import _init_worker, available_cpus, fork_guard
-        n = min(n_jobs, len(plans))
-        # each worker limits its BLAS threads to its share and runs its own fit serially (no nested pools)
-        with fork_guard():
+    from ..parallel import _init_worker, available_cpus, fork_guard
+    n = min(n_jobs, len(plans))
+    # each worker limits its BLAS threads to its share and runs its own fit serially (no nested pools); the
+    # workers inherit this assessment's fit function at the fork, which fork_guard serialises across threads
+    with fork_guard():
+        _JOB = fn
+        try:
             pool = mp.get_context("fork").Pool(n, initializer=_init_worker, initargs=(max(1, available_cpus() // n),))
-        with pool:
-            for k, (i, syn) in enumerate(zip(index, pool.imap(_one_fit, plans))):
-                yield i, syn
-                if progress:
-                    progress(done + k + 1, total)
-    finally:
-        _JOB = None
+        finally:
+            _JOB = None
+    with pool:
+        for k, (i, syn) in enumerate(zip(index, pool.imap(_one_fit, plans))):
+            yield i, syn
+            if progress:
+                progress(done + k + 1, total)
+
+
 @dataclass
 class ShadowResult:
     targets: pd.DataFrame          # per target: kind, vulnerability, auc (+ci) for each read-out

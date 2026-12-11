@@ -178,22 +178,22 @@ def test_postgres_source_and_target(cli_image, tmp_path, star_sqlite):
     def rs(*args):
         r = run_in_image(cli_image, [str(a) for a in args], mounts=mounts, user=user, env=env, workdir=str(tmp_path))
         return r.returncode, r.stdout, r.stderr
-    # the star scenario's tables created in PostgreSQL by the image (sqlite -> postgres)
-    code, out, err = rs("clone-schema", "--source", f"sqlite:{db}", "--target-url-env", "RS_PG",
-                        "--target-schema", schema, "--json")
-    assert code == 0, err[-800:]
-    pg_spec = dict(spec, source={"kind": "postgresql", "url": url, "schema": schema},
-                   target={"kind": "csv", "path": str(tmp_path / "out")})
-    # fill the cloned tables with the real rows (the source data a user would have)
     import pandas as pd
     import sqlalchemy as sa
     eng = sa.create_engine(url.replace("postgresql://", "postgresql+psycopg://", 1))
-    with sa.create_engine(f"sqlite:///{db}").connect() as src, eng.begin() as dst:
-        for t in ("customer", "product", "sales"):
-            pd.read_sql_table(t, src).to_sql(t, dst, schema=schema, if_exists="append", index=False)
-    sp = tmp_path / "pg.yaml"
-    sp.write_text(yaml.safe_dump(pg_spec, sort_keys=False))
-    try:
+    try:                                # the schema is dropped whatever step fails, the clone included
+        # the star scenario's tables created in PostgreSQL by the image (sqlite -> postgres)
+        code, out, err = rs("clone-schema", "--source", f"sqlite:{db}", "--target-url-env", "RS_PG",
+                            "--target-schema", schema, "--json")
+        assert code == 0, err[-800:]
+        pg_spec = dict(spec, source={"kind": "postgresql", "url": url, "schema": schema},
+                       target={"kind": "csv", "path": str(tmp_path / "out")})
+        # fill the cloned tables with the real rows (the source data a user would have)
+        with sa.create_engine(f"sqlite:///{db}").connect() as src, eng.begin() as dst:
+            for t in ("customer", "product", "sales"):
+                pd.read_sql_table(t, src).to_sql(t, dst, schema=schema, if_exists="append", index=False)
+        sp = tmp_path / "pg.yaml"
+        sp.write_text(yaml.safe_dump(pg_spec, sort_keys=False))
         assert rs("ping", "--source-url-env", "RS_PG", "--json")[0] == 0
         code, out, err = rs("introspect", "--source-url-env", "RS_PG", "--source-schema", schema, "--out", tmp_path / "d.yaml",
                             "--json")

@@ -141,7 +141,7 @@ jobs:
       - run: pip install -e ".[dev]"
       - name: py-spy for stacks of a hung run (Linux)
         if: runner.os == 'Linux'
-        run: pip install py-spy==0.4.4
+        run: pip install --require-hashes -r .github/requirements/py-spy.txt
       - name: Unit tests with branch coverage
         shell: bash
         run: .github/scripts/hang_watch.sh 40 pytest tests/unit -q -o faulthandler_timeout=900 --cov=relsynth --cov-branch --cov-report=xml --cov-report=term
@@ -212,10 +212,15 @@ jobs:
       - run: pip install -e ".[dev,bench]" datasketches
       # 2.4 changed the default draws once (keyed streams, partitioned facts; Cod3r 2026-12-08): main's draws are
       # checked under the settings that keep them, and the new default for independence from the worker count
+      # once main has the 2.4 defaults too, both sides run under the 2.3 settings (main before 2.4 has no
+      # synthesis.streams setting and already draws that way)
       - name: Byte identity with main under the 2.3 settings (streams sequential, runtime none)
-        run: >-
-          python tools/identity_check.py --base base-main/src --head src --json identity.json
-          --head-set synthesis.streams=sequential synthesis.runtime.executor=none
+        run: |
+          compat="synthesis.streams=sequential synthesis.runtime.executor=none"
+          base_set=()
+          if grep -q '"streams"' base-main/src/relsynth/spec.py; then base_set=(--base-set $compat); fi
+          python tools/identity_check.py --base base-main/src --head src --json identity.json \
+            "${base_set[@]}" --head-set $compat
       - name: Same output with 1 and 4 workers under the default settings
         run: >-
           python tools/identity_check.py --base src --head src --json identity-workers.json
@@ -334,7 +339,7 @@ jobs:
           from relsynth.connectors.fabric import stand_in_database
           stand_in_database(url, "rs_fabric")
           EOF
-      - run: pip install py-spy==0.4.4
+      - run: pip install --require-hashes -r .github/requirements/py-spy.txt
       - run: .github/scripts/hang_watch.sh 15 pytest tests/integration -q -o faulthandler_timeout=600
 
   science:

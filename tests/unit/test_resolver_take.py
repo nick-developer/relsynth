@@ -96,7 +96,18 @@ def test_refill_row_writes_match_the_object_path(col, new):
 
 def test_take_keeps_dates_beyond_the_inferred_unit():
     """An open-end date (9999-12-31) in a microsecond column: no OutOfBoundsDatetime, same Series as before."""
-    col = pd.Series(pd.to_datetime(["2020-01-01", "9999-12-31"]).as_unit("us"))
+    col = pd.Series(np.array(["2020-01-01", "9999-12-31"], dtype="datetime64[us]"))   # no ns parse (pandas 2)
     ix = np.array([0, 1, -1])
     index = pd.RangeIndex(3)
     pd.testing.assert_series_equal(_take(col, ix, index), _old(col, ix, index), check_exact=True)
+
+
+def test_take_keeps_none_when_the_objects_stay_objects():
+    """First value beyond the nanosecond range: pandas keeps the objects, so a missing parent is None, not NaT."""
+    col = pd.Series(np.array(["9999-12-31", "2020-01-01"], dtype="datetime64[us]"))
+    ix = np.array([0, 1, -1])
+    index = pd.RangeIndex(3)
+    old = _old(col, ix, index)
+    got = _take(col, ix, index)
+    pd.testing.assert_series_equal(got, old, check_exact=True)
+    assert got.iloc[2] is old.iloc[2]

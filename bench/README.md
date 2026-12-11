@@ -129,7 +129,7 @@ two-set requirement are marked extra in `bench/datasets.py` (`REQUIRED_FEATURES`
 ## Speed gate (2.4)
 
 `bench/speed.py` and `.github/workflows/speed.yml` keep synthesis, quality assessment and CLI start from
-getting slower. The job runs `python -m bench.speed run DATASETS` (chinook and nyc_tlc_1m on pull requests to
+getting slower. The job runs `python -m bench.speed run DATASETS --out speed-out/speed.json` (chinook and nyc_tlc_1m on pull requests to
 main that touch the package; adventureworks too in the weekly run) and then
 `python -m bench.speed check speed-out/speed.json`, which fails when a part (synthesis, quality, `--help`) or
 a synthesis stage that took at least 5 s in the baseline is more than 25% slower than in

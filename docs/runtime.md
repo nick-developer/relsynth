@@ -8,7 +8,7 @@ synthesis:
   streams: keyed             # keyed (default) | sequential (the single fitting stream of 2.3)
   runtime:
     executor: auto           # auto (default) | none (1.0-2.3 sampler) | local | process | spark
-    workers: 8               # processes, or Spark tasks at once (default: synthesis.workers)
+    workers: 8               # processes (default: synthesis.workers), or Spark tasks at once (default: Spark's defaultParallelism)
     partition_rows: 1000000  # fact rows per partition, about
 ```
 
@@ -18,7 +18,7 @@ synthesis:
 
 * **`synthesis.workers`** (default `auto`) is how many processes the fit, the sample and the assessment may use. `auto` counts the CPUs of the process's affinity mask, capped by a container's CPU limit (cgroup v2 `cpu.max` or v1 `cpu.cfs_quota_us`, rounded up), so a container limited to 2 CPUs on a 64-core host uses 2. Each worker limits its BLAS/OpenMP threads to its share of the CPUs. Set it lower to leave CPUs to the database or other work on the same machine.
 * **`synthesis.streams: keyed`** (default) gives every independent job its own random stream, keyed by labels that name it: a table's attribute fit `(seed, fit, attributes, table)`, a segment's copula, a partition of a fact `(seed, dataset, fact, partition)`. Jobs then run in any order on any worker with the same result (Prop. 1950), and each copula is a draw from the same posterior as before (Prop. 1951).
-* **`runtime.executor: auto`** (default) generates the facts in partitions, in this process with one worker and in a pool of processes with more; both give the same dataset (Prop. 1952).
+* **`runtime.executor: auto`** (default) generates the facts in partitions, in this process with one worker or on a platform without fork (Windows, macOS), and in a pool of forked processes with more on Linux; all give the same dataset (Prop. 1952).
 * **Reproducing 2.3 output.** `streams: sequential` with `runtime.executor: none` runs the 2.3 code path: the same seed gives the 2.3 datasets byte for byte (checked in CI on every fake scenario and the quickstart). The 2.4 default draws differ from 2.3's for the same seed, with the same law.
 * Workers are forked on Linux (they share the model copy-on-write); on other platforms the jobs run in one process (the partitions follow `runtime.start`).
 

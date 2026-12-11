@@ -97,6 +97,18 @@ def times(doc: dict) -> dict[str, float]:
     return out
 
 
+def errors(doc: dict) -> list[str]:
+    """Measured parts of a speed record that did not finish (a non-zero exit or no time): a run that fails is
+    not fast, so the check fails on it instead of leaving it out of the comparison."""
+    out = []
+    for name, rec in (doc.get("datasets") or {}).items():
+        for part in ("synthesis", "quality"):
+            r = rec.get(part)
+            if isinstance(r, dict) and (r.get("exit_code") not in (0, None) or r.get("wall_s") is None):
+                out.append(f"{name} / {part} (exit {r.get('exit_code')})")
+    return out
+
+
 def compare(head: dict, base: dict, band: float = 0.25, min_seconds: float = 5.0) -> dict:
     """Ratios of head's normalised times to base's; failures are judged times with a ratio above 1 + band
     (parts and CLI start always; stages when their baseline time is at least min_seconds)."""
@@ -113,7 +125,8 @@ def compare(head: dict, base: dict, band: float = 0.25, min_seconds: float = 5.0
         if row["status"] == "slower":
             failed.append(k)
     return {"band": band, "min_seconds": min_seconds, "calibration": {"head": ch, "baseline": cb}, "rows": rows,
-            "failed": failed, "only_head": sorted(set(th) - set(tb)), "only_baseline": sorted(set(tb) - set(th))}
+            "failed": failed, "errors": errors(head),
+            "only_head": sorted(set(th) - set(tb)), "only_baseline": sorted(set(tb) - set(th))}
 
 
 def report(res: dict) -> str:
@@ -129,6 +142,8 @@ def report(res: dict) -> str:
     if res["only_head"] or res["only_baseline"]:
         lines += ["", f"Not compared (in one record only): {len(res['only_head'])} new, "
                   f"{len(res['only_baseline'])} gone."]
+    if res.get("errors"):
+        lines += ["", f"**{len(res['errors'])} measurement(s) failed:** " + "; ".join(res["errors"])]
     lines += ["", f"**{len(res['failed'])} slower than the band**" if res["failed"] else "**all within the band**"]
     return "\n".join(lines)
 
@@ -163,14 +178,16 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if not Path(a.baseline).exists():
         print(f"no baseline at {a.baseline}: nothing to compare (record one with --update)")
-        return 0
+        for e in errors(head):
+            print(f"measurement failed: {e}")
+        return 1 if errors(head) else 0
     res = compare(head, json.loads(Path(a.baseline).read_text(encoding="utf-8")), a.band, a.min_seconds)
     print(report(res))
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as fh:
             fh.write(report(res) + "\n")
-    return 1 if res["failed"] else 0
+    return 1 if res["failed"] or res["errors"] else 0
 
 
 if __name__ == "__main__":

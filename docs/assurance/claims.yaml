@@ -266,7 +266,7 @@ claims:
   - id: PRV-51
     doc: docs/privacy.md
     area: privacy-measured
-    quote: "Fits run in parallel, on every CPU the process may use by default (n_jobs: auto follows synthesis.workers; set a number with --jobs; the report does not depend on it), and are cached with --cache, so a second run with the same settings costs only the attacks."
+    quote: "Fits run in parallel, on every CPU the process may use by default (n_jobs: auto follows synthesis.workers; set a number with --jobs; the report does not depend on it; on Windows and macOS, without fork, the fits run one after the other), and are cached with --cache, so a second run with the same settings costs only the attacks."
     status: supported
     evidence:
       - test: tests/unit/test_privacy.py::test_shadow_attack_does_not_depend_on_n_jobs
@@ -947,7 +947,7 @@ claims:
     doc: docs/security.md
     area: security
     quote:
-      - "| The host or cluster running the images | A compromised or vulnerable container: root in the container, writable system files, extra capabilities, known-vulnerable packages, tampered or substituted images | Non-root images that run read-only with every capability dropped, no build tools or package manager, a vulnerability gate, and signed images with SBOM and provenance (see Containers) |"
+      - "| The host or cluster running the images | A compromised or vulnerable container: root in the container, writable system files, extra capabilities, known-vulnerable packages, tampered or substituted images | Non-root images that run read-only with every capability dropped, no build tools and no pip (apt stays, but runs only as root), a vulnerability gate, and signed images with SBOM and provenance (see Containers) |"
       - "The final layers hold no compiler, curl, gpg, pip or package cache, and no copy of the installed wheels."
       - "Tests (tests/container, run by .github/workflows/docker.yml on the built images): the end-to-end CLI suite and every command's --help run inside the CLI image under a host uid with group 0, read-only, with no capabilities; SQLite, CSV, Parquet and PostgreSQL sources; test_runs_as_uid_10001_group_0_with_a_read_only_root, test_no_new_privileges_and_no_capabilities, test_labels_and_no_build_tools_or_caches; for the service test_starts_hardened_under_an_arbitrary_uid_and_becomes_healthy, test_api_requires_authentication, test_root_filesystem_is_read_only_and_data_dir_writable and test_refuses_to_start_without_an_identity_provider."
     status: supported
@@ -965,16 +965,17 @@ claims:
     doc: docs/security.md
     area: security
     quote:
-      - "Trivy scans both images on every pull request that touches them, every week, and in the release workflow; any HIGH or CRITICAL finding that has a fixed version fails the job and stops a release before anything is pushed."
+      - "Trivy scans both images on every pull request that touches them, every week, and in the release workflow; any HIGH or CRITICAL finding that has a fixed version fails the job and stops a release before anything is pushed (the release scans every published platform, linux/amd64 and linux/arm64)."
       - "Release images are built for linux/amd64 and linux/arm64 from the same wheel that is published on PyPI, pushed with BuildKit's SBOM and SLSA provenance attestations, signed with cosign (keyless, the certificate names build-images.yml at the release tag), verified with cosign in the same job, and recorded as GitHub artifact attestations."
+      - "The image is pushed by digest; the version and latest tags move to it only after the signature is verified, so a failed signing leaves the previous release's tags in place."
     status: supported
     evidence:
       - test: tests/unit/test_image_workflows.py::test_docker_workflow_gates_on_fixable_high_and_critical
       - test: tests/unit/test_image_workflows.py::test_release_images_are_scanned_multi_arch_attested_signed_and_verified
       - test: tests/unit/test_image_workflows.py::test_pypi_upload_waits_for_the_images
       - source: ".github/workflows/docker.yml, step 'Vulnerability gate (fixable HIGH/CRITICAL fail)'"
-      - source: ".github/workflows/build-images.yml, steps 'Vulnerability gate', 'Build and push', 'Sign and verify (cosign keyless)'"
-    note: Workflow configuration, exercised by every pull request (scan) and every release dry run (scan, push to a registry in the job, sign, verify); not a unit test.
+      - source: ".github/workflows/build-images.yml, steps 'Vulnerability gate, every platform', 'Build and push by digest', 'Sign and verify (cosign keyless)', 'Tag the signed image'"
+    note: Workflow configuration, exercised by every pull request that touches the images, the package or the workflow (path filter of docker.yml), the weekly run (scan) and every release dry run (scan, push to a registry in the job, sign, verify); not a unit test.
 
   - id: SEC-22
     doc: docs/security.md

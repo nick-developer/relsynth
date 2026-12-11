@@ -223,3 +223,21 @@ def test_forked_workers_do_not_finalize_inherited_duckdb_garbage(tmp_path):
     script.write_text(_DUCKDB_GARBAGE)
     out = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=120)
     assert out.returncode == 0 and out.stdout.strip() == "ok", out.stderr[-2000:]
+
+
+def test_cli_workers_override_is_its_own_option(tmp_path):
+    """run/extend/verify --workers sets synthesis.workers; autotune's --workers (parallel seeds) does not."""
+    import argparse
+
+    import yaml
+
+    from relsynth.cli import _spec
+    root = __import__("pathlib").Path(__file__).resolve().parents[2]
+    spec = yaml.safe_load((root / "examples/chinook_model/spec.yaml").read_text())
+    spec.setdefault("synthesis", {})["workers"] = 8
+    p = tmp_path / "spec.yaml"
+    p.write_text(yaml.safe_dump(spec))
+    tune = argparse.Namespace(spec=str(p), workers=1, settings=None, set=["synthesis.seed=7"])
+    assert _spec(tune).raw["synthesis"]["workers"] == 8
+    run = argparse.Namespace(spec=str(p), synth_workers=2, settings=None, set=[])
+    assert _spec(run).raw["synthesis"]["workers"] == 2

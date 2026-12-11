@@ -17,7 +17,18 @@ privacy settings or policies (guard.py), and every action is recorded
 """
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from .._lazy import lazy_package
+
+if TYPE_CHECKING:       # static view of the lazy names (they load on first use)
+    from .backends import OpenAICompatBackend, RulesBackend, ScriptedBackend, make_backend
+    from .drafts import apply_doctor, doctor_proposals, draft_contract, draft_policy
+    from .explain import explain as explain_report
+    from .guard import FORBIDDEN_ACTIONS
+    from .items import ReviewItem, parse
+    from .review import ReviewResult, apply_decisions, review
+    from .scope import Scope, for_roles
 
 lazy_package(__name__, {
     **dict.fromkeys(("OpenAICompatBackend", "RulesBackend", "ScriptedBackend", "make_backend"), ".backends"),

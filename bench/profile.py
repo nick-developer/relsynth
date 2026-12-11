@@ -175,8 +175,8 @@ def summarise_collapsed(text: str, top: int = 30) -> dict:
 
 def cli_start(runs: int = 10) -> dict:
     """`relsynth --help` wall seconds over `runs` runs, and the slowest imports of `import relsynth.cli`."""
-    exe = shutil.which("relsynth") or sys.executable
-    pre = [] if exe.endswith("relsynth") else ["-m", "relsynth"]
+    found = shutil.which("relsynth")            # relsynth, or relsynth.exe on Windows
+    exe, pre = (found, []) if found else (sys.executable, ["-m", "relsynth"])
     times = []
     for _ in range(runs):
         t0 = time.monotonic()

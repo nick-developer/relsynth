@@ -35,11 +35,25 @@ def test_release_images_are_scanned_multi_arch_attested_signed_and_verified():
     assert "workflow_call" in on
     steps = _steps(doc, "image")
     gate = next(i for i, s in enumerate(steps) if _gate(s.get("run", "")))
-    push = next(i for i, s in enumerate(steps) if s.get("with", {}).get("push") is True)
+    push = next(i for i, s in enumerate(steps) if "push=true" in str(s.get("with", {}).get("outputs", "")))
     assert gate < push                                            # nothing is pushed before the scan
     w = steps[push]["with"]
     assert w["platforms"] == "linux/amd64,linux/arm64" and w["sbom"] is True and w["provenance"] == "mode=max"
     assert "release-wheel=dist" in w["build-contexts"] and "WHEEL=release-wheel" in w["build-args"]
+    # every published platform is built from the same inputs and scanned before the push
+    scanned = {steps[i]["with"]["platforms"] for i in range(gate) if steps[i].get("with", {}).get("load") is True}
+    assert scanned == set(w["platforms"].split(","))
+    for i in range(gate):
+        if steps[i].get("with", {}).get("load") is True:
+            assert steps[i]["with"]["build-args"] == w["build-args"] and steps[i]["with"]["file"] == w["file"]
+    loop = steps[gate]["run"]
+    assert all(f"scan:$NAME-{a}" in loop or "scan:$NAME-$arch" in loop for a in ("amd64", "arm64"))
+    assert "for arch in amd64 arm64" in loop
+    # pushed by digest, without tags; the tags move to the digest only after it is signed and verified
+    assert "push-by-digest=true" in w["outputs"] and "tags" not in w
+    sign_i = next(i for i, s in enumerate(steps) if "cosign sign" in s.get("run", ""))
+    tag_i = next(i for i, s in enumerate(steps) if "imagetools create" in s.get("run", ""))
+    assert push < sign_i < tag_i and "$IMAGE@$DIGEST" in steps[tag_i]["run"]
     sign = next(s for s in steps if "cosign sign" in s.get("run", ""))
     assert "cosign verify" in sign["run"] and "--certificate-identity" in sign["run"]
     assert "build-images.yml" in sign["env"]["SIGNER"]

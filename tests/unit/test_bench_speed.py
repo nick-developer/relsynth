@@ -32,12 +32,22 @@ def test_a_stage_over_the_band_fails_and_small_stages_are_not_judged():
     assert "1 slower than the band" in speed.report(res)
 
 
-def test_a_failed_part_is_not_compared():
+def test_a_failed_part_is_not_compared_and_fails_the_check(tmp_path):
     base = _doc(1.0, 100.0, 40.0, 50.0)
     head = _doc(1.0, 100.0, 40.0, 50.0)
     head["datasets"]["chinook"]["quality"]["exit_code"] = 1
     res = speed.compare(head, base)
-    assert "chinook / quality" in res["only_baseline"]
+    assert "chinook / quality" in res["only_baseline"] and res["errors"] == ["chinook / quality (exit 1)"]
+    assert "1 measurement(s) failed" in speed.report(res)
+    rec, b = tmp_path / "speed.json", tmp_path / "base.json"
+    rec.write_text(json.dumps(head))
+    b.write_text(json.dumps(base))
+    assert speed.main(["check", str(rec), "--baseline", str(b)]) == 1
+    assert speed.main(["check", str(rec), "--baseline", str(tmp_path / "none.json")]) == 1
+    # a dataset that was not measured (AdventureWorks on pull requests) is not a failure
+    del head["datasets"]["chinook"]
+    rec.write_text(json.dumps(head))
+    assert speed.main(["check", str(rec), "--baseline", str(b)]) == 0
 
 
 def test_check_without_baseline_passes_and_update_writes_it(tmp_path, capsys):
