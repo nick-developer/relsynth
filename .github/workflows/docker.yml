@@ -46,14 +46,15 @@ jobs:
     services:
       postgres:
         image: postgres:16-alpine@sha256:f377d590e5474681d4d7838635031a2b50647923b7abfa803ce9b5ff35d5c663
-        env: { POSTGRES_USER: relsynth, POSTGRES_PASSWORD: RelSynthTest1, POSTGRES_DB: relsynth }
+        # a throwaway database of this job only, reached on localhost: no password to keep in the repository
+        env: { POSTGRES_USER: relsynth, POSTGRES_DB: relsynth, POSTGRES_HOST_AUTH_METHOD: trust }
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U relsynth" --health-interval 5s --health-retries 30
     env:
       RELSYNTH_IMAGE: relsynth:test
       RELSYNTH_SERVICE_IMAGE: relsynth-service:test
-      RELSYNTH_TEST_PG_URL: postgresql://relsynth:RelSynthTest1@localhost:5432/relsynth
+      RELSYNTH_TEST_PG_URL: postgresql://relsynth@localhost:5432/relsynth
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -82,12 +83,17 @@ jobs:
           done
       - name: Vulnerability gate (fixable HIGH/CRITICAL fail)
         run: |
+          # Trivy reads a saved image archive, not the Docker socket, and runs unprivileged
           docker pull -q "$TRIVY"
+          scan="$RUNNER_TEMP/scan"; mkdir -p "$scan"
           rc=0
           for i in "$RELSYNTH_IMAGE" "$RELSYNTH_SERVICE_IMAGE"; do
             echo "== $i"
-            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY" image --quiet \
-              --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format table "$i" || rc=1
+            docker save -o "$scan/image.tar" "$i" && chmod a+r "$scan/image.tar"
+            docker run --rm --user 65534:65534 --read-only --tmpfs /tmp --cap-drop ALL \
+              --security-opt no-new-privileges -v "$scan:/scan:ro" "$TRIVY" image --cache-dir /tmp/trivy --quiet \
+              --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format table --input /scan/image.tar || rc=1
+            rm -f "$scan/image.tar"
           done
           exit $rc
       - name: Container tests

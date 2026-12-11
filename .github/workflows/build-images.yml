@@ -98,8 +98,12 @@ jobs:
       - name: Vulnerability gate (fixable HIGH/CRITICAL stop the release)
         env: { NAME: "${{ matrix.name }}" }
         run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY" image --quiet \
-            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format table "scan:$NAME"
+          # Trivy reads a saved image archive, not the Docker socket, and runs unprivileged
+          scan="$RUNNER_TEMP/scan"; mkdir -p "$scan"
+          docker save -o "$scan/image.tar" "scan:$NAME" && chmod a+r "$scan/image.tar"
+          docker run --rm --user 65534:65534 --read-only --tmpfs /tmp --cap-drop ALL \
+            --security-opt no-new-privileges -v "$scan:/scan:ro" "$TRIVY" image --cache-dir /tmp/trivy --quiet \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format table --input /scan/image.tar
       - name: Build and push (linux/amd64 + linux/arm64, SBOM and provenance)
         id: push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
