@@ -343,7 +343,7 @@ def is_stringlike(s: pd.Series) -> bool:
 def is_binary(s: pd.Series) -> bool:
     """Values are raw bytes (varbinary, image, bytea, BLOB)."""
     v = s.dropna()
-    return bool(len(v)) and v.head(50).map(lambda x: isinstance(x, (bytes, bytearray, memoryview))).all()
+    return bool(len(v)) and bool(v.head(50).map(lambda x: isinstance(x, (bytes, bytearray, memoryview))).all())
 
 
 def to_hex(v):

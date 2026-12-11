@@ -242,8 +242,10 @@ def assess(spec, cfg=None, *, tables: dict | None = None, generator=None, seed: 
         for rank, (pid, row) in enumerate(tab.head(10).iterrows(), 1):
             best = max(auc_cols, key=lambda c: row.get(c, -1)) if auc_cols else None
             se = row.get(f"{best}_se") if best else None
-            sim_ci = (auc_interval(float(row[best]), float(se), sim_level)
-                      if se is not None and pd.notna(se) else row.get(f"{best}_ci") if best else None)
+            if best is not None and se is not None and pd.notna(se):
+                sim_ci = auc_interval(float(row[best]), float(se), sim_level)
+            else:
+                sim_ci = row.get(f"{best}_ci") if best else None
             records.append({
                 "rank": rank, "person": _pseudonym(pid, salt), "kind": row["kind"],
                 "vulnerability": float(row.get("vulnerability", np.nan)),

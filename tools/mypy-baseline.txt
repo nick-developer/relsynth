@@ -10,8 +10,6 @@ src/relsynth/data.py: [attr-defined] "Callable[[Any, Any, Any, Any], dict[str, D
 src/relsynth/data.py: [attr-defined] "Callable[[Any, Any, Any, Any], dict[str, DataFrame]]" has no attribute "notes"
 src/relsynth/engine.py: [assignment] Incompatible types in assignment (expression has type "OccRel", variable has type "PairRel")
 src/relsynth/engine.py: [assignment] Incompatible types in assignment (expression has type "TreeRel", variable has type "PairRel")
-src/relsynth/engine.py: [call-overload] All overload variants of "argmax" of "ndarray" require at least one argument
-src/relsynth/engine.py: [call-overload] All overload variants of "max" of "ndarray" require at least one argument
 src/relsynth/expr.py: [misc] Generator has incompatible item type "tuple[AST, int]"; expected "tuple[expr, int]"
 src/relsynth/introspect.py: [misc] Invalid self argument "SeriesStringMethods[list[str]]" to attribute function "len" with type "Callable[[SeriesStringMethods[str]], Series[int]]"
 src/relsynth/marginals.py: [assignment] Incompatible types in assignment (expression has type "None", variable has type "list[Any]")
@@ -19,6 +17,7 @@ src/relsynth/pipeline.py: [union-attr] Item "None" of "Any | None" has no attrib
 src/relsynth/pipeline.py: [union-attr] Item "None" of "Any | None" has no attribute "sample_log"
 src/relsynth/pipeline.py: [union-attr] Item "None" of "Any | None" has no attribute "sample_log"
 src/relsynth/pipeline.py: [union-attr] Item "None" of "Any | None" has no attribute "sample_log"
+src/relsynth/privacy/assess.py: [assignment] Incompatible types in assignment (expression has type "Any | None", variable has type "list[float]")
 src/relsynth/pushdown/loader.py: [attr-defined] "Callable[[Any, Any, Any, Any], dict[str, DataFrame]]" has no attribute "notes"
 src/relsynth/pushdown/loader.py: [attr-defined] "Callable[[Any, Any, Any, Any], dict[str, DataFrame]]" has no attribute "notes"
 src/relsynth/pushdown/stats.py: [misc] "None" not callable
