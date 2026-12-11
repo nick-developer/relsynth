@@ -10,3 +10,6 @@ coverage.xml
 htmlcov/
 mutants/
 bench/.cache/
+
+# written by `relsynth run` into the working folder by default
+diagnostics_bundle.json
