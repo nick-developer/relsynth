@@ -30,9 +30,10 @@ on:
 permissions:
   contents: read
 
-# one group per commit: a later push must not cancel the hours-long dataset jobs of an earlier run
+# one group per commit (a later push must not cancel the hours-long dataset jobs of an earlier run), and one per
+# dispatch, so several dispatches of one commit (different inputs) all run
 concurrency:
-  group: profile-${{ github.sha }}
+  group: profile-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.sha }}
   cancel-in-progress: false
 
 jobs:
