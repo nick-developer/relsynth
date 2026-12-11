@@ -1,0 +1,793 @@
+{
+ "schema": 1,
+ "relsynth": "2.3.0",
+ "git": {
+  "sha": "9ecb9a6ecf358780a65f07c8fd413b417adb4023",
+  "branch": "claude/project-thread-dzay74",
+  "dirty": false
+ },
+ "machine": {
+  "node": "runnervm5g69j",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpus": 4,
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "ci": true,
+  "numerics": {
+   "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR"
+  }
+ },
+ "started": "2026-12-11T15:05:14+00:00",
+ "label": "pr",
+ "seeds": [
+  1
+ ],
+ "suites": [
+  "scorecard",
+  "quality",
+  "privacy",
+  "repro"
+ ],
+ "runs": [
+  {
+   "dataset": "adult",
+   "seed": 1,
+   "pushdown": "auto",
+   "spec_sha256": "6066df015006284028ecb5a8b2311c04a8869c806c237612a6913f1de109abb6",
+   "seconds": 33.0,
+   "cost": {
+    "cpu_seconds": 83.4,
+    "peak_mib": 685.7
+   },
+   "generation": "ok",
+   "returncode": 0,
+   "exit_code": 0,
+   "rows": {
+    "adult": 32561
+   },
+   "pushed": [],
+   "scorecard": {
+    "passed": 33,
+    "total": 34
+   },
+   "privacy_check": {
+    "status": "pass",
+    "seconds": 10.25
+   },
+   "quality": {
+    "seconds": 49.7,
+    "cpu_seconds": 155.5,
+    "peak_mib": 373.2
+   },
+   "privacy": {
+    "seconds": 168.3,
+    "cpu_seconds": 261.1,
+    "peak_mib": 1463.7
+   },
+   "score": {
+    "areas": {
+     "fidelity": 87.5,
+     "utility": 98.4,
+     "integrity": null,
+     "privacy": 100.0
+    },
+    "overall": 95.1,
+    "grade": "A",
+    "band_grade": "A",
+    "gates_applied": []
+   },
+   "checks": [
+    {
+     "id": "scorecard:adult.age|marginal_ks",
+     "pass": true,
+     "value": 0.0138,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:adult.age|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:adult.workclass|marginal_tvd",
+     "pass": true,
+     "value": 0.0035,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:adult.workclass|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:adult.fnlwgt|marginal_ks",
+     "pass": true,
+     "value": 0.009,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:adult.fnlwgt|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:adult.education|marginal_tvd",
+     "pass": true,
+     "value": 0.0108,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:adult.education|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:adult.education-num|marginal_tvd",
+     "pass": true,
+     "value": 0.0113,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:adult.education-num|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:adult.marital-status|marginal_tvd",
+     "pass": true,
+     "value": 0.0021,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:adult.marital-status|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:adult.occupation|marginal_tvd",
+     "pass": true,
+     "value": 0.0092,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:adult.occupation|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:adult.relationship|marginal_tvd",
+     "pass": true,
+     "value": 0.0056,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:adult.relationship|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:adult.race|marginal_tvd",
+     "pass": true,
+     "value": 0.0029,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:adult.race|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:adult.sex|marginal_tvd",
+     "pass": true,
+     "value": 0.0014,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:adult.sex|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:adult.capital-gain|marginal_ks",
+     "pass": true,
+     "value": 0.0025,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:adult.capital-gain|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:adult.capital-loss|marginal_ks",
+     "pass": true,
+     "value": 0.0015,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:adult.capital-loss|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:adult.hours-per-week|marginal_ks",
+     "pass": true,
+     "value": 0.0119,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:adult.hours-per-week|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:adult.native-country|marginal_tvd",
+     "pass": true,
+     "value": 0.0057,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:adult.native-country|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:adult.label|marginal_tvd",
+     "pass": true,
+     "value": 0.0026,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:adult.label|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:adult|association_max_diff",
+     "pass": false,
+     "value": 0.3898,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:adult|discriminator_auc",
+     "pass": true,
+     "value": 0.5029,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:adult|dcr_ratio",
+     "pass": true,
+     "value": 2.2388,
+     "limit": 0.5
+    },
+    {
+     "id": "scorecard:adult|exact_match_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.01
+    },
+    {
+     "id": "metric:privacy_check_domias_auc",
+     "pass": null,
+     "value": 0.53124,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:privacy_check_closest_distance_auc",
+     "pass": null,
+     "value": 0.520566,
+     "direction": "lower"
+    },
+    {
+     "id": "domain:X1 pk_duplicates|adult",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|adult",
+     "pass": null,
+     "value": 0.0,
+     "real": null
+    },
+    {
+     "id": "domain:X5 rows_ratio",
+     "pass": null,
+     "value": 1.0,
+     "real": null
+    },
+    {
+     "id": "metric:cpu_seconds_per_million_rows",
+     "pass": null,
+     "kind": "cost",
+     "value": 2561.3,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:peak_memory_mib",
+     "pass": null,
+     "kind": "cost",
+     "value": 685.7,
+     "direction": "lower"
+    },
+    {
+     "id": "quality:w1_raw_sd:adult:age",
+     "pass": true,
+     "value": 0.023077,
+     "limit": 0.076651,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:adult:age",
+     "pass": true,
+     "value": 0.026196,
+     "limit": 0.076685,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:adult:age",
+     "pass": true,
+     "value": 0.048403,
+     "limit": 0.05,
+     "alpha": 0.000581
+    },
+    {
+     "id": "quality:js_distance:adult:workclass",
+     "pass": true,
+     "value": 0.009328,
+     "limit": 0.05,
+     "alpha": 0.000822
+    },
+    {
+     "id": "quality:w1_raw_sd:adult:fnlwgt",
+     "pass": false,
+     "value": 0.059891,
+     "limit": 0.05,
+     "alpha": 0.002177
+    },
+    {
+     "id": "quality:w1_rank_normal:adult:fnlwgt",
+     "pass": true,
+     "value": 0.02496,
+     "limit": 0.05,
+     "alpha": 0.001814
+    },
+    {
+     "id": "quality:js_distance:adult:fnlwgt",
+     "pass": true,
+     "value": 0.024718,
+     "limit": 0.05,
+     "alpha": 0.000189
+    },
+    {
+     "id": "quality:js_distance:adult:education",
+     "pass": true,
+     "value": 0.019286,
+     "limit": 0.05,
+     "alpha": 8e-05
+    },
+    {
+     "id": "quality:js_distance:adult:education-num",
+     "pass": true,
+     "value": 0.020107,
+     "limit": 0.05,
+     "alpha": 8e-05
+    },
+    {
+     "id": "quality:js_distance:adult:marital-status",
+     "pass": true,
+     "value": 0.014443,
+     "limit": 0.05,
+     "alpha": 0.002283
+    },
+    {
+     "id": "quality:js_distance:adult:occupation",
+     "pass": true,
+     "value": 0.014848,
+     "limit": 0.05,
+     "alpha": 0.001007
+    },
+    {
+     "id": "quality:js_distance:adult:relationship",
+     "pass": true,
+     "value": 0.006644,
+     "limit": 0.05,
+     "alpha": 0.003271
+    },
+    {
+     "id": "quality:js_distance:adult:race",
+     "pass": true,
+     "value": 0.011234,
+     "limit": 0.071364,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:adult:sex",
+     "pass": true,
+     "value": 0.000678,
+     "limit": 0.05,
+     "alpha": 0.006927
+    },
+    {
+     "id": "quality:w1_raw_sd:adult:capital-gain",
+     "pass": true,
+     "value": 0.009599,
+     "limit": 0.05,
+     "alpha": 0.009003
+    },
+    {
+     "id": "quality:w1_rank_normal:adult:capital-gain",
+     "pass": true,
+     "value": 0.007747,
+     "limit": 0.09142,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:adult:capital-gain",
+     "pass": true,
+     "value": 9.7e-05,
+     "limit": 0.157754,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:adult:capital-loss",
+     "pass": true,
+     "value": 0.004229,
+     "limit": 0.105392,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:adult:capital-loss",
+     "pass": true,
+     "value": 0.002776,
+     "limit": 0.053687,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:adult:capital-loss",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:w1_raw_sd:adult:hours-per-week",
+     "pass": true,
+     "value": 0.027055,
+     "limit": 0.079584,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:adult:hours-per-week",
+     "pass": true,
+     "value": 0.025768,
+     "limit": 0.076131,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:adult:hours-per-week",
+     "pass": true,
+     "value": 0.028792,
+     "limit": 0.05,
+     "alpha": 0.000135
+    },
+    {
+     "id": "quality:js_distance:adult:native-country",
+     "pass": true,
+     "value": 0.021476,
+     "limit": 0.05,
+     "alpha": 0.004144
+    },
+    {
+     "id": "quality:js_distance:adult:label",
+     "pass": true,
+     "value": 0.000497,
+     "limit": 0.132606,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:kway2_tvd_mean:adult",
+     "pass": true,
+     "value": 0.046217,
+     "limit": 0.05,
+     "alpha": 8.5e-05
+    },
+    {
+     "id": "quality:kway2_tvd_max:adult",
+     "pass": false,
+     "value": 0.27775,
+     "limit": 0.15,
+     "alpha": 7.3e-05
+    },
+    {
+     "id": "quality:kway3_tvd_mean:adult",
+     "pass": false,
+     "value": 0.111811,
+     "limit": 0.08,
+     "alpha": 3e-06
+    },
+    {
+     "id": "quality:alpha_precision_gap:adult",
+     "pass": true,
+     "value": 0.02238,
+     "limit": 0.1,
+     "alpha": 0.001318
+    },
+    {
+     "id": "quality:beta_recall_gap:adult",
+     "pass": false,
+     "value": 0.14106,
+     "limit": 0.107971,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:tstr_gap:adult:label",
+     "pass": false,
+     "value": 0.051668,
+     "limit": 0.05,
+     "alpha": 0.003218
+    },
+    {
+     "id": "quality:trts_gap:adult:label",
+     "pass": true,
+     "value": 0.1015,
+     "limit": 388.800793,
+     "alpha": 0.01
+    },
+    {
+     "id": "area:fidelity",
+     "pass": false,
+     "value": 0.9194,
+     "limit": 0
+    },
+    {
+     "id": "metric:fidelity_pass_rate",
+     "pass": null,
+     "value": 0.9194,
+     "direction": "higher"
+    },
+    {
+     "id": "area:utility",
+     "pass": true,
+     "value": 0.5,
+     "limit": 0
+    },
+    {
+     "id": "metric:utility_pass_rate",
+     "pass": null,
+     "value": 0.5,
+     "direction": "higher"
+    },
+    {
+     "id": "goal:distribution_match",
+     "pass": false,
+     "value": 0.9194,
+     "limit": 0.95
+    },
+    {
+     "id": "goal:utility_gap",
+     "pass": false,
+     "value": 0.051668,
+     "limit": 0.05
+    },
+    {
+     "id": "metric:utility_gap_max",
+     "pass": null,
+     "value": 0.051668,
+     "direction": "lower"
+    },
+    {
+     "id": "privacy:record_isolation|singling_out_univariate",
+     "pass": true,
+     "value": 0.014243,
+     "limit": 0.1,
+     "upper": 0.028611,
+     "status": "pass"
+    },
+    {
+     "id": "metric:privacy_record_isolation_singling_out_univariate",
+     "pass": null,
+     "value": 0.014243,
+     "direction": "lower"
+    },
+    {
+     "id": "privacy:record_isolation|singling_out_multivariate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.1,
+     "upper": 0.031923,
+     "status": "pass"
+    },
+    {
+     "id": "metric:privacy_record_isolation_singling_out_multivariate",
+     "pass": null,
+     "value": 0.0,
+     "direction": "lower"
+    },
+    {
+     "id": "privacy:linkage|nearest_neighbour_linkage",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.1,
+     "upper": 0.002349,
+     "status": "pass"
+    },
+    {
+     "id": "metric:privacy_linkage_nearest_neighbour_linkage",
+     "pass": null,
+     "value": 0.0,
+     "direction": "lower"
+    },
+    {
+     "id": "privacy:inference|nearest_neighbour_inference:label",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.1,
+     "upper": 0.022583,
+     "status": "pass"
+    },
+    {
+     "id": "metric:privacy_inference_nearest_neighbour_inference:label",
+     "pass": null,
+     "value": 0.0,
+     "direction": "lower"
+    },
+    {
+     "id": "privacy:inference|nearest_neighbour_inference:capital-gain",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.1,
+     "upper": 0.045913,
+     "status": "pass"
+    },
+    {
+     "id": "metric:privacy_inference_nearest_neighbour_inference:capital-gain",
+     "pass": null,
+     "value": 0.0,
+     "direction": "lower"
+    },
+    {
+     "id": "privacy:inference|attribute_inference_vs_population:label",
+     "pass": true,
+     "value": -0.002763,
+     "limit": 0.05,
+     "upper": 0.005098,
+     "status": "pass"
+    },
+    {
+     "id": "metric:privacy_inference_attribute_inference_vs_population:label",
+     "pass": null,
+     "value": -0.002763,
+     "direction": "lower"
+    },
+    {
+     "id": "privacy:inference|attribute_inference_vs_population:capital-gain",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05,
+     "upper": 0.0,
+     "status": "pass"
+    },
+    {
+     "id": "metric:privacy_inference_attribute_inference_vs_population:capital-gain",
+     "pass": null,
+     "value": 0.0,
+     "direction": "lower"
+    },
+    {
+     "id": "privacy:membership|domias_auc",
+     "pass": true,
+     "value": 0.499041,
+     "limit": 0.65,
+     "upper": 0.506053,
+     "status": "pass"
+    },
+    {
+     "id": "metric:privacy_membership_domias_auc",
+     "pass": null,
+     "value": 0.499041,
+     "direction": "lower"
+    },
+    {
+     "id": "privacy:membership|domias_tpr_at_fpr_0.01",
+     "pass": true,
+     "value": 0.008752,
+     "limit": 0.1,
+     "upper": 0.011324,
+     "status": "pass"
+    },
+    {
+     "id": "metric:privacy_membership_domias_tpr_at_fpr_0.01",
+     "pass": null,
+     "value": 0.008752,
+     "direction": "lower"
+    },
+    {
+     "id": "goal:privacy_internal",
+     "pass": true,
+     "value": null,
+     "status": "pass"
+    },
+    {
+     "id": "goal:privacy_partner_needs_dp",
+     "pass": true,
+     "value": null,
+     "status": "blocked"
+    },
+    {
+     "id": "goal:privacy_public_needs_dp",
+     "pass": true,
+     "value": null,
+     "status": "blocked"
+    },
+    {
+     "id": "metric:privacy_guard_dcr_dcr_p5_syn",
+     "pass": null,
+     "value": 1.426485,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:privacy_guard_dcr_dcr_p5_real",
+     "pass": null,
+     "value": 0.793794,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:privacy_guard_dcr_dcr_ratio",
+     "pass": null,
+     "value": 1.797045,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:privacy_guard_dcr_exact_match_rate",
+     "pass": null,
+     "value": 0.0,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:privacy_guard_dcr_exact_match_rate_real_internal",
+     "pass": null,
+     "value": 0.0,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:privacy_guard_dcr_exact_match_rate_real_any",
+     "pass": null,
+     "value": 0.0,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:privacy_guard_dcr_n",
+     "pass": null,
+     "value": 1500.0,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:privacy_guard_dcr_m",
+     "pass": null,
+     "value": 1500.0,
+     "direction": "higher"
+    }
+   ]
+  }
+ ],
+ "pending": {},
+ "finished": "2026-12-11T15:09:27+00:00"
+}
