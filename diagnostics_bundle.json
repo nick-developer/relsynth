@@ -1,0 +1,5349 @@
+{
+ "bundle_version": 1,
+ "created": "2026-12-11T01:42:32Z",
+ "spec_hash": "cb68208def01",
+ "spec": {
+  "version": 1,
+  "name": "tpch",
+  "source": {
+   "kind": "parquet",
+   "path": "/tmp/tpch01"
+  },
+  "target": {
+   "kind": "csv",
+   "path": "synthetic"
+  },
+  "synthesis": {
+   "seed": 1,
+   "posterior": {
+    "mode": "draw",
+    "datasets": 1,
+    "sample_seed": null
+   },
+   "scale": {
+    "default": 1.0,
+    "tables": {}
+   },
+   "scenario": null,
+   "scenarios": {},
+   "segments": {
+    "default_cap": 8,
+    "min_rows_per_segment": 20,
+    "tables": {},
+    "stratify": "auto",
+    "stratify_max_levels": 20,
+    "stratify_max_cells": 50000000.0,
+    "attribute_strata": "auto",
+    "tie_headers": true,
+    "copied_budget_cells": 20000000.0
+   },
+   "gibbs": {
+    "iterations": 120,
+    "final_iterations": 30,
+    "max_final_iterations": 120,
+    "rhat_target": 1.1,
+    "chains": 1,
+    "merge": true
+   },
+   "copula": {
+    "mode": "rank",
+    "sample_rows": 1500,
+    "iterations": 120,
+    "max_iterations": 3000,
+    "rhat_target": 1.1,
+    "burn_in": 60,
+    "lkj_eta": 2.0,
+    "grid": 64,
+    "min_rows": 80,
+    "pooled_cells": 1000000.0,
+    "mh_steps": 15,
+    "mcse_z": 0.01
+   },
+   "marginals": {
+    "bayesian_bootstrap": true,
+    "dirichlet_prior": 0.25,
+    "max_levels": 200,
+    "tail_trim": 0.0,
+    "point_mass_knots": false,
+    "min_dependence_rows": 5,
+    "fd_bf": 100.0,
+    "joint_max_levels": 64,
+    "joint_min_cramers_v": 0.3,
+    "same_value_pairs": 0.0,
+    "discrete_int_max": 30,
+    "max_obs": 20000,
+    "fd_sample_rows": 50000,
+    "segment_prior_rows": 0.0,
+    "segment_floor_rows": 0.0,
+    "segment_prior_mode": "shape"
+   },
+   "facts": {
+    "min_group_rows": 30,
+    "frailty": "auto",
+    "frailty_threshold": 1.5,
+    "pairs": "auto",
+    "multiplicity": "auto",
+    "count_model": "auto",
+    "count_model_bf": 100.0,
+    "group_fallback": "auto",
+    "link_degree": "auto",
+    "orphans": "drop",
+    "orphans_min_rows": 30,
+    "null_anchor": "drop",
+    "link_degree_min_rows": 50.0,
+    "frailty_min_rows": 30,
+    "occupancy_z": -4.0,
+    "occupancy_min_expected": 10.0,
+    "dp_count_sweeps": 30,
+    "segment_totals": "auto",
+    "segment_total_sweeps": 4,
+    "dp_count_start": "draw",
+    "null_partner": "auto",
+    "joint_links": "auto",
+    "joint_links_bf": 100.0,
+    "joint_links_max_levels": 4096
+   },
+   "structure": {
+    "structural_prior": 0.9,
+    "structural_pooling": 3.0,
+    "beta_prior": 0.5,
+    "conditional_inclusion": "auto",
+    "inclusion_min_expected": 10.0,
+    "inclusion_fk_levels": true,
+    "inclusion_max_levels": 50,
+    "inclusion_multiplicity": "bonferroni",
+    "participation": "auto",
+    "code_links": "segments",
+    "code_links_max_levels": 64,
+    "link_affinity": "rows"
+   },
+   "uniqueness": {
+    "mh_sweeps": 20,
+    "grain": "auto",
+    "rake_rounds": 3,
+    "free_parent_repair": "auto"
+   },
+   "trees": {
+    "max_depth": "auto",
+    "frailty": "auto"
+   },
+   "text": {
+    "order": 3,
+    "min_token_rows": 3,
+    "max_copy_ngram": 8,
+    "backoff_strength": 2.0,
+    "max_retries": 30
+   },
+   "rules": {
+    "max_rejection_rounds": 100,
+    "rake_max_levels": 50,
+    "rake_max_cells": 2000,
+    "balance_floor": "auto",
+    "late": "enforce",
+    "categorical_repair": "on"
+   },
+   "repair": {
+    "pair_tries": 200,
+    "constraint_rounds": 200,
+    "thin_rounds": 200,
+    "tree_redraws": 40,
+    "unique_code_rounds": 50,
+    "participation_rounds": 4,
+    "occupancy_rounds": 20
+   },
+   "detection": {
+    "group_effect_share": 0.95,
+    "scd_stable_share": 0.99,
+    "scd_wellformed_share": 0.99,
+    "scd_max_versions": 50
+   },
+   "evaluation": {
+    "thresholds": {},
+    "assoc_max_rows": 20000,
+    "discriminator_rows": 5000,
+    "privacy_check": true,
+    "privacy_check_people": 3000,
+    "score": {
+     "weights": null,
+     "bands": null,
+     "gates": null,
+     "privacy_context": "internal"
+    }
+   },
+   "per_table": {},
+   "settings_file": null,
+   "binary": {
+    "generator": "placeholder"
+   },
+   "privacy": {
+    "suppress_small_counts": 5,
+    "dp": null,
+    "near_copy": "off",
+    "near_copy_ratio": 1.0,
+    "near_copy_rounds": 20,
+    "near_copy_max_rows": 20000
+   },
+   "pushdown": {
+    "mode": "auto",
+    "min_rows": 1000000,
+    "sample_rows": 500000
+   },
+   "generator": "copula",
+   "generator_selection": {
+    "mode": "off",
+    "seeds": 1,
+    "candidates": null
+   },
+   "compute": {
+    "preset": "cpu",
+    "file": null,
+    "overrides": {}
+   },
+   "workers": "auto",
+   "streams": "keyed",
+   "runtime": {
+    "executor": "auto",
+    "workers": null,
+    "partition_rows": 1000000,
+    "start": null,
+    "master": null
+   }
+  },
+  "tables": {
+   "region": {
+    "role": "entity",
+    "mode": "copy",
+    "description": "5 regions (Clause 1.4.1)",
+    "columns": {
+     "r_regionkey": {
+      "type": "id",
+      "nullable": true
+     },
+     "r_name": {
+      "type": "categorical",
+      "nullable": true
+     },
+     "r_comment": {
+      "type": "text",
+      "nullable": true
+     }
+    },
+    "primary_key": "r_regionkey",
+    "partial_unique": [],
+    "unique": []
+   },
+   "nation": {
+    "role": "entity",
+    "mode": "copy",
+    "description": "25 nations (Clause 1.4.1)",
+    "columns": {
+     "n_nationkey": {
+      "type": "id",
+      "nullable": true
+     },
+     "n_name": {
+      "type": "categorical",
+      "nullable": true
+     },
+     "n_regionkey": {
+      "type": "id",
+      "nullable": true
+     },
+     "n_comment": {
+      "type": "text",
+      "nullable": true
+     }
+    },
+    "primary_key": "n_nationkey",
+    "partial_unique": [],
+    "unique": []
+   },
+   "part": {
+    "role": "entity",
+    "description": "SF*200,000 parts",
+    "columns": {
+     "p_partkey": {
+      "type": "id",
+      "nullable": true
+     },
+     "p_name": {
+      "type": "text",
+      "nullable": true
+     },
+     "p_mfgr": {
+      "type": "categorical",
+      "nullable": true
+     },
+     "p_brand": {
+      "type": "categorical",
+      "nullable": true
+     },
+     "p_type": {
+      "type": "categorical",
+      "nullable": true
+     },
+     "p_size": {
+      "type": "integer",
+      "min": 1,
+      "max": 50,
+      "nullable": true
+     },
+     "p_container": {
+      "type": "categorical",
+      "nullable": true
+     },
+     "p_retailprice": {
+      "type": "float",
+      "min": 0,
+      "decimals": 2,
+      "nullable": true
+     },
+     "p_comment": {
+      "type": "text",
+      "nullable": true
+     }
+    },
+    "primary_key": "p_partkey",
+    "dimensions": [
+     {
+      "key": "p_brand",
+      "columns": [
+       "p_mfgr"
+      ]
+     }
+    ],
+    "partial_unique": [],
+    "unique": []
+   },
+   "supplier": {
+    "role": "entity",
+    "description": "SF*10,000 suppliers",
+    "columns": {
+     "s_suppkey": {
+      "type": "id",
+      "nullable": true
+     },
+     "s_name": {
+      "type": "pii",
+      "pii": {
+       "generator": "pattern"
+      },
+      "nullable": true
+     },
+     "s_address": {
+      "type": "pii",
+      "pii": {
+       "generator": "pattern"
+      },
+      "nullable": true
+     },
+     "s_nationkey": {
+      "type": "id",
+      "nullable": true
+     },
+     "s_phone": {
+      "type": "pii",
+      "pii": {
+       "generator": "phone"
+      },
+      "nullable": true
+     },
+     "s_acctbal": {
+      "type": "float",
+      "min": -999.99,
+      "max": 9999.99,
+      "decimals": 2,
+      "nullable": true
+     },
+     "s_comment": {
+      "type": "text",
+      "nullable": true
+     }
+    },
+    "primary_key": "s_suppkey",
+    "partial_unique": [],
+    "unique": []
+   },
+   "partsupp": {
+    "role": "fact",
+    "description": "the suppliers of each part; primary key (ps_partkey, ps_suppkey)",
+    "columns": {
+     "ps_partkey": {
+      "type": "id",
+      "nullable": true
+     },
+     "ps_suppkey": {
+      "type": "id",
+      "nullable": true
+     },
+     "ps_availqty": {
+      "type": "integer",
+      "min": 1,
+      "max": 9999,
+      "nullable": true
+     },
+     "ps_supplycost": {
+      "type": "float",
+      "min": 1,
+      "max": 1000,
+      "decimals": 2,
+      "nullable": true
+     },
+     "ps_comment": {
+      "type": "text",
+      "nullable": true
+     }
+    },
+    "unique": [
+     [
+      "ps_partkey",
+      "ps_suppkey"
+     ]
+    ],
+    "fact": {
+     "anchor": "part",
+     "partner": "supplier"
+    },
+    "partial_unique": []
+   },
+   "customer": {
+    "role": "entity",
+    "description": "SF*150,000 customers",
+    "columns": {
+     "c_custkey": {
+      "type": "id",
+      "nullable": true
+     },
+     "c_name": {
+      "type": "pii",
+      "pii": {
+       "generator": "pattern"
+      },
+      "nullable": true
+     },
+     "c_address": {
+      "type": "pii",
+      "pii": {
+       "generator": "pattern"
+      },
+      "nullable": true
+     },
+     "c_nationkey": {
+      "type": "id",
+      "nullable": true
+     },
+     "c_phone": {
+      "type": "pii",
+      "pii": {
+       "generator": "phone"
+      },
+      "nullable": true
+     },
+     "c_acctbal": {
+      "type": "float",
+      "min": -999.99,
+      "max": 9999.99,
+      "decimals": 2,
+      "nullable": true
+     },
+     "c_mktsegment": {
+      "type": "categorical",
+      "nullable": true
+     },
+     "c_comment": {
+      "type": "text",
+      "nullable": true
+     }
+    },
+    "primary_key": "c_custkey",
+    "partial_unique": [],
+    "unique": []
+   },
+   "orders": {
+    "role": "entity",
+    "description": "SF*1,500,000 orders, the header of lineitem; one third of customers have none",
+    "columns": {
+     "o_orderkey": {
+      "type": "id",
+      "nullable": true
+     },
+     "o_custkey": {
+      "type": "id",
+      "nullable": true
+     },
+     "o_orderstatus": {
+      "type": "categorical",
+      "nullable": true
+     },
+     "o_totalprice": {
+      "type": "float",
+      "min": 0,
+      "decimals": 2,
+      "nullable": true
+     },
+     "o_orderdate": {
+      "type": "date",
+      "nullable": true
+     },
+     "o_orderpriority": {
+      "type": "categorical",
+      "nullable": true
+     },
+     "o_clerk": {
+      "type": "categorical",
+      "nullable": true
+     },
+     "o_shippriority": {
+      "type": "constant",
+      "description": "always 0 (clause 4.2.3)",
+      "nullable": true
+     },
+     "o_comment": {
+      "type": "text",
+      "nullable": true
+     }
+    },
+    "primary_key": "o_orderkey",
+    "partial_unique": [],
+    "unique": []
+   },
+   "lineitem": {
+    "role": "fact",
+    "description": "order lines; primary key (l_orderkey, l_linenumber)",
+    "columns": {
+     "l_orderkey": {
+      "type": "id",
+      "nullable": true
+     },
+     "l_partkey": {
+      "type": "id",
+      "nullable": true
+     },
+     "l_suppkey": {
+      "type": "id",
+      "nullable": true
+     },
+     "l_linenumber": {
+      "description": "1 to 7 lines per order (clause 4.2.3)",
+      "type": "sequence",
+      "within": "l_orderkey",
+      "start": 1,
+      "nullable": true
+     },
+     "l_quantity": {
+      "type": "float",
+      "min": 1,
+      "max": 50,
+      "decimals": 0,
+      "description": "random value [1 .. 50] (Clause 4.2.3), whole numbers stored as DECIMAL; with 2 decimals the price derive (rounded to the stored 2 decimals) could not hold",
+      "nullable": true
+     },
+     "l_extendedprice": {
+      "type": "float",
+      "min": 0,
+      "decimals": 2,
+      "nullable": true
+     },
+     "l_discount": {
+      "type": "float",
+      "min": 0,
+      "max": 0.1,
+      "decimals": 2,
+      "nullable": true
+     },
+     "l_tax": {
+      "type": "float",
+      "min": 0,
+      "max": 0.08,
+      "decimals": 2,
+      "nullable": true
+     },
+     "l_returnflag": {
+      "type": "categorical",
+      "nullable": true
+     },
+     "l_linestatus": {
+      "type": "categorical",
+      "nullable": true
+     },
+     "l_shipdate": {
+      "type": "date",
+      "offset_from": "l_orderkey.o_orderdate",
+      "description": "O_ORDERDATE + random value [1 .. 121] (Clause 4.2.3)",
+      "nullable": true
+     },
+     "l_commitdate": {
+      "type": "date",
+      "offset_from": "l_orderkey.o_orderdate",
+      "description": "O_ORDERDATE + random value [30 .. 90] (Clause 4.2.3)",
+      "nullable": true
+     },
+     "l_receiptdate": {
+      "type": "date",
+      "offset_from": "l_shipdate",
+      "description": "L_SHIPDATE + random value [1 .. 30] (Clause 4.2.3)",
+      "nullable": true
+     },
+     "l_shipinstruct": {
+      "type": "categorical",
+      "nullable": true
+     },
+     "l_shipmode": {
+      "type": "categorical",
+      "nullable": true
+     },
+     "l_comment": {
+      "type": "text",
+      "nullable": true
+     }
+    },
+    "unique": [
+     [
+      "l_orderkey",
+      "l_linenumber"
+     ]
+    ],
+    "fact": {
+     "anchor": "orders",
+     "partner": "part",
+     "time_column": "l_shipdate",
+     "time_bucket": "month"
+    },
+    "partial_unique": []
+   }
+  },
+  "relationships": [
+   {
+    "child": "nation",
+    "child_key": "n_regionkey",
+    "parent": "region",
+    "parent_key": "r_regionkey",
+    "kind": "many_to_one",
+    "composite": false,
+    "name": "nation.n_regionkey->region"
+   },
+   {
+    "child": "supplier",
+    "child_key": "s_nationkey",
+    "parent": "nation",
+    "parent_key": "n_nationkey",
+    "kind": "many_to_one",
+    "composite": false,
+    "name": "supplier.s_nationkey->nation"
+   },
+   {
+    "child": "customer",
+    "child_key": "c_nationkey",
+    "parent": "nation",
+    "parent_key": "n_nationkey",
+    "kind": "many_to_one",
+    "composite": false,
+    "name": "customer.c_nationkey->nation"
+   },
+   {
+    "child": "partsupp",
+    "child_key": "ps_partkey",
+    "parent": "part",
+    "parent_key": "p_partkey",
+    "kind": "many_to_one",
+    "composite": false,
+    "name": "partsupp.ps_partkey->part"
+   },
+   {
+    "child": "partsupp",
+    "child_key": "ps_suppkey",
+    "parent": "supplier",
+    "parent_key": "s_suppkey",
+    "kind": "many_to_one",
+    "composite": false,
+    "name": "partsupp.ps_suppkey->supplier"
+   },
+   {
+    "child": "orders",
+    "child_key": "o_custkey",
+    "parent": "customer",
+    "parent_key": "c_custkey",
+    "kind": "many_to_one",
+    "composite": false,
+    "name": "orders.o_custkey->customer"
+   },
+   {
+    "child": "lineitem",
+    "child_key": "l_orderkey",
+    "parent": "orders",
+    "parent_key": "o_orderkey",
+    "kind": "many_to_one",
+    "composite": false,
+    "name": "lineitem.l_orderkey->orders"
+   },
+   {
+    "child": "lineitem",
+    "child_key": "l_partkey",
+    "parent": "part",
+    "parent_key": "p_partkey",
+    "kind": "many_to_one",
+    "composite": false,
+    "name": "lineitem.l_partkey->part"
+   },
+   {
+    "child": "lineitem",
+    "child_key": "l_suppkey",
+    "parent": "supplier",
+    "parent_key": "s_suppkey",
+    "kind": "many_to_one",
+    "composite": false,
+    "name": "lineitem.l_suppkey->supplier"
+   }
+  ],
+  "rules": [
+   {
+    "table": "lineitem",
+    "type": "check",
+    "expr": "between(days(l_shipdate) - days(l_orderkey.o_orderdate), 1, 121)"
+   },
+   {
+    "table": "lineitem",
+    "type": "check",
+    "expr": "between(days(l_commitdate) - days(l_orderkey.o_orderdate), 30, 90)"
+   },
+   {
+    "table": "lineitem",
+    "type": "check",
+    "expr": "between(days(l_receiptdate) - days(l_shipdate), 1, 30)"
+   },
+   {
+    "table": "lineitem",
+    "type": "derive",
+    "expr": "l_linestatus = where(l_shipdate > '1995-06-17', 'O', 'F')"
+   },
+   {
+    "table": "lineitem",
+    "type": "check",
+    "expr": "(l_receiptdate > '1995-06-17' and l_returnflag == 'N') or (l_receiptdate <= '1995-06-17' and l_returnflag in ['R', 'A'])"
+   },
+   {
+    "table": "lineitem",
+    "type": "derive",
+    "expr": "l_extendedprice = l_quantity * l_partkey.p_retailprice",
+    "tolerance": 0.001
+   },
+   {
+    "table": "orders",
+    "type": "check",
+    "expr": "o_orderdate >= '1992-01-01' and o_orderdate <= '1998-08-02'"
+   }
+  ]
+ },
+ "environment": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pandas": "3.0.5"
+ },
+ "errors": [],
+ "profile": {
+  "region": {
+   "rows": 5,
+   "columns": {
+    "r_regionkey": {
+     "declared": "id",
+     "null_rate": 0.0,
+     "distinct": 5,
+     "distinct_ratio": 1.0,
+     "integer_valued": true,
+     "monotone": true,
+     "skew": 0.0
+    },
+    "r_name": {
+     "declared": "categorical",
+     "null_rate": 0.0,
+     "distinct": 5,
+     "distinct_ratio": 1.0,
+     "mean_len": 6.8,
+     "mean_tokens": 1.2,
+     "singleton_share": 1.0,
+     "top_level_share": null,
+     "looks_like_email": 0.0
+    },
+    "r_comment": {
+     "declared": "text",
+     "null_rate": 0.0,
+     "distinct": 5,
+     "distinct_ratio": 1.0,
+     "mean_len": 66.0,
+     "mean_tokens": 9.6,
+     "singleton_share": 1.0,
+     "top_level_share": null,
+     "looks_like_email": 0.0
+    }
+   },
+   "key_candidates": []
+  },
+  "nation": {
+   "rows": 25,
+   "columns": {
+    "n_nationkey": {
+     "declared": "id",
+     "null_rate": 0.0,
+     "distinct": 25,
+     "distinct_ratio": 1.0,
+     "integer_valued": true,
+     "monotone": true,
+     "skew": 0.0
+    },
+    "n_name": {
+     "declared": "categorical",
+     "null_rate": 0.0,
+     "distinct": 25,
+     "distinct_ratio": 1.0,
+     "mean_len": 7.1,
+     "mean_tokens": 1.1,
+     "singleton_share": 1.0,
+     "top_level_share": null,
+     "looks_like_email": 0.0
+    },
+    "n_regionkey": {
+     "declared": "id",
+     "null_rate": 0.0,
+     "distinct": 5,
+     "distinct_ratio": 0.2,
+     "integer_valued": true,
+     "monotone": false,
+     "skew": 0.0
+    },
+    "n_comment": {
+     "declared": "text",
+     "null_rate": 0.0,
+     "distinct": 25,
+     "distinct_ratio": 1.0,
+     "mean_len": 74.3,
+     "mean_tokens": 10.6,
+     "singleton_share": 1.0,
+     "top_level_share": null,
+     "looks_like_email": 0.0
+    }
+   },
+   "key_candidates": []
+  },
+  "part": {
+   "rows": 20000,
+   "columns": {
+    "p_partkey": {
+     "declared": "id",
+     "null_rate": 0.0,
+     "distinct": 20000,
+     "distinct_ratio": 1.0,
+     "integer_valued": true,
+     "monotone": true,
+     "skew": 0.0
+    },
+    "p_name": {
+     "declared": "text",
+     "null_rate": 0.0,
+     "distinct": 20000,
+     "distinct_ratio": 1.0,
+     "mean_len": 32.7,
+     "mean_tokens": 5.0,
+     "singleton_share": 1.0,
+     "top_level_share": null,
+     "looks_like_email": 0.0
+    },
+    "p_mfgr": {
+     "declared": "categorical",
+     "null_rate": 0.0,
+     "distinct": 5,
+     "distinct_ratio": 0.0003,
+     "mean_len": 14.0,
+     "mean_tokens": 1.0,
+     "singleton_share": 0.0,
+     "top_level_share": 0.2024,
+     "looks_like_email": 0.0
+    },
+    "p_brand": {
+     "declared": "categorical",
+     "null_rate": 0.0,
+     "distinct": 25,
+     "distinct_ratio": 0.0013,
+     "mean_len": 8.0,
+     "mean_tokens": 1.0,
+     "singleton_share": 0.0,
+     "top_level_share": 0.0415,
+     "looks_like_email": 0.0
+    },
+    "p_type": {
+     "declared": "categorical",
+     "null_rate": 0.0,
+     "distinct": 150,
+     "distinct_ratio": 0.0075,
+     "mean_len": 20.6,
+     "mean_tokens": 3.0,
+     "singleton_share": 0.0,
+     "top_level_share": 0.0083,
+     "looks_like_email": 0.0
+    },
+    "p_size": {
+     "declared": "integer",
+     "null_rate": 0.0,
+     "distinct": 50,
+     "distinct_ratio": 0.0025,
+     "integer_valued": true,
+     "monotone": false,
+     "skew": 0.006
+    },
+    "p_container": {
+     "declared": "categorical",
+     "null_rate": 0.0,
+     "distinct": 40,
+     "distinct_ratio": 0.002,
+     "mean_len": 7.6,
+     "mean_tokens": 2.0,
+     "singleton_share": 0.0,
+     "top_level_share": 0.027,
+     "looks_like_email": 0.0
+    },
+    "p_retailprice": {
+     "declared": "float",
+     "null_rate": 0.0,
+     "distinct": 2899,
+     "distinct_ratio": 0.1449,
+     "integer_valued": false,
+     "monotone": false,
+     "skew": 0.0
+    },
+    "p_comment": {
+     "declared": "text",
+     "null_rate": 0.0,
+     "distinct": 17482,
+     "distinct_ratio": 0.8741,
+     "mean_len": 13.5,
+     "mean_tokens": 2.5,
+     "singleton_share": 0.9184,
+     "top_level_share": 0.0006,
+     "looks_like_email": 0.0
+    }
+   },
+   "key_candidates": []
+  },
+  "supplier": {
+   "rows": 1000,
+   "columns": {
+    "s_suppkey": {
+     "declared": "id",
+     "null_rate": 0.0,
+     "distinct": 1000,
+     "distinct_ratio": 1.0,
+     "integer_valued": true,
+     "monotone": true,
+     "skew": 0.0
+    },
+    "s_name": {
+     "declared": "pii",
+     "null_rate": 0.0,
+     "distinct": 1000,
+     "distinct_ratio": 1.0,
+     "mean_len": 18.0,
+     "mean_tokens": 1.0,
+     "singleton_share": 1.0,
+     "top_level_share": null,
+     "looks_like_email": 0.0
+    },
+    "s_address": {
+     "declared": "pii",
+     "null_rate": 0.0,
+     "distinct": 1000,
+     "distinct_ratio": 1.0,
+     "mean_len": 25.2,
+     "mean_tokens": 1.4,
+     "singleton_share": 1.0,
+     "top_level_share": null,
+     "looks_like_email": 0.0
+    },
+    "s_nationkey": {
+     "declared": "id",
+     "null_rate": 0.0,
+     "distinct": 25,
+     "distinct_ratio": 0.025,
+     "integer_valued": true,
+     "monotone": false,
+     "skew": -0.006
+    },
+    "s_phone": {
+     "declared": "pii",
+     "null_rate": 0.0,
+     "distinct": 1000,
+     "distinct_ratio": 1.0,
+     "mean_len": 15.0,
+     "mean_tokens": 1.0,
+     "singleton_share": 1.0,
+     "top_level_share": null,
+     "looks_like_email": 0.0
+    },
+    "s_acctbal": {
+     "declared": "float",
+     "null_rate": 0.0,
+     "distinct": 999,
+     "distinct_ratio": 0.999,
+     "integer_valued": false,
+     "monotone": false,
+     "skew": 0.033
+    },
+    "s_comment": {
+     "declared": "text",
+     "null_rate": 0.0,
+     "distinct": 1000,
+     "distinct_ratio": 1.0,
+     "mean_len": 62.0,
+     "mean_tokens": 9.0,
+     "singleton_share": 1.0,
+     "top_level_share": null,
+     "looks_like_email": 0.0
+    }
+   },
+   "key_candidates": []
+  },
+  "partsupp": {
+   "rows": 80000,
+   "columns": {
+    "ps_partkey": {
+     "declared": "id",
+     "null_rate": 0.0,
+     "distinct": 20000,
+     "distinct_ratio": 0.25,
+     "integer_valued": true,
+     "monotone": true,
+     "skew": 0.0
+    },
+    "ps_suppkey": {
+     "declared": "id",
+     "null_rate": 0.0,
+     "distinct": 1000,
+     "distinct_ratio": 0.0125,
+     "integer_valued": true,
+     "monotone": false,
+     "skew": 0.0
+    },
+    "ps_availqty": {
+     "declared": "integer",
+     "null_rate": 0.0,
+     "distinct": 9996,
+     "distinct_ratio": 0.125,
+     "integer_valued": true,
+     "monotone": false,
+     "skew": -0.0
+    },
+    "ps_supplycost": {
+     "declared": "float",
+     "null_rate": 0.0,
+     "distinct": 54983,
+     "distinct_ratio": 0.6873,
+     "integer_valued": false,
+     "monotone": false,
+     "skew": 0.004
+    },
+    "ps_comment": {
+     "declared": "text",
+     "null_rate": 0.0,
+     "distinct": 79991,
+     "distinct_ratio": 0.9999,
+     "mean_len": 123.5,
+     "mean_tokens": 17.1,
+     "singleton_share": 0.9999,
+     "top_level_share": null,
+     "looks_like_email": 0.0
+    }
+   },
+   "key_candidates": [
+    {
+     "columns": [
+      "ps_partkey",
+      "ps_suppkey"
+     ],
+     "duplicate_rate": 0.0,
+     "rows": 80000,
+     "declared": true,
+     "expected_repeats_independent": 118.501
+    }
+   ]
+  },
+  "customer": {
+   "rows": 15000,
+   "columns": {
+    "c_custkey": {
+     "declared": "id",
+     "null_rate": 0.0,
+     "distinct": 15000,
+     "distinct_ratio": 1.0,
+     "integer_valued": true,
+     "monotone": true,
+     "skew": 0.0
+    },
+    "c_name": {
+     "declared": "pii",
+     "null_rate": 0.0,
+     "distinct": 15000,
+     "distinct_ratio": 1.0,
+     "mean_len": 18.0,
+     "mean_tokens": 1.0,
+     "singleton_share": 1.0,
+     "top_level_share": null,
+     "looks_like_email": 0.0
+    },
+    "c_address": {
+     "declared": "pii",
+     "null_rate": 0.0,
+     "distinct": 15000,
+     "distinct_ratio": 1.0,
+     "mean_len": 25.2,
+     "mean_tokens": 1.4,
+     "singleton_share": 1.0,
+     "top_level_share": null,
+     "looks_like_email": 0.0
+    },
+    "c_nationkey": {
+     "declared": "id",
+     "null_rate": 0.0,
+     "distinct": 25,
+     "distinct_ratio": 0.0017,
+     "integer_valued": true,
+     "monotone": false,
+     "skew": 0.016
+    },
+    "c_phone": {
+     "declared": "pii",
+     "null_rate": 0.0,
+     "distinct": 15000,
+     "distinct_ratio": 1.0,
+     "mean_len": 15.0,
+     "mean_tokens": 1.0,
+     "singleton_share": 1.0,
+     "top_level_share": null,
+     "looks_like_email": 0.0
+    },
+    "c_acctbal": {
+     "declared": "float",
+     "null_rate": 0.0,
+     "distinct": 14887,
+     "distinct_ratio": 0.9925,
+     "integer_valued": false,
+     "monotone": false,
+     "skew": 0.015
+    },
+    "c_mktsegment": {
+     "declared": "categorical",
+     "null_rate": 0.0,
+     "distinct": 5,
+     "distinct_ratio": 0.0003,
+     "mean_len": 9.0,
+     "mean_tokens": 1.0,
+     "singleton_share": 0.0,
+     "top_level_share": 0.2074,
+     "looks_like_email": 0.0
+    },
+    "c_comment": {
+     "declared": "text",
+     "null_rate": 0.0,
+     "distinct": 15000,
+     "distinct_ratio": 1.0,
+     "mean_len": 72.8,
+     "mean_tokens": 10.4,
+     "singleton_share": 1.0,
+     "top_level_share": null,
+     "looks_like_email": 0.0
+    }
+   },
+   "key_candidates": [
+    {
+     "columns": [
+      "c_nationkey",
+      "c_mktsegment"
+     ],
+     "duplicate_rate": 0.991667,
+     "rows": 15000,
+     "declared": false,
+     "expected_repeats_independent": 899889.023
+    }
+   ]
+  },
+  "orders": {
+   "rows": 150000,
+   "columns": {
+    "o_orderkey": {
+     "declared": "id",
+     "null_rate": 0.0,
+     "distinct": 150000,
+     "distinct_ratio": 1.0,
+     "integer_valued": true,
+     "monotone": true,
+     "skew": 0.0
+    },
+    "o_custkey": {
+     "declared": "id",
+     "null_rate": 0.0,
+     "distinct": 10000,
+     "distinct_ratio": 0.0667,
+     "integer_valued": true,
+     "monotone": false,
+     "skew": 0.002
+    },
+    "o_orderstatus": {
+     "declared": "categorical",
+     "null_rate": 0.0,
+     "distinct": 3,
+     "distinct_ratio": 0.0,
+     "mean_len": 1.0,
+     "mean_tokens": 1.0,
+     "singleton_share": 0.0,
+     "top_level_share": 0.4884,
+     "looks_like_email": 0.0
+    },
+    "o_totalprice": {
+     "declared": "float",
+     "null_rate": 0.0,
+     "distinct": 149565,
+     "distinct_ratio": 0.9971,
+     "integer_valued": false,
+     "monotone": false,
+     "skew": 0.374
+    },
+    "o_orderdate": {
+     "declared": "date",
+     "null_rate": 0.0,
+     "distinct": 2406,
+     "distinct_ratio": 0.016
+    },
+    "o_orderpriority": {
+     "declared": "categorical",
+     "null_rate": 0.0,
+     "distinct": 5,
+     "distinct_ratio": 0.0,
+     "mean_len": 8.4,
+     "mean_tokens": 1.2,
+     "singleton_share": 0.0,
+     "top_level_share": 0.2016,
+     "looks_like_email": 0.0
+    },
+    "o_clerk": {
+     "declared": "categorical",
+     "null_rate": 0.0,
+     "distinct": 1000,
+     "distinct_ratio": 0.0067,
+     "mean_len": 15.0,
+     "mean_tokens": 1.0,
+     "singleton_share": 0.0,
+     "top_level_share": 0.0013,
+     "looks_like_email": 0.0
+    },
+    "o_shippriority": {
+     "declared": "constant",
+     "null_rate": 0.0,
+     "distinct": 1,
+     "distinct_ratio": 0.0,
+     "integer_valued": true,
+     "monotone": true,
+     "skew": null
+    },
+    "o_comment": {
+     "declared": "text",
+     "null_rate": 0.0,
+     "distinct": 149770,
+     "distinct_ratio": 0.9985,
+     "mean_len": 48.5,
+     "mean_tokens": 7.2,
+     "singleton_share": 0.9985,
+     "top_level_share": null,
+     "looks_like_email": 0.0
+    }
+   },
+   "key_candidates": [
+    {
+     "columns": [
+      "o_custkey",
+      "o_orderstatus"
+     ],
+     "duplicate_rate": 0.846213,
+     "rows": 150000,
+     "declared": false,
+     "expected_repeats_independent": 595011.056
+    },
+    {
+     "columns": [
+      "o_custkey",
+      "o_orderpriority"
+     ],
+     "duplicate_rate": 0.6918,
+     "rows": 150000,
+     "declared": false,
+     "expected_repeats_independent": 250368.443
+    }
+   ]
+  },
+  "lineitem": {
+   "rows": 600572,
+   "columns": {
+    "l_orderkey": {
+     "declared": "id",
+     "null_rate": 0.0,
+     "distinct": 150000,
+     "distinct_ratio": 0.2498,
+     "integer_valued": true,
+     "monotone": true,
+     "skew": -0.002
+    },
+    "l_partkey": {
+     "declared": "id",
+     "null_rate": 0.0,
+     "distinct": 20000,
+     "distinct_ratio": 0.0333,
+     "integer_valued": true,
+     "monotone": false,
+     "skew": -0.0
+    },
+    "l_suppkey": {
+     "declared": "id",
+     "null_rate": 0.0,
+     "distinct": 1000,
+     "distinct_ratio": 0.0017,
+     "integer_valued": true,
+     "monotone": false,
+     "skew": -0.0
+    },
+    "l_linenumber": {
+     "declared": "sequence",
+     "null_rate": 0.0,
+     "distinct": 7,
+     "distinct_ratio": 0.0,
+     "integer_valued": true,
+     "monotone": false,
+     "skew": 0.576
+    },
+    "l_quantity": {
+     "declared": "float",
+     "null_rate": 0.0,
+     "distinct": 50,
+     "distinct_ratio": 0.0001,
+     "integer_valued": true,
+     "monotone": false,
+     "skew": -0.003
+    },
+    "l_extendedprice": {
+     "declared": "float",
+     "null_rate": 0.0,
+     "distinct": 130792,
+     "distinct_ratio": 0.2178,
+     "integer_valued": false,
+     "monotone": false,
+     "skew": 0.348
+    },
+    "l_discount": {
+     "declared": "float",
+     "null_rate": 0.0,
+     "distinct": 11,
+     "distinct_ratio": 0.0,
+     "integer_valued": false,
+     "monotone": false,
+     "skew": -0.002
+    },
+    "l_tax": {
+     "declared": "float",
+     "null_rate": 0.0,
+     "distinct": 9,
+     "distinct_ratio": 0.0,
+     "integer_valued": false,
+     "monotone": false,
+     "skew": -0.003
+    },
+    "l_returnflag": {
+     "declared": "categorical",
+     "null_rate": 0.0,
+     "distinct": 3,
+     "distinct_ratio": 0.0,
+     "mean_len": 1.0,
+     "mean_tokens": 1.0,
+     "singleton_share": 0.0,
+     "top_level_share": 0.507,
+     "looks_like_email": 0.0
+    },
+    "l_linestatus": {
+     "declared": "categorical",
+     "null_rate": 0.0,
+     "distinct": 2,
+     "distinct_ratio": 0.0,
+     "mean_len": 1.0,
+     "mean_tokens": 1.0,
+     "singleton_share": 0.0,
+     "top_level_share": 0.5007,
+     "looks_like_email": 0.0
+    },
+    "l_shipdate": {
+     "declared": "date",
+     "null_rate": 0.0,
+     "distinct": 2525,
+     "distinct_ratio": 0.0042
+    },
+    "l_commitdate": {
+     "declared": "date",
+     "null_rate": 0.0,
+     "distinct": 2466,
+     "distinct_ratio": 0.0041
+    },
+    "l_receiptdate": {
+     "declared": "date",
+     "null_rate": 0.0,
+     "distinct": 2547,
+     "distinct_ratio": 0.0042
+    },
+    "l_shipinstruct": {
+     "declared": "categorical",
+     "null_rate": 0.0,
+     "distinct": 4,
+     "distinct_ratio": 0.0,
+     "mean_len": 12.0,
+     "mean_tokens": 2.2,
+     "singleton_share": 0.0,
+     "top_level_share": 0.2509,
+     "looks_like_email": 0.0
+    },
+    "l_shipmode": {
+     "declared": "categorical",
+     "null_rate": 0.0,
+     "distinct": 7,
+     "distinct_ratio": 0.0,
+     "mean_len": 4.3,
+     "mean_tokens": 1.1,
+     "singleton_share": 0.0,
+     "top_level_share": 0.1432,
+     "looks_like_email": 0.0
+    },
+    "l_comment": {
+     "declared": "text",
+     "null_rate": 0.0,
+     "distinct": 538684,
+     "distinct_ratio": 0.897,
+     "mean_len": 26.5,
+     "mean_tokens": 4.3,
+     "singleton_share": 0.9472,
+     "top_level_share": 0.0002,
+     "looks_like_email": 0.0
+    }
+   },
+   "key_candidates": [
+    {
+     "columns": [
+      "l_orderkey",
+      "l_partkey"
+     ],
+     "duplicate_rate": 7.7e-05,
+     "rows": 600572,
+     "declared": false,
+     "expected_repeats_independent": 60.103
+    },
+    {
+     "columns": [
+      "l_orderkey",
+      "l_suppkey"
+     ],
+     "duplicate_rate": 0.00197,
+     "rows": 600572,
+     "declared": false,
+     "expected_repeats_independent": 1201.914
+    },
+    {
+     "columns": [
+      "l_partkey",
+      "l_suppkey"
+     ],
+     "duplicate_rate": 0.866889,
+     "rows": 600572,
+     "declared": false,
+     "expected_repeats_independent": 9018.887
+    },
+    {
+     "columns": [
+      "l_orderkey",
+      "l_returnflag"
+     ],
+     "duplicate_rate": 0.655054,
+     "rows": 600572,
+     "declared": false,
+     "expected_repeats_independent": 454987.451
+    },
+    {
+     "columns": [
+      "l_orderkey",
+      "l_linestatus"
+     ],
+     "duplicate_rate": 0.743829,
+     "rows": 600572,
+     "declared": false,
+     "expected_repeats_independent": 600937.232
+    },
+    {
+     "columns": [
+      "l_orderkey",
+      "l_shipinstruct"
+     ],
+     "duplicate_rate": 0.371313,
+     "rows": 600572,
+     "declared": false,
+     "expected_repeats_independent": 300469.716
+    },
+    {
+     "columns": [
+      "l_orderkey",
+      "l_shipmode"
+     ],
+     "duplicate_rate": 0.240209,
+     "rows": 600572,
+     "declared": false,
+     "expected_repeats_independent": 171695.423
+    },
+    {
+     "columns": [
+      "l_partkey",
+      "l_returnflag"
+     ],
+     "duplicate_rate": 0.900137,
+     "rows": 600572,
+     "declared": false,
+     "expected_repeats_independent": 3414120.023
+    },
+    {
+     "columns": [
+      "l_partkey",
+      "l_linestatus"
+     ],
+     "duplicate_rate": 0.933397,
+     "rows": 600572,
+     "declared": false,
+     "expected_repeats_independent": 4509293.238
+    },
+    {
+     "columns": [
+      "l_partkey",
+      "l_shipinstruct"
+     ],
+     "duplicate_rate": 0.866879,
+     "rows": 600572,
+     "declared": false,
+     "expected_repeats_independent": 2254654.877
+    },
+    {
+     "columns": [
+      "l_partkey",
+      "l_shipmode"
+     ],
+     "duplicate_rate": 0.770137,
+     "rows": 600572,
+     "declared": false,
+     "expected_repeats_independent": 1288362.526
+    },
+    {
+     "columns": [
+      "l_suppkey",
+      "l_returnflag"
+     ],
+     "duplicate_rate": 0.995005,
+     "rows": 600572,
+     "declared": false,
+     "expected_repeats_independent": 68273874.412
+    },
+    {
+     "columns": [
+      "l_suppkey",
+      "l_linestatus"
+     ],
+     "duplicate_rate": 0.99667,
+     "rows": 600572,
+     "declared": false,
+     "expected_repeats_independent": 90174603.758
+    },
+    {
+     "columns": [
+      "l_suppkey",
+      "l_shipinstruct"
+     ],
+     "duplicate_rate": 0.99334,
+     "rows": 600572,
+     "declared": false,
+     "expected_repeats_independent": 45087467.011
+    },
+    {
+     "columns": [
+      "l_suppkey",
+      "l_shipmode"
+     ],
+     "duplicate_rate": 0.988344,
+     "rows": 600572,
+     "declared": false,
+     "expected_repeats_independent": 25764033.109
+    }
+   ]
+  }
+ },
+ "model": {
+  "segments": {
+   "caps": {
+    "region": 1,
+    "nation": 25,
+    "part": 8,
+    "supplier": 38,
+    "customer": 8,
+    "orders": 8,
+    "part__p_brand": 25
+   },
+   "occupied_before_merge": {
+    "region": 1,
+    "nation": 25,
+    "part": 8,
+    "supplier": 38,
+    "customer": 8,
+    "orders": 8,
+    "part__p_brand": 25
+   },
+   "final": {
+    "region": 1,
+    "nation": 25,
+    "part": 1,
+    "supplier": 25,
+    "customer": 3,
+    "orders": 5,
+    "part__p_brand": 25
+   },
+   "merges": {
+    "part": 7,
+    "supplier": 13,
+    "customer": 5,
+    "orders": 3
+   },
+   "strata": {
+    "supplier": {
+     "by": [
+      "s_nationkey"
+     ],
+     "count": 25
+    }
+   }
+  },
+  "gibbs_loglik_trace": [
+   -931457.519488,
+   -912687.517155,
+   -913451.023398,
+   -914495.930774,
+   -914335.616661,
+   -914488.361222,
+   -916572.20937,
+   -920461.060424,
+   -924181.14511,
+   -927517.078742,
+   -931911.333227,
+   -933584.475451,
+   -933607.556538,
+   -934187.569033,
+   -934739.506205,
+   -934344.758322,
+   -933862.762759,
+   -935815.465236,
+   -935712.344019,
+   -935297.203124,
+   -935952.591608,
+   -936164.204148,
+   -937159.833883,
+   -939208.81991,
+   -939096.955806,
+   -893137.183082,
+   -893113.410366,
+   -893446.940182,
+   -893165.503238,
+   -893098.565232,
+   -892808.7538,
+   -892908.267883,
+   -892670.994625,
+   -892838.060201,
+   -892545.727045,
+   -892311.496656,
+   -892265.370758,
+   -892235.291699,
+   -892211.985642,
+   -892462.149388,
+   -892782.894529,
+   -892860.763957,
+   -892449.194617,
+   -892848.009015,
+   -893392.002662,
+   -893282.397423,
+   -892910.056757,
+   -893086.968386,
+   -892974.852959,
+   -893102.107857,
+   -892907.229487,
+   -893215.1696,
+   -893387.488001,
+   -892839.117569,
+   -892944.985958
+  ],
+  "copied_tables": [
+   "nation",
+   "part__p_brand",
+   "region"
+  ],
+  "copulas": {
+   "part": {
+    "pooled": {
+     "mode": "rank",
+     "n": 20000,
+     "p": 4,
+     "iterations": 120,
+     "kept_draws": 60,
+     "mh_acceptance": null,
+     "rhat_logdet": 0.983767,
+     "rhat_max_entry": 1.016819,
+     "drift_max": 0.002544,
+     "posterior_sd_max": 0.008021,
+     "mcse_z_max": 0.001313,
+     "unconverged_entries": 0,
+     "unconverged_pairs": [],
+     "converged": true
+    },
+    "group_0": {
+     "mode": "rank",
+     "n": 1500,
+     "p": 4,
+     "iterations": 120,
+     "kept_draws": 60,
+     "mh_acceptance": null,
+     "rhat_logdet": 0.985262,
+     "rhat_max_entry": 0.989183,
+     "drift_max": 0.004476,
+     "posterior_sd_max": 0.028716,
+     "mcse_z_max": 0.004975,
+     "unconverged_entries": 0,
+     "unconverged_pairs": [],
+     "converged": true
+    }
+   },
+   "supplier": {
+    "pooled": {
+     "mode": "trivial",
+     "n": 1000,
+     "p": 1
+    }
+   },
+   "partsupp": {
+    "pooled": {
+     "mode": "rank",
+     "n": 40000,
+     "p": 5,
+     "iterations": 120,
+     "kept_draws": 60,
+     "mh_acceptance": null,
+     "rhat_logdet": 0.988632,
+     "rhat_max_entry": 1.020151,
+     "drift_max": 0.001929,
+     "posterior_sd_max": 0.005736,
+     "mcse_z_max": 0.001011,
+     "unconverged_entries": 0,
+     "unconverged_pairs": [],
+     "converged": true
+    }
+   },
+   "customer": {
+    "pooled": {
+     "mode": "rank",
+     "n": 15000,
+     "p": 2,
+     "iterations": 120,
+     "kept_draws": 60,
+     "mh_acceptance": null,
+     "rhat_logdet": 0.994025,
+     "rhat_max_entry": 0.984287,
+     "drift_max": 0.000588,
+     "posterior_sd_max": 0.008818,
+     "mcse_z_max": 0.00077,
+     "unconverged_entries": 0,
+     "unconverged_pairs": [],
+     "converged": true
+    },
+    "group_0": {
+     "mode": "rank",
+     "n": 1500,
+     "p": 2,
+     "iterations": 120,
+     "kept_draws": 60,
+     "mh_acceptance": null,
+     "rhat_logdet": 0.983485,
+     "rhat_max_entry": 0.984306,
+     "drift_max": 0.001666,
+     "posterior_sd_max": 0.024754,
+     "mcse_z_max": 0.002189,
+     "unconverged_entries": 0,
+     "unconverged_pairs": [],
+     "converged": true
+    },
+    "group_1": {
+     "mode": "rank",
+     "n": 1500,
+     "p": 2,
+     "iterations": 120,
+     "kept_draws": 60,
+     "mh_acceptance": null,
+     "rhat_logdet": 1.045148,
+     "rhat_max_entry": 1.039911,
+     "drift_max": 0.012239,
+     "posterior_sd_max": 0.025854,
+     "mcse_z_max": 0.003465,
+     "unconverged_entries": 0,
+     "unconverged_pairs": [],
+     "converged": true
+    },
+    "group_2": {
+     "mode": "rank",
+     "n": 1500,
+     "p": 2,
+     "iterations": 120,
+     "kept_draws": 60,
+     "mh_acceptance": null,
+     "rhat_logdet": 0.98823,
+     "rhat_max_entry": 0.983957,
+     "drift_max": 0.001561,
+     "posterior_sd_max": 0.027987,
+     "mcse_z_max": 0.003815,
+     "unconverged_entries": 0,
+     "unconverged_pairs": [],
+     "converged": true
+    }
+   },
+   "orders": {
+    "pooled": {
+     "mode": "rank",
+     "n": 40000,
+     "p": 5,
+     "iterations": 120,
+     "kept_draws": 60,
+     "mh_acceptance": null,
+     "rhat_logdet": 0.992785,
+     "rhat_max_entry": 1.051028,
+     "drift_max": 0.002966,
+     "posterior_sd_max": 0.005745,
+     "mcse_z_max": 0.000817,
+     "unconverged_entries": 0,
+     "unconverged_pairs": [],
+     "converged": true
+    },
+    "group_0": {
+     "mode": "rank",
+     "n": 1500,
+     "p": 5,
+     "iterations": 300,
+     "kept_draws": 120,
+     "mh_acceptance": null,
+     "rhat_logdet": 1.108345,
+     "rhat_max_entry": 1.114508,
+     "drift_max": 0.020641,
+     "posterior_sd_max": 0.035077,
+     "mcse_z_max": 0.027059,
+     "unconverged_entries": 0,
+     "unconverged_pairs": [],
+     "converged": true
+    },
+    "group_1": {
+     "mode": "rank",
+     "n": 1500,
+     "p": 5,
+     "iterations": 120,
+     "kept_draws": 60,
+     "mh_acceptance": null,
+     "rhat_logdet": 0.991777,
+     "rhat_max_entry": 1.024954,
+     "drift_max": 0.013059,
+     "posterior_sd_max": 0.033817,
+     "mcse_z_max": 0.006185,
+     "unconverged_entries": 0,
+     "unconverged_pairs": [],
+     "converged": true,
+     "dropped_constant": 1
+    },
+    "group_2": {
+     "mode": "rank",
+     "n": 1500,
+     "p": 5,
+     "iterations": 180,
+     "kept_draws": 60,
+     "mh_acceptance": null,
+     "rhat_logdet": 1.03355,
+     "rhat_max_entry": 1.084648,
+     "drift_max": 0.021633,
+     "posterior_sd_max": 0.034571,
+     "mcse_z_max": 0.011332,
+     "unconverged_entries": 0,
+     "unconverged_pairs": [],
+     "converged": true
+    },
+    "group_3": {
+     "mode": "rank",
+     "n": 1500,
+     "p": 5,
+     "iterations": 120,
+     "kept_draws": 60,
+     "mh_acceptance": null,
+     "rhat_logdet": 1.053784,
+     "rhat_max_entry": 1.031617,
+     "drift_max": 0.012615,
+     "posterior_sd_max": 0.032307,
+     "mcse_z_max": 0.005996,
+     "unconverged_entries": 0,
+     "unconverged_pairs": [],
+     "converged": true,
+     "dropped_constant": 1
+    },
+    "group_4": {
+     "mode": "rank",
+     "n": 1500,
+     "p": 5,
+     "iterations": 120,
+     "kept_draws": 60,
+     "mh_acceptance": null,
+     "rhat_logdet": 0.994875,
+     "rhat_max_entry": 1.046883,
+     "drift_max": 0.019443,
+     "posterior_sd_max": 0.038828,
+     "mcse_z_max": 0.005244,
+     "unconverged_entries": 0,
+     "unconverged_pairs": [],
+     "converged": true,
+     "dropped_constant": 1
+    }
+   },
+   "lineitem": {
+    "pooled": {
+     "mode": "rank",
+     "n": 5102,
+     "p": 14,
+     "iterations": 240,
+     "kept_draws": 90,
+     "mh_acceptance": null,
+     "rhat_logdet": 0.999142,
+     "rhat_max_entry": 1.063909,
+     "drift_max": 0.007716,
+     "posterior_sd_max": 0.016261,
+     "mcse_z_max": 0.002506,
+     "unconverged_entries": 0,
+     "unconverged_pairs": [],
+     "converged": true
+    }
+   }
+  },
+  "dependency_groups": {},
+  "independent_columns": {},
+  "relations": {
+   "nation.n_regionkey->region": {
+    "kind": "edge",
+    "dispersion_index": [
+     1.0
+    ],
+    "frailty_on": false,
+    "orphans": 0,
+    "nulls": 0,
+    "parent_copied": true,
+    "count_model": "poisson"
+   },
+   "supplier.s_nationkey->nation": {
+    "kind": "edge",
+    "dispersion_index": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "frailty_on": false,
+    "orphans": 0,
+    "nulls": 0,
+    "parent_copied": true,
+    "count_model": "poisson"
+   },
+   "customer.c_nationkey->nation": {
+    "kind": "edge",
+    "dispersion_index": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "frailty_on": false,
+    "orphans": 0,
+    "nulls": 0,
+    "parent_copied": true,
+    "count_model": "poisson"
+   },
+   "orders.o_custkey->customer": {
+    "kind": "edge",
+    "dispersion_index": [
+     1.0,
+     1.001844,
+     1.00314
+    ],
+    "frailty_on": false,
+    "orphans": 0,
+    "nulls": 0,
+    "parent_copied": false,
+    "count_model": "poisson"
+   },
+   "part.p_brand->part__p_brand": {
+    "kind": "edge",
+    "dispersion_index": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "frailty_on": false,
+    "orphans": 0,
+    "nulls": 0,
+    "parent_copied": true,
+    "count_model": "poisson"
+   },
+   "partsupp": {
+    "kind": "occ",
+    "model": "occupancy",
+    "dropped_rows": 0,
+    "anchor": "part",
+    "nested": false,
+    "virtual_dimension": null,
+    "multiplicity": "none",
+    "group_fallback": "anchor",
+    "dispersion_index_anchor": [
+     0.0
+    ],
+    "dispersion_index_partner": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "frailty_on": false,
+    "count_model": "poisson",
+    "time_buckets": 0,
+    "structural_blocks": {
+     "p=0": 0,
+     "p=1": 0,
+     "other": 25
+    },
+    "inactive_anchor_segments": 0
+   },
+   "lineitem": {
+    "kind": "fact",
+    "model": "poisson",
+    "dropped_rows": 0,
+    "anchor": "orders",
+    "nested": false,
+    "virtual_dimension": null,
+    "multiplicity": null,
+    "group_fallback": "anchor",
+    "dispersion_index_anchor": [
+     0.328852,
+     0.46188,
+     0.099137,
+     0.45847,
+     0.530453
+    ],
+    "dispersion_index_partner": [
+     1.004762
+    ],
+    "frailty_on": false,
+    "count_model": "dp",
+    "time_buckets": 84
+   }
+  },
+  "warnings": [
+   "lineitem: unique key ['l_orderkey', 'l_linenumber'] is not enforced: ['l_linenumber'] is set after the links (a derived, aggregated or generated column)"
+  ],
+  "timings": {
+   "gibbs_s": 28.29,
+   "attributes_s": 35.77,
+   "fit_total_s": 80.93
+  },
+  "decisions": {
+   "part": {
+    "p_brand": {
+     "dimension_rows": 25,
+     "violations": 0
+    }
+   },
+   "region": {
+    "copied rows": "clustered into latent segments: nation.n_regionkey->region has 5.0 links per row (< 20), too few to give each row its own rates; each row keeps its own share of links"
+   },
+   "supplier": {
+    "stratify s_nationkey": {
+     "log_bf": 635561.3
+    }
+   },
+   "partsupp": {
+    "repeated_pairs_observed": 0.0,
+    "repeated_pairs_expected_poisson": 159.6,
+    "z": -12.63,
+    "grain_declared": true,
+    "model": "occupancy",
+    "multiplicity": "none",
+    "multiplicity_chosen": "none",
+    "participation": "mandatory: every part row has rows (the model alone would leave 358 empty); pairs are drawn conditioned on at least one, with rates rescaled for the truncation (factor 0.977-0.977)",
+    "ps_partkey degree_model": "fixed (4)",
+    "ps_suppkey degree_model": "fixed (80)"
+   },
+   "lineitem": {
+    "repeated_pairs_observed": 46.0,
+    "repeated_pairs_expected_poisson": 77.6,
+    "z": -3.59,
+    "grain_declared": false,
+    "model": "poisson",
+    "multiplicity": "auto",
+    "count_model_evidence": {
+     "log_bf_dp": 45081.675,
+     "n": 150000,
+     "parametric": "poisson"
+    },
+    "count_model": "dp",
+    "l_partkey degree_effective_rows": 19352.5,
+    "l_partkey degree_model_evidence": {
+     "log_bf_dp": -277.275,
+     "n": 20000,
+     "parametric": "poisson"
+    }
+   },
+   "orders": {
+    "orders.o_custkey->customer count_model_evidence": {
+     "log_bf_dp": -284.258,
+     "n": 15000,
+     "parametric": "poisson"
+    }
+   }
+  }
+ },
+ "sampling": {
+  "rule_violations": {
+   "region": {},
+   "part__p_brand": {},
+   "nation": {},
+   "part": {},
+   "supplier": {},
+   "customer": {},
+   "orders": {
+    "o_orderdate >= '1992-01-01' and o_orderdate <= '1998-08-02'": 0
+   },
+   "partsupp": {},
+   "lineitem": {
+    "between(days(l_receiptdate) - days(l_shipdate), 1, 30)": 0,
+    "(l_receiptdate > '1995-06-17' and l_returnflag == 'N') or (l_receiptdate <= '1995-06-17' and l_returnflag in ['R', 'A'])": 0,
+    "between(days(l_shipdate) - days(l_orderkey.o_orderdate), 1, 121)": 0,
+    "between(days(l_commitdate) - days(l_orderkey.o_orderdate), 30, 90)": 0
+   }
+  },
+  "text_rejections": {
+   "part.p_name": 13,
+   "part.p_comment": 14857,
+   "supplier.s_comment": 20,
+   "customer.c_comment": 35,
+   "orders.o_comment": 2472,
+   "partsupp.ps_comment": 2773,
+   "lineitem.l_comment": 108269
+  },
+  "rows_removed_by_rules": {},
+  "uniqueness": {},
+  "warnings": [],
+  "participation_moves": {
+   "orders.o_custkey": 3
+  },
+  "fixed_degree": {
+   "partsupp": {
+    "anchor": 4,
+    "partner": 80
+   }
+  },
+  "redrawn_rows": {
+   "lineitem": {
+    "invalid_first_draw": 84866,
+    "rounds": 100,
+    "still_invalid": 38773
+   }
+  },
+  "seconds": 503.5,
+  "runtime": {
+   "executor": {
+    "executor": "process",
+    "workers": 4,
+    "start": "fork"
+   },
+   "partition_rows": 1000000,
+   "seconds": 503.51,
+   "facts": [
+    {
+     "fact": "partsupp",
+     "mode": "structure",
+     "reason": "occupancy model: pairs drawn on the driver (a pair occurs at most once in the table)",
+     "anchor_rows": 20000,
+     "partitions": 1,
+     "rows": 80000,
+     "seconds": 18.72
+    },
+    {
+     "fact": "lineitem",
+     "mode": "partition",
+     "reason": "",
+     "anchor_rows": 150000,
+     "partitions": 1,
+     "rows": 601912,
+     "seconds": 451.37
+    }
+   ]
+  }
+ },
+ "evaluation": {
+  "tables": {
+   "region": {
+    "rows_real": 5,
+    "rows_syn": 5,
+    "columns": {
+     "r_name": {
+      "type": "categorical",
+      "null_diff": 0.0,
+      "null_sd": 0.126131,
+      "null_crit": 0.315328,
+      "n": 5,
+      "m": 5,
+      "tvd": 0.0,
+      "tvd_crit": 1.207858,
+      "tvd_mu": 0.483143,
+      "tvd_sd": 0.163242,
+      "levels_real": 5,
+      "levels_unseen_in_syn": 0
+     }
+    },
+    "association": {
+     "max_abs_diff": 0.0,
+     "mean_abs_diff": 0.0,
+     "worst_pair": null
+    },
+    "discriminator_auc": null,
+    "discriminator_skipped": "copy"
+   },
+   "nation": {
+    "rows_real": 25,
+    "rows_syn": 25,
+    "columns": {
+     "n_name": {
+      "type": "categorical",
+      "null_diff": 0.0,
+      "null_sd": 0.027599,
+      "null_crit": 0.068997,
+      "n": 25,
+      "m": 25,
+      "tvd": 0.0,
+      "tvd_crit": 1.368624,
+      "tvd_mu": 0.54745,
+      "tvd_sd": 0.082721,
+      "levels_real": 25,
+      "levels_unseen_in_syn": 0
+     }
+    },
+    "association": {
+     "max_abs_diff": 0.0,
+     "mean_abs_diff": 0.0,
+     "worst_pair": null
+    },
+    "discriminator_auc": null,
+    "discriminator_skipped": "copy"
+   },
+   "part": {
+    "rows_real": 20000,
+    "rows_syn": 20000,
+    "columns": {
+     "p_mfgr": {
+      "type": "categorical",
+      "null_diff": 0.0,
+      "null_sd": 3.5e-05,
+      "null_crit": 8.8e-05,
+      "n": 20000,
+      "m": 20000,
+      "tvd": 0.00985,
+      "tvd_crit": 0.019946,
+      "tvd_mu": 0.007979,
+      "tvd_sd": 0.002696,
+      "levels_real": 5,
+      "levels_unseen_in_syn": 0
+     },
+     "p_brand": {
+      "type": "categorical",
+      "null_diff": 0.0,
+      "null_sd": 3.5e-05,
+      "null_crit": 8.8e-05,
+      "n": 20000,
+      "m": 20000,
+      "tvd": 0.0193,
+      "tvd_crit": 0.048855,
+      "tvd_mu": 0.019542,
+      "tvd_sd": 0.002953,
+      "levels_real": 25,
+      "levels_unseen_in_syn": 0
+     },
+     "p_type": {
+      "type": "categorical",
+      "null_diff": 0.0,
+      "null_sd": 3.5e-05,
+      "null_crit": 8.8e-05,
+      "n": 20000,
+      "m": 20000,
+      "tvd": 0.04485,
+      "tvd_crit": 0.121632,
+      "tvd_mu": 0.048653,
+      "tvd_sd": 0.003004,
+      "levels_real": 150,
+      "levels_unseen_in_syn": 0
+     },
+     "p_size": {
+      "type": "integer",
+      "null_diff": 0.0,
+      "null_sd": 3.5e-05,
+      "null_crit": 8.8e-05,
+      "n": 20000,
+      "m": 20000,
+      "ks": 0.0118,
+      "ks_crit_1pct": 0.016276,
+      "mean_shift_sd": 0.012419,
+      "sd_ratio": 0.999463,
+      "distinct_ratio_real": 0.0025
+     },
+     "p_container": {
+      "type": "categorical",
+      "null_diff": 0.0,
+      "null_sd": 3.5e-05,
+      "null_crit": 8.8e-05,
+      "n": 20000,
+      "m": 20000,
+      "tvd": 0.0265,
+      "tvd_crit": 0.06227,
+      "tvd_mu": 0.024908,
+      "tvd_sd": 0.002976,
+      "levels_real": 40,
+      "levels_unseen_in_syn": 0
+     },
+     "p_retailprice": {
+      "type": "float",
+      "null_diff": 0.0,
+      "null_sd": 3.5e-05,
+      "null_crit": 8.8e-05,
+      "n": 20000,
+      "m": 20000,
+      "ks": 0.00815,
+      "ks_crit_1pct": 0.016276,
+      "mean_shift_sd": 0.003469,
+      "sd_ratio": 0.993002,
+      "distinct_ratio_real": 0.14495
+     }
+    },
+    "association": {
+     "max_abs_diff": 0.030203,
+     "mean_abs_diff": 0.008735,
+     "worst_pair": "p_size~p_container",
+     "worst_real": 0.050832,
+     "worst_syn": 0.081036,
+     "worst_crit": 0.033888,
+     "k_pairs": 15,
+     "z": 3.341659,
+     "pairs": {
+      "p_mfgr~p_brand": [
+       0.999,
+       0.999
+      ],
+      "p_mfgr~p_type": [
+       0.027,
+       0.0
+      ],
+      "p_mfgr~p_size": [
+       0.012,
+       0.013
+      ],
+      "p_mfgr~p_container": [
+       0.012,
+       0.0
+      ],
+      "p_mfgr~p_retailprice": [
+       0.005,
+       0.009
+      ],
+      "p_brand~p_type": [
+       0.013,
+       0.0
+      ],
+      "p_brand~p_size": [
+       0.031,
+       0.033
+      ],
+      "p_brand~p_container": [
+       0.0,
+       0.011
+      ],
+      "p_brand~p_retailprice": [
+       0.032,
+       0.032
+      ],
+      "p_type~p_size": [
+       0.081,
+       0.098
+      ],
+      "p_type~p_container": [
+       0.0,
+       0.0
+      ],
+      "p_type~p_retailprice": [
+       0.087,
+       0.094
+      ],
+      "p_size~p_container": [
+       0.051,
+       0.081
+      ],
+      "p_size~p_retailprice": [
+       -0.011,
+       -0.018
+      ],
+      "p_container~p_retailprice": [
+       0.046,
+       0.047
+      ]
+     }
+    },
+    "discriminator_auc": 0.498756,
+    "discriminator_n": 5000,
+    "discriminator_real_ok": true
+   },
+   "supplier": {
+    "rows_real": 1000,
+    "rows_syn": 1000,
+    "columns": {
+     "s_acctbal": {
+      "type": "float",
+      "null_diff": 0.0,
+      "null_sd": 0.000707,
+      "null_crit": 0.001767,
+      "n": 1000,
+      "m": 1000,
+      "ks": 0.023,
+      "ks_crit_1pct": 0.072771,
+      "mean_shift_sd": 0.008576,
+      "sd_ratio": 1.013205,
+      "distinct_ratio_real": 0.999
+     }
+    },
+    "association": {
+     "max_abs_diff": 0.0,
+     "mean_abs_diff": 0.0,
+     "worst_pair": null
+    },
+    "discriminator_auc": 0.518474,
+    "discriminator_n": 1000,
+    "discriminator_real_ok": true
+   },
+   "partsupp": {
+    "rows_real": 80000,
+    "rows_syn": 80000,
+    "columns": {
+     "ps_availqty": {
+      "type": "integer",
+      "null_diff": 0.0,
+      "null_sd": 9e-06,
+      "null_crit": 2.2e-05,
+      "n": 80000,
+      "m": 80000,
+      "ks": 0.003638,
+      "ks_crit_1pct": 0.008138,
+      "mean_shift_sd": 0.002693,
+      "sd_ratio": 1.000569,
+      "distinct_ratio_real": 0.12495
+     },
+     "ps_supplycost": {
+      "type": "float",
+      "null_diff": 0.0,
+      "null_sd": 9e-06,
+      "null_crit": 2.2e-05,
+      "n": 80000,
+      "m": 80000,
+      "ks": 0.005225,
+      "ks_crit_1pct": 0.008138,
+      "mean_shift_sd": 0.00066,
+      "sd_ratio": 1.004329,
+      "distinct_ratio_real": 0.687288
+     }
+    },
+    "association": {
+     "max_abs_diff": 0.003343,
+     "mean_abs_diff": 0.003343,
+     "worst_pair": "ps_availqty~ps_supplycost",
+     "worst_real": 0.000947,
+     "worst_syn": -0.002396,
+     "worst_crit": 0.025,
+     "k_pairs": 1,
+     "z": 2.5,
+     "pairs": {
+      "ps_availqty~ps_supplycost": [
+       0.001,
+       -0.002
+      ]
+     }
+    },
+    "discriminator_auc": 0.492356,
+    "discriminator_n": 5000,
+    "discriminator_real_ok": true
+   },
+   "customer": {
+    "rows_real": 15000,
+    "rows_syn": 15000,
+    "columns": {
+     "c_acctbal": {
+      "type": "float",
+      "null_diff": 0.0,
+      "null_sd": 4.7e-05,
+      "null_crit": 0.000118,
+      "n": 15000,
+      "m": 15000,
+      "ks": 0.010667,
+      "ks_crit_1pct": 0.018794,
+      "mean_shift_sd": 0.004812,
+      "sd_ratio": 1.011788,
+      "distinct_ratio_real": 0.992467
+     },
+     "c_mktsegment": {
+      "type": "categorical",
+      "null_diff": 0.0,
+      "null_sd": 4.7e-05,
+      "null_crit": 0.000118,
+      "n": 15000,
+      "m": 15000,
+      "tvd": 0.0066,
+      "tvd_crit": 0.02303,
+      "tvd_mu": 0.009212,
+      "tvd_sd": 0.003113,
+      "levels_real": 5,
+      "levels_unseen_in_syn": 0
+     }
+    },
+    "association": {
+     "max_abs_diff": 0.003078,
+     "mean_abs_diff": 0.003078,
+     "worst_pair": "c_acctbal~c_mktsegment",
+     "worst_real": 0.014808,
+     "worst_syn": 0.017886,
+     "worst_crit": 0.032486,
+     "k_pairs": 1,
+     "z": 2.5,
+     "pairs": {
+      "c_acctbal~c_mktsegment": [
+       0.015,
+       0.018
+      ]
+     }
+    },
+    "discriminator_auc": 0.503636,
+    "discriminator_n": 5000,
+    "discriminator_real_ok": true
+   },
+   "orders": {
+    "rows_real": 150000,
+    "rows_syn": 150000,
+    "columns": {
+     "o_orderstatus": {
+      "type": "categorical",
+      "null_diff": 0.0,
+      "null_sd": 5e-06,
+      "null_crit": 1.2e-05,
+      "n": 150000,
+      "m": 150000,
+      "tvd": 0.000373,
+      "tvd_crit": 0.004216,
+      "tvd_mu": 0.001687,
+      "tvd_sd": 0.000797,
+      "levels_real": 3,
+      "levels_unseen_in_syn": 0
+     },
+     "o_totalprice": {
+      "type": "float",
+      "null_diff": 0.0,
+      "null_sd": 5e-06,
+      "null_crit": 1.2e-05,
+      "n": 150000,
+      "m": 150000,
+      "ks": 0.004487,
+      "ks_crit_1pct": 0.005943,
+      "mean_shift_sd": 0.003509,
+      "sd_ratio": 1.005196,
+      "distinct_ratio_real": 0.9971
+     },
+     "o_orderdate": {
+      "type": "date",
+      "null_diff": 0.0,
+      "null_sd": 5e-06,
+      "null_crit": 1.2e-05,
+      "n": 150000,
+      "m": 150000,
+      "ks": 0.004867,
+      "ks_crit_1pct": 0.005943,
+      "mean_shift_sd": 0.002066,
+      "sd_ratio": 1.002058,
+      "distinct_ratio_real": 0.01604
+     },
+     "o_orderpriority": {
+      "type": "categorical",
+      "null_diff": 0.0,
+      "null_sd": 5e-06,
+      "null_crit": 1.2e-05,
+      "n": 150000,
+      "m": 150000,
+      "tvd": 0.00304,
+      "tvd_crit": 0.007284,
+      "tvd_mu": 0.002913,
+      "tvd_sd": 0.000984,
+      "levels_real": 5,
+      "levels_unseen_in_syn": 0
+     },
+     "o_clerk": {
+      "type": "categorical",
+      "null_diff": 0.0,
+      "null_sd": 5e-06,
+      "null_crit": 1.2e-05,
+      "n": 150000,
+      "m": 150000,
+      "tvd": 0.04784,
+      "tvd_crit": 0.115012,
+      "tvd_mu": 0.046005,
+      "tvd_sd": 0.0011,
+      "levels_real": 1000,
+      "levels_unseen_in_syn": 0
+     }
+    },
+    "association": {
+     "max_abs_diff": 0.052209,
+     "mean_abs_diff": 0.00919,
+     "worst_pair": "o_orderstatus~o_clerk",
+     "worst_real": 0.0,
+     "worst_syn": 0.052209,
+     "worst_crit": 0.04523,
+     "k_pairs": 10,
+     "z": 3.227464,
+     "pairs": {
+      "o_orderstatus~o_totalprice": [
+       0.062,
+       0.064
+      ],
+      "o_orderstatus~o_orderdate": [
+       0.876,
+       0.872
+      ],
+      "o_orderstatus~o_orderpriority": [
+       0.008,
+       0.0
+      ],
+      "o_orderstatus~o_clerk": [
+       0.0,
+       0.052
+      ],
+      "o_totalprice~o_orderdate": [
+       0.0,
+       -0.0
+      ],
+      "o_totalprice~o_orderpriority": [
+       0.013,
+       0.015
+      ],
+      "o_totalprice~o_clerk": [
+       0.221,
+       0.233
+      ],
+      "o_orderdate~o_orderpriority": [
+       0.015,
+       0.013
+      ],
+      "o_orderdate~o_clerk": [
+       0.225,
+       0.232
+      ],
+      "o_orderpriority~o_clerk": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "discriminator_auc": 0.496101,
+    "discriminator_n": 5000,
+    "discriminator_real_ok": true
+   },
+   "lineitem": {
+    "rows_real": 600572,
+    "rows_syn": 601912,
+    "columns": {
+     "l_quantity": {
+      "type": "float",
+      "null_diff": 0.0,
+      "null_sd": 1e-06,
+      "null_crit": 3e-06,
+      "n": 600572,
+      "m": 601912,
+      "ks": 0.019044,
+      "ks_crit_1pct": 0.002969,
+      "mean_shift_sd": 0.033128,
+      "sd_ratio": 1.004629,
+      "distinct_ratio_real": 8.3e-05
+     },
+     "l_extendedprice": {
+      "type": "float",
+      "null_diff": 0.0,
+      "null_sd": 1e-06,
+      "null_crit": 3e-06,
+      "n": 600572,
+      "m": 601912,
+      "ks": 0.015619,
+      "ks_crit_1pct": 0.002969,
+      "mean_shift_sd": 0.03695,
+      "sd_ratio": 0.992846,
+      "distinct_ratio_real": 0.217779
+     },
+     "l_discount": {
+      "type": "float",
+      "null_diff": 0.0,
+      "null_sd": 1e-06,
+      "null_crit": 3e-06,
+      "n": 600572,
+      "m": 601912,
+      "ks": 0.000974,
+      "ks_crit_1pct": 0.002969,
+      "mean_shift_sd": 7.6e-05,
+      "sd_ratio": 1.000942,
+      "distinct_ratio_real": 1.8e-05
+     },
+     "l_tax": {
+      "type": "float",
+      "null_diff": 0.0,
+      "null_sd": 1e-06,
+      "null_crit": 3e-06,
+      "n": 600572,
+      "m": 601912,
+      "ks": 0.002009,
+      "ks_crit_1pct": 0.002969,
+      "mean_shift_sd": 0.004378,
+      "sd_ratio": 0.999666,
+      "distinct_ratio_real": 1.5e-05
+     },
+     "l_returnflag": {
+      "type": "categorical",
+      "null_diff": 0.0,
+      "null_sd": 1e-06,
+      "null_crit": 3e-06,
+      "n": 600572,
+      "m": 601912,
+      "tvd": 0.008394,
+      "tvd_crit": 0.002477,
+      "tvd_mu": 0.000991,
+      "tvd_sd": 0.000433,
+      "levels_real": 3,
+      "levels_unseen_in_syn": 0
+     },
+     "l_linestatus": {
+      "type": "categorical",
+      "null_diff": 0.0,
+      "null_sd": 1e-06,
+      "null_crit": 3e-06,
+      "n": 600572,
+      "m": 601912,
+      "tvd": 0.002359,
+      "tvd_crit": 0.001819,
+      "tvd_mu": 0.000728,
+      "tvd_sd": 0.000389,
+      "levels_real": 2,
+      "levels_unseen_in_syn": 0
+     },
+     "l_shipdate": {
+      "type": "date",
+      "null_diff": 0.0,
+      "null_sd": 1e-06,
+      "null_crit": 3e-06,
+      "n": 600572,
+      "m": 601912,
+      "ks": 0.003387,
+      "ks_crit_1pct": 0.002969,
+      "mean_shift_sd": 0.000705,
+      "sd_ratio": 1.00243,
+      "distinct_ratio_real": 0.004204
+     },
+     "l_commitdate": {
+      "type": "date",
+      "null_diff": 0.0,
+      "null_sd": 1e-06,
+      "null_crit": 3e-06,
+      "n": 600572,
+      "m": 601912,
+      "ks": 0.003465,
+      "ks_crit_1pct": 0.002969,
+      "mean_shift_sd": 0.000442,
+      "sd_ratio": 1.002499,
+      "distinct_ratio_real": 0.004106
+     },
+     "l_receiptdate": {
+      "type": "date",
+      "null_diff": 0.0,
+      "null_sd": 1e-06,
+      "null_crit": 3e-06,
+      "n": 600572,
+      "m": 601912,
+      "ks": 0.003323,
+      "ks_crit_1pct": 0.002969,
+      "mean_shift_sd": 0.000787,
+      "sd_ratio": 1.002267,
+      "distinct_ratio_real": 0.004241
+     },
+     "l_shipinstruct": {
+      "type": "categorical",
+      "null_diff": 0.0,
+      "null_sd": 1e-06,
+      "null_crit": 3e-06,
+      "n": 600572,
+      "m": 601912,
+      "tvd": 0.000636,
+      "tvd_crit": 0.003151,
+      "tvd_mu": 0.00126,
+      "tvd_sd": 0.000476,
+      "levels_real": 4,
+      "levels_unseen_in_syn": 0
+     },
+     "l_shipmode": {
+      "type": "categorical",
+      "null_diff": 0.0,
+      "null_sd": 1e-06,
+      "null_crit": 3e-06,
+      "n": 600572,
+      "m": 601912,
+      "tvd": 0.003702,
+      "tvd_crit": 0.004456,
+      "tvd_mu": 0.001782,
+      "tvd_sd": 0.000509,
+      "levels_real": 7,
+      "levels_unseen_in_syn": 0
+     }
+    },
+    "association": {
+     "max_abs_diff": 0.030913,
+     "mean_abs_diff": 0.008686,
+     "worst_pair": "l_discount~l_shipmode",
+     "worst_real": 0.014296,
+     "worst_syn": 0.045209,
+     "worst_crit": 0.039912,
+     "k_pairs": 55,
+     "z": 3.686685,
+     "pairs": {
+      "l_quantity~l_extendedprice": [
+       0.939,
+       0.941
+      ],
+      "l_quantity~l_discount": [
+       -0.003,
+       -0.002
+      ],
+      "l_quantity~l_tax": [
+       -0.005,
+       -0.019
+      ],
+      "l_quantity~l_returnflag": [
+       0.006,
+       0.013
+      ],
+      "l_quantity~l_linestatus": [
+       0.004,
+       0.013
+      ],
+      "l_quantity~l_shipdate": [
+       -0.003,
+       0.016
+      ],
+      "l_quantity~l_commitdate": [
+       -0.002,
+       0.015
+      ],
+      "l_quantity~l_receiptdate": [
+       -0.003,
+       0.016
+      ],
+      "l_quantity~l_shipinstruct": [
+       0.012,
+       0.005
+      ],
+      "l_quantity~l_shipmode": [
+       0.023,
+       0.014
+      ],
+      "l_extendedprice~l_discount": [
+       -0.002,
+       0.011
+      ],
+      "l_extendedprice~l_tax": [
+       -0.005,
+       -0.03
+      ],
+      "l_extendedprice~l_returnflag": [
+       0.008,
+       0.011
+      ],
+      "l_extendedprice~l_linestatus": [
+       0.001,
+       0.009
+      ],
+      "l_extendedprice~l_shipdate": [
+       -0.001,
+       0.014
+      ],
+      "l_extendedprice~l_commitdate": [
+       -0.001,
+       0.013
+      ],
+      "l_extendedprice~l_receiptdate": [
+       -0.001,
+       0.014
+      ],
+      "l_extendedprice~l_shipinstruct": [
+       0.015,
+       0.005
+      ],
+      "l_extendedprice~l_shipmode": [
+       0.021,
+       0.015
+      ],
+      "l_discount~l_tax": [
+       -0.007,
+       -0.012
+      ],
+      "l_discount~l_returnflag": [
+       0.014,
+       0.027
+      ],
+      "l_discount~l_linestatus": [
+       0.009,
+       0.019
+      ],
+      "l_discount~l_shipdate": [
+       -0.01,
+       0.014
+      ],
+      "l_discount~l_commitdate": [
+       -0.01,
+       0.013
+      ],
+      "l_discount~l_receiptdate": [
+       -0.01,
+       0.014
+      ],
+      "l_discount~l_shipinstruct": [
+       0.019,
+       0.011
+      ],
+      "l_discount~l_shipmode": [
+       0.014,
+       0.045
+      ],
+      "l_tax~l_returnflag": [
+       0.006,
+       0.005
+      ],
+      "l_tax~l_linestatus": [
+       0.005,
+       0.003
+      ],
+      "l_tax~l_shipdate": [
+       -0.006,
+       0.002
+      ],
+      "l_tax~l_commitdate": [
+       -0.007,
+       0.003
+      ],
+      "l_tax~l_receiptdate": [
+       -0.006,
+       0.002
+      ],
+      "l_tax~l_shipinstruct": [
+       0.006,
+       0.017
+      ],
+      "l_tax~l_shipmode": [
+       0.014,
+       0.042
+      ],
+      "l_returnflag~l_linestatus": [
+       0.987,
+       0.987
+      ],
+      "l_returnflag~l_shipdate": [
+       0.866,
+       0.868
+      ],
+      "l_returnflag~l_commitdate": [
+       0.865,
+       0.867
+      ],
+      "l_returnflag~l_receiptdate": [
+       0.866,
+       0.868
+      ],
+      "l_returnflag~l_shipinstruct": [
+       0.012,
+       0.013
+      ],
+      "l_returnflag~l_shipmode": [
+       0.0,
+       0.0
+      ],
+      "l_linestatus~l_shipdate": [
+       0.866,
+       0.866
+      ],
+      "l_linestatus~l_commitdate": [
+       0.865,
+       0.865
+      ],
+      "l_linestatus~l_receiptdate": [
+       0.866,
+       0.866
+      ],
+      "l_linestatus~l_shipinstruct": [
+       0.019,
+       0.0
+      ],
+      "l_linestatus~l_shipmode": [
+       0.0,
+       0.0
+      ],
+      "l_shipdate~l_commitdate": [
+       0.998,
+       0.998
+      ],
+      "l_shipdate~l_receiptdate": [
+       1.0,
+       1.0
+      ],
+      "l_shipdate~l_shipinstruct": [
+       0.017,
+       0.018
+      ],
+      "l_shipdate~l_shipmode": [
+       0.012,
+       0.021
+      ],
+      "l_commitdate~l_receiptdate": [
+       0.998,
+       0.998
+      ],
+      "l_commitdate~l_shipinstruct": [
+       0.016,
+       0.018
+      ],
+      "l_commitdate~l_shipmode": [
+       0.011,
+       0.021
+      ],
+      "l_receiptdate~l_shipinstruct": [
+       0.017,
+       0.018
+      ],
+      "l_receiptdate~l_shipmode": [
+       0.012,
+       0.021
+      ],
+      "l_shipinstruct~l_shipmode": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "discriminator_auc": 0.500929,
+    "discriminator_n": 5000,
+    "discriminator_real_ok": true
+   }
+  },
+  "relations": {
+   "partsupp.joined": {
+    "columns": {
+     "ps_partkey.p_mfgr": {
+      "tvd": 0.00985,
+      "crit": 0.019946,
+      "n_eff": 20000.0,
+      "n_eff_syn": 20000.0,
+      "tvd_mu": 0.007979,
+      "tvd_sd": 0.002696,
+      "n_real": 80000
+     },
+     "ps_partkey.p_brand": {
+      "tvd": 0.0193,
+      "crit": 0.048855,
+      "n_eff": 20000.0,
+      "n_eff_syn": 20000.0,
+      "tvd_mu": 0.019542,
+      "tvd_sd": 0.002953,
+      "n_real": 80000
+     },
+     "ps_partkey.p_type": {
+      "tvd": 0.04485,
+      "crit": 0.121632,
+      "n_eff": 20000.0,
+      "n_eff_syn": 20000.0,
+      "tvd_mu": 0.048653,
+      "tvd_sd": 0.003004,
+      "n_real": 80000
+     },
+     "ps_partkey.p_size": {
+      "ks": 0.0118,
+      "crit": 0.016276,
+      "n_eff": 20000.0,
+      "n_eff_syn": 20000.0,
+      "n_real": 80000
+     },
+     "ps_partkey.p_container": {
+      "tvd": 0.0265,
+      "crit": 0.06227,
+      "n_eff": 20000.0,
+      "n_eff_syn": 20000.0,
+      "tvd_mu": 0.024908,
+      "tvd_sd": 0.002976,
+      "n_real": 80000
+     },
+     "ps_partkey.p_retailprice": {
+      "ks": 0.00815,
+      "crit": 0.016276,
+      "n_eff": 20000.0,
+      "n_eff_syn": 20000.0,
+      "n_real": 80000
+     },
+     "ps_suppkey.s_acctbal": {
+      "ks": 0.023,
+      "crit": 0.072771,
+      "n_eff": 1000.0,
+      "n_eff_syn": 1000.0,
+      "n_real": 80000
+     },
+     "ps_suppkey.s_nationkey.n_name": {
+      "tvd": 0.071,
+      "crit": 1.38762,
+      "n_eff": 24.5,
+      "n_eff_syn": 23.9,
+      "tvd_mu": 0.555048,
+      "tvd_sd": 0.084067,
+      "n_real": 80000
+     },
+     "ps_suppkey.s_nationkey.n_regionkey.r_name": {
+      "tvd": 0.018,
+      "crit": 1.210572,
+      "n_eff": 5.0,
+      "n_eff_syn": 5.0,
+      "tvd_mu": 0.484229,
+      "tvd_sd": 0.163672,
+      "n_real": 80000
+     }
+    },
+    "assoc_max_z": 1.083345,
+    "assoc_worst": "ps_supplycost~ps_partkey.p_retailprice",
+    "assoc_k": 18
+   },
+   "lineitem.joined": {
+    "columns": {
+     "l_orderkey.o_orderstatus": {
+      "tvd": 0.000719,
+      "crit": 0.004776,
+      "n_eff": 120056.0,
+      "n_eff_syn": 120201.9,
+      "tvd_mu": 0.001911,
+      "tvd_sd": 0.000895,
+      "n_real": 600572
+     },
+     "l_orderkey.o_totalprice": {
+      "ks": 0.064184,
+      "crit": 0.006641,
+      "n_eff": 120056.0,
+      "n_eff_syn": 120201.9,
+      "n_real": 600572
+     },
+     "l_orderkey.o_orderdate": {
+      "ks": 0.004639,
+      "crit": 0.006641,
+      "n_eff": 120056.0,
+      "n_eff_syn": 120201.9,
+      "n_real": 600572
+     },
+     "l_orderkey.o_orderpriority": {
+      "tvd": 0.003651,
+      "crit": 0.008139,
+      "n_eff": 120056.0,
+      "n_eff_syn": 120201.9,
+      "tvd_mu": 0.003256,
+      "tvd_sd": 0.0011,
+      "n_real": 600572
+     },
+     "l_orderkey.o_clerk": {
+      "tvd": 0.052608,
+      "crit": 0.128499,
+      "n_eff": 120056.0,
+      "n_eff_syn": 120201.9,
+      "tvd_mu": 0.051399,
+      "tvd_sd": 0.001229,
+      "n_real": 600572
+     },
+     "l_partkey.p_mfgr": {
+      "tvd": 0.010512,
+      "crit": 0.020277,
+      "n_eff": 19352.5,
+      "n_eff_syn": 19352.4,
+      "tvd_mu": 0.008111,
+      "tvd_sd": 0.002741,
+      "n_real": 600572
+     },
+     "l_partkey.p_brand": {
+      "tvd": 0.018152,
+      "crit": 0.049665,
+      "n_eff": 19352.5,
+      "n_eff_syn": 19352.4,
+      "tvd_mu": 0.019866,
+      "tvd_sd": 0.003002,
+      "n_real": 600572
+     },
+     "l_partkey.p_type": {
+      "tvd": 0.045202,
+      "crit": 0.123651,
+      "n_eff": 19352.5,
+      "n_eff_syn": 19352.4,
+      "tvd_mu": 0.04946,
+      "tvd_sd": 0.003054,
+      "n_real": 600572
+     },
+     "l_partkey.p_size": {
+      "ks": 0.012293,
+      "crit": 0.016546,
+      "n_eff": 19352.5,
+      "n_eff_syn": 19352.4,
+      "n_real": 600572
+     },
+     "l_partkey.p_container": {
+      "tvd": 0.028078,
+      "crit": 0.063302,
+      "n_eff": 19352.5,
+      "n_eff_syn": 19352.4,
+      "tvd_mu": 0.025321,
+      "tvd_sd": 0.003025,
+      "n_real": 600572
+     },
+     "l_partkey.p_retailprice": {
+      "ks": 0.008425,
+      "crit": 0.016546,
+      "n_eff": 19352.5,
+      "n_eff_syn": 19352.4,
+      "n_real": 600572
+     },
+     "l_suppkey.s_acctbal": {
+      "ks": 0.025298,
+      "crit": 0.073388,
+      "n_eff": 998.3,
+      "n_eff_syn": 968.7,
+      "n_real": 600572
+     },
+     "l_orderkey.o_custkey.c_acctbal": {
+      "ks": 0.015395,
+      "crit": 0.02523,
+      "n_eff": 8364.1,
+      "n_eff_syn": 8282.0,
+      "n_real": 600572
+     },
+     "l_orderkey.o_custkey.c_mktsegment": {
+      "tvd": 0.009551,
+      "crit": 0.030917,
+      "n_eff": 8364.1,
+      "n_eff_syn": 8282.0,
+      "tvd_mu": 0.012367,
+      "tvd_sd": 0.004179,
+      "n_real": 600572
+     },
+     "l_suppkey.s_nationkey.n_name": {
+      "tvd": 0.003224,
+      "crit": 1.378031,
+      "n_eff": 24.5,
+      "n_eff_syn": 24.5,
+      "tvd_mu": 0.551213,
+      "tvd_sd": 0.083478,
+      "n_real": 600572
+     },
+     "l_orderkey.o_custkey.c_nationkey.n_name": {
+      "tvd": 0.02742,
+      "crit": 1.371097,
+      "n_eff": 25.0,
+      "n_eff_syn": 24.8,
+      "tvd_mu": 0.548439,
+      "tvd_sd": 0.082888,
+      "n_real": 600572
+     },
+     "l_suppkey.s_nationkey.n_regionkey.r_name": {
+      "tvd": 0.001279,
+      "crit": 1.209473,
+      "n_eff": 5.0,
+      "n_eff_syn": 5.0,
+      "tvd_mu": 0.483789,
+      "tvd_sd": 0.163518,
+      "n_real": 600572
+     }
+    },
+    "assoc_max_z": 5.658401,
+    "assoc_worst": "l_quantity~l_orderkey.o_orderdate",
+    "assoc_k": 48
+   },
+   "nation.n_regionkey->region": {
+    "mean_real": 5.0,
+    "mean_syn": 5.0,
+    "parents_real": 5,
+    "parents_syn": 5,
+    "ks_crit": 0.985575,
+    "expected_ratio": 1.0,
+    "mean_rel_err": 0.0,
+    "ks_shape": 0.0,
+    "zero_share_real": 0.0,
+    "zero_share_syn": 0.0,
+    "dispersion_real": 0.0,
+    "dispersion_syn": 0.0,
+    "fk_integrity": 1.0,
+    "null_fk_real": 0.0,
+    "null_fk_syn": 0.0,
+    "rows_child_real": 25,
+    "rows_child_syn": 25,
+    "null_fk_count_real": 0,
+    "null_fk_count_syn": 0
+   },
+   "supplier.s_nationkey->nation": {
+    "mean_real": 40.0,
+    "mean_syn": 40.0,
+    "parents_real": 25,
+    "parents_syn": 25,
+    "ks_crit": 0.455913,
+    "expected_ratio": 1.0,
+    "mean_rel_err": 0.0,
+    "ks_shape": 0.2,
+    "zero_share_real": 0.0,
+    "zero_share_syn": 0.0,
+    "dispersion_real": 0.826,
+    "dispersion_syn": 1.882,
+    "fk_integrity": 1.0,
+    "null_fk_real": 0.0,
+    "null_fk_syn": 0.0,
+    "rows_child_real": 1000,
+    "rows_child_syn": 1000,
+    "null_fk_count_real": 0,
+    "null_fk_count_syn": 0
+   },
+   "customer.c_nationkey->nation": {
+    "mean_real": 600.0,
+    "mean_syn": 600.0,
+    "parents_real": 25,
+    "parents_syn": 25,
+    "ks_crit": 0.455913,
+    "expected_ratio": 1.0,
+    "mean_rel_err": 0.0,
+    "ks_shape": 0.24,
+    "zero_share_real": 0.0,
+    "zero_share_syn": 0.0,
+    "dispersion_real": 0.745333,
+    "dispersion_syn": 2.7116,
+    "fk_integrity": 1.0,
+    "null_fk_real": 0.0,
+    "null_fk_syn": 0.0,
+    "rows_child_real": 15000,
+    "rows_child_syn": 15000,
+    "null_fk_count_real": 0,
+    "null_fk_count_syn": 0
+   },
+   "partsupp.ps_partkey->part": {
+    "mean_real": 4.0,
+    "mean_syn": 4.0,
+    "parents_real": 20000,
+    "parents_syn": 20000,
+    "ks_crit": 0.016276,
+    "expected_ratio": 1.0,
+    "mean_rel_err": 0.0,
+    "ks_shape": 0.0,
+    "zero_share_real": 0.0,
+    "zero_share_syn": 0.0,
+    "dispersion_real": 0.0,
+    "dispersion_syn": 0.0,
+    "fk_integrity": 1.0,
+    "null_fk_real": 0.0,
+    "null_fk_syn": 0.0,
+    "rows_child_real": 80000,
+    "rows_child_syn": 80000,
+    "null_fk_count_real": 0,
+    "null_fk_count_syn": 0
+   },
+   "partsupp.ps_suppkey->supplier": {
+    "mean_real": 80.0,
+    "mean_syn": 80.0,
+    "parents_real": 1000,
+    "parents_syn": 1000,
+    "ks_crit": 0.072771,
+    "expected_ratio": 1.0,
+    "mean_rel_err": 0.0,
+    "ks_shape": 0.0,
+    "zero_share_real": 0.0,
+    "zero_share_syn": 0.0,
+    "dispersion_real": 0.0,
+    "dispersion_syn": 0.0,
+    "fk_integrity": 1.0,
+    "null_fk_real": 0.0,
+    "null_fk_syn": 0.0,
+    "rows_child_real": 80000,
+    "rows_child_syn": 80000,
+    "null_fk_count_real": 0,
+    "null_fk_count_syn": 0
+   },
+   "orders.o_custkey->customer": {
+    "mean_real": 10.0,
+    "mean_syn": 10.0,
+    "parents_real": 15000,
+    "parents_syn": 15000,
+    "ks_crit": 0.018794,
+    "expected_ratio": 1.0,
+    "mean_rel_err": 0.0,
+    "ks_shape": 0.006867,
+    "zero_share_real": 0.333333,
+    "zero_share_syn": 0.335933,
+    "dispersion_real": 7.69056,
+    "dispersion_syn": 7.852387,
+    "fk_integrity": 1.0,
+    "null_fk_real": 0.0,
+    "null_fk_syn": 0.0,
+    "rows_child_real": 150000,
+    "rows_child_syn": 150000,
+    "null_fk_count_real": 0,
+    "null_fk_count_syn": 0
+   },
+   "lineitem.l_orderkey->orders": {
+    "mean_real": 4.003813,
+    "mean_syn": 4.012747,
+    "parents_real": 150000,
+    "parents_syn": 150000,
+    "ks_crit": 0.005943,
+    "expected_ratio": 1.0,
+    "mean_rel_err": 0.002231,
+    "ks_shape": 0.002547,
+    "zero_share_real": 0.0,
+    "zero_share_syn": 0.0,
+    "dispersion_real": 0.998618,
+    "dispersion_syn": 0.994763,
+    "fk_integrity": 1.0,
+    "null_fk_real": 0.0,
+    "null_fk_syn": 0.0,
+    "rows_child_real": 600572,
+    "rows_child_syn": 601912,
+    "null_fk_count_real": 0,
+    "null_fk_count_syn": 0
+   },
+   "lineitem.l_partkey->part": {
+    "mean_real": 30.0286,
+    "mean_syn": 30.0956,
+    "parents_real": 20000,
+    "parents_syn": 20000,
+    "ks_crit": 0.016276,
+    "expected_ratio": 1.0,
+    "mean_rel_err": 0.002231,
+    "ks_shape": 0.0098,
+    "zero_share_real": 0.0,
+    "zero_share_syn": 0.0,
+    "dispersion_real": 1.004712,
+    "dispersion_syn": 1.007056,
+    "fk_integrity": 1.0,
+    "null_fk_real": 0.0,
+    "null_fk_syn": 0.0,
+    "rows_child_real": 600572,
+    "rows_child_syn": 601912,
+    "null_fk_count_real": 0,
+    "null_fk_count_syn": 0
+   },
+   "lineitem.l_suppkey->supplier": {
+    "mean_real": 600.572,
+    "mean_syn": 601.912,
+    "parents_real": 1000,
+    "parents_syn": 1000,
+    "ks_crit": 0.072771,
+    "expected_ratio": 1.0,
+    "mean_rel_err": 0.002231,
+    "ks_shape": 0.393,
+    "zero_share_real": 0.0,
+    "zero_share_syn": 0.0,
+    "dispersion_real": 1.01923,
+    "dispersion_syn": 19.442394,
+    "fk_integrity": 1.0,
+    "null_fk_real": 0.0,
+    "null_fk_syn": 0.0,
+    "rows_child_real": 600572,
+    "rows_child_syn": 601912,
+    "null_fk_count_real": 0,
+    "null_fk_count_syn": 0
+   }
+  },
+  "trees": {},
+  "time": {
+   "lineitem": {
+    "bucket_tvd": 0.012132,
+    "bucket_tvd_crit": 0.036592,
+    "bucket_tvd_mu": 0.014637,
+    "bucket_tvd_sd": 0.001222,
+    "n_eff": 120056.0,
+    "n_eff_syn": 120201.9,
+    "conditional_on": "orders.o_orderstatus",
+    "bucket_tvd_conditional": 0.024032,
+    "bucket_tvd_conditional_crit": 0.037538
+   }
+  },
+  "text": {
+   "region.r_comment": {
+    "null_diff": 0.0,
+    "len_mean_real": 11.0,
+    "len_mean_syn": 11.0,
+    "rare_token_leaks": 5,
+    "rare_ngram_copies": 3,
+    "rare_exact_copies": 5,
+    "unigram_tvd": 0.0,
+    "distinct2_syn": 0.94
+   },
+   "nation.n_comment": {
+    "null_diff": 0.0,
+    "len_mean_real": 12.44,
+    "len_mean_syn": 12.44,
+    "rare_token_leaks": 25,
+    "rare_ngram_copies": 23,
+    "rare_exact_copies": 25,
+    "unigram_tvd": 0.0,
+    "distinct2_syn": 0.84965
+   },
+   "part.p_name": {
+    "null_diff": 0.0,
+    "len_mean_real": 5.0,
+    "len_mean_syn": 5.09035,
+    "rare_token_leaks": 0,
+    "rare_ngram_copies": 0,
+    "rare_exact_copies": 0,
+    "unigram_tvd": 0.008757,
+    "distinct2_syn": 0.102143
+   },
+   "part.p_comment": {
+    "null_diff": 0.0,
+    "len_mean_real": 2.79565,
+    "len_mean_syn": 3.117,
+    "rare_token_leaks": 0,
+    "rare_ngram_copies": 0,
+    "rare_exact_copies": 0,
+    "unigram_tvd": 0.092973,
+    "distinct2_syn": 0.19256
+   },
+   "supplier.s_comment": {
+    "null_diff": 0.0,
+    "len_mean_real": 10.287,
+    "len_mean_syn": 11.306,
+    "rare_token_leaks": 0,
+    "rare_ngram_copies": 0,
+    "rare_exact_copies": 0,
+    "unigram_tvd": 0.075734,
+    "distinct2_syn": 0.329517
+   },
+   "partsupp.ps_comment": {
+    "null_diff": 0.0,
+    "len_mean_real": 19.728638,
+    "len_mean_syn": 19.061162,
+    "rare_token_leaks": 0,
+    "rare_ngram_copies": 0,
+    "rare_exact_copies": 0,
+    "unigram_tvd": 0.00765,
+    "distinct2_syn": 0.018136
+   },
+   "customer.c_comment": {
+    "null_diff": 0.0,
+    "len_mean_real": 11.923733,
+    "len_mean_syn": 12.2854,
+    "rare_token_leaks": 0,
+    "rare_ngram_copies": 0,
+    "rare_exact_copies": 0,
+    "unigram_tvd": 0.018222,
+    "distinct2_syn": 0.072288
+   },
+   "orders.o_comment": {
+    "null_diff": 0.0,
+    "len_mean_real": 8.185067,
+    "len_mean_syn": 8.22254,
+    "rare_token_leaks": 0,
+    "rare_ngram_copies": 0,
+    "rare_exact_copies": 0,
+    "unigram_tvd": 0.009242,
+    "distinct2_syn": 0.029987
+   },
+   "lineitem.l_comment": {
+    "null_diff": 0.0,
+    "len_mean_real": 4.796069,
+    "len_mean_syn": 5.089129,
+    "rare_token_leaks": 0,
+    "rare_ngram_copies": 0,
+    "rare_exact_copies": 0,
+    "unigram_tvd": 0.020242,
+    "distinct2_syn": 0.020896
+   }
+  },
+  "privacy": {
+   "part": {
+    "dcr_p5_syn": 0.18286,
+    "dcr_p5_real": 0.175922,
+    "dcr_ratio": 1.039438,
+    "exact_match_rate": 0.0,
+    "exact_match_rate_real_internal": 0.0,
+    "exact_match_rate_real_any": 0.0,
+    "n": 1500,
+    "m": 1500
+   },
+   "orders": {
+    "dcr_p5_syn": 0.042764,
+    "dcr_p5_real": 0.035313,
+    "dcr_ratio": 1.210977,
+    "exact_match_rate": 0.0,
+    "exact_match_rate_real_internal": 0.0,
+    "exact_match_rate_real_any": 0.0,
+    "n": 1500,
+    "m": 1500
+   }
+  },
+  "rules": {
+   "lineitem: between(days(l_shipdate) - days(l_orderkey.o_orderdate), 1, 121)": {
+    "kind": "check",
+    "violation_rate_real": 0.0,
+    "violation_rate_syn": 0.0,
+    "rows_real": 600572,
+    "rows_syn": 601912
+   },
+   "lineitem: between(days(l_commitdate) - days(l_orderkey.o_orderdate), 30, 90)": {
+    "kind": "check",
+    "violation_rate_real": 0.0,
+    "violation_rate_syn": 0.0,
+    "rows_real": 600572,
+    "rows_syn": 601912
+   },
+   "lineitem: between(days(l_receiptdate) - days(l_shipdate), 1, 30)": {
+    "kind": "check",
+    "violation_rate_real": 0.0,
+    "violation_rate_syn": 0.0,
+    "rows_real": 600572,
+    "rows_syn": 601912
+   },
+   "lineitem: l_linestatus = where(l_shipdate > '1995-06-17', 'O', 'F')": {
+    "kind": "derive",
+    "rows_real": 600572,
+    "rows_syn": 601912,
+    "violation_rate_real": 0.0,
+    "violation_rate_syn": 0.0
+   },
+   "lineitem: (l_receiptdate > '1995-06-17' and l_returnflag == 'N') or (l_receiptdate <= '1995-06-17' and l_returnflag in ['R', 'A'])": {
+    "kind": "check",
+    "violation_rate_real": 0.0,
+    "violation_rate_syn": 0.0,
+    "rows_real": 600572,
+    "rows_syn": 601912
+   },
+   "lineitem: l_extendedprice = l_quantity * l_partkey.p_retailprice": {
+    "kind": "derive",
+    "rows_real": 600572,
+    "rows_syn": 601912,
+    "violation_rate_real": 0.0,
+    "violation_rate_syn": 0.0
+   },
+   "orders: o_orderdate >= '1992-01-01' and o_orderdate <= '1998-08-02'": {
+    "kind": "check",
+    "violation_rate_real": 0.0,
+    "violation_rate_syn": 0.0,
+    "rows_real": 150000,
+    "rows_syn": 150000
+   }
+  },
+  "grain": {
+   "partsupp: unique ['ps_partkey', 'ps_suppkey']": {
+    "kind": "unique",
+    "real": 0.0,
+    "syn": 0.0
+   },
+   "lineitem: unique ['l_orderkey', 'l_linenumber']": {
+    "kind": "unique",
+    "real": 0.0,
+    "syn": 0.0
+   },
+   "partsupp: pairs (ps_partkey, ps_suppkey)": {
+    "kind": "multiplicity",
+    "real": 0.0,
+    "syn": 0.0,
+    "pairs_real": 80000,
+    "pairs_syn": 80000
+   },
+   "lineitem: pairs (l_orderkey, l_partkey)": {
+    "kind": "multiplicity",
+    "real": 7.7e-05,
+    "syn": 9.8e-05,
+    "pairs_real": 600526,
+    "pairs_syn": 601853
+   }
+  },
+  "removed": {},
+  "scorecard": {
+   "passed": 172,
+   "total": 180,
+   "failed": [
+    {
+     "area": "lineitem.joined",
+     "metric": "join_assoc_max_z",
+     "value": 5.6584,
+     "limit": 3.707,
+     "pass": false,
+     "alpha": 0.01
+    },
+    {
+     "area": "lineitem.l_suppkey->supplier",
+     "metric": "cardinality_ks",
+     "value": 0.393,
+     "limit": 0.12,
+     "pass": false,
+     "alpha": 1e-06
+    },
+    {
+     "area": "region.r_comment",
+     "metric": "text_rare_token_leaks",
+     "value": 5.0,
+     "limit": 0,
+     "pass": false
+    },
+    {
+     "area": "region.r_comment",
+     "metric": "text_rare_ngram_copies",
+     "value": 3.0,
+     "limit": 0,
+     "pass": false
+    },
+    {
+     "area": "region.r_comment",
+     "metric": "text_rare_exact_copies",
+     "value": 5.0,
+     "limit": 0,
+     "pass": false
+    },
+    {
+     "area": "nation.n_comment",
+     "metric": "text_rare_token_leaks",
+     "value": 25.0,
+     "limit": 0,
+     "pass": false
+    },
+    {
+     "area": "nation.n_comment",
+     "metric": "text_rare_ngram_copies",
+     "value": 23.0,
+     "limit": 0,
+     "pass": false
+    },
+    {
+     "area": "nation.n_comment",
+     "metric": "text_rare_exact_copies",
+     "value": 25.0,
+     "limit": 0,
+     "pass": false
+    }
+   ],
+   "items": [
+    {
+     "area": "region.r_name",
+     "metric": "marginal_tvd",
+     "value": 0.0,
+     "limit": 1.2079,
+     "pass": true,
+     "alpha": 5e-06
+    },
+    {
+     "area": "region.r_name",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.3153,
+     "pass": true,
+     "alpha": 0.012427
+    },
+    {
+     "area": "region",
+     "metric": "association_max_diff",
+     "value": 0.0,
+     "limit": 1.9365,
+     "pass": true
+    },
+    {
+     "area": "nation.n_name",
+     "metric": "marginal_tvd",
+     "value": 0.0,
+     "limit": 1.3686,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "nation.n_name",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.069,
+     "pass": true,
+     "alpha": 0.012415
+    },
+    {
+     "area": "nation",
+     "metric": "association_max_diff",
+     "value": 0.0,
+     "limit": 0.866,
+     "pass": true
+    },
+    {
+     "area": "part.p_mfgr",
+     "metric": "marginal_tvd",
+     "value": 0.0098,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "part.p_mfgr",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "part.p_brand",
+     "metric": "marginal_tvd",
+     "value": 0.0193,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "part.p_brand",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "part.p_type",
+     "metric": "marginal_tvd",
+     "value": 0.0449,
+     "limit": 0.1216,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "part.p_type",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "part.p_size",
+     "metric": "marginal_ks",
+     "value": 0.0118,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "part.p_size",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "part.p_container",
+     "metric": "marginal_tvd",
+     "value": 0.0265,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "part.p_container",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "part.p_retailprice",
+     "metric": "marginal_ks",
+     "value": 0.0081,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "part.p_retailprice",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "part",
+     "metric": "association_max_diff",
+     "value": 0.0302,
+     "limit": 0.15,
+     "pass": true,
+     "alpha": 0.012419
+    },
+    {
+     "area": "part",
+     "metric": "discriminator_auc",
+     "value": 0.4988,
+     "limit": 0.65,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "supplier.s_acctbal",
+     "metric": "marginal_ks",
+     "value": 0.023,
+     "limit": 0.1455,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "supplier.s_acctbal",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "supplier",
+     "metric": "association_max_diff",
+     "value": 0.0,
+     "limit": 0.15,
+     "pass": true
+    },
+    {
+     "area": "supplier",
+     "metric": "discriminator_auc",
+     "value": 0.5185,
+     "limit": 0.65,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.ps_availqty",
+     "metric": "marginal_ks",
+     "value": 0.0036,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.ps_availqty",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.ps_supplycost",
+     "metric": "marginal_ks",
+     "value": 0.0052,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.ps_supplycost",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp",
+     "metric": "association_max_diff",
+     "value": 0.0033,
+     "limit": 0.15,
+     "pass": true,
+     "alpha": 0.012419
+    },
+    {
+     "area": "partsupp",
+     "metric": "discriminator_auc",
+     "value": 0.4924,
+     "limit": 0.65,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "customer.c_acctbal",
+     "metric": "marginal_ks",
+     "value": 0.0107,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "customer.c_acctbal",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "customer.c_mktsegment",
+     "metric": "marginal_tvd",
+     "value": 0.0066,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "customer.c_mktsegment",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "customer",
+     "metric": "association_max_diff",
+     "value": 0.0031,
+     "limit": 0.15,
+     "pass": true,
+     "alpha": 0.012419
+    },
+    {
+     "area": "customer",
+     "metric": "discriminator_auc",
+     "value": 0.5036,
+     "limit": 0.65,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "orders.o_orderstatus",
+     "metric": "marginal_tvd",
+     "value": 0.0004,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "orders.o_orderstatus",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "orders.o_totalprice",
+     "metric": "marginal_ks",
+     "value": 0.0045,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "orders.o_totalprice",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "orders.o_orderdate",
+     "metric": "marginal_ks",
+     "value": 0.0049,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "orders.o_orderdate",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "orders.o_orderpriority",
+     "metric": "marginal_tvd",
+     "value": 0.003,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "orders.o_orderpriority",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "orders.o_clerk",
+     "metric": "marginal_tvd",
+     "value": 0.0478,
+     "limit": 0.115,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "orders.o_clerk",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "orders",
+     "metric": "association_max_diff",
+     "value": 0.0522,
+     "limit": 0.15,
+     "pass": true,
+     "alpha": 0.012419
+    },
+    {
+     "area": "orders",
+     "metric": "discriminator_auc",
+     "value": 0.4961,
+     "limit": 0.65,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_quantity",
+     "metric": "marginal_ks",
+     "value": 0.019,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_quantity",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_extendedprice",
+     "metric": "marginal_ks",
+     "value": 0.0156,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_extendedprice",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_discount",
+     "metric": "marginal_ks",
+     "value": 0.001,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_discount",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_tax",
+     "metric": "marginal_ks",
+     "value": 0.002,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_tax",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_returnflag",
+     "metric": "marginal_tvd",
+     "value": 0.0084,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_returnflag",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_linestatus",
+     "metric": "marginal_tvd",
+     "value": 0.0024,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_linestatus",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_shipdate",
+     "metric": "marginal_ks",
+     "value": 0.0034,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_shipdate",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_commitdate",
+     "metric": "marginal_ks",
+     "value": 0.0035,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_commitdate",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_receiptdate",
+     "metric": "marginal_ks",
+     "value": 0.0033,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_receiptdate",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_shipinstruct",
+     "metric": "marginal_tvd",
+     "value": 0.0006,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_shipinstruct",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_shipmode",
+     "metric": "marginal_tvd",
+     "value": 0.0037,
+     "limit": 0.08,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_shipmode",
+     "metric": "null_rate_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem",
+     "metric": "association_max_diff",
+     "value": 0.0309,
+     "limit": 0.15,
+     "pass": true,
+     "alpha": 0.012419
+    },
+    {
+     "area": "lineitem",
+     "metric": "discriminator_auc",
+     "value": 0.5009,
+     "limit": 0.65,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.joined:ps_partkey.p_mfgr",
+     "metric": "join_tvd",
+     "value": 0.0098,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.joined:ps_partkey.p_brand",
+     "metric": "join_tvd",
+     "value": 0.0193,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.joined:ps_partkey.p_type",
+     "metric": "join_tvd",
+     "value": 0.0449,
+     "limit": 0.1216,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.joined:ps_partkey.p_size",
+     "metric": "join_ks",
+     "value": 0.0118,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.joined:ps_partkey.p_container",
+     "metric": "join_tvd",
+     "value": 0.0265,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.joined:ps_partkey.p_retailprice",
+     "metric": "join_ks",
+     "value": 0.0081,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.joined:ps_suppkey.s_acctbal",
+     "metric": "join_ks",
+     "value": 0.023,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 9e-05
+    },
+    {
+     "area": "partsupp.joined:ps_suppkey.s_nationkey.n_name",
+     "metric": "join_tvd",
+     "value": 0.071,
+     "limit": 1.3876,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.joined:ps_suppkey.s_nationkey.n_regionkey.r_name",
+     "metric": "join_tvd",
+     "value": 0.018,
+     "limit": 1.2106,
+     "pass": true,
+     "alpha": 5e-06
+    },
+    {
+     "area": "partsupp.joined",
+     "metric": "join_assoc_max_z",
+     "value": 1.0833,
+     "limit": 3.451,
+     "pass": true,
+     "alpha": 0.01
+    },
+    {
+     "area": "lineitem.joined:l_orderkey.o_orderstatus",
+     "metric": "join_tvd",
+     "value": 0.0007,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.joined:l_orderkey.o_totalprice",
+     "metric": "join_ks",
+     "value": 0.0642,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.joined:l_orderkey.o_orderdate",
+     "metric": "join_ks",
+     "value": 0.0046,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.joined:l_orderkey.o_orderpriority",
+     "metric": "join_tvd",
+     "value": 0.0037,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.joined:l_orderkey.o_clerk",
+     "metric": "join_tvd",
+     "value": 0.0526,
+     "limit": 0.1285,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.joined:l_partkey.p_mfgr",
+     "metric": "join_tvd",
+     "value": 0.0105,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.joined:l_partkey.p_brand",
+     "metric": "join_tvd",
+     "value": 0.0182,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.joined:l_partkey.p_type",
+     "metric": "join_tvd",
+     "value": 0.0452,
+     "limit": 0.1237,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.joined:l_partkey.p_size",
+     "metric": "join_ks",
+     "value": 0.0123,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.joined:l_partkey.p_container",
+     "metric": "join_tvd",
+     "value": 0.0281,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.joined:l_partkey.p_retailprice",
+     "metric": "join_ks",
+     "value": 0.0084,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.joined:l_suppkey.s_acctbal",
+     "metric": "join_ks",
+     "value": 0.0253,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.000107
+    },
+    {
+     "area": "lineitem.joined:l_orderkey.o_custkey.c_acctbal",
+     "metric": "join_ks",
+     "value": 0.0154,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.joined:l_orderkey.o_custkey.c_mktsegment",
+     "metric": "join_tvd",
+     "value": 0.0096,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.joined:l_suppkey.s_nationkey.n_name",
+     "metric": "join_tvd",
+     "value": 0.0032,
+     "limit": 1.378,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.joined:l_orderkey.o_custkey.c_nationkey.n_name",
+     "metric": "join_tvd",
+     "value": 0.0274,
+     "limit": 1.3711,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.joined:l_suppkey.s_nationkey.n_regionkey.r_name",
+     "metric": "join_tvd",
+     "value": 0.0013,
+     "limit": 1.2095,
+     "pass": true,
+     "alpha": 5e-06
+    },
+    {
+     "area": "lineitem.joined",
+     "metric": "join_assoc_max_z",
+     "value": 5.6584,
+     "limit": 3.707,
+     "pass": false,
+     "alpha": 0.01
+    },
+    {
+     "area": "nation.n_regionkey->region",
+     "metric": "fk_integrity",
+     "value": 1.0,
+     "limit": 1.0,
+     "pass": true
+    },
+    {
+     "area": "nation.n_regionkey->region",
+     "metric": "cardinality_ks",
+     "value": 0.0,
+     "limit": 0.9856,
+     "pass": true,
+     "alpha": 0.009997
+    },
+    {
+     "area": "nation.n_regionkey->region",
+     "metric": "cardinality_mean_rel_err",
+     "value": 0.0,
+     "limit": 0.7071,
+     "pass": true,
+     "alpha": 0.01242
+    },
+    {
+     "area": "nation.n_regionkey->region",
+     "metric": "null_fk_diff",
+     "value": 0.0,
+     "limit": 0.069,
+     "pass": true,
+     "alpha": 0.012415
+    },
+    {
+     "area": "supplier.s_nationkey->nation",
+     "metric": "fk_integrity",
+     "value": 1.0,
+     "limit": 1.0,
+     "pass": true
+    },
+    {
+     "area": "supplier.s_nationkey->nation",
+     "metric": "cardinality_ks",
+     "value": 0.2,
+     "limit": 0.4559,
+     "pass": true,
+     "alpha": 0.010003
+    },
+    {
+     "area": "supplier.s_nationkey->nation",
+     "metric": "cardinality_mean_rel_err",
+     "value": 0.0,
+     "limit": 0.1342,
+     "pass": true,
+     "alpha": 0.012426
+    },
+    {
+     "area": "supplier.s_nationkey->nation",
+     "metric": "null_fk_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "customer.c_nationkey->nation",
+     "metric": "fk_integrity",
+     "value": 1.0,
+     "limit": 1.0,
+     "pass": true
+    },
+    {
+     "area": "customer.c_nationkey->nation",
+     "metric": "cardinality_ks",
+     "value": 0.24,
+     "limit": 0.4559,
+     "pass": true,
+     "alpha": 0.010003
+    },
+    {
+     "area": "customer.c_nationkey->nation",
+     "metric": "cardinality_mean_rel_err",
+     "value": 0.0,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "customer.c_nationkey->nation",
+     "metric": "null_fk_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.ps_partkey->part",
+     "metric": "fk_integrity",
+     "value": 1.0,
+     "limit": 1.0,
+     "pass": true
+    },
+    {
+     "area": "partsupp.ps_partkey->part",
+     "metric": "cardinality_ks",
+     "value": 0.0,
+     "limit": 0.12,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.ps_partkey->part",
+     "metric": "cardinality_mean_rel_err",
+     "value": 0.0,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.ps_partkey->part",
+     "metric": "null_fk_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.ps_suppkey->supplier",
+     "metric": "fk_integrity",
+     "value": 1.0,
+     "limit": 1.0,
+     "pass": true
+    },
+    {
+     "area": "partsupp.ps_suppkey->supplier",
+     "metric": "cardinality_ks",
+     "value": 0.0,
+     "limit": 0.12,
+     "pass": true,
+     "alpha": 1e-06
+    },
+    {
+     "area": "partsupp.ps_suppkey->supplier",
+     "metric": "cardinality_mean_rel_err",
+     "value": 0.0,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "partsupp.ps_suppkey->supplier",
+     "metric": "null_fk_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "orders.o_custkey->customer",
+     "metric": "fk_integrity",
+     "value": 1.0,
+     "limit": 1.0,
+     "pass": true
+    },
+    {
+     "area": "orders.o_custkey->customer",
+     "metric": "cardinality_ks",
+     "value": 0.0069,
+     "limit": 0.12,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "orders.o_custkey->customer",
+     "metric": "cardinality_mean_rel_err",
+     "value": 0.0,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "orders.o_custkey->customer",
+     "metric": "null_fk_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_orderkey->orders",
+     "metric": "fk_integrity",
+     "value": 1.0,
+     "limit": 1.0,
+     "pass": true
+    },
+    {
+     "area": "lineitem.l_orderkey->orders",
+     "metric": "cardinality_ks",
+     "value": 0.0025,
+     "limit": 0.12,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_orderkey->orders",
+     "metric": "cardinality_mean_rel_err",
+     "value": 0.0022,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_orderkey->orders",
+     "metric": "null_fk_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_partkey->part",
+     "metric": "fk_integrity",
+     "value": 1.0,
+     "limit": 1.0,
+     "pass": true
+    },
+    {
+     "area": "lineitem.l_partkey->part",
+     "metric": "cardinality_ks",
+     "value": 0.0098,
+     "limit": 0.12,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_partkey->part",
+     "metric": "cardinality_mean_rel_err",
+     "value": 0.0022,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_partkey->part",
+     "metric": "null_fk_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_suppkey->supplier",
+     "metric": "fk_integrity",
+     "value": 1.0,
+     "limit": 1.0,
+     "pass": true
+    },
+    {
+     "area": "lineitem.l_suppkey->supplier",
+     "metric": "cardinality_ks",
+     "value": 0.393,
+     "limit": 0.12,
+     "pass": false,
+     "alpha": 1e-06
+    },
+    {
+     "area": "lineitem.l_suppkey->supplier",
+     "metric": "cardinality_mean_rel_err",
+     "value": 0.0022,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem.l_suppkey->supplier",
+     "metric": "null_fk_diff",
+     "value": 0.0,
+     "limit": 0.03,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem",
+     "metric": "time_bucket_tvd",
+     "value": 0.0121,
+     "limit": 0.1,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem",
+     "metric": "time_bucket_tvd_conditional",
+     "value": 0.024,
+     "limit": 0.15,
+     "pass": true
+    },
+    {
+     "area": "region.r_comment",
+     "metric": "text_rare_token_leaks",
+     "value": 5.0,
+     "limit": 0,
+     "pass": false
+    },
+    {
+     "area": "region.r_comment",
+     "metric": "text_rare_ngram_copies",
+     "value": 3.0,
+     "limit": 0,
+     "pass": false
+    },
+    {
+     "area": "region.r_comment",
+     "metric": "text_rare_exact_copies",
+     "value": 5.0,
+     "limit": 0,
+     "pass": false
+    },
+    {
+     "area": "nation.n_comment",
+     "metric": "text_rare_token_leaks",
+     "value": 25.0,
+     "limit": 0,
+     "pass": false
+    },
+    {
+     "area": "nation.n_comment",
+     "metric": "text_rare_ngram_copies",
+     "value": 23.0,
+     "limit": 0,
+     "pass": false
+    },
+    {
+     "area": "nation.n_comment",
+     "metric": "text_rare_exact_copies",
+     "value": 25.0,
+     "limit": 0,
+     "pass": false
+    },
+    {
+     "area": "part.p_name",
+     "metric": "text_rare_token_leaks",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "part.p_name",
+     "metric": "text_rare_ngram_copies",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "part.p_name",
+     "metric": "text_rare_exact_copies",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "part.p_comment",
+     "metric": "text_rare_token_leaks",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "part.p_comment",
+     "metric": "text_rare_ngram_copies",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "part.p_comment",
+     "metric": "text_rare_exact_copies",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "supplier.s_comment",
+     "metric": "text_rare_token_leaks",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "supplier.s_comment",
+     "metric": "text_rare_ngram_copies",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "supplier.s_comment",
+     "metric": "text_rare_exact_copies",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "partsupp.ps_comment",
+     "metric": "text_rare_token_leaks",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "partsupp.ps_comment",
+     "metric": "text_rare_ngram_copies",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "partsupp.ps_comment",
+     "metric": "text_rare_exact_copies",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "customer.c_comment",
+     "metric": "text_rare_token_leaks",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "customer.c_comment",
+     "metric": "text_rare_ngram_copies",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "customer.c_comment",
+     "metric": "text_rare_exact_copies",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "orders.o_comment",
+     "metric": "text_rare_token_leaks",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "orders.o_comment",
+     "metric": "text_rare_ngram_copies",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "orders.o_comment",
+     "metric": "text_rare_exact_copies",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "lineitem.l_comment",
+     "metric": "text_rare_token_leaks",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "lineitem.l_comment",
+     "metric": "text_rare_ngram_copies",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "lineitem.l_comment",
+     "metric": "text_rare_exact_copies",
+     "value": 0.0,
+     "limit": 0,
+     "pass": true
+    },
+    {
+     "area": "part",
+     "metric": "dcr_ratio",
+     "value": 1.0394,
+     "limit": 0.5,
+     "pass": true
+    },
+    {
+     "area": "part",
+     "metric": "exact_match_rate",
+     "value": 0.0,
+     "limit": 0.01,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "orders",
+     "metric": "dcr_ratio",
+     "value": 1.211,
+     "limit": 0.5,
+     "pass": true
+    },
+    {
+     "area": "orders",
+     "metric": "exact_match_rate",
+     "value": 0.0,
+     "limit": 0.01,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem: between(days(l_shipdate) - days(l_orderkey.o_orderdate), 1, 121)",
+     "metric": "rule_violation_rate",
+     "value": 0.0,
+     "limit": 0.0,
+     "pass": true
+    },
+    {
+     "area": "lineitem: between(days(l_commitdate) - days(l_orderkey.o_orderdate), 30, 90)",
+     "metric": "rule_violation_rate",
+     "value": 0.0,
+     "limit": 0.0,
+     "pass": true
+    },
+    {
+     "area": "lineitem: between(days(l_receiptdate) - days(l_shipdate), 1, 30)",
+     "metric": "rule_violation_rate",
+     "value": 0.0,
+     "limit": 0.0,
+     "pass": true
+    },
+    {
+     "area": "lineitem: l_linestatus = where(l_shipdate > '1995-06-17', 'O', 'F')",
+     "metric": "rule_violation_rate",
+     "value": 0.0,
+     "limit": 0.0,
+     "pass": true
+    },
+    {
+     "area": "lineitem: (l_receiptdate > '1995-06-17' and l_returnflag == 'N') or (l_receiptdate <= '1995-06-17' and l_returnflag in ['R', 'A'])",
+     "metric": "rule_violation_rate",
+     "value": 0.0,
+     "limit": 0.0,
+     "pass": true
+    },
+    {
+     "area": "lineitem: l_extendedprice = l_quantity * l_partkey.p_retailprice",
+     "metric": "rule_violation_rate",
+     "value": 0.0,
+     "limit": 0.0,
+     "pass": true
+    },
+    {
+     "area": "orders: o_orderdate >= '1992-01-01' and o_orderdate <= '1998-08-02'",
+     "metric": "rule_violation_rate",
+     "value": 0.0,
+     "limit": 0.0,
+     "pass": true
+    },
+    {
+     "area": "partsupp: unique ['ps_partkey', 'ps_suppkey']",
+     "metric": "unique_duplicate_rate",
+     "value": 0.0,
+     "limit": 0.0,
+     "pass": true
+    },
+    {
+     "area": "lineitem: unique ['l_orderkey', 'l_linenumber']",
+     "metric": "unique_duplicate_rate",
+     "value": 0.0,
+     "limit": 0.0,
+     "pass": true
+    },
+    {
+     "area": "partsupp: pairs (ps_partkey, ps_suppkey)",
+     "metric": "pair_repeat_share_diff",
+     "value": 0.0,
+     "limit": 0.01,
+     "pass": true,
+     "alpha": 0.0
+    },
+    {
+     "area": "lineitem: pairs (l_orderkey, l_partkey)",
+     "metric": "pair_repeat_share_diff",
+     "value": 0.0,
+     "limit": 0.01,
+     "pass": true,
+     "alpha": 0.0
+    }
+   ],
+   "expected_false_failures": 0.174,
+   "expected_false_failures_note": "sum of the items' levels under the null that the synthetic data is a draw of the real data's law; items without a level count 0"
+  }
+ },
+ "wall_seconds": 677.3,
+ "privacy_check": {
+  "unit": "supplier",
+  "context": "internal",
+  "limits": {
+   "mia_auc": 0.65,
+   "mia_tpr_at_fpr_0.01": 0.1
+  },
+  "people": {
+   "total": 1000,
+   "members": 334,
+   "non_members": 333,
+   "reference": 333
+  },
+  "proxy_tables": [
+   "customer",
+   "lineitem",
+   "nation",
+   "orders",
+   "part",
+   "partsupp",
+   "region",
+   "supplier"
+  ],
+  "status": "pass",
+  "attack": "closest_distance",
+  "auc": 0.51346,
+  "auc_ci": [
+   0.469492,
+   0.557428
+  ],
+  "attacks": {
+   "domias": {
+    "identified": true,
+    "auc": 0.502392,
+    "auc_ci": [
+     0.458487,
+     0.546296
+    ],
+    "tpr_at_fpr_0.01": 0.035928
+   },
+   "closest_distance": {
+    "identified": true,
+    "auc": 0.51346,
+    "auc_ci": [
+     0.469492,
+     0.557428
+    ],
+    "tpr_at_fpr_0.01": 0.0
+   }
+  },
+  "checks": [
+   {
+    "attack": "domias",
+    "metric": "auc",
+    "value": 0.502392,
+    "ci": [
+     0.458487,
+     0.546296
+    ],
+    "limit": 0.65,
+    "status": "pass"
+   },
+   {
+    "attack": "domias",
+    "metric": "tpr_at_fpr_0.01",
+    "value": 0.035928,
+    "ci": [
+     0.013297,
+     0.076557
+    ],
+    "limit": 0.1,
+    "status": "pass"
+   },
+   {
+    "attack": "closest_distance",
+    "metric": "auc",
+    "value": 0.51346,
+    "ci": [
+     0.469492,
+     0.557428
+    ],
+    "limit": 0.65,
+    "status": "pass"
+   },
+   {
+    "attack": "closest_distance",
+    "metric": "tpr_at_fpr_0.01",
+    "value": 0.0,
+    "ci": [
+     0.0,
+     0.021847
+    ],
+    "limit": 0.1,
+    "status": "pass"
+   }
+  ],
+  "confidence": 0.95,
+  "seconds": 281.97
+ },
+ "pushdown": {
+  "mode": "auto",
+  "sample_rows": 500000,
+  "pushed": {},
+  "loaded": [
+   "region",
+   "nation",
+   "part",
+   "supplier",
+   "partsupp",
+   "customer",
+   "orders",
+   "lineitem"
+  ],
+  "reasons": {}
+ }
+}
