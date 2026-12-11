@@ -1415,7 +1415,7 @@ claims:
   - id: RM-21
     doc: README.md
     area: security
-    quote: "The package's own CI is in .github/workflows/ci.yml: lint, security and licence scans, types, unit tests on Python 3.10–3.13 and three operating systems"
+    quote: "The package's own CI is in .github/workflows/ci.yml: lint, security and licence scans, types, unit tests on Python 3.12–3.15 on Linux, Windows and macOS"
     status: supported
     evidence:
       - report: .github/workflows/ci.yml

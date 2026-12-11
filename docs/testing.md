@@ -123,4 +123,4 @@ pip-audit                         # known vulnerabilities in installed dependenc
 python -m build && twine check dist/*
 ```
 
-The project's CI ([.github/workflows/ci.yml](../.github/workflows/ci.yml)) runs lint and security scans, the type ratchet, unit tests on Python 3.10–3.13 (Linux) and 3.12 on Windows and macOS, the end-to-end tests, the five live servers, the statistical suite in four shards, and a wheel build with SBOM and signature, on every pull request. See [development/ci.md](development/ci.md).
+The project's CI ([.github/workflows/ci.yml](../.github/workflows/ci.yml)) runs lint and security scans, the type ratchet, unit tests on Python 3.12–3.15 on Linux, Windows and macOS (every release with at least a year of upstream support left), the end-to-end tests, the five live servers, the statistical suite in four shards, and a wheel build with SBOM and signature, on every pull request. See [development/ci.md](development/ci.md).
