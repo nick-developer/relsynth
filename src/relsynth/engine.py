@@ -5397,6 +5397,17 @@ class Synthesizer:
             return df, ok, 0
         rng = self._side_rng(1916, f)
         seg = pd.to_numeric(df["__seg__"]).to_numpy()
+
+        def revert(bad, now, old):
+            back = bad[~now]
+            for c in cols:
+                col = df[c].to_numpy(dtype=object, copy=True)
+                col[back] = old[c][~now]
+                try:
+                    df[c] = pd.Series(col, index=df.index).astype(df[c].dtype)
+                except (TypeError, ValueError):
+                    df[c] = col
+
         pos = {c: df.columns.get_loc(c) for c in cols}
         filled = 0
         for k_try in range(tries):
@@ -5422,18 +5433,33 @@ class Synthesizer:
                     df[c] = col
             _mark_fresh(df, bad)
             ok2 = self._row_validity(f, df, ents)
-            now = ok2[bad]
-            back = bad[~now]
-            for c in cols:
-                col = df[c].to_numpy(dtype=object, copy=True)
-                col[back] = old[c][~now]
-                try:
-                    df[c] = pd.Series(col, index=df.index).astype(df[c].dtype)
-                except (TypeError, ValueError):
-                    df[c] = col
+            now = ok2[bad].copy()
+            lost = ok & ~ok2
+            if lost.any():
+                # a fill took a unique key a valid row held (the first row of a key is the valid
+                # one, so the earlier filled row passes and the holder fails): those fills go back
+                now &= ~self._key_hits(f, df, lost)[bad]
+            revert(bad, now, old)
+            ok3 = self._row_validity(f, df, ents)
+            if (ok & ~ok3).any():
+                # a loss left that the key comparison did not explain: the round's fills go back
+                now[:] = False
+                revert(bad, now, old)
+                ok3 = self._row_validity(f, df, ents)
             filled += int(now.sum())
-            ok = self._row_validity(f, df, ents)
+            ok = ok3
         return df, ok, filled
+
+    def _key_hits(self, f, df, rows):
+        """Rows of fact f that share a declared unique key value with one of `rows` (a mask)."""
+        T = self.spec["tables"][f]
+        hit = np.zeros(len(df), bool)
+        for cols in list(T.get("unique", [])) + [p["columns"] for p in T.get("partial_unique", [])]:
+            if not all(c in df.columns for c in cols):
+                continue
+            kt = pd.Series(_tuple_frame([_keystr(df[c]) for c in cols]))
+            hit |= kt.isin(set(kt[rows].dropna())).to_numpy() & kt.notna().to_numpy()
+        return hit
 
     def _index_of(self, df, st, idx):
         """Partner row index of rows idx (occupancy facts keep their pair)."""
@@ -5787,10 +5813,13 @@ class Synthesizer:
                 if lhs_ not in dep and names_in(rhs_) & dep:
                     dep.add(lhs_)
                     grew = True
-        xrules = [r_ for r_ in cons.get("key_rules", []) if T["role"] != "fact" and names_in(r_["expr"]) & dep] \
-            if (arules or akeys or _setting(self, "rules", "derived_link_rules", "on") == "on") else []
-        if _setting(self, "rules", "derived_link_rules", "on") != "on":
-            xrules = [r_ for r_ in xrules if names_in(r_["expr"]) & set(tm.out_cols)]
+        # 2.3: link rules naming a modelled column, checked when rows are redrawn for attribute rules
+        # or keys.  on (default): a link rule reading a derived column starts the redraw too, and every
+        # link rule reading a column the redraw changes (modelled or derived) is then checked
+        krs = cons.get("key_rules", []) if T["role"] != "fact" else []
+        reads = dep if _setting(self, "rules", "derived_link_rules", "on") == "on" else set(tm.out_cols)
+        start = arules or akeys or any(names_in(r_["expr"]) & (reads - set(tm.out_cols)) for r_ in krs)
+        xrules = [r_ for r_ in krs if names_in(r_["expr"]) & reads] if start else []
 
         # near-copy guard (G3): rows whose attributes are redrawn here must not become
         # near copies, so the guard joins the rejection for those rows only
@@ -7758,7 +7787,7 @@ class Synthesizer:
         column stay unique.  Returns the table and the rows relabelled."""
         col = getattr(self, "attr_strata", {}).get(t)
         rules = [r for r in late if r.get("scope") == "any" and col and set(names_in(r["expr"])) == {col}]
-        if not rules:
+        if not rules or _setting(self, "rules", "scope_any_relabel", "on") != "on":
             return df, 0
         T = self.spec["tables"]
         pk = T[t].get("primary_key")
@@ -7792,9 +7821,10 @@ class Synthesizer:
         from .prepare import _keystr
         locked = np.zeros(len(df), bool)
         for r in self.spec["relationships"]:
-            if r["parent"] != t or r["child"] not in out or isinstance(r["child_key"], list):
+            if r["parent"] != t or r["child"] not in out:
                 continue
-            if isinstance(r["parent_key"], list) or r["parent_key"] not in df.columns:
+            if isinstance(r["child_key"], list) or isinstance(r["parent_key"], list) \
+                    or r["parent_key"] not in df.columns:
                 locked[:] = True
                 break
             ks = set(_keystr(out[r["child"]][r["child_key"]]).dropna())
@@ -7817,25 +7847,34 @@ class Synthesizer:
         levels = vc.index.to_numpy(dtype=object)
         p = vc.to_numpy(dtype=float) / vc.sum()
         checks = [r for r in self.spec["rules"] if r["table"] == e and r["type"] == "check"]
-        res = self._resolver(e, df, out)
-        before = [rule_ok(df, r, res, pk) for r in checks]
+        before = [rule_ok(df, r, self._resolver(e, df, out), pk) for r in checks]
         locked = self._child_locked(e, df, out)
         rng = self._side_rng(1918, e)
-        dtype = df[scol].dtype
-        col = df[scol].to_numpy(dtype=object, copy=True)
+        j = df.columns.get_loc(scol)
+        from .prepare import _keystr
+        # a rule on some or one row of a group reads the group's rows; any other rule the row alone
+        grp = {}
+        for k, r in enumerate(checks):
+            if is_scoped(r):
+                by = r["by"] if isinstance(r["by"], list) else [r["by"]]
+                grp[k] = pd.Series(_tuple_frame([_keystr(df[c]) for c in by]))
 
-        def write():
-            try:
-                df[scol] = pd.Series(col, index=df.index).astype(dtype)
-            except (TypeError, ValueError):
-                df[scol] = col
+        def holds(i, lv):
+            for k, (b, r) in enumerate(zip(before, checks)):
+                rows = np.flatnonzero((grp[k] == grp[k].iat[i]).to_numpy()) if k in grp else np.array([i])
+                sub = df.iloc[rows].copy()
+                sub[scol] = sub[scol].astype(object)
+                sub.iloc[int(np.flatnonzero(rows == i)[0]), j] = lv
+                if not (~b[rows] | rule_ok(sub, r, self._resolver(e, sub, out), pk)).all():
+                    return False
+            return True
 
         def keys_of(i):
             return [tuple(karr[c][i] for c in u) if len(u) > 1 else karr[u[0]][i] for u in ukeys]
 
         done = 0
         for i in rng.permutation(np.flatnonzero(~valid & ~locked)):
-            old = col[i]
+            old = karr[scol][i]
             order = levels[rng.choice(len(levels), size=min(tries, len(levels)), replace=False, p=p)]
             for lv in order:
                 if lv == old:
@@ -7844,15 +7883,12 @@ class Synthesizer:
                 nk = keys_of(i)
                 if any(not _has_null(k) and used[ui].get(k, i) != i for ui, k in enumerate(nk)):
                     continue
-                col[i] = lv
-                write()
-                if not bool(key_ok(df.iloc[[i]])[0][0]):
-                    col[i] = old
+                one = df.iloc[[i]].copy()
+                one[scol] = one[scol].astype(object)
+                one.iloc[0, j] = lv
+                if not bool(key_ok(one)[0][0]) or not holds(i, lv):
                     continue
-                res = self._resolver(e, df, out)
-                if not all((~b | rule_ok(df, r, res, pk)).all() for b, r in zip(before, checks)):
-                    col[i] = old
-                    continue
+                df.iat[i, j] = lv
                 for ui, k in enumerate(nk):
                     if not _has_null(k):
                         used[ui][k] = i
@@ -7861,8 +7897,6 @@ class Synthesizer:
                 break
             if not valid[i]:
                 karr[scol][i] = old
-                col[i] = old
-            write()
         if done:
             self.sample_log["warnings"].append(
                 f"{e}: {done} rows took another {scol} level so that its unique keys hold "

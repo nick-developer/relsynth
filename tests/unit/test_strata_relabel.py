@@ -103,3 +103,14 @@ def test_every_household_gets_a_head_and_vehicles_stay_on_heads(tmp_path):
         # without the rule the role column is the stratum draw; with it only relabelled rows differ
         assert int((base["role"] != p["role"]).sum()) == rel
         assert len(heads) >= p["hh"].nunique()
+
+
+@pytest.mark.slow
+def test_scope_any_relabel_off_leaves_the_groups_reported(tmp_path):
+    db = _town(tmp_path)
+    spec = _spec(db)
+    spec["synthesis"]["rules"] = {"scope_any_relabel": False}
+    m = rs.fit(spec, seed=1)
+    assert m.synthesizer.cfg["rules"]["scope_any_relabel"] == "off"
+    m.sample()
+    assert not (m.synthesizer.sample_log.get("late_rules") or {}).get("person", {}).get("relabelled")

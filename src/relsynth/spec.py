@@ -77,7 +77,8 @@ DEFAULT_SYNTHESIS = {
     "text": {"order": 3, "min_token_rows": 3, "max_copy_ngram": 8,  # nosec B105 - token counts, not passwords
              "backoff_strength": 2.0, "max_retries": 30},
     "rules": {"max_rejection_rounds": 25, "rake_max_levels": 50, "rake_max_cells": 2000, "balance_floor": "auto",
-              "late": "enforce", "categorical_repair": "on", "donor_fill": "off", "derived_link_rules": "on"},
+              "late": "enforce", "categorical_repair": "on", "donor_fill": "off", "derived_link_rules": "on",
+              "scope_any_relabel": "on"},
     # effort spent repairing a draw before it is kept as it is (relsynth 1.0 constants)
     "repair": {"pair_tries": 200, "constraint_rounds": 200, "thin_rounds": 200, "tree_redraws": 40,
                "unique_code_rounds": 50, "participation_rounds": 4, "occupancy_rounds": 20},
@@ -250,6 +251,8 @@ def normalise(raw: dict) -> dict:
     su = (spec.get("synthesis") or {}).get("uniqueness")
     if isinstance(su, dict) and isinstance(su.get("stratum_relabel"), bool):
         su["stratum_relabel"] = "on" if su["stratum_relabel"] else "off"   # unquoted on / off
+    if isinstance(sr, dict) and isinstance(sr.get("scope_any_relabel"), bool):
+        sr["scope_any_relabel"] = "on" if sr["scope_any_relabel"] else "off"   # unquoted on / off
     if isinstance(sr, dict) and isinstance(sr.get("donor_fill"), bool):
         sr["donor_fill"] = "on" if sr["donor_fill"] else "off"   # unquoted on / off
     sf = spec["synthesis"].get("facts")

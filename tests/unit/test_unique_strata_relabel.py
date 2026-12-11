@@ -90,3 +90,29 @@ def test_setting_reads_yaml_booleans(tmp_path):
     s["synthesis"]["uniqueness"]["stratum_relabel"] = False
     m = rs.fit(s, seed=1)
     assert m.synthesizer.cfg["uniqueness"]["stratum_relabel"] == "off"
+
+
+def _bare(spec):
+    from relsynth.engine import Synthesizer
+    s = Synthesizer.__new__(Synthesizer)
+    s.spec = spec
+    return s
+
+
+def test_child_locked_locks_every_row_for_a_composite_child_key():
+    rels = [{"parent": "disp", "child": "card", "child_key": ["acc", "type"], "parent_key": ["acc", "type"]}]
+    s = _bare({"relationships": rels, "tables": {}})
+    df = pd.DataFrame({"acc": [1, 2], "type": ["OWNER", "OWNER"]})
+    out = {"card": pd.DataFrame({"acc": [1], "type": ["OWNER"]})}
+    assert s._child_locked("disp", df, out).all()
+    single = [{"parent": "disp", "child": "card", "child_key": "disp_id", "parent_key": "disp_id"}]
+    s = _bare({"relationships": single, "tables": {}})
+    df = pd.DataFrame({"disp_id": [1, 2, 3]})
+    assert s._child_locked("disp", df, {"card": pd.DataFrame({"disp_id": [2]})}).tolist() == [False, True, False]
+
+
+def test_key_hits_marks_rows_sharing_a_unique_value():
+    s = _bare({"tables": {"f": {"unique": [["a", "b"]], "partial_unique": []}}})
+    df = pd.DataFrame({"a": [1, 1, 2, 1], "b": ["x", "y", "x", "x"]})
+    lost = np.array([True, False, False, False])
+    assert s._key_hits("f", df, lost).tolist() == [True, False, False, True]

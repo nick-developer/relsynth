@@ -628,8 +628,12 @@ SYNTH_DOC = {
                                 "kept and counted (Prop. 1890).",
     "rules.derived_link_rules": "on | off: an entity's check rule that reads a link and a column derived from its "
                                 "modelled attributes (a date offset from another date) is enforced by redrawing the "
-                                "attributes, like a rule on the attributes themselves; off: only rules naming a modelled "
-                                "column directly are (2.3) (Prop. 1917).",
+                                "attributes, like a rule on the attributes themselves; tables without such a rule are drawn "
+                                "as before; off: 2.3 (link rules naming a modelled column are checked only when rows "
+                                "are redrawn for attribute rules or keys) (Prop. 1917).",
+    "rules.scope_any_relabel": "on | off: a group that a scope: any rule over the table's stratum column finds "
+                               "without a satisfying row gets one of its free rows relabelled with a satisfying "
+                               "level (Prop. 1915); off: the group is left and reported.",
     "rules.donor_fill": "off | on: a fact row that still breaks a check rule or unique key after "
                         "rules.max_rejection_rounds takes the modelled attributes of a valid row of its latent segment "
                         "that keep its rules and keys (its keys and links stay its own); off: the row is removed or "
