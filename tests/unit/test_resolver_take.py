@@ -49,7 +49,11 @@ def test_days_to_datetime_matches_to_datetime():
         want = pd.to_datetime(v * 86400e9, errors="coerce")
     got = days_to_datetime(v)
     assert got.dtype == want.dtype
-    assert got.equals(want)
+    # beyond the nanosecond range pandas' float cast is platform-dependent (NaT on x86-64, clipped values on
+    # arm64); there the new path is NaT everywhere, inside the range it matches pandas exactly
+    inside = np.isfinite(v) & (np.abs(v * 86400e9) < 2.0 ** 63)
+    assert got[inside].equals(want[inside])
+    assert got[~inside].isna().all()
 
 
 def _set_old(df, c, idx, values):

@@ -19,7 +19,8 @@ def test_pmap_keeps_order_and_runs_serially_inside_workers():
     with parallel.using(3):
         out = parallel.pmap(_square, range(7), shared=2)
     assert [v for v, _ in out] == [2 * x * x for x in range(7)]
-    assert {c for _, c in out} == {1}                    # inside a worker (or serially) the count is 1
+    # inside a worker the count is 1; without fork (macOS, Windows) pmap runs serially in this process
+    assert {c for _, c in out} == ({1} if parallel._fork_available() else {3})
 
 
 def test_pmap_serial_with_one_worker_or_one_item():
@@ -40,6 +41,8 @@ def test_workers_limit_the_blas_pool_they_inherit(monkeypatch):
     the workers' BLAS threads spin against each other."""
     from threadpoolctl import threadpool_info
     np.ones((64, 64)) @ np.ones(64)
+    if not parallel._fork_available():
+        pytest.skip("pmap runs serially without fork")
     if not any(i["user_api"] == "blas" for i in threadpool_info()):
         pytest.skip("no BLAS library visible to threadpoolctl")
     monkeypatch.setattr(parallel, "available_cpus", lambda: 4)
@@ -58,10 +61,11 @@ def test_resolve_workers():
 
 
 def test_container_cpu_limit_caps_the_count(monkeypatch):
-    monkeypatch.setattr(parallel, "_cgroup_cpus", lambda: 1.5)
-    assert parallel.available_cpus() == min(2, len(__import__("os").sched_getaffinity(0)))
     monkeypatch.setattr(parallel, "_cgroup_cpus", lambda: None)
-    assert parallel.available_cpus() == len(__import__("os").sched_getaffinity(0))
+    n = parallel.available_cpus()                       # affinity, or the process's CPU count where none
+    assert n >= 1
+    monkeypatch.setattr(parallel, "_cgroup_cpus", lambda: 1.5)
+    assert parallel.available_cpus() == min(2, n)
 
 
 def test_cgroup_v2_and_v1_files(tmp_path, monkeypatch):
