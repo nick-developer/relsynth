@@ -64,10 +64,14 @@ COPY LICENSE NOTICE /usr/share/doc/relsynth/
 # compiled kernels (speed). Local language models and neural generators (torch) are left out.
 # The wheel is bind-mounted, so no copy of it stays in a layer. pip is removed afterwards: nothing installs
 # packages at run time, and the libraries it vendors (urllib3, msgpack, pkg_resources) are scanner findings;
-# an image built FROM this one gets pip back with `python -m ensurepip`.
+# an image built FROM this one gets pip back with `python -m ensurepip`. The bundled test suites of pandas,
+# NumPy, SciPy and pyarrow and their C headers are removed: nothing imports them at run time.
 RUN --mount=type=bind,from=wheel,target=/wheels \
     pip install --no-cache-dir "$(ls /wheels/relsynth-*.whl)[all,gov,ir,dp,documents,speed]" \
  && pip uninstall -y pip \
+ && site="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')" \
+ && rm -rf "$site"/pandas/tests "$site"/pyarrow/tests "$site"/pyarrow/include "$site"/numpy/_core/include \
+ && find "$site"/numpy "$site"/scipy -type d -name tests -prune -exec rm -rf {} + \
  && rm -rf /root/.cache \
  && useradd --create-home --uid 10001 --gid 0 relsynth
 USER 10001:0

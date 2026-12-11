@@ -19,8 +19,8 @@ on:
       py_spy_hz:
         description: "py-spy samples per second (0: off)"
         default: "20"
-      speed_extra:
-        description: "also install relsynth[speed] (the numba sweep kernel)"
+      without_speed:
+        description: "leave out relsynth[speed] (the numba sweep kernel), installed by default as in the images"
         type: boolean
         default: false
       blas_threads:
@@ -50,9 +50,9 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
-      - run: pip install -e ".[dev,bench,benchmark]" datasketches psutil==7.2.2 py-spy==0.4.4
-      - if: ${{ inputs.speed_extra }}
-        run: pip install -e ".[speed]"
+      - run: pip install -e ".[dev,bench,benchmark,speed]" datasketches psutil==7.2.2 py-spy==0.4.4
+      - if: ${{ inputs.without_speed }}
+        run: pip uninstall -y numba llvmlite
       - name: Free disk space for the large sets
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
       # the bench workflow's cache of the same dataset (same key), so no fresh download
