@@ -75,7 +75,10 @@
   "berka-20261211T052731-e9a0f14-runnervm5g69j.json",
   "mimic_demo-20261211T052739-e9a0f14-ip-10-0-132-135.json",
   "stackexchange-20261211T052741-e9a0f14-runnervm5g69j.json",
-  "synthea_1k-20261211T052729-e9a0f14-runnervm5g69j.json"
+  "synthea_1k-20261211T052729-e9a0f14-runnervm5g69j.json",
+  "berka-20261208T091358-6c16aa1-runnervm5g69j.json",
+  "synthea_1k-20261208T091330-6c16aa1-runnervm5g69j.json",
+  "tpcds_sf1-20261208T091326-6c16aa1-runnervm5g69j.json"
  ],
  "relsynth": [
   "2.1.0",
@@ -84,6 +87,7 @@
  ],
  "git": [
   "625a4bdc14cd",
+  "6c16aa1ffb2b",
   "701945d34d46",
   "88367e656f3f",
   "8ccdda044d77",
@@ -12847,22 +12851,22 @@
   },
   "berka": {
    "seeds": [
-    3
+    1
    ],
    "pass_rates": [
-    0.875
+    0.885204
    ],
    "passed": [
-    343
+    347
    ],
    "judged": [
     392
    ],
-   "mean": 0.875,
+   "mean": 0.885204,
    "sd": 0.0,
    "spread": 0.002551,
    "seconds": [
-    395.7
+    396.3
    ],
    "checks": {
     "area:fidelity": {
@@ -12870,7 +12874,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "area:integrity": {
@@ -12883,7 +12887,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "domain:F1 one OWNER disposition per account": {
@@ -13031,7 +13035,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "goal:privacy_internal": {
@@ -13089,7 +13093,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "privacy:inference|attribute_inference_vs_population:loan.status.mode": {
@@ -13102,7 +13106,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "privacy:linkage|nearest_neighbour_linkage": {
@@ -13136,12 +13140,9 @@
      "calibrated": false
     },
     "privacy[cart]:inference|nearest_neighbour_inference:loan.status.mode": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "privacy[cart]:linkage|nearest_neighbour_linkage": {
      "passed": 1,
@@ -13174,12 +13175,9 @@
      "calibrated": false
     },
     "privacy[independent]:inference|nearest_neighbour_inference:loan.status.mode": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "privacy[independent]:linkage|nearest_neighbour_linkage": {
      "passed": 1,
@@ -13211,7 +13209,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:alpha_precision_gap:card": {
@@ -13249,7 +13247,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:beta_recall_gap:card": {
@@ -13282,7 +13280,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:dda_accuracy:account:logistic": {
@@ -13290,7 +13288,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:dda_accuracy:client:logistic": {
@@ -13308,7 +13306,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout2_w1_rel:account.district_id->district | disp.account_id->account": {
@@ -13386,7 +13384,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_w1_rel:account.district_id->district": {
@@ -13429,7 +13427,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_zero_share_diff:account.district_id->district": {
@@ -13517,7 +13515,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:disp.account_id->account:1": {
@@ -13525,7 +13523,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:disp.client_id->client | card.disp_id->disp:2": {
@@ -13533,7 +13531,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:disp.client_id->client:1": {
@@ -13546,7 +13544,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:order.account_id->account:1": {
@@ -13554,7 +13552,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:trans.account_id->account:1": {
@@ -13562,7 +13560,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:account.district_id->district | disp.account_id->account:2": {
@@ -13610,7 +13608,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:disp.account_id->account:1": {
@@ -13618,7 +13616,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:disp.client_id->client | card.disp_id->disp:2": {
@@ -13626,7 +13624,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:disp.client_id->client:1": {
@@ -13639,7 +13637,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:order.account_id->account:1": {
@@ -13647,7 +13645,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:trans.account_id->account:1": {
@@ -13655,7 +13653,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:account:date": {
@@ -13663,7 +13661,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:account:frequency": {
@@ -13751,7 +13749,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:trans:balance": {
@@ -13789,7 +13787,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_max:card": {
@@ -13803,12 +13801,9 @@
      "calibrated": false
     },
     "quality:kway2_tvd_max:loan": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "quality:kway2_tvd_max:order": {
      "passed": 1,
@@ -13820,7 +13815,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_mean:account": {
@@ -13828,7 +13823,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_mean:card": {
@@ -13842,19 +13837,16 @@
      "calibrated": false
     },
     "quality:kway2_tvd_mean:loan": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "quality:kway2_tvd_mean:order": {
      "passed": 0,
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_mean:trans": {
@@ -13862,23 +13854,20 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway3_tvd_mean:loan": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "quality:kway3_tvd_mean:order": {
      "passed": 0,
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway3_tvd_mean:trans": {
@@ -13886,7 +13875,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:mt_trts_gap:account:frequency": {
@@ -13894,7 +13883,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:mt_trts_gap:client:gender": {
@@ -13917,7 +13906,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:mt_tstr_gap:client:gender": {
@@ -13960,7 +13949,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:trts_gap:trans:k_symbol": {
@@ -13968,7 +13957,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:tstr_gap:account:frequency": {
@@ -13996,7 +13985,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:tstr_gap:trans:k_symbol": {
@@ -14009,7 +13998,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_rank_normal:card:issued": {
@@ -14072,7 +14061,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_raw_sd:card:issued": {
@@ -14135,7 +14124,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:account.date|null_rate_diff": {
@@ -14188,7 +14177,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:card.disp_id->disp|cardinality_ks": {
@@ -14722,9 +14711,12 @@
      "calibrated": false
     },
     "scorecard:trans.account_id->account|cardinality_ks": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:trans.account_id->account|cardinality_mean_rel_err": {
      "passed": 1,
@@ -14796,7 +14788,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:trans.joined:account_id.district_id.A10|join_ks": {
@@ -14954,7 +14946,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:trans|discriminator_auc": {
@@ -14976,38 +14968,38 @@
    "errors": 0,
    "tracked": {
     "domain:F15 loan status, total variation from the bank": {
-     "mean": 0.045455,
+     "mean": 0.030792,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:c2st_agg_accuracy_max": {
-     "mean": 0.999333,
+     "mean": 0.999556,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:cardinality_similarity_mean": {
-     "mean": 0.946668,
+     "mean": 0.950912,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:cardinality_similarity_min": {
-     "mean": 0.818182,
+     "mean": 0.857143,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:cpu_seconds_per_million_rows": {
-     "mean": 415.1,
+     "mean": 408.3,
      "sd": 0.0,
      "n": 1,
      "direction": "lower",
      "kind": "cost"
     },
     "metric:fidelity_pass_rate": {
-     "mean": 0.8674,
+     "mean": 0.8746,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
@@ -15019,140 +15011,140 @@
      "direction": "higher"
     },
     "metric:k_hop_trend_1-hop": {
-     "mean": 0.858217,
+     "mean": 0.856481,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:k_hop_trend_2-hop": {
-     "mean": 0.912261,
+     "mean": 0.913412,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:peak_memory_mib": {
-     "mean": 994.4,
+     "mean": 993.5,
      "sd": 0.0,
      "n": 1,
      "direction": "lower",
      "kind": "cost"
     },
     "metric:privacy_check_closest_distance_auc": {
-     "mean": 0.506135,
+     "mean": 0.519469,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_check_domias_auc": {
-     "mean": 0.495754,
+     "mean": 0.526655,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_guard_dcr_dcr_p5_real": {
-     "mean": 0.001066,
+     "mean": 0.001186,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:privacy_guard_dcr_dcr_p5_real_cart": {
-     "mean": 0.001082,
+     "mean": 0.001125,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:privacy_guard_dcr_dcr_p5_real_independent": {
-     "mean": 0.001076,
+     "mean": 0.001162,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:privacy_guard_dcr_dcr_p5_syn": {
-     "mean": 0.001364,
+     "mean": 0.00134,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:privacy_guard_dcr_dcr_p5_syn_cart": {
-     "mean": 0.001348,
+     "mean": 0.001386,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:privacy_guard_dcr_dcr_p5_syn_independent": {
-     "mean": 0.001338,
+     "mean": 0.001289,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:privacy_guard_dcr_dcr_ratio": {
-     "mean": 1.279889,
+     "mean": 1.130056,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:privacy_guard_dcr_dcr_ratio_cart": {
-     "mean": 1.24597,
+     "mean": 1.232206,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:privacy_guard_dcr_dcr_ratio_independent": {
-     "mean": 1.243881,
+     "mean": 1.109113,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:privacy_guard_dcr_exact_match_rate": {
-     "mean": 0.5,
+     "mean": 0.538667,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_guard_dcr_exact_match_rate_cart": {
-     "mean": 0.506667,
+     "mean": 0.547333,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_guard_dcr_exact_match_rate_independent": {
-     "mean": 0.512,
+     "mean": 0.549333,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_guard_dcr_exact_match_rate_real_any": {
-     "mean": 0.561333,
+     "mean": 0.538667,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_guard_dcr_exact_match_rate_real_any_cart": {
-     "mean": 0.561333,
+     "mean": 0.538667,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_guard_dcr_exact_match_rate_real_any_independent": {
-     "mean": 0.561333,
+     "mean": 0.538667,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_guard_dcr_exact_match_rate_real_internal": {
-     "mean": 0.322667,
+     "mean": 0.316,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_guard_dcr_exact_match_rate_real_internal_cart": {
-     "mean": 0.322667,
+     "mean": 0.316,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_guard_dcr_exact_match_rate_real_internal_independent": {
-     "mean": 0.322667,
+     "mean": 0.316,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
@@ -15194,133 +15186,133 @@
      "direction": "higher"
     },
     "metric:privacy_inference_attribute_inference_vs_population:loan.status.mode": {
-     "mean": 0.000556,
+     "mean": 0.0,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_inference_attribute_inference_vs_population:loan.status.mode_cart": {
-     "mean": 0.000556,
+     "mean": 0.0,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_inference_attribute_inference_vs_population:loan.status.mode_independent": {
-     "mean": 0.000556,
+     "mean": 0.0,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_inference_nearest_neighbour_inference:loan.status.mode": {
-     "mean": 0.0,
+     "mean": 0.057741,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_inference_nearest_neighbour_inference:loan.status.mode_cart": {
-     "mean": 0.036503,
+     "mean": 0.0,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_inference_nearest_neighbour_inference:loan.status.mode_independent": {
-     "mean": 0.045009,
+     "mean": 0.0,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_linkage_nearest_neighbour_linkage": {
-     "mean": 0.002037,
+     "mean": 0.0,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_linkage_nearest_neighbour_linkage_cart": {
-     "mean": 0.010215,
+     "mean": 0.013307,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_linkage_nearest_neighbour_linkage_independent": {
-     "mean": 0.0,
+     "mean": 0.020536,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_membership_domias_auc": {
-     "mean": 0.494655,
+     "mean": 0.482533,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_membership_domias_auc_cart": {
-     "mean": 0.495487,
+     "mean": 0.488249,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_membership_domias_auc_independent": {
-     "mean": 0.491322,
+     "mean": 0.488632,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_membership_domias_tpr_at_fpr_0.01": {
-     "mean": 0.008889,
+     "mean": 0.004444,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_membership_domias_tpr_at_fpr_0.01_cart": {
-     "mean": 0.005556,
+     "mean": 0.014444,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_membership_domias_tpr_at_fpr_0.01_independent": {
-     "mean": 0.01,
+     "mean": 0.007778,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_record_isolation_singling_out_multivariate": {
-     "mean": 0.007282,
+     "mean": 0.010871,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_record_isolation_singling_out_multivariate_cart": {
-     "mean": 0.022329,
+     "mean": 0.027515,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_record_isolation_singling_out_multivariate_independent": {
-     "mean": 0.0,
+     "mean": 0.036176,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_record_isolation_singling_out_univariate": {
-     "mean": 0.004082,
+     "mean": 0.00608,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_record_isolation_singling_out_univariate_cart": {
-     "mean": 0.004074,
+     "mean": 0.004082,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_record_isolation_singling_out_univariate_independent": {
-     "mean": 0.004094,
+     "mean": 0.001023,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:utility_gap_max": {
-     "mean": 0.129168,
+     "mean": 0.17885,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
@@ -101891,22 +101883,22 @@
   },
   "synthea_1k": {
    "seeds": [
-    3
+    1
    ],
    "pass_rates": [
-    0.838037
+    0.844172
    ],
    "passed": [
-    2049
+    2064
    ],
    "judged": [
     2445
    ],
-   "mean": 0.838037,
+   "mean": 0.844172,
    "sd": 0.0,
    "spread": 0.000409,
    "seconds": [
-    1143.3
+    1151.7
    ],
    "checks": {
     "area:fidelity": {
@@ -101914,7 +101906,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "area:integrity": {
@@ -101922,7 +101914,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "area:utility": {
@@ -101930,7 +101922,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "domain:X1 pk_duplicates|careplans": {
@@ -102183,7 +102175,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "goal:distribution_match": {
@@ -102191,7 +102183,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "goal:referential_integrity": {
@@ -102204,7 +102196,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:alpha_precision_gap:allergies": {
@@ -102212,7 +102204,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:alpha_precision_gap:careplans": {
@@ -102256,9 +102248,12 @@
      "calibrated": false
     },
     "quality:alpha_precision_gap:medications": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:alpha_precision_gap:observations": {
      "passed": 1,
@@ -102270,7 +102265,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:alpha_precision_gap:patients": {
@@ -102303,7 +102298,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:beta_recall_gap:careplans": {
@@ -102311,7 +102306,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:beta_recall_gap:claims": {
@@ -102324,7 +102319,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:beta_recall_gap:conditions": {
@@ -102332,7 +102327,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:beta_recall_gap:devices": {
@@ -102360,7 +102355,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:beta_recall_gap:observations": {
@@ -102368,7 +102363,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:beta_recall_gap:organizations": {
@@ -102376,7 +102371,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:beta_recall_gap:patients": {
@@ -102384,7 +102379,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:beta_recall_gap:payer_transitions": {
@@ -102417,7 +102412,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:dda_accuracy:organizations:logistic": {
@@ -102430,7 +102425,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:dda_accuracy:providers:logistic": {
@@ -102438,7 +102433,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout2_w1_rel:claims.APPOINTMENTID->encounters | claims_transactions.CLAIMID->claims": {
@@ -102446,7 +102441,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout2_w1_rel:claims.PATIENTID->patients | claims_transactions.CLAIMID->claims": {
@@ -102454,7 +102449,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout2_w1_rel:claims.PROVIDERID->providers | claims_transactions.CLAIMID->claims": {
@@ -102507,7 +102502,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout2_w1_rel:encounters.ORGANIZATION->organizations | medications.ENCOUNTER->encounters": {
@@ -102520,7 +102515,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout2_w1_rel:encounters.ORGANIZATION->organizations | procedures.ENCOUNTER->encounters": {
@@ -102543,7 +102538,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout2_w1_rel:encounters.PATIENT->patients | claims.APPOINTMENTID->encounters": {
@@ -102561,7 +102556,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout2_w1_rel:encounters.PATIENT->patients | devices.ENCOUNTER->encounters": {
@@ -102569,7 +102564,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout2_w1_rel:encounters.PATIENT->patients | imaging_studies.ENCOUNTER->encounters": {
@@ -102582,7 +102577,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout2_w1_rel:encounters.PATIENT->patients | medications.ENCOUNTER->encounters": {
@@ -102595,7 +102590,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout2_w1_rel:encounters.PATIENT->patients | procedures.ENCOUNTER->encounters": {
@@ -102603,7 +102598,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout2_w1_rel:encounters.PATIENT->patients | supplies.ENCOUNTER->encounters": {
@@ -102776,7 +102771,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_dispersion_log_ratio:claims.APPOINTMENTID->encounters": {
@@ -102804,7 +102799,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_dispersion_log_ratio:claims_transactions.CLAIMID->claims": {
@@ -102843,12 +102838,9 @@
      "calibrated": false
     },
     "quality:fanout_dispersion_log_ratio:conditions.PATIENT->patients": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "quality:fanout_dispersion_log_ratio:devices.ENCOUNTER->encounters": {
      "passed": 1,
@@ -102900,7 +102892,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_dispersion_log_ratio:medications.ENCOUNTER->encounters": {
@@ -102963,7 +102955,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_dispersion_log_ratio:supplies.PATIENT->patients": {
@@ -102991,7 +102983,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_w1_rel:claims.APPOINTMENTID->encounters": {
@@ -103029,7 +103021,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_w1_rel:claims_transactions.PATIENTINSURANCEID->patients": {
@@ -103062,7 +103054,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_w1_rel:devices.ENCOUNTER->encounters": {
@@ -103085,7 +103077,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_w1_rel:encounters.PAYER->payers": {
@@ -103118,7 +103110,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_w1_rel:medications.ENCOUNTER->encounters": {
@@ -103142,12 +103134,9 @@
      "calibrated": false
     },
     "quality:fanout_w1_rel:observations.PATIENT->patients": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "quality:fanout_w1_rel:payer_transitions.PATIENT->patients": {
      "passed": 1,
@@ -103174,7 +103163,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_w1_rel:providers.ORGANIZATION->organizations": {
@@ -103212,7 +103201,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_zero_share_diff:claims.APPOINTMENTID->encounters": {
@@ -103240,7 +103229,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_zero_share_diff:claims_transactions.CLAIMID->claims": {
@@ -103248,7 +103237,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_zero_share_diff:claims_transactions.PATIENTID->patients": {
@@ -103266,7 +103255,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_zero_share_diff:claims_transactions.PROVIDERID->providers": {
@@ -103289,7 +103278,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_zero_share_diff:devices.ENCOUNTER->encounters": {
@@ -103298,16 +103287,19 @@
      "calibrated": false
     },
     "quality:fanout_zero_share_diff:devices.PATIENT->patients": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:fanout_zero_share_diff:encounters.ORGANIZATION->organizations": {
      "passed": 0,
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_zero_share_diff:encounters.PATIENT->patients": {
@@ -103345,7 +103337,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:fanout_zero_share_diff:medications.ENCOUNTER->encounters": {
@@ -103394,12 +103386,9 @@
      "calibrated": false
     },
     "quality:fanout_zero_share_diff:procedures.PATIENT->patients": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "quality:fanout_zero_share_diff:providers.ORGANIZATION->organizations": {
      "passed": 1,
@@ -103421,7 +103410,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:allergies.PATIENT->patients:1": {
@@ -103429,7 +103418,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:careplans.ENCOUNTER->encounters:1": {
@@ -103437,7 +103426,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:careplans.PATIENT->patients:1": {
@@ -103445,7 +103434,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:claims.APPOINTMENTID->encounters | claims_transactions.CLAIMID->claims:2": {
@@ -103453,7 +103442,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:claims.APPOINTMENTID->encounters:1": {
@@ -103466,7 +103455,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:claims.PATIENTID->patients:1": {
@@ -103499,7 +103488,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:claims_transactions.CLAIMID->claims:1": {
@@ -103507,7 +103496,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:claims_transactions.PATIENTID->patients:1": {
@@ -103515,7 +103504,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:claims_transactions.PATIENTINSURANCEID->patients:1": {
@@ -103523,7 +103512,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:claims_transactions.PLACEOFSERVICE->organizations:1": {
@@ -103531,7 +103520,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:claims_transactions.PROVIDERID->providers:1": {
@@ -103549,7 +103538,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:conditions.PATIENT->patients:1": {
@@ -103557,7 +103546,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:devices.ENCOUNTER->encounters:1": {
@@ -103590,7 +103579,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:encounters.ORGANIZATION->organizations | conditions.ENCOUNTER->encounters:2": {
@@ -103598,7 +103587,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:encounters.ORGANIZATION->organizations | devices.ENCOUNTER->encounters:2": {
@@ -103617,12 +103606,9 @@
      "calibrated": false
     },
     "quality:hop_trend_gap:encounters.ORGANIZATION->organizations | medications.ENCOUNTER->encounters:2": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:encounters.ORGANIZATION->organizations | observations.ENCOUNTER->encounters:2": {
      "passed": 1,
@@ -103649,7 +103635,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:encounters.PATIENT->patients | careplans.ENCOUNTER->encounters:2": {
@@ -103657,7 +103643,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:encounters.PATIENT->patients | claims.APPOINTMENTID->encounters:2": {
@@ -103670,7 +103656,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:encounters.PATIENT->patients | conditions.ENCOUNTER->encounters:2": {
@@ -103678,7 +103664,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:encounters.PATIENT->patients | devices.ENCOUNTER->encounters:2": {
@@ -103696,7 +103682,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:encounters.PATIENT->patients | medications.ENCOUNTER->encounters:2": {
@@ -103709,7 +103695,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:encounters.PATIENT->patients | procedures.ENCOUNTER->encounters:2": {
@@ -103717,7 +103703,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:encounters.PATIENT->patients | supplies.ENCOUNTER->encounters:2": {
@@ -103730,7 +103716,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:encounters.PAYER->payers | allergies.ENCOUNTER->encounters:2": {
@@ -103883,7 +103869,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:medications.ENCOUNTER->encounters:1": {
@@ -103911,7 +103897,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:payer_transitions.PATIENT->patients:1": {
@@ -103919,7 +103905,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:payer_transitions.PAYER->payers:1": {
@@ -103937,7 +103923,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:procedures.PATIENT->patients:1": {
@@ -103945,7 +103931,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:providers.ORGANIZATION->organizations | claims.PROVIDERID->providers:2": {
@@ -103963,7 +103949,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:providers.ORGANIZATION->organizations | claims_transactions.SUPERVISINGPROVIDERID->providers:2": {
@@ -103971,7 +103957,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_gap:providers.ORGANIZATION->organizations | encounters.PROVIDER->providers:2": {
@@ -103999,7 +103985,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:allergies.PATIENT->patients:1": {
@@ -104007,7 +103993,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:careplans.ENCOUNTER->encounters:1": {
@@ -104015,7 +104001,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:careplans.PATIENT->patients:1": {
@@ -104023,7 +104009,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:claims.APPOINTMENTID->encounters | claims_transactions.CLAIMID->claims:2": {
@@ -104031,7 +104017,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:claims.APPOINTMENTID->encounters:1": {
@@ -104044,7 +104030,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:claims.PATIENTID->patients:1": {
@@ -104052,7 +104038,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:claims.PROVIDERID->providers | claims_transactions.CLAIMID->claims:2": {
@@ -104065,7 +104051,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:claims.SUPERVISINGPROVIDERID->providers | claims_transactions.CLAIMID->claims:2": {
@@ -104078,7 +104064,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:claims_transactions.APPOINTMENTID->encounters:1": {
@@ -104086,7 +104072,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:claims_transactions.CLAIMID->claims:1": {
@@ -104094,7 +104080,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:claims_transactions.PATIENTID->patients:1": {
@@ -104102,7 +104088,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:claims_transactions.PATIENTINSURANCEID->patients:1": {
@@ -104110,7 +104096,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:claims_transactions.PLACEOFSERVICE->organizations:1": {
@@ -104118,7 +104104,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:claims_transactions.PROVIDERID->providers:1": {
@@ -104136,7 +104122,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:conditions.PATIENT->patients:1": {
@@ -104144,7 +104130,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:devices.ENCOUNTER->encounters:1": {
@@ -104152,7 +104138,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:devices.PATIENT->patients:1": {
@@ -104160,7 +104146,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.ORGANIZATION->organizations | allergies.ENCOUNTER->encounters:2": {
@@ -104168,7 +104154,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.ORGANIZATION->organizations | careplans.ENCOUNTER->encounters:2": {
@@ -104176,7 +104162,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.ORGANIZATION->organizations | claims.APPOINTMENTID->encounters:2": {
@@ -104184,7 +104170,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.ORGANIZATION->organizations | claims_transactions.APPOINTMENTID->encounters:2": {
@@ -104192,7 +104178,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.ORGANIZATION->organizations | conditions.ENCOUNTER->encounters:2": {
@@ -104200,7 +104186,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.ORGANIZATION->organizations | devices.ENCOUNTER->encounters:2": {
@@ -104208,7 +104194,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.ORGANIZATION->organizations | imaging_studies.ENCOUNTER->encounters:2": {
@@ -104216,7 +104202,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.ORGANIZATION->organizations | immunizations.ENCOUNTER->encounters:2": {
@@ -104224,7 +104210,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.ORGANIZATION->organizations | medications.ENCOUNTER->encounters:2": {
@@ -104232,7 +104218,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.ORGANIZATION->organizations | observations.ENCOUNTER->encounters:2": {
@@ -104240,7 +104226,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.ORGANIZATION->organizations | procedures.ENCOUNTER->encounters:2": {
@@ -104248,7 +104234,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.ORGANIZATION->organizations | supplies.ENCOUNTER->encounters:2": {
@@ -104256,7 +104242,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.ORGANIZATION->organizations:1": {
@@ -104264,7 +104250,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PATIENT->patients | allergies.ENCOUNTER->encounters:2": {
@@ -104272,7 +104258,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PATIENT->patients | careplans.ENCOUNTER->encounters:2": {
@@ -104280,7 +104266,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PATIENT->patients | claims.APPOINTMENTID->encounters:2": {
@@ -104288,7 +104274,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PATIENT->patients | claims_transactions.APPOINTMENTID->encounters:2": {
@@ -104296,7 +104282,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PATIENT->patients | conditions.ENCOUNTER->encounters:2": {
@@ -104304,7 +104290,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PATIENT->patients | devices.ENCOUNTER->encounters:2": {
@@ -104312,7 +104298,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PATIENT->patients | imaging_studies.ENCOUNTER->encounters:2": {
@@ -104320,7 +104306,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PATIENT->patients | immunizations.ENCOUNTER->encounters:2": {
@@ -104328,7 +104314,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PATIENT->patients | medications.ENCOUNTER->encounters:2": {
@@ -104336,7 +104322,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PATIENT->patients | observations.ENCOUNTER->encounters:2": {
@@ -104344,7 +104330,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PATIENT->patients | procedures.ENCOUNTER->encounters:2": {
@@ -104352,7 +104338,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PATIENT->patients | supplies.ENCOUNTER->encounters:2": {
@@ -104360,7 +104346,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PATIENT->patients:1": {
@@ -104368,7 +104354,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PAYER->payers | allergies.ENCOUNTER->encounters:2": {
@@ -104376,7 +104362,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PAYER->payers | careplans.ENCOUNTER->encounters:2": {
@@ -104384,7 +104370,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PAYER->payers | claims.APPOINTMENTID->encounters:2": {
@@ -104392,7 +104378,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PAYER->payers | claims_transactions.APPOINTMENTID->encounters:2": {
@@ -104400,7 +104386,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PAYER->payers | conditions.ENCOUNTER->encounters:2": {
@@ -104408,7 +104394,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PAYER->payers | devices.ENCOUNTER->encounters:2": {
@@ -104416,7 +104402,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PAYER->payers | imaging_studies.ENCOUNTER->encounters:2": {
@@ -104424,7 +104410,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PAYER->payers | immunizations.ENCOUNTER->encounters:2": {
@@ -104432,7 +104418,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PAYER->payers | medications.ENCOUNTER->encounters:2": {
@@ -104440,7 +104426,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PAYER->payers | observations.ENCOUNTER->encounters:2": {
@@ -104448,7 +104434,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PAYER->payers | procedures.ENCOUNTER->encounters:2": {
@@ -104456,7 +104442,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PAYER->payers | supplies.ENCOUNTER->encounters:2": {
@@ -104464,7 +104450,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PAYER->payers:1": {
@@ -104472,13 +104458,16 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PROVIDER->providers | allergies.ENCOUNTER->encounters:2": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:hop_trend_worst_gap:encounters.PROVIDER->providers | careplans.ENCOUNTER->encounters:2": {
      "passed": 1,
@@ -104490,7 +104479,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PROVIDER->providers | claims_transactions.APPOINTMENTID->encounters:2": {
@@ -104504,16 +104493,19 @@
      "calibrated": false
     },
     "quality:hop_trend_worst_gap:encounters.PROVIDER->providers | devices.ENCOUNTER->encounters:2": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:hop_trend_worst_gap:encounters.PROVIDER->providers | imaging_studies.ENCOUNTER->encounters:2": {
      "passed": 0,
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PROVIDER->providers | immunizations.ENCOUNTER->encounters:2": {
@@ -104551,7 +104543,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:imaging_studies.PATIENT->patients:1": {
@@ -104559,7 +104551,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:immunizations.ENCOUNTER->encounters:1": {
@@ -104572,7 +104564,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:medications.ENCOUNTER->encounters:1": {
@@ -104585,7 +104577,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:medications.PAYER->payers:1": {
@@ -104593,7 +104585,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:observations.ENCOUNTER->encounters:1": {
@@ -104601,7 +104593,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:observations.PATIENT->patients:1": {
@@ -104609,7 +104601,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:payer_transitions.PATIENT->patients:1": {
@@ -104617,7 +104609,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:payer_transitions.PAYER->payers:1": {
@@ -104625,7 +104617,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:payer_transitions.SECONDARY_PAYER->payers:1": {
@@ -104633,7 +104625,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:procedures.ENCOUNTER->encounters:1": {
@@ -104646,7 +104638,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:providers.ORGANIZATION->organizations | claims.PROVIDERID->providers:2": {
@@ -104654,7 +104646,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:providers.ORGANIZATION->organizations | claims.SUPERVISINGPROVIDERID->providers:2": {
@@ -104662,7 +104654,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:providers.ORGANIZATION->organizations | claims_transactions.PROVIDERID->providers:2": {
@@ -104670,7 +104662,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:providers.ORGANIZATION->organizations | claims_transactions.SUPERVISINGPROVIDERID->providers:2": {
@@ -104678,7 +104670,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:providers.ORGANIZATION->organizations | encounters.PROVIDER->providers:2": {
@@ -104686,7 +104678,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:providers.ORGANIZATION->organizations:1": {
@@ -104694,7 +104686,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:hop_trend_worst_gap:supplies.ENCOUNTER->encounters:1": {
@@ -104707,7 +104699,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:allergies:CATEGORY": {
@@ -104760,7 +104752,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:allergies:TYPE": {
@@ -104773,7 +104765,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:careplans:DESCRIPTION": {
@@ -104921,7 +104913,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:claims_transactions:CHARGEID": {
@@ -104945,12 +104937,9 @@
      "calibrated": false
     },
     "quality:js_distance:claims_transactions:PAYMENTS": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "quality:js_distance:claims_transactions:PROCEDURECODE": {
      "passed": 1,
@@ -104967,7 +104956,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:claims_transactions:TRANSFERS": {
@@ -104975,7 +104964,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:claims_transactions:TRANSFERTYPE": {
@@ -104988,7 +104977,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:claims_transactions:UNITAMOUNT": {
@@ -105016,7 +105005,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:devices:CODE": {
@@ -105124,7 +105113,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:imaging_studies:SERIES_UID": {
@@ -105202,7 +105191,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:observations:CATEGORY": {
@@ -105255,7 +105244,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:patients:BIRTHDATE": {
@@ -105283,7 +105272,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:patients:GENDER": {
@@ -105306,7 +105295,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:patients:LAT": {
@@ -105349,7 +105338,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:payer_transitions:MEMBERID": {
@@ -105357,7 +105346,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:payer_transitions:OWNERSHIP": {
@@ -105370,7 +105359,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:js_distance:procedures:BASE_COST": {
@@ -105443,7 +105432,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_max:careplans": {
@@ -105451,7 +105440,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_max:claims": {
@@ -105459,7 +105448,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_max:claims_transactions": {
@@ -105467,7 +105456,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_max:conditions": {
@@ -105475,7 +105464,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_max:devices": {
@@ -105488,7 +105477,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_max:imaging_studies": {
@@ -105496,7 +105485,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_max:immunizations": {
@@ -105509,7 +105498,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_max:observations": {
@@ -105517,7 +105506,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_max:organizations": {
@@ -105525,7 +105514,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_max:patients": {
@@ -105533,7 +105522,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_max:payer_transitions": {
@@ -105556,7 +105545,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_mean:allergies": {
@@ -105564,7 +105553,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_mean:careplans": {
@@ -105572,7 +105561,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_mean:claims": {
@@ -105585,7 +105574,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_mean:conditions": {
@@ -105593,7 +105582,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_mean:devices": {
@@ -105607,9 +105596,12 @@
      "calibrated": false
     },
     "quality:kway2_tvd_mean:imaging_studies": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:kway2_tvd_mean:immunizations": {
      "passed": 1,
@@ -105621,7 +105613,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_mean:observations": {
@@ -105629,7 +105621,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_mean:organizations": {
@@ -105637,7 +105629,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_mean:patients": {
@@ -105645,7 +105637,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_mean:payer_transitions": {
@@ -105653,7 +105645,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway2_tvd_mean:procedures": {
@@ -105676,7 +105668,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway3_tvd_mean:careplans": {
@@ -105684,7 +105676,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway3_tvd_mean:claims": {
@@ -105697,7 +105689,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway3_tvd_mean:conditions": {
@@ -105705,7 +105697,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway3_tvd_mean:devices": {
@@ -105733,7 +105725,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway3_tvd_mean:observations": {
@@ -105741,7 +105733,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway3_tvd_mean:organizations": {
@@ -105749,7 +105741,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway3_tvd_mean:patients": {
@@ -105757,7 +105749,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway3_tvd_mean:payer_transitions": {
@@ -105765,7 +105757,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:kway3_tvd_mean:procedures": {
@@ -105783,7 +105775,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:mt_trts_gap:encounters:ENCOUNTERCLASS": {
@@ -105796,7 +105788,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:mt_trts_gap:patients:GENDER": {
@@ -105819,16 +105811,13 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:mt_tstr_gap:patients:GENDER": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "quality:mt_tstr_gap:providers:GENDER": {
      "passed": 1,
@@ -105841,16 +105830,19 @@
      "calibrated": false
     },
     "quality:trts_gap:careplans:START": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:trts_gap:claims_transactions:METHOD": {
      "passed": 0,
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:trts_gap:conditions:START": {
@@ -105858,7 +105850,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:trts_gap:devices:CODE": {
@@ -105891,7 +105883,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:trts_gap:patients:GENDER": {
@@ -105919,7 +105911,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:tstr_gap:allergies:SEVERITY2": {
@@ -105937,7 +105929,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:tstr_gap:conditions:START": {
@@ -105975,7 +105967,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:tstr_gap:patients:GENDER": {
@@ -106003,7 +105995,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_rank_normal:allergies:START": {
@@ -106011,7 +106003,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_rank_normal:careplans:CODE": {
@@ -106084,7 +106076,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_rank_normal:claims_transactions:CHARGEID": {
@@ -106118,19 +106110,16 @@
      "calibrated": false
     },
     "quality:w1_rank_normal:claims_transactions:TRANSFEROUTID": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "quality:w1_rank_normal:claims_transactions:TRANSFERS": {
      "passed": 0,
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_rank_normal:claims_transactions:UNITAMOUNT": {
@@ -106248,7 +106237,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_rank_normal:observations:DATE": {
@@ -106271,16 +106260,13 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_rank_normal:patients:BIRTHDATE": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "quality:w1_rank_normal:patients:DEATHDATE": {
      "passed": 1,
@@ -106312,7 +106298,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_rank_normal:payer_transitions:START_YEAR": {
@@ -106320,7 +106306,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_rank_normal:procedures:BASE_COST": {
@@ -106363,13 +106349,16 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_raw_sd:careplans:CODE": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:w1_raw_sd:careplans:REASONCODE": {
      "passed": 1,
@@ -106392,12 +106381,9 @@
      "calibrated": false
     },
     "quality:w1_raw_sd:claims:DIAGNOSIS1": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "quality:w1_raw_sd:claims:DIAGNOSIS2": {
      "passed": 1,
@@ -106439,7 +106425,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_raw_sd:claims_transactions:CHARGEID": {
@@ -106457,7 +106443,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_raw_sd:claims_transactions:PAYMENTS": {
@@ -106465,7 +106451,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_raw_sd:claims_transactions:PROCEDURECODE": {
@@ -106488,7 +106474,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_raw_sd:claims_transactions:UNITAMOUNT": {
@@ -106606,7 +106592,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_raw_sd:observations:DATE": {
@@ -106630,12 +106616,9 @@
      "calibrated": false
     },
     "quality:w1_raw_sd:patients:BIRTHDATE": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "quality:w1_raw_sd:patients:DEATHDATE": {
      "passed": 1,
@@ -106667,7 +106650,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_raw_sd:payer_transitions:START_YEAR": {
@@ -106675,7 +106658,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "quality:w1_raw_sd:procedures:BASE_COST": {
@@ -106848,7 +106831,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:allergies.START|null_rate_diff": {
@@ -106867,19 +106850,16 @@
      "calibrated": false
     },
     "scorecard:allergies.joined:ENCOUNTER.BASE_ENCOUNTER_COST|join_ks": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:allergies.joined:ENCOUNTER.CODE|join_tvd": {
      "passed": 0,
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:allergies.joined:ENCOUNTER.DESCRIPTION|join_tvd": {
@@ -106887,7 +106867,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:allergies.joined:ENCOUNTER.ENCOUNTERCLASS|join_tvd": {
@@ -106925,7 +106905,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:allergies.joined:ENCOUNTER.PATIENT.COUNTY|join_tvd": {
@@ -106938,7 +106918,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:allergies.joined:ENCOUNTER.PATIENT.ETHNICITY|join_tvd": {
@@ -106957,12 +106937,9 @@
      "calibrated": false
     },
     "scorecard:allergies.joined:ENCOUNTER.PATIENT.HEALTHCARE_COVERAGE|join_ks": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:allergies.joined:ENCOUNTER.PATIENT.HEALTHCARE_EXPENSES|join_ks": {
      "passed": 1,
@@ -106985,9 +106962,12 @@
      "calibrated": false
     },
     "scorecard:allergies.joined:ENCOUNTER.PATIENT.MAIDEN|join_tvd": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:allergies.joined:ENCOUNTER.PATIENT.MARITAL|join_tvd": {
      "passed": 1,
@@ -107009,7 +106989,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:allergies.joined:ENCOUNTER.PAYER.AMOUNT_COVERED|join_tvd": {
@@ -107152,7 +107132,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:allergies.joined:ENCOUNTER.STOP|join_ks": {
@@ -107160,7 +107140,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:allergies.joined:ENCOUNTER.TOTAL_CLAIM_COST|join_ks": {
@@ -107168,7 +107148,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:allergies.joined:PATIENT.BIRTHDATE|join_ks": {
@@ -107176,7 +107156,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:allergies.joined:PATIENT.COUNTY|join_tvd": {
@@ -107189,7 +107169,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:allergies.joined:PATIENT.ETHNICITY|join_tvd": {
@@ -107208,12 +107188,9 @@
      "calibrated": false
     },
     "scorecard:allergies.joined:PATIENT.HEALTHCARE_COVERAGE|join_ks": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:allergies.joined:PATIENT.HEALTHCARE_EXPENSES|join_ks": {
      "passed": 1,
@@ -107236,9 +107213,12 @@
      "calibrated": false
     },
     "scorecard:allergies.joined:PATIENT.MAIDEN|join_tvd": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:allergies.joined:PATIENT.MARITAL|join_tvd": {
      "passed": 1,
@@ -107260,7 +107240,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:allergies.joined|join_assoc_max_z": {
@@ -107293,7 +107273,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:allergies|association_max_diff": {
@@ -107306,7 +107286,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:allergies|rows_removed_share": {
@@ -107314,7 +107294,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:allergies|time_bucket_tvd": {
@@ -107372,7 +107352,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:careplans.PATIENT->patients|cardinality_mean_rel_err": {
@@ -107440,7 +107420,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:careplans.joined:ENCOUNTER.DESCRIPTION|join_tvd": {
@@ -107448,7 +107428,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:careplans.joined:ENCOUNTER.ENCOUNTERCLASS|join_tvd": {
@@ -107486,7 +107466,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:careplans.joined:ENCOUNTER.PATIENT.COUNTY|join_tvd": {
@@ -107499,7 +107479,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:careplans.joined:ENCOUNTER.PATIENT.ETHNICITY|join_tvd": {
@@ -107563,12 +107543,9 @@
      "calibrated": false
     },
     "scorecard:careplans.joined:ENCOUNTER.PATIENT.SUFFIX|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:careplans.joined:ENCOUNTER.PAYER.AMOUNT_COVERED|join_tvd": {
      "passed": 1,
@@ -107700,7 +107677,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:careplans.joined:ENCOUNTER.REASONDESCRIPTION|join_tvd": {
@@ -107708,7 +107685,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:careplans.joined:ENCOUNTER.START|join_ks": {
@@ -107731,7 +107708,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:careplans.joined:PATIENT.COUNTY|join_tvd": {
@@ -107744,7 +107721,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:careplans.joined:PATIENT.ETHNICITY|join_tvd": {
@@ -107808,12 +107785,9 @@
      "calibrated": false
     },
     "scorecard:careplans.joined:PATIENT.SUFFIX|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:careplans.joined|join_assoc_max_z": {
      "passed": 1,
@@ -107835,7 +107809,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:careplans|discriminator_auc": {
@@ -108064,12 +108038,9 @@
      "calibrated": false
     },
     "scorecard:claims.PATIENTID->patients|cardinality_ks": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:claims.PATIENTID->patients|cardinality_mean_rel_err": {
      "passed": 1,
@@ -108226,7 +108197,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.AMOUNT|null_rate_diff": {
@@ -108234,7 +108205,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.APPOINTMENTID->encounters|cardinality_ks": {
@@ -108242,7 +108213,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.APPOINTMENTID->encounters|cardinality_mean_rel_err": {
@@ -108275,7 +108246,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.CLAIMID->claims|cardinality_mean_rel_err": {
@@ -108313,7 +108284,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.NOTES|text_rare_exact_copies": {
@@ -108346,7 +108317,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.PATIENTID->patients|cardinality_mean_rel_err": {
@@ -108394,7 +108365,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.PLACEOFSERVICE->organizations|cardinality_ks": {
@@ -108402,7 +108373,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.PLACEOFSERVICE->organizations|cardinality_mean_rel_err": {
@@ -108481,19 +108452,16 @@
      "calibrated": false
     },
     "scorecard:claims_transactions.TRANSFEROUTID|marginal_ks": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:claims_transactions.TRANSFEROUTID|null_rate_diff": {
      "passed": 0,
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.TRANSFERS|marginal_ks": {
@@ -108506,7 +108474,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.TRANSFERTYPE|marginal_tvd": {
@@ -108519,7 +108487,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.TYPE|marginal_tvd": {
@@ -108602,7 +108570,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.joined:APPOINTMENTID.PATIENT.ETHNICITY|join_tvd": {
@@ -108666,12 +108634,9 @@
      "calibrated": false
     },
     "scorecard:claims_transactions.joined:APPOINTMENTID.PATIENT.SUFFIX|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:claims_transactions.joined:APPOINTMENTID.PAYER.AMOUNT_COVERED|join_tvd": {
      "passed": 1,
@@ -108754,9 +108719,12 @@
      "calibrated": false
     },
     "scorecard:claims_transactions.joined:APPOINTMENTID.PAYER_COVERAGE|join_ks": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:claims_transactions.joined:APPOINTMENTID.PROVIDER.GENDER|join_tvd": {
      "passed": 1,
@@ -108803,7 +108771,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.joined:APPOINTMENTID.REASONDESCRIPTION|join_tvd": {
@@ -108811,7 +108779,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.joined:APPOINTMENTID.START|join_ks": {
@@ -108889,7 +108857,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.joined:CLAIMID.APPOINTMENTID.PATIENT.ETHNICITY|join_tvd": {
@@ -108953,12 +108921,9 @@
      "calibrated": false
     },
     "scorecard:claims_transactions.joined:CLAIMID.APPOINTMENTID.PATIENT.SUFFIX|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:claims_transactions.joined:CLAIMID.APPOINTMENTID.PAYER.AMOUNT_COVERED|join_tvd": {
      "passed": 1,
@@ -109041,9 +109006,12 @@
      "calibrated": false
     },
     "scorecard:claims_transactions.joined:CLAIMID.APPOINTMENTID.PAYER_COVERAGE|join_ks": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:claims_transactions.joined:CLAIMID.APPOINTMENTID.PROVIDER.GENDER|join_tvd": {
      "passed": 1,
@@ -109065,7 +109033,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.joined:CLAIMID.APPOINTMENTID.REASONDESCRIPTION|join_tvd": {
@@ -109073,7 +109041,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.joined:CLAIMID.APPOINTMENTID.START|join_ks": {
@@ -109122,19 +109090,16 @@
      "calibrated": false
     },
     "scorecard:claims_transactions.joined:CLAIMID.DIAGNOSIS5|join_ks": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:claims_transactions.joined:CLAIMID.DIAGNOSIS6|join_tvd": {
      "passed": 0,
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.joined:CLAIMID.DIAGNOSIS7|join_tvd": {
@@ -109142,7 +109107,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.joined:CLAIMID.DIAGNOSIS8|join_tvd": {
@@ -109150,7 +109115,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.joined:CLAIMID.HEALTHCARECLAIMTYPEID1|join_tvd": {
@@ -109213,7 +109178,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.joined:CLAIMID.PATIENTID.ETHNICITY|join_tvd": {
@@ -109277,12 +109242,9 @@
      "calibrated": false
     },
     "scorecard:claims_transactions.joined:CLAIMID.PATIENTID.SUFFIX|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:claims_transactions.joined:CLAIMID.PROVIDERID.GENDER|join_tvd": {
      "passed": 1,
@@ -109399,7 +109361,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.joined:PATIENTID.ETHNICITY|join_tvd": {
@@ -109463,12 +109425,9 @@
      "calibrated": false
     },
     "scorecard:claims_transactions.joined:PATIENTID.SUFFIX|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:claims_transactions.joined:PATIENTINSURANCEID.BIRTHDATE|join_ks": {
      "passed": 1,
@@ -109485,7 +109444,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.joined:PATIENTINSURANCEID.ETHNICITY|join_tvd": {
@@ -109508,7 +109467,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.joined:PATIENTINSURANCEID.HEALTHCARE_EXPENSES|join_ks": {
@@ -109556,7 +109515,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions.joined:PLACEOFSERVICE.CITY|join_tvd": {
@@ -109669,7 +109628,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions: APPOINTMENTID = CLAIMID.APPOINTMENTID|rule_violation_rate": {
@@ -109722,7 +109681,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims_transactions|discriminator_auc": {
@@ -109745,7 +109704,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:claims|dcr_ratio": {
@@ -109808,7 +109767,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:conditions.PATIENT->patients|cardinality_mean_rel_err": {
@@ -109861,7 +109820,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:conditions.joined:ENCOUNTER.ENCOUNTERCLASS|join_tvd": {
@@ -109890,9 +109849,12 @@
      "calibrated": false
     },
     "scorecard:conditions.joined:ENCOUNTER.ORGANIZATION.UTILIZATION|join_ks": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:conditions.joined:ENCOUNTER.PATIENT.BIRTHDATE|join_ks": {
      "passed": 1,
@@ -109909,7 +109871,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:conditions.joined:ENCOUNTER.PATIENT.ETHNICITY|join_tvd": {
@@ -109977,7 +109939,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:conditions.joined:ENCOUNTER.PAYER.AMOUNT_COVERED|join_tvd": {
@@ -110091,9 +110053,12 @@
      "calibrated": false
     },
     "scorecard:conditions.joined:ENCOUNTER.PROVIDER.ORGANIZATION.UTILIZATION|join_ks": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:conditions.joined:ENCOUNTER.PROVIDER.SPECIALITY|join_tvd": {
      "passed": 1,
@@ -110110,7 +110075,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:conditions.joined:ENCOUNTER.REASONDESCRIPTION|join_tvd": {
@@ -110118,7 +110083,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:conditions.joined:ENCOUNTER.START|join_ks": {
@@ -110151,7 +110116,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:conditions.joined:PATIENT.ETHNICITY|join_tvd": {
@@ -110219,7 +110184,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:conditions.joined|join_assoc_max_z": {
@@ -110347,7 +110312,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:devices.joined:ENCOUNTER.DESCRIPTION|join_tvd": {
@@ -110355,7 +110320,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:devices.joined:ENCOUNTER.ENCOUNTERCLASS|join_tvd": {
@@ -110464,12 +110429,9 @@
      "calibrated": false
     },
     "scorecard:devices.joined:ENCOUNTER.PATIENT.SUFFIX|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:devices.joined:ENCOUNTER.PAYER.AMOUNT_COVERED|join_tvd": {
      "passed": 1,
@@ -110556,7 +110518,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:devices.joined:ENCOUNTER.PROVIDER.GENDER|join_tvd": {
@@ -110604,7 +110566,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:devices.joined:ENCOUNTER.REASONDESCRIPTION|join_tvd": {
@@ -110612,7 +110574,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:devices.joined:ENCOUNTER.START|join_ks": {
@@ -110630,7 +110592,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:devices.joined:PATIENT.BIRTHDATE|join_ks": {
@@ -110709,12 +110671,9 @@
      "calibrated": false
     },
     "scorecard:devices.joined:PATIENT.SUFFIX|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:devices.joined|join_assoc_max_z": {
      "passed": 1,
@@ -110791,7 +110750,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:encounters.ORGANIZATION->organizations|cardinality_mean_rel_err": {
@@ -110814,7 +110773,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:encounters.PATIENT->patients|cardinality_mean_rel_err": {
@@ -110947,7 +110906,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:encounters: days(PATIENT.BIRTHDATE) < days(STOP)|rule_violation_rate": {
@@ -110955,7 +110914,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:encounters: days(START) < days(STOP)|rule_violation_rate": {
@@ -110968,7 +110927,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:encounters|dcr_ratio": {
@@ -111071,7 +111030,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:imaging_studies.PATIENT->patients|cardinality_mean_rel_err": {
@@ -111094,7 +111053,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:imaging_studies.PROCEDURE_CODE|null_rate_diff": {
@@ -111102,7 +111061,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:imaging_studies.SERIES_UID|marginal_tvd": {
@@ -111220,7 +111179,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:imaging_studies.joined:ENCOUNTER.PATIENT.LAST|join_tvd": {
@@ -111243,7 +111202,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:imaging_studies.joined:ENCOUNTER.PATIENT.MARITAL|join_tvd": {
@@ -111266,7 +111225,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:imaging_studies.joined:ENCOUNTER.PAYER.AMOUNT_COVERED|join_tvd": {
@@ -111399,7 +111358,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:imaging_studies.joined:ENCOUNTER.REASONDESCRIPTION|join_tvd": {
@@ -111407,7 +111366,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:imaging_studies.joined:ENCOUNTER.START|join_ks": {
@@ -111465,7 +111424,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:imaging_studies.joined:PATIENT.LAST|join_tvd": {
@@ -111488,7 +111447,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:imaging_studies.joined:PATIENT.MARITAL|join_tvd": {
@@ -111511,7 +111470,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:imaging_studies.joined|join_assoc_max_z": {
@@ -111539,7 +111498,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:imaging_studies|discriminator_auc": {
@@ -111547,7 +111506,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:imaging_studies|rows_removed_share": {
@@ -111620,7 +111579,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:immunizations.PATIENT->patients|cardinality_mean_rel_err": {
@@ -111683,7 +111642,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:immunizations.joined:ENCOUNTER.PATIENT.BIRTHDATE|join_ks": {
@@ -111691,7 +111650,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:immunizations.joined:ENCOUNTER.PATIENT.COUNTY|join_tvd": {
@@ -111704,7 +111663,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:immunizations.joined:ENCOUNTER.PATIENT.ETHNICITY|join_tvd": {
@@ -111723,16 +111682,19 @@
      "calibrated": false
     },
     "scorecard:immunizations.joined:ENCOUNTER.PATIENT.HEALTHCARE_COVERAGE|join_ks": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:immunizations.joined:ENCOUNTER.PATIENT.HEALTHCARE_EXPENSES|join_ks": {
      "passed": 0,
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:immunizations.joined:ENCOUNTER.PATIENT.LAST|join_tvd": {
@@ -111775,7 +111737,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:immunizations.joined:ENCOUNTER.PAYER.AMOUNT_COVERED|join_tvd": {
@@ -111893,7 +111855,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:immunizations.joined:ENCOUNTER.PROVIDER.SPECIALITY|join_tvd": {
@@ -111931,7 +111893,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:immunizations.joined:PATIENT.BIRTHDATE|join_ks": {
@@ -111939,7 +111901,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:immunizations.joined:PATIENT.COUNTY|join_tvd": {
@@ -111952,7 +111914,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:immunizations.joined:PATIENT.ETHNICITY|join_tvd": {
@@ -111971,16 +111933,19 @@
      "calibrated": false
     },
     "scorecard:immunizations.joined:PATIENT.HEALTHCARE_COVERAGE|join_ks": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:immunizations.joined:PATIENT.HEALTHCARE_EXPENSES|join_ks": {
      "passed": 0,
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:immunizations.joined:PATIENT.LAST|join_tvd": {
@@ -112023,7 +111988,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:immunizations.joined|join_assoc_max_z": {
@@ -112031,7 +111996,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:immunizations: DATE = ENCOUNTER.START|rule_violation_rate": {
@@ -112049,7 +112014,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:immunizations: unique ['ENCOUNTER', 'DESCRIPTION']|unique_duplicate_rate": {
@@ -112137,7 +112102,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:medications.PATIENT->patients|cardinality_mean_rel_err": {
@@ -112230,7 +112195,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:medications.TOTALCOST|null_rate_diff": {
@@ -112298,7 +112263,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:medications.joined:ENCOUNTER.PATIENT.ETHNICITY|join_tvd": {
@@ -112362,12 +112327,9 @@
      "calibrated": false
     },
     "scorecard:medications.joined:ENCOUNTER.PATIENT.SUFFIX|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:medications.joined:ENCOUNTER.PAYER.AMOUNT_COVERED|join_tvd": {
      "passed": 1,
@@ -112499,7 +112461,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:medications.joined:ENCOUNTER.REASONDESCRIPTION|join_tvd": {
@@ -112507,7 +112469,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:medications.joined:ENCOUNTER.START|join_ks": {
@@ -112540,7 +112502,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:medications.joined:PATIENT.ETHNICITY|join_tvd": {
@@ -112604,12 +112566,9 @@
      "calibrated": false
     },
     "scorecard:medications.joined:PATIENT.SUFFIX|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:medications.joined:PAYER.AMOUNT_COVERED|join_tvd": {
      "passed": 1,
@@ -112696,7 +112655,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:medications: PATIENT = ENCOUNTER.PATIENT|rule_violation_rate": {
@@ -112734,7 +112693,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:medications|discriminator_auc": {
@@ -112923,12 +112882,9 @@
      "calibrated": false
     },
     "scorecard:observations.joined:ENCOUNTER.PATIENT.BIRTHDATE|join_ks": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:observations.joined:ENCOUNTER.PATIENT.COUNTY|join_tvd": {
      "passed": 1,
@@ -112940,7 +112896,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:observations.joined:ENCOUNTER.PATIENT.ETHNICITY|join_tvd": {
@@ -113008,7 +112964,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:observations.joined:ENCOUNTER.PAYER.AMOUNT_COVERED|join_tvd": {
@@ -113141,7 +113097,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:observations.joined:ENCOUNTER.REASONDESCRIPTION|join_tvd": {
@@ -113149,7 +113105,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:observations.joined:ENCOUNTER.START|join_ks": {
@@ -113172,7 +113128,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:observations.joined:PATIENT.COUNTY|join_tvd": {
@@ -113185,7 +113141,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:observations.joined:PATIENT.ETHNICITY|join_tvd": {
@@ -113209,12 +113165,9 @@
      "calibrated": false
     },
     "scorecard:observations.joined:PATIENT.HEALTHCARE_EXPENSES|join_ks": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:observations.joined:PATIENT.LAST|join_tvd": {
      "passed": 1,
@@ -113252,12 +113205,9 @@
      "calibrated": false
     },
     "scorecard:observations.joined:PATIENT.SUFFIX|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:observations.joined|join_assoc_max_z": {
      "passed": 1,
@@ -113270,19 +113220,16 @@
      "calibrated": false
     },
     "scorecard:observations: pairs (PATIENT, ENCOUNTER)|pair_repeat_share_diff": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:observations|association_max_diff": {
      "passed": 0,
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:observations|discriminator_auc": {
@@ -113350,7 +113297,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:organizations.UTILIZATION|null_rate_diff": {
@@ -113368,7 +113315,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:organizations|dcr_ratio": {
@@ -113381,7 +113328,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:organizations|exact_match_rate": {
@@ -113589,7 +113536,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:patients|dcr_ratio": {
@@ -113612,7 +113559,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:payer_transitions.END_YEAR|null_rate_diff": {
@@ -113720,7 +113667,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:payer_transitions.START_YEAR|null_rate_diff": {
@@ -113733,7 +113680,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:payer_transitions.joined:PATIENT.COUNTY|join_tvd": {
@@ -113746,7 +113693,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:payer_transitions.joined:PATIENT.ETHNICITY|join_tvd": {
@@ -113769,7 +113716,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:payer_transitions.joined:PATIENT.HEALTHCARE_EXPENSES|join_ks": {
@@ -113777,7 +113724,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:payer_transitions.joined:PATIENT.LAST|join_tvd": {
@@ -113820,7 +113767,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:payer_transitions.joined:PAYER.AMOUNT_COVERED|join_tvd": {
@@ -114013,7 +113960,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:payer_transitions|association_max_diff": {
@@ -114021,7 +113968,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:payer_transitions|discriminator_auc": {
@@ -114269,7 +114216,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:procedures.PATIENT->patients|cardinality_mean_rel_err": {
@@ -114338,12 +114285,9 @@
      "calibrated": false
     },
     "scorecard:procedures.joined:ENCOUNTER.DESCRIPTION|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:procedures.joined:ENCOUNTER.ENCOUNTERCLASS|join_tvd": {
      "passed": 1,
@@ -114390,7 +114334,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:procedures.joined:ENCOUNTER.PATIENT.ETHNICITY|join_tvd": {
@@ -114458,7 +114402,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:procedures.joined:ENCOUNTER.PAYER.AMOUNT_COVERED|join_tvd": {
@@ -114591,7 +114535,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:procedures.joined:ENCOUNTER.REASONDESCRIPTION|join_tvd": {
@@ -114599,7 +114543,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:procedures.joined:ENCOUNTER.START|join_ks": {
@@ -114632,7 +114576,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:procedures.joined:PATIENT.ETHNICITY|join_tvd": {
@@ -114700,7 +114644,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:procedures.joined|join_assoc_max_z": {
@@ -114708,7 +114652,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:procedures: PATIENT = ENCOUNTER.PATIENT|rule_violation_rate": {
@@ -114726,7 +114670,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:procedures|discriminator_auc": {
@@ -114835,12 +114779,9 @@
      "calibrated": false
     },
     "scorecard:providers|exact_match_rate": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      3
-     ]
+     "calibrated": false
     },
     "scorecard:supplies.CODE|marginal_tvd": {
      "passed": 1,
@@ -114982,7 +114923,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:supplies.joined:ENCOUNTER.PATIENT.ETHNICITY|join_tvd": {
@@ -115030,7 +114971,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:supplies.joined:ENCOUNTER.PATIENT.MARITAL|join_tvd": {
@@ -115049,9 +114990,12 @@
      "calibrated": false
     },
     "scorecard:supplies.joined:ENCOUNTER.PATIENT.SUFFIX|join_tvd": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:supplies.joined:ENCOUNTER.PAYER.AMOUNT_COVERED|join_tvd": {
      "passed": 1,
@@ -115218,7 +115162,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:supplies.joined:PATIENT.ETHNICITY|join_tvd": {
@@ -115266,7 +115210,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:supplies.joined:PATIENT.MARITAL|join_tvd": {
@@ -115285,9 +115229,12 @@
      "calibrated": false
     },
     "scorecard:supplies.joined:PATIENT.SUFFIX|join_tvd": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:supplies.joined|join_assoc_max_z": {
      "passed": 1,
@@ -115304,7 +115251,7 @@
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
-      3
+      1
      ]
     },
     "scorecard:supplies|discriminator_auc": {
@@ -115326,13 +115273,13 @@
    "errors": 0,
    "tracked": {
     "metric:c2st_agg_accuracy_max": {
-     "mean": 0.99828,
+     "mean": 0.99914,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:cardinality_similarity_mean": {
-     "mean": 0.878236,
+     "mean": 0.881997,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
@@ -115344,14 +115291,14 @@
      "direction": "higher"
     },
     "metric:cpu_seconds_per_million_rows": {
-     "mean": 790.3,
+     "mean": 815.0,
      "sd": 0.0,
      "n": 1,
      "direction": "lower",
      "kind": "cost"
     },
     "metric:fidelity_pass_rate": {
-     "mean": 0.8304,
+     "mean": 0.8367,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
@@ -115363,38 +115310,38 @@
      "direction": "higher"
     },
     "metric:k_hop_trend_1-hop": {
-     "mean": 0.832001,
+     "mean": 0.830305,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:k_hop_trend_2-hop": {
-     "mean": 0.797286,
+     "mean": 0.800393,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:peak_memory_mib": {
-     "mean": 6378.6,
+     "mean": 6366.9,
      "sd": 0.0,
      "n": 1,
      "direction": "lower",
      "kind": "cost"
     },
     "metric:privacy_check_closest_distance_auc": {
-     "mean": 0.534346,
+     "mean": 0.496841,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_check_domias_auc": {
-     "mean": 0.499698,
+     "mean": 0.500787,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:utility_gap_max": {
-     "mean": 1.464727,
+     "mean": 0.700591,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
@@ -115412,19 +115359,19 @@
     1
    ],
    "pass_rates": [
-    0.806274
+    0.811081
    ],
    "passed": [
-    4241
+    4216
    ],
    "judged": [
-    5260
+    5198
    ],
-   "mean": 0.806274,
+   "mean": 0.811081,
    "sd": 0.0,
-   "spread": 0.00019,
+   "spread": 0.000192,
    "seconds": [
-    4180.7
+    3657.6
    ],
    "checks": {
     "area:fidelity": {
@@ -116082,11 +116029,6 @@
       1
      ]
     },
-    "quality:alpha_precision_gap:catalog_page": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
     "quality:alpha_precision_gap:catalog_returns": {
      "passed": 1,
      "judged": 1,
@@ -116155,11 +116097,6 @@
      "failed_seeds": [
       1
      ]
-    },
-    "quality:beta_recall_gap:catalog_page": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
     },
     "quality:beta_recall_gap:catalog_returns": {
      "passed": 0,
@@ -117035,9 +116972,12 @@
      "calibrated": false
     },
     "quality:fanout_dispersion_log_ratio:catalog_sales.cs_ship_hdemo_sk->household_demographics": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:fanout_dispersion_log_ratio:catalog_sales.cs_ship_mode_sk->ship_mode": {
      "passed": 1,
@@ -117203,9 +117143,12 @@
      "calibrated": false
     },
     "quality:fanout_dispersion_log_ratio:store_sales.ss_promo_sk->promotion": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:fanout_dispersion_log_ratio:store_sales.ss_sold_date_sk->date_dim": {
      "passed": 1,
@@ -117340,12 +117283,9 @@
      "calibrated": false
     },
     "quality:fanout_dispersion_log_ratio:web_sales.ws_promo_sk->promotion": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:fanout_dispersion_log_ratio:web_sales.ws_ship_addr_sk->customer_address": {
      "passed": 1,
@@ -117648,9 +117588,12 @@
      "calibrated": false
     },
     "quality:fanout_w1_rel:promotion.p_end_date_sk->date_dim": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:fanout_w1_rel:promotion.p_item_sk->item": {
      "passed": 1,
@@ -118565,9 +118508,12 @@
      ]
     },
     "quality:hop_trend_gap:catalog_returns.cr_refunded_cdemo_sk->customer_demographics:1": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:hop_trend_gap:catalog_returns.cr_refunded_customer_sk->customer:1": {
      "passed": 0,
@@ -118578,9 +118524,12 @@
      ]
     },
     "quality:hop_trend_gap:catalog_returns.cr_refunded_hdemo_sk->household_demographics:1": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:hop_trend_gap:catalog_returns.cr_returned_date_sk->date_dim:1": {
      "passed": 1,
@@ -118601,9 +118550,12 @@
      ]
     },
     "quality:hop_trend_gap:catalog_returns.cr_returning_cdemo_sk->customer_demographics:1": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:hop_trend_gap:catalog_returns.cr_returning_customer_sk->customer:1": {
      "passed": 0,
@@ -118614,9 +118566,12 @@
      ]
     },
     "quality:hop_trend_gap:catalog_returns.cr_returning_hdemo_sk->household_demographics:1": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:hop_trend_gap:catalog_returns.cr_ship_mode_sk->ship_mode:1": {
      "passed": 1,
@@ -118837,9 +118792,12 @@
      ]
     },
     "quality:hop_trend_gap:customer.c_current_cdemo_sk->customer_demographics | catalog_returns.cr_refunded_customer_sk->customer:2": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:hop_trend_gap:customer.c_current_cdemo_sk->customer_demographics | catalog_returns.cr_returning_customer_sk->customer:2": {
      "passed": 0,
@@ -118927,9 +118885,12 @@
      ]
     },
     "quality:hop_trend_gap:customer.c_current_hdemo_sk->household_demographics | catalog_returns.cr_refunded_customer_sk->customer:2": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:hop_trend_gap:customer.c_current_hdemo_sk->household_demographics | catalog_returns.cr_returning_customer_sk->customer:2": {
      "passed": 0,
@@ -119207,9 +119168,12 @@
      "calibrated": false
     },
     "quality:hop_trend_gap:customer.c_last_review_date_sk->date_dim:1": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:hop_trend_gap:household_demographics.hd_income_band_sk->income_band | catalog_returns.cr_refunded_hdemo_sk->household_demographics:2": {
      "passed": 1,
@@ -119662,12 +119626,9 @@
      ]
     },
     "quality:hop_trend_gap:web_returns.wr_web_page_sk->web_page:1": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:web_sales.ws_bill_addr_sk->customer_address:1": {
      "passed": 0,
@@ -119775,12 +119736,9 @@
      "calibrated": false
     },
     "quality:hop_trend_gap:web_sales.ws_web_page_sk->web_page:1": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:web_sales.ws_web_site_sk->web_site:1": {
      "passed": 1,
@@ -120450,9 +120408,12 @@
      ]
     },
     "quality:hop_trend_worst_gap:customer.c_first_shipto_date_sk->date_dim | catalog_returns.cr_refunded_customer_sk->customer:2": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:hop_trend_worst_gap:customer.c_first_shipto_date_sk->date_dim | catalog_returns.cr_returning_customer_sk->customer:2": {
      "passed": 1,
@@ -120821,12 +120782,9 @@
      ]
     },
     "quality:hop_trend_worst_gap:store_returns.sr_cdemo_sk->customer_demographics:1": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_worst_gap:store_returns.sr_customer_sk->customer:1": {
      "passed": 0,
@@ -120858,12 +120816,9 @@
      "calibrated": false
     },
     "quality:hop_trend_worst_gap:store_returns.sr_return_time_sk->time_dim:1": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_worst_gap:store_returns.sr_returned_date_sk->date_dim:1": {
      "passed": 0,
@@ -120976,12 +120931,9 @@
      "calibrated": false
     },
     "quality:hop_trend_worst_gap:web_page.wp_creation_date_sk->date_dim:1": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_worst_gap:web_page.wp_customer_sk->customer | web_returns.wr_web_page_sk->web_page:2": {
      "passed": 0,
@@ -121252,21 +121204,6 @@
      "judged": 1,
      "calibrated": false
     },
-    "quality:js_distance:catalog_page:cp_catalog_number": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "quality:js_distance:catalog_page:cp_catalog_page_number": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "quality:js_distance:catalog_page:cp_type": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
     "quality:js_distance:catalog_returns:cr_fee": {
      "passed": 1,
      "judged": 1,
@@ -121281,12 +121218,9 @@
      ]
     },
     "quality:js_distance:catalog_returns:cr_refunded_cash": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:js_distance:catalog_returns:cr_return_amount": {
      "passed": 0,
@@ -121318,14 +121252,20 @@
      ]
     },
     "quality:js_distance:catalog_returns:cr_return_tax": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:js_distance:catalog_returns:cr_reversed_charge": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:js_distance:catalog_returns:cr_store_credit": {
      "passed": 0,
@@ -121373,12 +121313,9 @@
      "calibrated": false
     },
     "quality:js_distance:catalog_sales:cs_ext_tax": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:js_distance:catalog_sales:cs_ext_wholesale_cost": {
      "passed": 0,
@@ -121486,12 +121423,9 @@
      ]
     },
     "quality:js_distance:customer:c_last_name": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:js_distance:customer:c_preferred_cust_flag": {
      "passed": 1,
@@ -121643,9 +121577,12 @@
      "calibrated": false
     },
     "quality:js_distance:promotion:p_channel_email": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:js_distance:promotion:p_cost": {
      "passed": 1,
@@ -121962,12 +121899,9 @@
      "calibrated": false
     },
     "quality:js_distance:web_sales:ws_ext_tax": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:js_distance:web_sales:ws_ext_wholesale_cost": {
      "passed": 0,
@@ -122045,11 +121979,6 @@
      "failed_seeds": [
       1
      ]
-    },
-    "quality:kway2_tvd_max:catalog_page": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
     },
     "quality:kway2_tvd_max:catalog_returns": {
      "passed": 0,
@@ -122133,11 +122062,6 @@
       1
      ]
     },
-    "quality:kway2_tvd_mean:catalog_page": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
     "quality:kway2_tvd_mean:catalog_returns": {
      "passed": 0,
      "judged": 1,
@@ -122216,11 +122140,6 @@
      "failed_seeds": [
       1
      ]
-    },
-    "quality:kway3_tvd_mean:catalog_page": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
     },
     "quality:kway3_tvd_mean:catalog_returns": {
      "passed": 0,
@@ -122352,6 +122271,11 @@
      "judged": 1,
      "calibrated": false
     },
+    "quality:mt_trts_gap:web_page:wp_image_count": {
+     "passed": 1,
+     "judged": 1,
+     "calibrated": false
+    },
     "quality:mt_tstr_gap:catalog_page:cp_type": {
      "passed": 0,
      "judged": 1,
@@ -122386,12 +122310,9 @@
      "calibrated": false
     },
     "quality:mt_tstr_gap:item:i_category": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:mt_tstr_gap:promotion:p_promo_name": {
      "passed": 1,
@@ -122403,7 +122324,7 @@
      "judged": 1,
      "calibrated": false
     },
-    "quality:trts_gap:catalog_page:cp_type": {
+    "quality:mt_tstr_gap:web_page:wp_image_count": {
      "passed": 1,
      "judged": 1,
      "calibrated": false
@@ -122461,11 +122382,6 @@
      "judged": 1,
      "calibrated": false
     },
-    "quality:tstr_gap:catalog_page:cp_type": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
     "quality:tstr_gap:catalog_returns:cr_return_amt_inc_tax": {
      "passed": 1,
      "judged": 1,
@@ -122516,16 +122432,6 @@
      "judged": 1,
      "calibrated": false
     },
-    "quality:w1_rank_normal:catalog_page:cp_catalog_number": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "quality:w1_rank_normal:catalog_page:cp_catalog_page_number": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
     "quality:w1_rank_normal:catalog_returns:cr_fee": {
      "passed": 0,
      "judged": 1,
@@ -122543,12 +122449,9 @@
      ]
     },
     "quality:w1_rank_normal:catalog_returns:cr_refunded_cash": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:w1_rank_normal:catalog_returns:cr_return_amount": {
      "passed": 0,
@@ -122567,12 +122470,9 @@
      ]
     },
     "quality:w1_rank_normal:catalog_returns:cr_return_quantity": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:w1_rank_normal:catalog_returns:cr_return_ship_cost": {
      "passed": 0,
@@ -122583,9 +122483,12 @@
      ]
     },
     "quality:w1_rank_normal:catalog_returns:cr_return_tax": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:w1_rank_normal:catalog_returns:cr_reversed_charge": {
      "passed": 1,
@@ -122633,9 +122536,12 @@
      ]
     },
     "quality:w1_rank_normal:catalog_sales:cs_ext_ship_cost": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:w1_rank_normal:catalog_sales:cs_ext_tax": {
      "passed": 0,
@@ -122702,9 +122608,12 @@
      ]
     },
     "quality:w1_rank_normal:catalog_sales:cs_quantity": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:w1_rank_normal:catalog_sales:cs_sales_price": {
      "passed": 0,
@@ -123021,12 +122930,9 @@
      ]
     },
     "quality:w1_rank_normal:web_returns:wr_return_quantity": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:w1_rank_normal:web_returns:wr_return_ship_cost": {
      "passed": 0,
@@ -123045,9 +122951,12 @@
      ]
     },
     "quality:w1_rank_normal:web_returns:wr_reversed_charge": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:w1_rank_normal:web_sales:ws_coupon_amt": {
      "passed": 0,
@@ -123154,9 +123063,12 @@
      ]
     },
     "quality:w1_rank_normal:web_sales:ws_quantity": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:w1_rank_normal:web_sales:ws_sales_price": {
      "passed": 0,
@@ -123173,16 +123085,6 @@
      "failed_seeds": [
       1
      ]
-    },
-    "quality:w1_raw_sd:catalog_page:cp_catalog_number": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "quality:w1_raw_sd:catalog_page:cp_catalog_page_number": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
     },
     "quality:w1_raw_sd:catalog_returns:cr_fee": {
      "passed": 0,
@@ -123238,17 +123140,17 @@
      ]
     },
     "quality:w1_raw_sd:catalog_returns:cr_return_tax": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "quality:w1_raw_sd:catalog_returns:cr_reversed_charge": {
      "passed": 0,
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
       1
      ]
+    },
+    "quality:w1_raw_sd:catalog_returns:cr_reversed_charge": {
+     "passed": 1,
+     "judged": 1,
+     "calibrated": false
     },
     "quality:w1_raw_sd:catalog_returns:cr_store_credit": {
      "passed": 0,
@@ -123363,9 +123265,12 @@
      ]
     },
     "quality:w1_raw_sd:catalog_sales:cs_quantity": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:w1_raw_sd:catalog_sales:cs_sales_price": {
      "passed": 0,
@@ -123500,12 +123405,9 @@
      ]
     },
     "quality:w1_raw_sd:store_returns:sr_return_tax": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:w1_raw_sd:store_returns:sr_reversed_charge": {
      "passed": 0,
@@ -123556,9 +123458,12 @@
      ]
     },
     "quality:w1_raw_sd:store_sales:ss_ext_tax": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:w1_raw_sd:store_sales:ss_ext_wholesale_cost": {
      "passed": 0,
@@ -123685,12 +123590,9 @@
      ]
     },
     "quality:w1_raw_sd:web_returns:wr_return_quantity": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:w1_raw_sd:web_returns:wr_return_ship_cost": {
      "passed": 0,
@@ -123709,12 +123611,9 @@
      ]
     },
     "quality:w1_raw_sd:web_returns:wr_reversed_charge": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:w1_raw_sd:web_sales:ws_coupon_amt": {
      "passed": 0,
@@ -123821,9 +123720,12 @@
      ]
     },
     "quality:w1_raw_sd:web_sales:ws_quantity": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:w1_raw_sd:web_sales:ws_sales_price": {
      "passed": 0,
@@ -123956,54 +123858,6 @@
      "judged": 1,
      "calibrated": false
     },
-    "scorecard:call_center.cc_mkt_class|text_rare_exact_copies": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:call_center.cc_mkt_class|text_rare_ngram_copies": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:call_center.cc_mkt_class|text_rare_token_leaks": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:call_center.cc_mkt_desc|text_rare_exact_copies": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:call_center.cc_mkt_desc|text_rare_ngram_copies": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:call_center.cc_mkt_desc|text_rare_token_leaks": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
     "scorecard:call_center.cc_mkt_id|marginal_tvd": {
      "passed": 1,
      "judged": 1,
@@ -124119,21 +123973,6 @@
      "judged": 1,
      "calibrated": false
     },
-    "scorecard:catalog_page.cp_description|text_rare_exact_copies": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "scorecard:catalog_page.cp_description|text_rare_ngram_copies": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "scorecard:catalog_page.cp_description|text_rare_token_leaks": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
     "scorecard:catalog_page.cp_end_date_sk->date_dim|cardinality_ks": {
      "passed": 1,
      "judged": 1,
@@ -124193,27 +124032,6 @@
      "passed": 1,
      "judged": 1,
      "calibrated": false
-    },
-    "scorecard:catalog_page|dcr_ratio": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_page|discriminator_auc": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "scorecard:catalog_page|exact_match_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
     },
     "scorecard:catalog_returns.cr_call_center_sk->call_center|cardinality_ks": {
      "passed": 1,
@@ -124406,9 +124224,12 @@
      "calibrated": false
     },
     "scorecard:catalog_returns.cr_return_amount|marginal_ks": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:catalog_returns.cr_return_amount|null_rate_diff": {
      "passed": 1,
@@ -124416,9 +124237,12 @@
      "calibrated": false
     },
     "scorecard:catalog_returns.cr_return_amt_inc_tax|marginal_ks": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:catalog_returns.cr_return_amt_inc_tax|null_rate_diff": {
      "passed": 1,
@@ -126722,15 +126546,7 @@
      "judged": 1,
      "calibrated": false
     },
-    "scorecard:catalog_returns: support (cr_call_center_sk, cr_catalog_page_sk.cp_end_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_returns: support (cr_call_center_sk, cr_catalog_page_sk.cp_start_date_sk)|novel_combination_rate": {
+    "scorecard:catalog_returns: support (cr_call_center_sk, cr_catalog_page_sk)|novel_combination_rate": {
      "passed": 0,
      "judged": 1,
      "calibrated": false,
@@ -126803,85 +126619,7 @@
      "judged": 1,
      "calibrated": false
     },
-    "scorecard:catalog_returns: support (cr_catalog_page_sk.cp_end_date_sk, cr_catalog_page_sk.cp_start_date_sk)|novel_combination_rate": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "scorecard:catalog_returns: support (cr_catalog_page_sk.cp_end_date_sk, cr_reason_sk)|novel_combination_rate": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "scorecard:catalog_returns: support (cr_catalog_page_sk.cp_end_date_sk, cr_refunded_customer_sk.c_last_review_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_returns: support (cr_catalog_page_sk.cp_end_date_sk, cr_returned_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_returns: support (cr_catalog_page_sk.cp_end_date_sk, cr_returning_customer_sk.c_last_review_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_returns: support (cr_catalog_page_sk.cp_end_date_sk, cr_ship_mode_sk)|novel_combination_rate": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "scorecard:catalog_returns: support (cr_catalog_page_sk.cp_end_date_sk, cr_warehouse_sk)|novel_combination_rate": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "scorecard:catalog_returns: support (cr_catalog_page_sk.cp_start_date_sk, cr_reason_sk)|novel_combination_rate": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "scorecard:catalog_returns: support (cr_catalog_page_sk.cp_start_date_sk, cr_refunded_customer_sk.c_last_review_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_returns: support (cr_catalog_page_sk.cp_start_date_sk, cr_returned_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_returns: support (cr_catalog_page_sk.cp_start_date_sk, cr_returning_customer_sk.c_last_review_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_returns: support (cr_catalog_page_sk.cp_start_date_sk, cr_ship_mode_sk)|novel_combination_rate": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "scorecard:catalog_returns: support (cr_catalog_page_sk.cp_start_date_sk, cr_warehouse_sk)|novel_combination_rate": {
+    "scorecard:catalog_returns: support (cr_catalog_page_sk, cr_warehouse_sk)|novel_combination_rate": {
      "passed": 1,
      "judged": 1,
      "calibrated": false
@@ -130378,14 +130116,6 @@
       1
      ]
     },
-    "scorecard:catalog_sales: support (cs_bill_customer_sk.c_first_sales_date_sk, cs_catalog_page_sk.cp_start_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
     "scorecard:catalog_sales: support (cs_bill_customer_sk.c_first_sales_date_sk, cs_ship_customer_sk.c_current_cdemo_sk)|novel_combination_rate": {
      "passed": 0,
      "judged": 1,
@@ -130458,14 +130188,6 @@
       1
      ]
     },
-    "scorecard:catalog_sales: support (cs_bill_customer_sk.c_first_shipto_date_sk, cs_catalog_page_sk.cp_start_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
     "scorecard:catalog_sales: support (cs_bill_customer_sk.c_first_shipto_date_sk, cs_ship_customer_sk.c_current_cdemo_sk)|novel_combination_rate": {
      "passed": 0,
      "judged": 1,
@@ -130523,19 +130245,6 @@
      ]
     },
     "scorecard:catalog_sales: support (cs_bill_customer_sk.c_last_review_date_sk, cs_call_center_sk)|novel_combination_rate": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "scorecard:catalog_sales: support (cs_bill_customer_sk.c_last_review_date_sk, cs_catalog_page_sk.cp_end_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_sales: support (cs_bill_customer_sk.c_last_review_date_sk, cs_catalog_page_sk.cp_start_date_sk)|novel_combination_rate": {
      "passed": 1,
      "judged": 1,
      "calibrated": false
@@ -130627,15 +130336,13 @@
      "judged": 1,
      "calibrated": false
     },
-    "scorecard:catalog_sales: support (cs_call_center_sk, cs_catalog_page_sk.cp_end_date_sk)|novel_combination_rate": {
-     "passed": 1,
+    "scorecard:catalog_sales: support (cs_call_center_sk, cs_catalog_page_sk)|novel_combination_rate": {
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
-    },
-    "scorecard:catalog_sales: support (cs_call_center_sk, cs_catalog_page_sk.cp_start_date_sk)|novel_combination_rate": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:catalog_sales: support (cs_call_center_sk, cs_promo_sk.p_end_date_sk)|novel_combination_rate": {
      "passed": 0,
@@ -130708,110 +130415,13 @@
      "judged": 1,
      "calibrated": false
     },
-    "scorecard:catalog_sales: support (cs_catalog_page_sk.cp_end_date_sk, cs_catalog_page_sk.cp_start_date_sk)|novel_combination_rate": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "scorecard:catalog_sales: support (cs_catalog_page_sk.cp_end_date_sk, cs_promo_sk.p_end_date_sk)|novel_combination_rate": {
+    "scorecard:catalog_sales: support (cs_catalog_page_sk, cs_warehouse_sk)|novel_combination_rate": {
      "passed": 0,
      "judged": 1,
      "calibrated": false,
      "failed_seeds": [
       1
      ]
-    },
-    "scorecard:catalog_sales: support (cs_catalog_page_sk.cp_end_date_sk, cs_promo_sk.p_start_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_sales: support (cs_catalog_page_sk.cp_end_date_sk, cs_ship_customer_sk.c_last_review_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_sales: support (cs_catalog_page_sk.cp_end_date_sk, cs_ship_mode_sk)|novel_combination_rate": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "scorecard:catalog_sales: support (cs_catalog_page_sk.cp_end_date_sk, cs_sold_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_sales: support (cs_catalog_page_sk.cp_end_date_sk, cs_warehouse_sk)|novel_combination_rate": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "scorecard:catalog_sales: support (cs_catalog_page_sk.cp_start_date_sk, cs_promo_sk.p_end_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_sales: support (cs_catalog_page_sk.cp_start_date_sk, cs_promo_sk.p_start_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_sales: support (cs_catalog_page_sk.cp_start_date_sk, cs_ship_customer_sk.c_first_sales_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_sales: support (cs_catalog_page_sk.cp_start_date_sk, cs_ship_customer_sk.c_first_shipto_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_sales: support (cs_catalog_page_sk.cp_start_date_sk, cs_ship_customer_sk.c_last_review_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_sales: support (cs_catalog_page_sk.cp_start_date_sk, cs_ship_mode_sk)|novel_combination_rate": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
-    },
-    "scorecard:catalog_sales: support (cs_catalog_page_sk.cp_start_date_sk, cs_sold_date_sk)|novel_combination_rate": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:catalog_sales: support (cs_catalog_page_sk.cp_start_date_sk, cs_warehouse_sk)|novel_combination_rate": {
-     "passed": 1,
-     "judged": 1,
-     "calibrated": false
     },
     "scorecard:catalog_sales: support (cs_promo_sk.p_end_date_sk, cs_promo_sk.p_start_date_sk)|novel_combination_rate": {
      "passed": 0,
@@ -132672,30 +132282,6 @@
      "judged": 1,
      "calibrated": false
     },
-    "scorecard:store.s_market_desc|text_rare_exact_copies": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:store.s_market_desc|text_rare_ngram_copies": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:store.s_market_desc|text_rare_token_leaks": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
     "scorecard:store.s_market_id|marginal_tvd": {
      "passed": 1,
      "judged": 1,
@@ -133980,12 +133566,9 @@
      "calibrated": false
     },
     "scorecard:store_returns.sr_return_amt|marginal_ks": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "scorecard:store_returns.sr_return_amt|null_rate_diff": {
      "passed": 1,
@@ -135917,9 +135500,12 @@
      ]
     },
     "scorecard:store_sales.ss_promo_sk->promotion|cardinality_ks": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:store_sales.ss_promo_sk->promotion|cardinality_mean_rel_err": {
      "passed": 1,
@@ -138082,12 +137668,9 @@
      "calibrated": false
     },
     "scorecard:web_returns.joined:wr_web_page_sk.wp_access_date_sk.d_fy_year|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "scorecard:web_returns.joined:wr_web_page_sk.wp_access_date_sk.d_holiday|join_tvd": {
      "passed": 1,
@@ -138145,12 +137728,9 @@
      "calibrated": false
     },
     "scorecard:web_returns.joined:wr_web_page_sk.wp_access_date_sk.d_year|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "scorecard:web_returns.joined:wr_web_page_sk.wp_autogen_flag|join_tvd": {
      "passed": 1,
@@ -138208,12 +137788,9 @@
      "calibrated": false
     },
     "scorecard:web_returns.joined:wr_web_page_sk.wp_creation_date_sk.d_fy_quarter_seq|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "scorecard:web_returns.joined:wr_web_page_sk.wp_creation_date_sk.d_fy_week_seq|join_tvd": {
      "passed": 1,
@@ -138256,12 +137833,9 @@
      "calibrated": false
     },
     "scorecard:web_returns.joined:wr_web_page_sk.wp_creation_date_sk.d_quarter_seq|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "scorecard:web_returns.joined:wr_web_page_sk.wp_creation_date_sk.d_same_day_lq|join_tvd": {
      "passed": 1,
@@ -138759,9 +138333,12 @@
      "calibrated": false
     },
     "scorecard:web_returns.joined:wr_web_page_sk.wp_customer_sk.c_preferred_cust_flag|join_tvd": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:web_returns.joined:wr_web_page_sk.wp_customer_sk.c_salutation|join_tvd": {
      "passed": 1,
@@ -138789,12 +138366,9 @@
      "calibrated": false
     },
     "scorecard:web_returns.joined:wr_web_page_sk.wp_rec_start_date|join_ks": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "scorecard:web_returns.joined:wr_web_page_sk.wp_type|join_tvd": {
      "passed": 1,
@@ -138815,12 +138389,9 @@
      ]
     },
     "scorecard:web_returns.wr_account_credit|null_rate_diff": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "scorecard:web_returns.wr_fee|marginal_ks": {
      "passed": 1,
@@ -138853,12 +138424,9 @@
      "calibrated": false
     },
     "scorecard:web_returns.wr_net_loss|marginal_ks": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "scorecard:web_returns.wr_net_loss|null_rate_diff": {
      "passed": 1,
@@ -138987,12 +138555,9 @@
      ]
     },
     "scorecard:web_returns.wr_return_amt_inc_tax|null_rate_diff": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "scorecard:web_returns.wr_return_amt|marginal_ks": {
      "passed": 0,
@@ -139018,12 +138583,9 @@
      "calibrated": false
     },
     "scorecard:web_returns.wr_return_ship_cost|marginal_ks": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "scorecard:web_returns.wr_return_ship_cost|null_rate_diff": {
      "passed": 1,
@@ -141448,12 +141010,9 @@
      "calibrated": false
     },
     "scorecard:web_sales.joined:ws_web_page_sk.wp_access_date_sk.d_fy_year|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "scorecard:web_sales.joined:ws_web_page_sk.wp_access_date_sk.d_holiday|join_tvd": {
      "passed": 1,
@@ -141481,12 +141040,9 @@
      "calibrated": false
     },
     "scorecard:web_sales.joined:ws_web_page_sk.wp_access_date_sk.d_quarter_name|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "scorecard:web_sales.joined:ws_web_page_sk.wp_access_date_sk.d_quarter_seq|join_tvd": {
      "passed": 1,
@@ -141514,12 +141070,9 @@
      "calibrated": false
     },
     "scorecard:web_sales.joined:ws_web_page_sk.wp_access_date_sk.d_year|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "scorecard:web_sales.joined:ws_web_page_sk.wp_autogen_flag|join_tvd": {
      "passed": 1,
@@ -141577,12 +141130,9 @@
      "calibrated": false
     },
     "scorecard:web_sales.joined:ws_web_page_sk.wp_creation_date_sk.d_fy_quarter_seq|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "scorecard:web_sales.joined:ws_web_page_sk.wp_creation_date_sk.d_fy_week_seq|join_tvd": {
      "passed": 1,
@@ -141625,12 +141175,9 @@
      "calibrated": false
     },
     "scorecard:web_sales.joined:ws_web_page_sk.wp_creation_date_sk.d_quarter_seq|join_tvd": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "scorecard:web_sales.joined:ws_web_page_sk.wp_creation_date_sk.d_same_day_lq|join_tvd": {
      "passed": 1,
@@ -142128,9 +141675,12 @@
      "calibrated": false
     },
     "scorecard:web_sales.joined:ws_web_page_sk.wp_customer_sk.c_preferred_cust_flag|join_tvd": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "scorecard:web_sales.joined:ws_web_page_sk.wp_customer_sk.c_salutation|join_tvd": {
      "passed": 1,
@@ -144675,30 +144225,6 @@
      "judged": 1,
      "calibrated": false
     },
-    "scorecard:web_site.web_mkt_desc|text_rare_exact_copies": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:web_site.web_mkt_desc|text_rare_ngram_copies": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
-    "scorecard:web_site.web_mkt_desc|text_rare_token_leaks": {
-     "passed": 0,
-     "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
-    },
     "scorecard:web_site.web_mkt_id|marginal_tvd": {
      "passed": 1,
      "judged": 1,
@@ -144794,7 +144320,7 @@
      "direction": "lower"
     },
     "metric:cardinality_similarity_mean": {
-     "mean": 0.923384,
+     "mean": 0.92429,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
@@ -144806,14 +144332,14 @@
      "direction": "higher"
     },
     "metric:cpu_seconds_per_million_rows": {
-     "mean": 292.2,
+     "mean": 255.7,
      "sd": 0.0,
      "n": 1,
      "direction": "lower",
      "kind": "cost"
     },
     "metric:fidelity_pass_rate": {
-     "mean": 0.7931,
+     "mean": 0.7959,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
@@ -144825,32 +144351,32 @@
      "direction": "higher"
     },
     "metric:k_hop_trend_1-hop": {
-     "mean": 0.899118,
+     "mean": 0.900119,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:k_hop_trend_2-hop": {
-     "mean": 0.906709,
+     "mean": 0.908383,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:peak_memory_mib": {
-     "mean": 12189.6,
+     "mean": 11737.1,
      "sd": 0.0,
      "n": 1,
      "direction": "lower",
      "kind": "cost"
     },
     "metric:utility_gap_max": {
-     "mean": 0.181154,
+     "mean": 0.123285,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:utility_pass_rate": {
-     "mean": 0.76,
+     "mean": 0.8125,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
@@ -146901,12 +146427,13 @@
   "covtype",
   "electricity",
   "fake",
+  "mimic_demo",
   "mongodb_samples",
   "nyc_tlc_1m",
   "online_retail_ii",
+  "stackexchange",
   "stress_m",
   "stress_s",
-  "tpcds_sf1",
   "tpch_sf1"
  ]
 }
