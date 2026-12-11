@@ -348,6 +348,21 @@ def _cumulative_parts(df, rule, resolve=None):
     return step, ordr, k, first
 
 
+def _set_rows(df, c, idx, values, dt) -> bool:
+    """df[c] with the rows at positions idx replaced by values, as the whole column read as objects, the
+    values written in and the column cast back to dt would be (the cast works value by value, so only the
+    new values are cast).  False, leaving df as it was, when the cast or the write fails: the caller then
+    takes the object path."""
+    try:
+        part = pd.Series(values.to_numpy(dtype=object)).astype(dt)
+        arr = df[c].array.copy()
+        arr[idx] = part.array
+    except (TypeError, ValueError):
+        return False
+    df[c] = pd.Series(arr, index=df.index)
+    return True
+
+
 def cumulative_openings(df, rule, resolve=None):
     """Opening balance of every group: y on its first row minus that row's step."""
     if not len(df):
@@ -5361,6 +5376,8 @@ class Synthesizer:
                 if c not in df.columns:
                     df[c] = None
                 dt = df[c].dtype
+                if dt != object and _set_rows(df, c, idx, new[c], dt):
+                    continue
                 col = df[c].to_numpy(dtype=object, copy=True)
                 col[idx] = new[c].to_numpy(dtype=object)
                 try:

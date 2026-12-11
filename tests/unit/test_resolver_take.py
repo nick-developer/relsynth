@@ -35,3 +35,56 @@ def test_take_matches_the_object_construction(col, ix):
     ix = np.array(ix)
     index = pd.Index([10 + i for i in range(len(ix))][::-1])
     pd.testing.assert_series_equal(_take(col, ix, index), _old(col, ix, index), check_exact=True)
+
+
+def test_days_to_datetime_matches_to_datetime():
+    import warnings
+
+    from relsynth.expr import days_to_datetime
+    rng = np.random.default_rng(0)
+    v = np.r_[rng.uniform(-100_000, 100_000, 5000), rng.uniform(-1, 1, 500) * 1e-9, [np.nan, np.inf, -np.inf],
+              [1e30, -1e30, 2.0 ** 63 / 86400e9, -(2.0 ** 63) / 86400e9, 106_751.99, -106_751.99, 0.0, -0.0]]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        want = pd.to_datetime(v * 86400e9, errors="coerce")
+    got = days_to_datetime(v)
+    assert got.dtype == want.dtype
+    assert got.equals(want)
+
+
+def _set_old(df, c, idx, values):
+    dt = df[c].dtype
+    col = df[c].to_numpy(dtype=object, copy=True)
+    col[idx] = values.to_numpy(dtype=object)
+    try:
+        df[c] = pd.Series(col, index=df.index).astype(dt)
+    except (TypeError, ValueError):
+        df[c] = col
+
+
+def _frames():
+    d = pd.to_datetime(["2020-01-01 00:00", None, "2021-01-01 12:00", "2022-02-02 00:00"])
+    yield pd.Series(d.as_unit("ns")), pd.Series(pd.to_datetime(["1999-01-01 00:00", None]))
+    yield pd.Series(d.as_unit("us").tz_localize("UTC")), pd.Series(pd.to_datetime(["1999-01-01"]).tz_localize("UTC"))
+    yield pd.Series([1.5, 2.0, np.nan, 4.0]), pd.Series([7.25, None], dtype=object)
+    yield pd.Series([1, 2, None, 4], dtype="Int64"), pd.Series([9.0, np.nan])
+    yield pd.Series([1, 2, 3, 4]), pd.Series([5, 6])
+    yield pd.Series(["a", None, "c", "d"], dtype="string"), pd.Series(["x", None], dtype=object)
+    yield pd.Series(["a", "b", "c", "d"]), pd.Series(["x", "y"])
+    yield pd.Series([True, False, None, True], dtype="boolean"), pd.Series([None, False], dtype=object)
+    yield pd.Series(["a", "b", "a", "b"], dtype="category"), pd.Series(["b", "z"])
+    yield pd.Series([1.0, 2.0, 3.0, 4.0]), pd.Series(["not a number", "1"])
+
+
+@pytest.mark.parametrize("col,new", list(_frames()), ids=lambda x: str(getattr(x, "dtype", x)))
+def test_refill_row_writes_match_the_object_path(col, new):
+    from relsynth.engine import _set_rows
+    idx = np.array([3, 1][: len(new)])
+    index = pd.Index([5, 3, 9, 1])
+    new = new.set_axis(index[idx])
+    a = pd.DataFrame({"c": col.set_axis(index)})
+    b = a.copy()
+    _set_old(a, "c", idx, new)
+    if not _set_rows(b, "c", idx, new, b["c"].dtype):
+        _set_old(b, "c", idx, new)
+    pd.testing.assert_frame_equal(a, b, check_exact=True)

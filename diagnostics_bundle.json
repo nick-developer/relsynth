@@ -1,6 +1,6 @@
 {
  "bundle_version": 1,
- "created": "2026-12-11T01:42:32Z",
+ "created": "2026-12-11T02:17:40Z",
  "spec_hash": "cb68208def01",
  "spec": {
   "version": 1,
@@ -2140,9 +2140,9 @@
    "lineitem: unique key ['l_orderkey', 'l_linenumber'] is not enforced: ['l_linenumber'] is set after the links (a derived, aggregated or generated column)"
   ],
   "timings": {
-   "gibbs_s": 28.29,
-   "attributes_s": 35.77,
-   "fit_total_s": 80.93
+   "gibbs_s": 48.04,
+   "attributes_s": 36.64,
+   "fit_total_s": 102.21
   },
   "decisions": {
    "part": {
@@ -2247,7 +2247,7 @@
     "still_invalid": 38773
    }
   },
-  "seconds": 503.5,
+  "seconds": 348.07,
   "runtime": {
    "executor": {
     "executor": "process",
@@ -2255,7 +2255,7 @@
     "start": "fork"
    },
    "partition_rows": 1000000,
-   "seconds": 503.51,
+   "seconds": 348.07,
    "facts": [
     {
      "fact": "partsupp",
@@ -2264,7 +2264,7 @@
      "anchor_rows": 20000,
      "partitions": 1,
      "rows": 80000,
-     "seconds": 18.72
+     "seconds": 19.04
     },
     {
      "fact": "lineitem",
@@ -2273,7 +2273,7 @@
      "anchor_rows": 150000,
      "partitions": 1,
      "rows": 601912,
-     "seconds": 451.37
+     "seconds": 294.74
     }
    ]
   }
@@ -5230,7 +5230,7 @@
    "expected_false_failures_note": "sum of the items' levels under the null that the synthetic data is a draw of the real data's law; items without a level count 0"
   }
  },
- "wall_seconds": 677.3,
+ "wall_seconds": 538.3,
  "privacy_check": {
   "unit": "supplier",
   "context": "internal",
@@ -5328,7 +5328,7 @@
    }
   ],
   "confidence": 0.95,
-  "seconds": 281.97
+  "seconds": 204.47
  },
  "pushdown": {
   "mode": "auto",

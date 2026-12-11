@@ -755,6 +755,16 @@ def derive_values(df, expr, resolve=None, ctype=None):
     return lhs, cast(v, ctype)
 
 
+def days_to_datetime(v) -> pd.DatetimeIndex:
+    """Days since 1970-01-01 (floats, NaN for null) as nanosecond datetimes: the same values as
+    pd.to_datetime(v * 86400e9, errors="coerce") (truncated to whole nanoseconds; NaT where null, infinite
+    or out of range), without its per-element path (tests/unit/test_resolver_take.py)."""
+    ns = np.asarray(v, dtype=float) * 86400e9
+    ok = np.isfinite(ns) & (ns > -2.0 ** 63) & (ns < 2.0 ** 63)
+    i8 = np.where(ok, np.where(ok, ns, 0.0).astype(np.int64), np.iinfo(np.int64).min)
+    return pd.DatetimeIndex(i8.view("M8[ns]"))
+
+
 def cast(v, ctype):
     if ctype in ("integer", "id") and v.dtype != object:
         return pd.array(np.where(np.isnan(v), np.nan, round_half_away(v)), dtype="Float64").astype("Int64")
@@ -764,7 +774,7 @@ def cast(v, ctype):
     if ctype == "float" and v.dtype != object:
         return v
     if ctype in ("date", "datetime") and v.dtype != object:
-        return pd.to_datetime(v * 86400e9, errors="coerce")
+        return days_to_datetime(v)
     if v.dtype != object:
         return v
     return np.array([None if _isnull(x) else x for x in v], dtype=object)
