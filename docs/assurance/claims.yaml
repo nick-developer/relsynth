@@ -2300,7 +2300,7 @@ claims:
   - id: SET-DONOR-1
     doc: docs/settings-reference.md
     area: structure
-    quote: "a fact row that still breaks a check rule or unique key after rules.max_rejection_rounds takes the modelled attributes of a valid row of its latent segment"
+    quote: "8 donors of its segment (any valid row when the segment has none), then 8 of all valid rows; a row no donor fits is removed or counted as before"
     status: supported
     evidence:
       - prop: prop:donorfill

@@ -116,3 +116,19 @@ def test_key_hits_marks_rows_sharing_a_unique_value():
     df = pd.DataFrame({"a": [1, 1, 2, 1], "b": ["x", "y", "x", "x"]})
     lost = np.array([True, False, False, False])
     assert s._key_hits("f", df, lost).tolist() == [True, False, False, True]
+
+
+@pytest.mark.slow
+def test_a_check_on_a_column_computed_later_leaves_the_rows_to_the_usual_path(tmp_path):
+    """The key sampler runs before derived columns exist: a check on one cannot be judged there, so
+    the relabel is not made (no error) and the rows go the way they went in 2.3."""
+    db = tmp_path / "bank.db"
+    bank(db)
+    s = spec(db)
+    s["tables"]["disp"]["columns"]["age2"] = {"type": "integer"}
+    s["rules"] += [{"table": "disp", "type": "derive", "expr": "age2 = age"},
+                   {"table": "disp", "type": "check", "expr": "age2 >= 0"}]
+    m = rs.fit(s, seed=1)
+    disp = m.sample().to_dict()["disp"]
+    assert not m.synthesizer.sample_log.get("uniqueness", {}).get("disp", {}).get("stratum_relabelled")
+    assert (disp["age2"] == disp["age"]).all()

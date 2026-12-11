@@ -48,6 +48,15 @@ def check(est: Estate, relational: bool = True) -> tuple[list[str], list[str]]:
             errs.append(f"{w}: via {ru.via!r} is not a relationship")
         if ru.holds is not None and not 0 < ru.holds <= 1:
             errs.append(f"{w}: holds must be in (0, 1]")
+        if ru.scope is not None:
+            # a rule on one row of each group (Prop. 1911): a check, with its group; first/last also
+            # with the order (checked here too, as an estate that cannot be lowered skips the spec checks)
+            if ru.type != "check":
+                errs.append(f"{w}: scope applies to check rules only")
+            if not ru.by:
+                errs.append(f"{w}: a scoped rule needs by: an attribute or a list of attributes")
+            if ru.scope in ("first", "last") and not ru.order:
+                errs.append(f"{w}: scope {ru.scope} needs order: a date or number attribute")
     for cn, c in est.containers.items():
         users = [n for n, e in ents.items() if e.physical and e.physical.container == cn]
         keys = [(k, getattr(c, k)) for k in ("partition_key", "sort_key")]

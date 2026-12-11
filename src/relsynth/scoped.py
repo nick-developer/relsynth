@@ -38,7 +38,13 @@ def scope_columns(rule: dict) -> list[str]:
 
 
 def _order_values(s: pd.Series) -> np.ndarray:
+    """Sort values of an order column: integers keep their exact order (dense ranks, so that two
+    integers above 2**53 that one float would merge stay apart), other values as floats (days for
+    dates); null is NaN."""
     from .expr import _days, to_array
+    if pd.api.types.is_integer_dtype(s.dtype):
+        v = pd.Series(s).rank(method="dense").to_numpy(dtype=float)
+        return v
     v = to_array(s)
     if v.dtype == object:
         v = _days(v)
@@ -72,10 +78,12 @@ def scope_mask(df: pd.DataFrame, rule: dict, pk: str | None = None, resolve=None
     else:
         o = np.zeros(n)
     tie = np.arange(n, dtype=float)
-    if pk is not None and pk in df.columns:
-        num = pd.to_numeric(df[pk], errors="coerce").to_numpy(dtype=float)
-        if not np.isnan(num).any():
-            tie = num
+    # a composite primary key (a list) breaks ties by row position, as a non-numeric one
+    if isinstance(pk, str) and pk in df.columns:
+        num = pd.to_numeric(df[pk], errors="coerce")
+        if not num.isna().any():
+            # dense ranks keep the order of integer keys above 2**53 exact
+            tie = num.rank(method="dense").to_numpy(dtype=float)
     sign = -1.0 if rule["scope"] == "last" else 1.0
     ok = np.flatnonzero(~null)
     if not len(ok):
@@ -118,7 +126,7 @@ def relabel_any(df: pd.DataFrame, rule: dict, col: str, rng, pk: str | None = No
     satisfies the rule, one row that no child row references is given a level of ``col`` drawn from
     the levels the table's own satisfying rows carry, with their frequencies.  A draw is kept only
     when the row then satisfies the rule and ``accept(df, rows)`` (other rules, unique keys) holds
-    on it; otherwise another level is drawn, at most ``rounds`` times.  Returns the table, the rows
+    on it; otherwise another level is drawn, on the group's next free row, at most ``rounds`` times.  Returns the table, the rows
     relabelled and the groups left failing.  The other rows and columns are not changed."""
     from .expr import check_mask
     from .prepare import _keystr
@@ -137,16 +145,23 @@ def relabel_any(df: pd.DataFrame, rule: dict, col: str, rng, pk: str | None = No
     key = pd.Series(list(zip(*[_keystr(df[b]) for b in by]))) if len(by) > 1 else _keystr(df[by[0]])
     codes = pd.factorize(key, use_na_sentinel=True)[0]
     free = np.ones(n, bool) if locked is None else ~np.asarray(locked, dtype=bool)
-    # one free row per failing group: the group's in-scope row when it is free, else its first free row
-    rows = []
-    for g in np.unique(codes[fail]):
-        members = np.flatnonzero(codes == g)
-        head = members[fail[members]]
-        cand = head[free[head]] if len(head) else head
-        cand = cand if len(cand) else members[free[members]]
-        if len(cand):
-            rows.append(int(cand[0]))
-    todo = np.asarray(rows, dtype=int)
+    # per failing group, its free rows in the order they are tried: the group's in-scope row when it
+    # is free, then the other free rows in row order (a row refused by accept passes the turn to the
+    # next); group members indexed once (a stable sort keeps row order within a group)
+    srt = np.argsort(codes, kind="stable")
+    fg = np.unique(codes[fail])
+    starts = np.searchsorted(codes[srt], fg, side="left")
+    ends = np.searchsorted(codes[srt], fg, side="right")
+    queue = []
+    for a, b in zip(starts, ends):
+        members = srt[a:b]
+        members = members[free[members]]
+        if len(members):
+            first = members[fail[members]]
+            queue.append(np.r_[first, members[~fail[members]]].astype(int))
+    turn = np.zeros(len(queue), int)
+    todo = np.asarray([q[0] for q in queue], dtype=int)
+    gid = np.arange(len(queue))
     df = df.copy()
     done = 0
     dtype = df[col].dtype
@@ -165,10 +180,19 @@ def relabel_any(df: pd.DataFrame, rule: dict, col: str, rng, pk: str | None = No
         old = df[col].to_numpy(dtype=object)[todo]
         put(todo, levels[rng.choice(len(levels), size=len(todo), p=p)])
         ok = np.asarray(check_mask(df, rule["expr"], resolve), dtype=bool)[todo]
-        if accept is not None and ok.any():
-            ok &= np.asarray(accept(df, todo), dtype=bool)
         put(todo[~ok], old[~ok])
+        # accept judges the rows kept together: undoing a rejected row changes the table the others
+        # were judged on, so the kept set is judged again until it holds (it only shrinks)
+        while accept is not None and ok.any():
+            a = np.asarray(accept(df, todo[ok]), dtype=bool)
+            if a.all():
+                break
+            drop = np.flatnonzero(ok)[~a]
+            put(todo[drop], old[drop])
+            ok[drop] = False
         done += int(ok.sum())
-        todo = todo[~ok]
+        gid = gid[~ok]
+        turn[gid] += 1
+        todo = np.asarray([queue[g][turn[g] % len(queue[g])] for g in gid], dtype=int)
     left = int((scope_mask(df, rule, pk, resolve) & ~np.asarray(check_mask(df, rule["expr"], resolve), dtype=bool)).sum())
     return df, done, left

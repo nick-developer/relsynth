@@ -70,8 +70,9 @@ other 1.0 item is fidelity.
 
 The disclosure items (`dcr_ratio`, `exact_match_rate` and the three text items) judge content the
 generator produced: rows the spec copies on purpose (a table's unknown members, every row of a
-`mode: copy` table) are left out on both sides, and the report gives their number
-(`unknown_members_excluded_from_privacy`, `text_skipped`; Prop. 1912). Runs of tokens
+`mode: copy` table) are left out on both sides. The report counts the excluded synthetic
+unknown-member rows (`unknown_members_excluded_from_privacy`) and names each text column not
+judged with the reason (`text_skipped`: `copy` for a copied table; Prop. 1912). Runs of tokens
 (`text_rare_ngram_copies`) are compared in the text generator's token space, where e-mail
 addresses and long numbers are the placeholders the generator fills, so a filled address is not
 counted as a copied run; rare tokens and whole texts are still judged on the raw text (Prop. 1913).

@@ -25,7 +25,7 @@ def test_relabel_any_fixes_failing_groups_with_free_rows_only():
     df = pd.DataFrame({"pid": [1, 2, 3, 4, 5, 6, 7],
                        "hh": [1, 1, 2, 2, 3, 4, 4],
                        "role": ["HEAD", "MEMBER", "MEMBER", "MEMBER", "MEMBER", "MEMBER", "MEMBER"]})
-    # hh 3's only row has a child (locked); hh 4's first row is refused by accept
+    # hh 3's only row has a child (locked); hh 4's first row is refused by accept, so its next row is tried
     locked = np.array([False, False, False, False, True, False, False])
     refuse = {5}
 
@@ -34,11 +34,11 @@ def test_relabel_any_fixes_failing_groups_with_free_rows_only():
 
     out, done, left = relabel_any(df, HEAD, "role", np.random.default_rng(0), pk="pid", locked=locked,
                                   accept=accept, rounds=5)
-    # hh 2: its first row becomes HEAD; hh 3: locked, left; hh 4: the in-scope row is refused every round
-    assert out["role"].tolist() == ["HEAD", "MEMBER", "HEAD", "MEMBER", "MEMBER", "MEMBER", "MEMBER"]
-    assert done == 1 and left == 2
+    # hh 2: its first row becomes HEAD; hh 3: locked, left; hh 4: the in-scope row is refused, the next taken
+    assert out["role"].tolist() == ["HEAD", "MEMBER", "HEAD", "MEMBER", "MEMBER", "MEMBER", "HEAD"]
+    assert done == 2 and left == 1
     assert df["role"].tolist()[2] == "MEMBER"          # the input is not changed
-    assert (~rule_ok(out, HEAD, pk="pid")).sum() == 2
+    assert (~rule_ok(out, HEAD, pk="pid")).sum() == 1
 
 
 def test_relabel_any_without_a_satisfying_level_changes_nothing():
@@ -114,3 +114,27 @@ def test_scope_any_relabel_off_leaves_the_groups_reported(tmp_path):
     assert m.synthesizer.cfg["rules"]["scope_any_relabel"] == "off"
     m.sample()
     assert not (m.synthesizer.sample_log.get("late_rules") or {}).get("person", {}).get("relabelled")
+
+
+def test_a_relabel_keeps_another_scope_any_rule_on_the_column():
+    """Two scope: any rules on the role column (a HEAD and an ADULT per household): the ADULT
+    repair may not take the row the HEAD repair set; it takes the household's next free row."""
+    from types import SimpleNamespace
+
+    from relsynth.engine import Synthesizer
+    adult = {"table": "person", "type": "check", "expr": "notnull(role) and role == 'ADULT'", "scope": "any",
+             "by": "hh"}
+    df = pd.DataFrame({"pid": [1, 2, 3, 4], "hh": [1, 1, 2, 2], "role": ["MEMBER", "MEMBER", "HEAD", "ADULT"]})
+    rules = [dict(HEAD), adult]
+    fake = SimpleNamespace(
+        attr_strata={"person": "role"}, cfg={"synthesis": {}},
+        spec={"tables": {"person": {"primary_key": "pid", "columns": {}}}, "rules": rules, "relationships": []},
+        sample_log={"warnings": []})
+    fake._child_locked = lambda t, d, out: np.zeros(len(d), bool)
+    fake._resolver = lambda t, d, out: None
+    fake._side_rng = lambda tag, name: np.random.default_rng(0)
+    out, n = Synthesizer._relabel_strata(fake, "person", df, rules, {})
+    assert n == 2
+    for r in rules:
+        assert rule_ok(out, r, pk="pid").all()
+    assert sorted(out.loc[out["hh"] == 1, "role"]) == ["ADULT", "HEAD"]

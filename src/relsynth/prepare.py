@@ -358,11 +358,15 @@ def prepare_source(spec, tables, max_passes=4, partial=()):
             tol = next((r.get("tolerance") for r in rules if r["table"] == t and r.get("type") == "derive"
                         and split_assignment(r["expr"])[0] == c), None) if kind == "derive" else None
             report["mismatch"][f"{t}.{c}"] = round(float(1 - _same(tables[t][c], v, tol).mean()), 6)
+    from .scoped import describe, is_scoped, rule_ok
     for r in rules:
         if r.get("type") != "check" or len(tables[r["table"]]) == 0:
             continue
+        if is_scoped(r) and r["table"] in partial:
+            # a rule on one row per group needs whole groups; a sample may lack the row in scope
+            report.setdefault("unavailable", []).append(f"{r['table']}: {describe(r)}")
+            continue
         df = tables[r["table"]]
-        from .scoped import describe, rule_ok
         try:
             ok = rule_ok(df, r, make_resolver(spec, r["table"], df, tables),
                          spec["tables"][r["table"]].get("primary_key"))

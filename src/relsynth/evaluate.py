@@ -1487,7 +1487,11 @@ def rule_metrics(spec, real, syn, sampled=()):
                 out[name][f"violation_rate_{side}"] = float("nan") if side == "real" and rule["from"] in sampled \
                     else _rule_rate(spec, t, tabs, fn3)
             continue
-        out[name] = {"kind": "check", "violation_rate_real": _rule_rate(spec, t, real, fn),
+        # a rule on one row of each group needs whole groups: on a sampled table the row in scope
+        # may be missing (the account's opening deposit not drawn), so the real rate is unavailable
+        out[name] = {"kind": "check",
+                     "violation_rate_real": float("nan") if is_scoped(rule) and t in sampled
+                     else _rule_rate(spec, t, real, fn),
                      "violation_rate_syn": _rule_rate(spec, t, syn, fn),
                      "rows_real": int(len(real[t])), "rows_syn": int(len(syn[t]))}
     for t, ts in spec["tables"].items():

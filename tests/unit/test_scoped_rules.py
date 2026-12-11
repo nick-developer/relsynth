@@ -167,3 +167,111 @@ def test_dp_seed_keeps_rows_that_break_a_scoped_rule():
     _enforce_checks(spec, plan, res)
     # acc 1's first row breaks the scoped rule and stays; tid 3 breaks amount >= 0 and goes
     assert res["trans"]["tid"].tolist() == [1, 2, 4]
+
+
+def test_dp_seed_with_a_composite_primary_key_breaks_ties_by_row():
+    """A composite primary key (a list) is no tie-break column: the scoped rule is judged with row
+    position as tie-break instead of raising (CodeRabbit, PR 94)."""
+    from types import SimpleNamespace
+
+    from relsynth.dp.relational import _enforce_checks
+    lines = pd.DataFrame({"order_no": [1, 1, 2, 2], "line_no": [1, 2, 1, 2],
+                          "day": ["2020-01-01", "2020-01-01", "2020-01-01", "2020-01-02"],
+                          "op": ["W", "DEPOSIT", "DEPOSIT", "W"]})
+    rule = {"table": "lines", "type": "check", "expr": "op == 'DEPOSIT'", "scope": "first",
+            "by": "order_no", "order": "day"}
+    spec = {"tables": {"lines": {"primary_key": ["order_no", "line_no"], "columns": {}}}, "rules": [rule]}
+    plan = SimpleNamespace(order=["lines"], tables={"lines": SimpleNamespace(parent_rel=None)})
+    res = {"lines": lines.copy()}
+    _enforce_checks(spec, plan, res)
+    assert len(res["lines"]) == 4
+    # order 1's tie on day goes to the first row (W): it breaks; order 2's first row holds
+    assert (~rule_ok(lines, rule, pk=["order_no", "line_no"])).tolist() == [True, False, False, False]
+
+
+def test_scope_mask_keeps_integer_order_exact_above_2_53():
+    big = 2 ** 53
+    df = pd.DataFrame({"g": [1, 1], "o": np.array([big + 1, big], dtype=np.int64), "k": [1, 2]})
+    rule = {"table": "t", "type": "check", "expr": "k == 2", "scope": "first", "by": "g", "order": "o"}
+    # the smaller order (2**53) is row 2, although one float holds both values
+    assert scope_mask(df, rule, "k").tolist() == [False, True]
+
+
+def test_ir_check_rejects_an_incomplete_scope_without_lowering(tmp_path):
+    from relsynth.ir import v1
+    from relsynth.ir.validate import check
+    est = v1.lift(_spec(_bank(tmp_path, n_acc=5)))
+    ru = next(r for r in est.rules if r.scope)
+    ru.order = None
+    errs, _ = check(est, relational=False)
+    assert any("needs order" in e for e in errs)
+    ru.order, ru.scope = "day", "any"
+    assert not [e for e in check(est, relational=False)[0] if "scope" in e or "order" in e]
+
+
+def test_order_through_a_header_lookup_has_the_header_column_type():
+    from relsynth.spec import _order_type
+    spec = {"tables": {"hdr": {"primary_key": "h", "columns": {"h": {"type": "id"}, "day": {"type": "date"}}},
+                       "line": {"primary_key": "l", "columns": {"l": {"type": "id"}, "h": {"type": "id"},
+                                                               "day": {"type": "lookup", "lookup": "h.day"}}}},
+            "relationships": [{"child": "line", "child_key": "h", "parent": "hdr", "parent_key": "h",
+                               "kind": "many_to_one"}]}
+    assert _order_type(spec, "line", "day") == "date"
+    spec["tables"]["hdr"]["columns"]["day"]["type"] = "categorical"
+    assert _order_type(spec, "line", "day") == "categorical"
+
+
+def test_scoped_source_rate_is_unavailable_on_a_sampled_table():
+    from relsynth.evaluate import rule_metrics
+    from relsynth.prepare import prepare_source
+    trans = pd.DataFrame({"tid": [1, 2], "acc": [1, 1], "day": ["2020-01-02", "2020-01-03"], "op": ["W", "W"],
+                          "amount": [1.0, 2.0]})
+    spec = {"tables": {"trans": {"primary_key": "tid", "columns": {c: {"type": "float"} for c in trans}}},
+            "relationships": [], "rules": [dict(RULE), {"table": "trans", "type": "check", "expr": "amount >= 0"}]}
+    rep = prepare_source(spec, {"trans": trans.copy()}, partial={"trans"})[1]
+    assert rep["unavailable"] == [f"trans: {describe(RULE)}"]
+    assert "trans: amount >= 0" in rep["check_violations"]
+    m = rule_metrics(spec, {"trans": trans}, {"trans": trans}, sampled={"trans"})
+    d = m[f"trans: {describe(RULE)}"]
+    assert np.isnan(d["violation_rate_real"]) and d["violation_rate_syn"] == 1.0
+    assert m["trans: amount >= 0"]["violation_rate_real"] == 0.0
+
+
+def test_late_report_still_enforces_a_scoped_rule_without_aggregates(tmp_path):
+    db = _bank(tmp_path, n_acc=60)
+    s = _spec(db)
+    s.setdefault("synthesis", {})["rules"] = {"late": "report"}
+    m = rs.fit(s, seed=1)
+    out = m.sample().to_dict()
+    assert m.synthesizer.cfg["rules"]["late"] == "report"
+    assert _first_share(out["trans"]) == 1.0
+
+
+def test_a_modelled_order_column_is_held_in_the_redraw(tmp_path):
+    """The rule orders by a modelled column (the largest amount first): the redraw keeps the
+    amount, so the rows in scope stay the same, and redraws the rest of the row."""
+    db = _bank(tmp_path, n_acc=60)
+    rule = {"table": "trans", "type": "check", "expr": "op == 'DEPOSIT'", "scope": "last", "by": "acc",
+            "order": "amount"}
+    s = _spec(db)
+    s["rules"] = [rule]
+    free = _spec(db, scoped=False)
+    m = rs.fit(s, seed=1)
+    out = m.sample().to_dict()["trans"]
+    base = rs.fit(free, seed=1).sample().to_dict()["trans"]
+    log = m.synthesizer.sample_log["late_rules"]["trans"]
+    assert "not_enforced" not in log and log["redrawn"] > 0
+    assert (out["amount"].to_numpy() == base["amount"].to_numpy()).all()
+    assert rule_ok(out, rule, pk="tid").all()
+
+
+def test_a_scoped_redraw_keeps_a_filtered_unique_key(tmp_path):
+    """One DEPOSIT per account (partial_unique where op == 'DEPOSIT') and a first-row DEPOSIT rule:
+    a redraw that makes a first row a DEPOSIT where the account holds one already is refused."""
+    db = _bank(tmp_path, n_acc=60)
+    s = _spec(db)
+    s["tables"]["trans"]["partial_unique"] = [{"columns": ["acc", "op"], "where": "op == 'DEPOSIT'"}]
+    m = rs.fit(s, seed=1)
+    out = m.sample().to_dict()["trans"]
+    dep = out[out["op"] == "DEPOSIT"]
+    assert not dep.duplicated(["acc"]).any()

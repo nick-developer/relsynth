@@ -143,6 +143,13 @@ class Extender:
                 # status chain would lose its excitation or its statuses
                 raise ValueError(f"{t}: extend continues renewal sequences only; this model uses "
                                  f"{'a status chain' if getattr(m, 'state_opts', None) is not None else 'process: hawkes'}")
+            scoped = [r for r in model.spec.get("rules", []) if r.get("table") == t and r.get("type") == "check"
+                      and r.get("scope")]
+            if scoped:
+                # new events change which row is first or last in a group, and the events copy a
+                # template row's values: the rule would hold on the base and not on the extension
+                raise ValueError(f"{t}: extend does not continue tables with a first/last/any-row check rule "
+                                 f"({len(scoped)} declared); synthesise the longer window instead")
         self.S = S
         self.user = model.spec
         self.base = {t: df.reset_index(drop=True) for t, df in dict(base).items()}

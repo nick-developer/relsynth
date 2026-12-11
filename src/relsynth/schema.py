@@ -636,8 +636,9 @@ SYNTH_DOC = {
                                "level (Prop. 1915); off: the group is left and reported.",
     "rules.donor_fill": "off | on: a fact row that still breaks a check rule or unique key after "
                         "rules.max_rejection_rounds takes the modelled attributes of a valid row of its latent segment "
-                        "that keep its rules and keys (its keys and links stay its own); off: the row is removed or "
-                        "counted as before (Prop. 1916).",
+                        "that keep its rules and keys (its keys and links stay its own): 8 donors of its segment "
+                        "(any valid row when the segment has none), then 8 of all valid rows; a row no donor fits "
+                        "is removed or counted as before; off: the row is removed or counted as before (Prop. 1916).",
     "generator": "Default generator plug-in of every table's attribute columns (a table's own `generator` wins): "
                  "copula (Bayesian Gaussian copula, relsynth 1.0), independent, cart, or an installed plug-in.",
     "generator_selection.mode": "off | auto | trial: how each table's generator is chosen when the table names "
