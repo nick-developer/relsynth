@@ -765,6 +765,7 @@ Every key below is checked by `validate`. Any other key is an error, with the cl
 | `uniqueness.grain` | `auto` | auto \| none: unique keys of two foreign keys become grains. |
 | `uniqueness.rake_rounds` | `3` | Rounds of raking for rule cells. |
 | `uniqueness.free_parent_repair` | `auto` | auto \| off: rows the unique-key sampler cannot place get a parent drawn by the link model among the parents whose key is still free for the row (one owner per account); off: uniformly over all parents (2.x) (Prop. 1880). |
+| `uniqueness.stratum_relabel` | `on` | on \| off: rows the unique-key sampler cannot place because the key also holds the table's stratum column (one owner more than there are accounts) take another level of that column when every key and rule of the table then holds; off leaves them duplicated and reported (2.3) (Prop. 1918). |
 | `trees.max_depth` | `auto` | auto \| int: deepest hierarchy level generated. |
 | `trees.frailty` | `auto` | auto \| on \| off: branching heterogeneity in trees. |
 | `text.order` | `3` | n-gram order of text columns. |

@@ -72,7 +72,7 @@ DEFAULT_SYNTHESIS = {
                   "code_links": "segments", "code_links_max_levels": 64,
                   # link_affinity matches as a hidden row attribute (Prop. 1871) or a share reached afterwards
                   "link_affinity": "rows"},
-    "uniqueness": {"mh_sweeps": 20, "grain": "auto", "rake_rounds": 3, "free_parent_repair": "auto"},
+    "uniqueness": {"mh_sweeps": 20, "grain": "auto", "rake_rounds": 3, "free_parent_repair": "auto", "stratum_relabel": "on"},
     "trees": {"max_depth": "auto", "frailty": "auto"},
     "text": {"order": 3, "min_token_rows": 3, "max_copy_ngram": 8,  # nosec B105 - token counts, not passwords
              "backoff_strength": 2.0, "max_retries": 30},
@@ -247,6 +247,9 @@ def normalise(raw: dict) -> dict:
         sr["categorical_repair"] = "on" if sr["categorical_repair"] else "off"   # unquoted on / off
     if isinstance(sr, dict) and isinstance(sr.get("derived_link_rules"), bool):
         sr["derived_link_rules"] = "on" if sr["derived_link_rules"] else "off"   # unquoted on / off
+    su = (spec.get("synthesis") or {}).get("uniqueness")
+    if isinstance(su, dict) and isinstance(su.get("stratum_relabel"), bool):
+        su["stratum_relabel"] = "on" if su["stratum_relabel"] else "off"   # unquoted on / off
     if isinstance(sr, dict) and isinstance(sr.get("donor_fill"), bool):
         sr["donor_fill"] = "on" if sr["donor_fill"] else "off"   # unquoted on / off
     sf = spec["synthesis"].get("facts")

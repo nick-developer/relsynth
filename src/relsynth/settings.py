@@ -247,6 +247,7 @@ META: dict[str, dict] = dict([
        direction={f: +1 for f in _RULES}),
     _p("uniqueness.grain", type="choice", choices=("auto", "none")),
     _p("uniqueness.free_parent_repair", type="choice", choices=("auto", "off"), affects=_RULES),
+    _p("uniqueness.stratum_relabel", type="choice", choices=("on", "off"), affects=_RULES),
     _p("uniqueness.rake_rounds", type="int", low=0, high=1e4, tunable=True, affects=_RULES + _FID_MARG,
        direction={f: +1 for f in _RULES}),
     _p("trees.max_depth", type="int", low=1, high=1e6, choices=("auto",)),

@@ -4498,6 +4498,17 @@ class Synthesizer:
                 try_move(rows, prop, False)
             fallback = before - int((~valid).sum())
 
+        # rows no parent move can place because the unique key also holds the table's stratum
+        # column (a disposition's type in [account, type]): the strata were drawn with one more
+        # owner than there are accounts.  Such a row takes another level of the column (Prop. 1918)
+        relabelled = 0
+        scol = getattr(self, "attr_strata", {}).get(e)
+        if (~valid).any() and scol and scol in ucols \
+                and _setting(self, "uniqueness", "stratum_relabel", "on") == "on":
+            relabelled = self._relabel_unique(e, df, out, scol, ukeys, used, karr, valid, rule_ok)
+            if rake and relabelled:
+                cell = cells_of(rule_ok(df)[1])
+
         def sweep(n):
             for _ in range(n):
                 for b in blocks:
@@ -4528,6 +4539,8 @@ class Synthesizer:
             self.sample_log["uniqueness"][e]["rows_placed_uniformly"] = fallback - free_placed
         if free_placed:
             self.sample_log["uniqueness"][e]["rows_placed_on_free_keys"] = free_placed
+        if relabelled:
+            self.sample_log["uniqueness"][e]["stratum_relabelled"] = relabelled
         if exact_log:
             rlog = exact_log
         if rlog:
@@ -7747,19 +7760,9 @@ class Synthesizer:
         rules = [r for r in late if r.get("scope") == "any" and col and set(names_in(r["expr"])) == {col}]
         if not rules:
             return df, 0
-        from .prepare import _keystr
         T = self.spec["tables"]
         pk = T[t].get("primary_key")
-        # a row with child rows keeps its level: a child's rules and counts read it
-        locked = np.zeros(len(df), bool)
-        for r in self.spec["relationships"]:
-            if r["parent"] != t or r["child"] not in out or isinstance(r["child_key"], list):
-                continue
-            if isinstance(r["parent_key"], list) or r["parent_key"] not in df.columns:
-                locked[:] = True
-                break
-            ks = set(_keystr(out[r["child"]][r["child_key"]]).dropna())
-            locked |= _keystr(df[r["parent_key"]]).isin(ks).to_numpy()
+        locked = self._child_locked(t, df, out)
         others = [r for r in self.spec["rules"] if r["table"] == t and r["type"] == "check" and r not in rules]
         before = {i: rule_ok(df, r, self._resolver(t, df, out), pk) for i, r in enumerate(others)}
         ukeys = [list(u) for u in T[t].get("unique", []) if col in u]
@@ -7782,6 +7785,89 @@ class Synthesizer:
                 self.sample_log["warnings"].append(f"{t}: {left} groups still break the rule {describe(r)!r}: "
                                             "no free row took a satisfying level")
         return df, total
+
+    def _child_locked(self, t, df, out):
+        """Rows of t that a child row already drawn references: a relabel keeps their level,
+        since a child's rules and counts read it (every row when a parent key is composite)."""
+        from .prepare import _keystr
+        locked = np.zeros(len(df), bool)
+        for r in self.spec["relationships"]:
+            if r["parent"] != t or r["child"] not in out or isinstance(r["child_key"], list):
+                continue
+            if isinstance(r["parent_key"], list) or r["parent_key"] not in df.columns:
+                locked[:] = True
+                break
+            ks = set(_keystr(out[r["child"]][r["child_key"]]).dropna())
+            locked |= _keystr(df[r["parent_key"]]).isin(ks).to_numpy()
+        return locked
+
+    def _relabel_unique(self, e, df, out, scol, ukeys, used, karr, valid, key_ok, tries=20):
+        """Rows the unique-key repair of _constrain_entity left invalid where a unique key holds
+        the table's stratum column (Prop. 1918).  The strata are drawn per row, so their counts
+        can exceed what the key allows (one owner more than there are accounts): no parent move
+        then places the row.  Such a row takes a level of the column drawn from the table's own
+        level frequencies (without replacement, at most ``tries`` levels), kept only when every
+        unique key of the row is then free, its key rules hold, and every check rule of the table
+        that held on any row still holds.  Rows referenced by children already drawn keep their
+        level.  Changes df, karr, used and valid in place; returns the rows relabelled."""
+        pk = self.spec["tables"][e].get("primary_key")
+        vc = df[scol].dropna().value_counts()
+        if len(vc) < 2:
+            return 0
+        levels = vc.index.to_numpy(dtype=object)
+        p = vc.to_numpy(dtype=float) / vc.sum()
+        checks = [r for r in self.spec["rules"] if r["table"] == e and r["type"] == "check"]
+        res = self._resolver(e, df, out)
+        before = [rule_ok(df, r, res, pk) for r in checks]
+        locked = self._child_locked(e, df, out)
+        rng = self._side_rng(1918, e)
+        dtype = df[scol].dtype
+        col = df[scol].to_numpy(dtype=object, copy=True)
+
+        def write():
+            try:
+                df[scol] = pd.Series(col, index=df.index).astype(dtype)
+            except (TypeError, ValueError):
+                df[scol] = col
+
+        def keys_of(i):
+            return [tuple(karr[c][i] for c in u) if len(u) > 1 else karr[u[0]][i] for u in ukeys]
+
+        done = 0
+        for i in rng.permutation(np.flatnonzero(~valid & ~locked)):
+            old = col[i]
+            order = levels[rng.choice(len(levels), size=min(tries, len(levels)), replace=False, p=p)]
+            for lv in order:
+                if lv == old:
+                    continue
+                karr[scol][i] = lv
+                nk = keys_of(i)
+                if any(not _has_null(k) and used[ui].get(k, i) != i for ui, k in enumerate(nk)):
+                    continue
+                col[i] = lv
+                write()
+                if not bool(key_ok(df.iloc[[i]])[0][0]):
+                    col[i] = old
+                    continue
+                res = self._resolver(e, df, out)
+                if not all((~b | rule_ok(df, r, res, pk)).all() for b, r in zip(before, checks)):
+                    col[i] = old
+                    continue
+                for ui, k in enumerate(nk):
+                    if not _has_null(k):
+                        used[ui][k] = i
+                valid[i] = True
+                done += 1
+                break
+            if not valid[i]:
+                karr[scol][i] = old
+                col[i] = old
+            write()
+        if done:
+            self.sample_log["warnings"].append(
+                f"{e}: {done} rows took another {scol} level so that its unique keys hold "
+                "(the drawn strata held more rows of a level than the key allows)")
+        return done
 
     def _late_blocker(self, t, df, out):
         """Why the rows of t cannot be redrawn after the aggregates (None when they

@@ -2318,6 +2318,16 @@ claims:
       - check: C1917
       - test: tests/unit/test_derived_link_rules.py::test_link_rule_on_a_derived_date_holds_and_off_restores_the_old_draw
 
+  - id: SET-USR-1
+    doc: docs/settings-reference.md
+    area: structure
+    quote: "rows the unique-key sampler cannot place because the key also holds the table's stratum column (one owner more than there are accounts) take another level of that column"
+    status: supported
+    evidence:
+      - prop: prop:uniquestrata
+      - check: C1918
+      - test: tests/unit/test_unique_strata_relabel.py::test_unique_role_key_holds_and_only_relabelled_rows_change
+
   - id: SPEC-UNK-1
     doc: docs/spec-reference.md
     area: structure

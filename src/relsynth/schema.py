@@ -606,6 +606,10 @@ SYNTH_DOC = {
     "uniqueness.free_parent_repair": "auto | off: rows the unique-key sampler cannot place get a parent drawn by the "
                                      "link model among the parents whose key is still free for the row (one owner "
                                      "per account); off: uniformly over all parents (2.x) (Prop. 1880).",
+    "uniqueness.stratum_relabel": "on | off: rows the unique-key sampler cannot place because the key also holds "
+                                  "the table's stratum column (one owner more than there are accounts) take another "
+                                  "level of that column when every key and rule of the table then holds; off leaves "
+                                  "them duplicated and reported (2.3) (Prop. 1918).",
     "uniqueness.rake_rounds": "Rounds of raking for rule cells.",
     "trees.max_depth": "auto | int: deepest hierarchy level generated.",
     "trees.frailty": "auto | on | off: branching heterogeneity in trees.",

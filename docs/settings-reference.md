@@ -96,6 +96,7 @@ Generated from `relsynth.settings` (`python -m relsynth.settings > docs/settings
 | `uniqueness.grain` | choice | `auto` | auto, none |  | auto \| none: unique keys of two foreign keys become grains. |
 | `uniqueness.rake_rounds` | int | `3` | 0 … 10000 | yes | Rounds of raking for rule cells. |
 | `uniqueness.free_parent_repair` | choice | `auto` | auto, off |  | auto \| off: rows the unique-key sampler cannot place get a parent drawn by the link model among the parents whose key is still free for the row (one owner per account); off: uniformly over all parents (2.x) (Prop. 1880). |
+| `uniqueness.stratum_relabel` | choice | `on` | on, off |  | on \| off: rows the unique-key sampler cannot place because the key also holds the table's stratum column (one owner more than there are accounts) take another level of that column when every key and rule of the table then holds; off leaves them duplicated and reported (2.3) (Prop. 1918). |
 | `trees.max_depth` | int | `auto` | 1 … 1e+06 or auto |  | auto \| int: deepest hierarchy level generated. |
 | `trees.frailty` | choice | `auto` | auto, on, off | yes | auto \| on \| off: branching heterogeneity in trees. |
 | `text.order` | int | `3` | 1 … 12 | yes | n-gram order of text columns. |

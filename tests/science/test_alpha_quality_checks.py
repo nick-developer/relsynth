@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Checks C1910-C1913 and C1915-C1917: generated keys skip reserved labels, first- and last-row rules, declared
+"""Checks C1910-C1913 and C1915-C1918: generated keys skip reserved labels, first- and last-row rules, declared
 copies out of the disclosure checks, run copies counted in the generator's token space
-stratum relabelling for rules on some row donor fill of fact rows and link rules on derived dates
-(docs/proofs/sec_v79_alphaquality.tex, Props. 1910-1917), tested on the shipped code over several seeds.
+stratum relabelling for rules on some row, donor fill of fact rows, link rules on derived dates and stratum
+relabelling for unique-key leftovers (docs/proofs/sec_v79_alphaquality.tex, Props. 1910-1918),
+tested on the shipped code over several seeds.
 
     pytest -m science tests/science/test_alpha_quality_checks.py
 """
@@ -21,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from unit.test_reserved_unknown_keys import _db as _forum, _spec as _forum_spec  # noqa: E402
 from unit.test_derived_link_rules import RULE as WARD_RULE, _rate as _ward_rate, _spec as _ward_spec, _ward  # noqa: E402
 from unit.test_donor_fill import _check as _clinic_check, _clinic, _spec as _clinic_spec  # noqa: E402
+from unit.test_unique_strata_relabel import bank as _bank2, spec as _bank2_spec  # noqa: E402
 from unit.test_strata_relabel import HEAD, _spec as _town_spec, _town  # noqa: E402
 from unit.test_scoped_rules import RULE, _bank, _first_share, _spec as _bank_spec  # noqa: E402
 
@@ -173,3 +175,25 @@ def test_c1917_link_rules_on_derived_dates_hold_and_leave_links_alone(tmp_path):
         # (b) links, keys and parents are the same draws
         assert on["stay"].equals(off["stay"])
         assert on["orders"][["oid", "stay"]].equals(off["orders"][["oid", "stay"]])
+
+
+def test_c1918_unique_role_keys_hold_and_strata_follow_the_accounts(tmp_path):
+    db = tmp_path / "bank2.db"
+    _bank2(db)
+    fired = 0
+    for seed in (1, 2, 3, 5):
+        m = rs.fit(_bank2_spec(db), seed=seed)
+        on = m.sample().to_dict()
+        off = rs.fit(_bank2_spec(db, "off"), seed=seed).sample().to_dict()
+        d, d0 = on["disp"], off["disp"]
+        rel = m.synthesizer.sample_log["uniqueness"]["disp"].get("stratum_relabelled", 0)
+        dup0 = int(d0.duplicated(["account_id", "type"]).sum())
+        fired += rel
+        # (a) no duplicate is left and every relabel removed one; (d) off keeps the 2.3 duplicates
+        assert not d.duplicated(["account_id", "type"]).any() and rel == dup0
+        # (b) the earlier table and the roles of the rows not relabelled are as with off
+        assert on["account"].equals(off["account"])
+        assert int((d["type"] != d0["type"]).sum()) == rel
+        assert not (~rule_ok(d, {"table": "disp", "type": "check", "expr": "notnull(type) and type == 'OWNER'",
+                                 "scope": "any", "by": "account_id"}, pk="disp_id")).any()
+    assert fired > 0
