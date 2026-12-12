@@ -37,7 +37,7 @@ on:
         description: "With rebuild_baseline: take the records of this earlier run id instead of running the bench"
         default: ""
       set:
-        description: "Spec overrides for every run, space-separated KEY=VALUE (e.g. synthesis.streams=sequential synthesis.runtime.executor=none): two dispatches with the same seeds compare two settings"
+        description: "Spec overrides for every run, space-separated KEY=VALUE (e.g. synthesis.streams=sequential synthesis.runtime.executor=none): two dispatches with the same seeds compare two settings; compare reads them against the default baseline, and such a run never rebuilds the baseline nor feeds the failure ledger"
         default: ""
 
 permissions:
@@ -172,7 +172,8 @@ jobs:
     # label, dataset and seed once) and the ledger is uploaded again, so it carries forward from run to run. With
     # no ledger left (none yet, or none for 90 days) it starts again from the committed bench/history records.
     needs: bench
-    if: ${{ always() && !inputs.records_from_run && github.ref == 'refs/heads/main' && needs.bench.result != 'skipped' }}
+    # records of a run with overrides (inputs.set) are not the defaults': kept out of the ledger
+    if: ${{ always() && !inputs.records_from_run && !inputs.set && github.ref == 'refs/heads/main' && needs.bench.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -219,7 +220,8 @@ jobs:
     # signed-off commit that the pull request then reviews with the rest. The entries of
     # the datasets this run did not cover (other tiers, or those left out by `only`) are kept.
     needs: bench
-    if: ${{ always() && inputs.rebuild_baseline && github.ref != 'refs/heads/main' && needs.bench.result != 'failure' }}
+    # never from a run with overrides (inputs.set): the baseline holds the default settings
+    if: ${{ always() && inputs.rebuild_baseline && !inputs.set && github.ref != 'refs/heads/main' && needs.bench.result != 'failure' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

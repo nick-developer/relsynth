@@ -5530,7 +5530,7 @@ class Synthesizer:
             ok = ok3
         return df, ok, filled
 
-    def _entity_donor_fill(self, t, df, out, seg, tm, bad_of, tries=16):
+    def _entity_donor_fill(self, t, df, out, seg, tm, bad_of, tries=16, near_copy=None):
         """Rows of entity t still breaking a rule after the rejection rounds and the categorical
         repair take the modelled attributes of a valid row (rules.donor_fill; Prop. 1919, the
         entity form of Prop. 1916).  Rejection draws each row from Q(x | z, rules); the valid rows
@@ -5539,8 +5539,11 @@ class Synthesizer:
         stay) and the table's unique keys is a draw from the pool of accepted draws.  The first
         half of the tries draw donors from the row's segment, the second half from every valid
         row.  Derived columns (dates offset from a link's date) are recomputed from the row's own
-        links; a round whose fills break a row that was valid goes back whole.  Returns the table,
-        the number of rows filled and their positions."""
+        links.  A fill that breaks a row that was valid goes back (the fills sharing a unique key
+        with the broken rows, or the whole round when none does), and the kept fills are checked
+        again after every revert.  `near_copy` (rows -> mask; the near-copy guard) keeps near
+        copies of source records out of the donors and out of the filled rows.  Returns the
+        table, the number of rows filled and their positions."""
         cols = [c for c in tm.out_cols if c in df.columns]
         if not cols:
             return df, 0, np.zeros(0, np.int64)
@@ -5557,10 +5560,19 @@ class Synthesizer:
                     frame[c] = pd.Series(col, index=frame.index).astype(frame[c].dtype)
                 except (TypeError, ValueError):
                     frame[c] = col
+
+        def broken(frame, rows):
+            """Rows breaking a rule or a key, and filled rows that are near copies."""
+            b = bad_of(frame)
+            if near_copy is not None and len(rows):
+                b[rows] |= np.asarray(near_copy(frame.iloc[rows]), bool)
+            return b
         for k_try in range(tries):
             bad = bad_of(df)
             rows = np.flatnonzero(bad)
             good = np.flatnonzero(~bad)
+            if near_copy is not None and len(good) and len(rows):
+                good = good[~np.asarray(near_copy(df.iloc[good]), bool)]
             if not len(rows) or not len(good):
                 break
             by_seg = pd.Series(good).groupby(seg[good]).apply(lambda x: x.to_numpy()) if len(seg) == len(df) else {}
@@ -5570,27 +5582,43 @@ class Synthesizer:
                 donors[j] = pool[int(rng.integers(len(pool)))]
             old = {c: df.iloc[rows, pos[c]].to_numpy(dtype=object, copy=True) for c in cols}
             hid = {c: df[c].to_numpy(dtype=object)[rows].copy() for c in _hidden_cols(df)}
+
+            def revert(frame, mask):
+                back = rows[mask]
+                put(frame, back, {c: old[c][mask] for c in cols})
+                for c in _hidden_cols(frame):
+                    if c in hid:
+                        col = frame[c].to_numpy(dtype=object, copy=True)
+                        col[back] = hid[c][mask]
+                        try:
+                            frame[c] = pd.Series(col, index=frame.index).astype(frame[c].dtype)
+                        except (TypeError, ValueError):
+                            frame[c] = col
+                    elif c != HIDDEN_SET:
+                        # a hidden draw first made in this round: drawn again for the restored row
+                        _mark_fresh(frame, back)
+                return self._computed(t, frame, out)
             put(df, rows, {c: df[c].to_numpy(dtype=object)[donors] for c in cols})
             _mark_fresh(df, rows)
             df = self._computed(t, df, out)
-            after = bad_of(df)
-            if (after & ~bad).any():
-                # a fill broke a row that was valid (a unique key, a group effect): the round goes back
-                keep = np.zeros(len(rows), bool)
+            keep = np.ones(len(rows), bool)
+            for _ in range(4):
+                after = broken(df, rows[keep])
+                new_break = after & ~bad
+                drop = keep & after[rows]
+                if new_break.any():
+                    # a fill broke a row that was valid: the fills sharing a unique key with it go
+                    # back, or every fill of the round when none does (a group effect, a balance)
+                    hits = self._key_hits(t, df, new_break)[rows] & keep
+                    drop |= hits if hits.any() else keep
+                if not drop.any():
+                    break
+                keep &= ~drop
+                df = revert(df, drop)
             else:
-                keep = ~after[rows]
-            back = rows[~keep]
-            if len(back):
-                put(df, back, {c: old[c][~keep] for c in cols})
-                for c, v in hid.items():
-                    if c in df.columns:
-                        col = df[c].to_numpy(dtype=object, copy=True)
-                        col[back] = v[~keep]
-                        try:
-                            df[c] = pd.Series(col, index=df.index).astype(df[c].dtype)
-                        except (TypeError, ValueError):
-                            df[c] = col
-                df = self._computed(t, df, out)
+                if keep.any():
+                    keep[:] = False
+                    df = revert(df, np.ones(len(rows), bool))
             filled_rows.append(rows[keep])
         done = np.concatenate(filled_rows) if filled_rows else np.zeros(0, np.int64)
         return df, int(len(done)), done
@@ -6084,7 +6112,9 @@ class Synthesizer:
                 # (rules.donor_fill, Prop. 1919; the entity form of Prop. 1916)
                 bad = attr_bad(df, nc=False)
                 if bad.any():
-                    df, filled, fill_rows = self._entity_donor_fill(t, df, out, seg, tm, lambda fr: attr_bad(fr, nc=False))
+                    df, filled, fill_rows = self._entity_donor_fill(
+                        t, df, out, seg, tm, lambda fr: attr_bad(fr, nc=False),
+                        near_copy=None if ncg is None else ncg.near_copies)
                     if filled:
                         redrawn[fill_rows] = True       # their anchored links follow below
                         self.sample_log.setdefault("donor_fill", {})[t] = filled
