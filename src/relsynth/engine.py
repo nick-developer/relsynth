@@ -5530,6 +5530,71 @@ class Synthesizer:
             ok = ok3
         return df, ok, filled
 
+    def _entity_donor_fill(self, t, df, out, seg, tm, bad_of, tries=16):
+        """Rows of entity t still breaking a rule after the rejection rounds and the categorical
+        repair take the modelled attributes of a valid row (rules.donor_fill; Prop. 1919, the
+        entity form of Prop. 1916).  Rejection draws each row from Q(x | z, rules); the valid rows
+        of segment z are accepted draws from that law given their own links, so a donor whose
+        attributes keep this row's rules (its links' dates, such as an order inside a short ICU
+        stay) and the table's unique keys is a draw from the pool of accepted draws.  The first
+        half of the tries draw donors from the row's segment, the second half from every valid
+        row.  Derived columns (dates offset from a link's date) are recomputed from the row's own
+        links; a round whose fills break a row that was valid goes back whole.  Returns the table,
+        the number of rows filled and their positions."""
+        cols = [c for c in tm.out_cols if c in df.columns]
+        if not cols:
+            return df, 0, np.zeros(0, np.int64)
+        rng = self._side_rng(1919, t)
+        seg = np.asarray(seg)
+        pos = {c: df.columns.get_loc(c) for c in cols}
+        filled_rows = []
+
+        def put(frame, rows, vals):
+            for c in cols:
+                col = frame[c].to_numpy(dtype=object, copy=True)
+                col[rows] = vals[c]
+                try:
+                    frame[c] = pd.Series(col, index=frame.index).astype(frame[c].dtype)
+                except (TypeError, ValueError):
+                    frame[c] = col
+        for k_try in range(tries):
+            bad = bad_of(df)
+            rows = np.flatnonzero(bad)
+            good = np.flatnonzero(~bad)
+            if not len(rows) or not len(good):
+                break
+            by_seg = pd.Series(good).groupby(seg[good]).apply(lambda x: x.to_numpy()) if len(seg) == len(df) else {}
+            donors = np.empty(len(rows), np.int64)
+            for j, i in enumerate(rows):
+                pool = by_seg.get(seg[i], good) if (k_try < tries // 2 and len(seg) == len(df)) else good
+                donors[j] = pool[int(rng.integers(len(pool)))]
+            old = {c: df.iloc[rows, pos[c]].to_numpy(dtype=object, copy=True) for c in cols}
+            hid = {c: df[c].to_numpy(dtype=object)[rows].copy() for c in _hidden_cols(df)}
+            put(df, rows, {c: df[c].to_numpy(dtype=object)[donors] for c in cols})
+            _mark_fresh(df, rows)
+            df = self._computed(t, df, out)
+            after = bad_of(df)
+            if (after & ~bad).any():
+                # a fill broke a row that was valid (a unique key, a group effect): the round goes back
+                keep = np.zeros(len(rows), bool)
+            else:
+                keep = ~after[rows]
+            back = rows[~keep]
+            if len(back):
+                put(df, back, {c: old[c][~keep] for c in cols})
+                for c, v in hid.items():
+                    if c in df.columns:
+                        col = df[c].to_numpy(dtype=object, copy=True)
+                        col[back] = v[~keep]
+                        try:
+                            df[c] = pd.Series(col, index=df.index).astype(df[c].dtype)
+                        except (TypeError, ValueError):
+                            df[c] = col
+                df = self._computed(t, df, out)
+            filled_rows.append(rows[keep])
+        done = np.concatenate(filled_rows) if filled_rows else np.zeros(0, np.int64)
+        return df, int(len(done)), done
+
     def _key_hits(self, f, df, rows):
         """Rows of fact f that share a declared unique key value with one of `rows` (a mask)."""
         T = self.spec["tables"][f]
@@ -6014,6 +6079,15 @@ class Synthesizer:
                     redrawn[kept] = True            # their anchored links follow below
                     self.sample_log.setdefault("categorical_repair", {})[t] = {
                         "rows": n_bad, "repaired": int(len(kept)), "share": round(len(kept) / max(len(df), 1), 6)}
+            if bad.any() and tm.out_cols and _setting(self, "rules", "donor_fill", "off") == "on":
+                # rows still breaking a rule: the attributes of a valid row of their segment
+                # (rules.donor_fill, Prop. 1919; the entity form of Prop. 1916)
+                bad = attr_bad(df, nc=False)
+                if bad.any():
+                    df, filled, fill_rows = self._entity_donor_fill(t, df, out, seg, tm, lambda fr: attr_bad(fr, nc=False))
+                    if filled:
+                        redrawn[fill_rows] = True       # their anchored links follow below
+                        self.sample_log.setdefault("donor_fill", {})[t] = filled
             if ncg is not None and has_fb.any():
                 back = np.flatnonzero(attr_bad(df, nc=False) & has_fb)
                 if len(back):

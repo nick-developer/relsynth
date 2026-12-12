@@ -638,7 +638,11 @@ SYNTH_DOC = {
                         "rules.max_rejection_rounds takes the modelled attributes of a valid row of its latent segment "
                         "that keep its rules and keys (its keys and links stay its own): 8 donors of its segment "
                         "(any valid row when the segment has none), then 8 of all valid rows; a row no donor fits "
-                        "is removed or counted as before; off: the row is removed or counted as before (Prop. 1916).",
+                        "is removed or counted as before; off: the row is removed or counted as before (Prop. 1916). "
+                        "An entity row (an order header) that still breaks a check rule after the rejection rounds "
+                        "and the categorical repair takes, the same way, the modelled attributes of a valid row "
+                        "that keep its rules and the table's unique keys; its derived dates are recomputed from "
+                        "its own links (Prop. 1919).",
     "generator": "Default generator plug-in of every table's attribute columns (a table's own `generator` wins): "
                  "copula (Bayesian Gaussian copula, relsynth 1.0), independent, cart, or an installed plug-in.",
     "generator_selection.mode": "off | auto | trial: how each table's generator is chosen when the table names "
