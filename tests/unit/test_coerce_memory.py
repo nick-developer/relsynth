@@ -3,10 +3,16 @@
 caller's frame; coerce_tables() casts a dict of tables in place, one at a time."""
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
 from relsynth.data import coerce, coerce_tables
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from conftest import scenario  # noqa: E402
 
 SPEC = {"columns": {"n": {"type": "integer"}, "d": {"type": "date"}, "c": {"type": "categorical"},
                     "t": {"type": "text"}}}
@@ -42,3 +48,32 @@ def test_coerce_tables_replaces_each_table_in_place():
     assert got is tables
     for t in ("a", "b"):
         pd.testing.assert_frame_equal(tables[t], coerce(_frame(), SPEC))
+
+
+
+def test_release_sample_state_drops_the_last_dataset_only(tmp_path):
+    """After release_sample_state() the model holds no copy of the dataset it sampled, and
+    sampling again gives the same dataset as before (the state is per dataset)."""
+    import copy
+
+    import relsynth as rs
+    from relsynth.data import write_tables
+    from relsynth.engine import Synthesizer
+    from relsynth.spec import load_spec
+
+    t, s, _ = scenario("S2_star")
+    t, s = copy.deepcopy(t), copy.deepcopy(s)
+    s["synthesis"].update({"gibbs": {"iterations": 20, "final_iterations": 5}})
+    db = tmp_path / "shop.db"
+    write_tables(load_spec(copy.deepcopy(s)), t, {"kind": "sqlite", "path": str(db), "structure": "infer"})
+    s["source"] = {"kind": "sqlite", "path": str(db)}
+    m = rs.fit(s, seed=3)
+    syn = m.synthesizer
+    first = m.sample(dataset=0).to_dict()
+    assert getattr(syn, "internal_out", None) is not None
+    syn.release_sample_state()
+    for name in Synthesizer._SAMPLE_STATE:
+        assert name not in vars(syn)
+    again = m.sample(dataset=0).to_dict()
+    for name in first:
+        pd.testing.assert_frame_equal(first[name], again[name])

@@ -202,6 +202,9 @@ def execute(spec_or_path, *, scale=None, out=None, bundle_path=None, privacy=Tru
         syn = step("fit", lambda: Synthesizer(spec).fit(real, stats=stats))
     if syn is not None:
         fake = step("sample", lambda: syn.sample(index=0))
+        # the run takes the tables from here: the model's own references to this dataset would keep
+        # each column alive after the casts below replace it (TPC-DS SF1 passed 12 GiB that way)
+        syn.release_sample_state()
     if fake is not None:
         fake = coerce_tables(fake, spec)
         if write and out is not False:
@@ -217,6 +220,7 @@ def execute(spec_or_path, *, scale=None, out=None, bundle_path=None, privacy=Tru
         n_sets = int(pc.get("datasets", 1)) if write and out is not False else 1
         for i in range(1, n_sets):
             extra = step(f"sample {i + 1}", lambda: syn.sample(index=i))
+            syn.release_sample_state()
             if extra is not None:
                 extra = coerce_tables(extra, spec)
                 tgt = dataset_target(spec, out, i)
