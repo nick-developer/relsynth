@@ -5716,6 +5716,13 @@ class Synthesizer:
                 "segments_short": int(((rel.pi * m > E + 1e-9) & (m > 0)).sum())}
         else:
             active = rng.random(len(z1)) < rel.pi[z1]
+        if min_one and not (ra is not None and len(ra) == len(z1)):
+            # mandatory participation: every source anchor row has rows, so every (eligible) anchor
+            # row is active.  The activity share pi drawn from its Beta posterior is below 1 even when
+            # all n source rows are active (mean (a + n) / (a + b + n)), which left about one row per
+            # segment without rows: an order header without lines.  The draw above still runs, so
+            # the random stream is the same as before for every other row.
+            active = elig.copy() if elig is not None else np.ones(len(z1), bool)
         us, vs, bl = [], [], []
 
         def split(idx, g):
@@ -5808,6 +5815,14 @@ class Synthesizer:
                     draw(need)
                 else:
                     first_present(np.flatnonzero(need))
+            has = np.zeros(len(z1), bool)
+            for ii in us:
+                has[ii] = True
+            left = int((active & ~has).sum())
+            if left:
+                # anchors whose segment has no partner block to draw from (every rate 0, or no eligible
+                # partner row): reported, never hidden
+                self.sample_log.setdefault("participation_unmet", {})[f] = left
         u = np.concatenate(us) if us else np.zeros(0, dtype=np.int64)
         v = np.concatenate(vs) if vs else np.zeros(0, dtype=np.int64)
         blk = np.concatenate(bl) if bl else np.zeros(0, dtype=np.int64)
