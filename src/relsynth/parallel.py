@@ -45,14 +45,14 @@ def _cgroup_cpus() -> float | None:
         if quota != "max":
             return int(quota) / int(period)
     except (OSError, ValueError):
-        pass
+        pass                    # no cgroup v2 CPU limit here: try v1
     try:
         q = int(Path("/sys/fs/cgroup/cpu/cpu.cfs_quota_us").read_text())
         p = int(Path("/sys/fs/cgroup/cpu/cpu.cfs_period_us").read_text())
         if q > 0 and p > 0:
             return q / p
     except (OSError, ValueError):
-        pass
+        pass                    # no cgroup v1 CPU limit either: no limit
     return None
 
 

@@ -18,8 +18,9 @@ import statistics
 import subprocess
 import sys
 import time
-import urllib.request
 from pathlib import Path
+
+from relsynth._http import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 TRIVY = "aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36"
@@ -89,7 +90,7 @@ def service_start(tag: str) -> dict:
     ready = None
     while time.monotonic() - t0 < 120:
         try:
-            with urllib.request.urlopen("http://127.0.0.1:18080/healthz", timeout=2) as resp:  # noqa: S310
+            with urlopen("http://127.0.0.1:18080/healthz", timeout=2) as resp:
                 if resp.status == 200:
                     ready = time.monotonic() - t0
                     break
