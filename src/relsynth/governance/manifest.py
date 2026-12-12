@@ -17,7 +17,7 @@ import json
 import platform
 import sys
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 
 from ..errors import GovernanceError, ReleaseDenied
 from .canon import canonical, sha256
@@ -36,7 +36,7 @@ TOKEN_TYPE = f"{BASE}/release-token/1"
 def new_run_id() -> str:
     """A ULID-like sortable id: 48-bit time plus 80 random bits, Crockford base32."""
     import secrets
-    t = int(datetime.now(timezone.utc).timestamp() * 1000)
+    t = int(datetime.now(UTC).timestamp() * 1000)
     n = (t << 80) | secrets.randbits(80)
     alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
     out = []
@@ -208,7 +208,7 @@ def verified_approvals(registry, policy, manifest_digest: str, context: str, at:
     trusted = registry.trusted()
     keys = {i: v["public"] for i, v in trusted.items()}
     exp = (policy.doc.get("approvals") or {}).get("expires_after")
-    at = at or datetime.now(timezone.utc)
+    at = at or datetime.now(UTC)
     used = {r["entry"].get("approval") for r in registry.entries("release")}
     out = []
     for rec, env, st in statements_about(registry, manifest_digest, "approval"):

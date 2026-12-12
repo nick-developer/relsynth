@@ -75,9 +75,12 @@ def _call(arg):
     return fn(_SHARED, item)
 
 
-def _init_spawned(blob):
-    """Spawned pool worker: unpickle the shared object sent by the parent process of this job."""
+def _init_spawned(blob, threads):
+    """Spawned pool worker: limit its BLAS/OpenMP threads, then unpickle the shared object sent by the parent
+    process of this job."""
     global _SHARED
+    from ..parallel import _init_worker
+    _init_worker(threads)
     _SHARED = pickle.loads(blob)  # noqa: S301  # nosec B301 - written by the parent process  # nosemgrep
 
 
@@ -103,14 +106,17 @@ class ProcessExecutor(Executor):
             return []
         ctx = mp.get_context(self.start)
         n = min(self.workers, len(items))
+        from ..parallel import _init_worker, available_cpus, fork_guard
+        threads = max(1, available_cpus() // n)     # each worker's share of the CPUs for BLAS/OpenMP
         if self.start == "fork":
-            _SHARED = shared
-            try:
-                pool = ctx.Pool(n)
-            finally:
-                _SHARED = None
+            with fork_guard():      # no finalizer of inherited garbage runs in a worker (see fork_guard)
+                _SHARED = shared
+                try:
+                    pool = ctx.Pool(n, initializer=_init_worker, initargs=(threads,))
+                finally:
+                    _SHARED = None
         else:
-            pool = ctx.Pool(n, initializer=_init_spawned, initargs=(dumps(shared),))
+            pool = ctx.Pool(n, initializer=_init_spawned, initargs=(dumps(shared), threads))
         try:
             return pool.map(_call, [(fn, x) for x in items], chunksize=1)
         finally:

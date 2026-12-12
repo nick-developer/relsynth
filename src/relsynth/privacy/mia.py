@@ -174,22 +174,34 @@ def _run_fits(fn, plans, index, n_jobs, progress, total, done):
     are independent; each has its own seed, so the result does not depend on
     n_jobs)."""
     import multiprocessing as mp
+
+    from ..parallel import _fork_available
     global _JOB
-    if n_jobs == 1 or len(plans) < 2 or "fork" not in mp.get_all_start_methods():
+    # forked pools only where relsynth forks elsewhere too (Linux): macOS offers fork, but forking after its
+    # system frameworks have started threads is unsafe, so fits there run one after the other
+    if n_jobs == 1 or len(plans) < 2 or not _fork_available():
         for k, (i, p) in enumerate(zip(index, plans)):
             yield i, fn(*p)
             if progress:
                 progress(done + k + 1, total)
         return
-    _JOB = fn
-    try:
-        with mp.get_context("fork").Pool(min(n_jobs, len(plans))) as pool:
-            for k, (i, syn) in enumerate(zip(index, pool.imap(_one_fit, plans))):
-                yield i, syn
-                if progress:
-                    progress(done + k + 1, total)
-    finally:
-        _JOB = None
+    from ..parallel import _init_worker, available_cpus, fork_guard
+    n = min(n_jobs, len(plans))
+    # each worker limits its BLAS threads to its share and runs its own fit serially (no nested pools); the
+    # workers inherit this assessment's fit function at the fork, which fork_guard serialises across threads
+    with fork_guard():
+        _JOB = fn
+        try:
+            pool = mp.get_context("fork").Pool(n, initializer=_init_worker, initargs=(max(1, available_cpus() // n),))
+        finally:
+            _JOB = None
+    with pool:
+        for k, (i, syn) in enumerate(zip(index, pool.imap(_one_fit, plans))):
+            yield i, syn
+            if progress:
+                progress(done + k + 1, total)
+
+
 @dataclass
 class ShadowResult:
     targets: pd.DataFrame          # per target: kind, vulnerability, auc (+ci) for each read-out

@@ -17,13 +17,27 @@ privacy settings or policies (guard.py), and every action is recorded
 """
 from __future__ import annotations
 
-from .backends import OpenAICompatBackend, RulesBackend, ScriptedBackend, make_backend
-from .guard import FORBIDDEN_ACTIONS
-from .items import ReviewItem, parse
-from .review import ReviewResult, apply_decisions, review
-from .scope import Scope, for_roles
-from .drafts import apply_doctor, doctor_proposals, draft_contract, draft_policy
-from .explain import explain as explain_report
+from typing import TYPE_CHECKING
+
+from .._lazy import lazy_package
+
+if TYPE_CHECKING:       # static view of the lazy names (they load on first use)
+    from .backends import OpenAICompatBackend, RulesBackend, ScriptedBackend, make_backend
+    from .drafts import apply_doctor, doctor_proposals, draft_contract, draft_policy
+    from .explain import explain as explain_report
+    from .guard import FORBIDDEN_ACTIONS
+    from .items import ReviewItem, parse
+    from .review import ReviewResult, apply_decisions, review
+    from .scope import Scope, for_roles
+
+lazy_package(__name__, {
+    **dict.fromkeys(("OpenAICompatBackend", "RulesBackend", "ScriptedBackend", "make_backend"), ".backends"),
+    "FORBIDDEN_ACTIONS": ".guard", "ReviewItem": ".items", "parse": ".items",
+    **dict.fromkeys(("ReviewResult", "apply_decisions", "review"), ".review"),
+    "Scope": ".scope", "for_roles": ".scope",
+    **dict.fromkeys(("apply_doctor", "doctor_proposals", "draft_contract", "draft_policy"), ".drafts"),
+    "explain_report": ".explain:explain",
+})
 
 __all__ = ["review", "apply_decisions", "ReviewResult", "ReviewItem", "parse", "Scope", "for_roles",
            "RulesBackend", "OpenAICompatBackend", "ScriptedBackend", "make_backend", "FORBIDDEN_ACTIONS",

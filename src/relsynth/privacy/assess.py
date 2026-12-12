@@ -222,7 +222,7 @@ def assess(spec, cfg=None, *, tables: dict | None = None, generator=None, seed: 
         say(f"shadow modelling: {sh['n_train'] + n_test} fits of {size} people")
         shr = mia.shadow_attack(pool, targets, kinds, synth_profiles, shadow_size=size, n_train=sh["n_train"],
                                 n_test=n_test, seed=seed, ref_profiles=P_r if len(P_r) >= 20 else P_all,
-                                cache=cache, vuln=vul, level=level, n_jobs=int(sh.get("n_jobs", 1)),
+                                cache=cache, vuln=vul, level=level, n_jobs=_shadow_jobs(s, sh),
                                 progress=lambda i, n: say(f"  shadow {i}/{n}") if i % 8 == 0 else None)
         res["membership"]["shadow"] = shr.to_dict()
         targets_tab = shr.targets
@@ -242,8 +242,10 @@ def assess(spec, cfg=None, *, tables: dict | None = None, generator=None, seed: 
         for rank, (pid, row) in enumerate(tab.head(10).iterrows(), 1):
             best = max(auc_cols, key=lambda c: row.get(c, -1)) if auc_cols else None
             se = row.get(f"{best}_se") if best else None
-            sim_ci = (auc_interval(float(row[best]), float(se), sim_level)
-                      if se is not None and pd.notna(se) else row.get(f"{best}_ci") if best else None)
+            if best is not None and se is not None and pd.notna(se):
+                sim_ci = auc_interval(float(row[best]), float(se), sim_level)
+            else:
+                sim_ci = row.get(f"{best}_ci") if best else None
             records.append({
                 "rank": rank, "person": _pseudonym(pid, salt), "kind": row["kind"],
                 "vulnerability": float(row.get("vulnerability", np.nan)),
@@ -288,6 +290,17 @@ def assess(spec, cfg=None, *, tables: dict | None = None, generator=None, seed: 
             "may be understated.")
     rep["contexts"] = {name: judge(rep, name, c, small_population=small) for name, c in cfg["contexts"].items()}
     return rep
+
+
+def _shadow_jobs(spec, sh) -> int:
+    """Processes for the shadow fits: shadow.n_jobs, where auto (the default) follows synthesis.workers (itself
+    auto: every CPU this process may use).  The fits are independent and seeded per shadow, so the report does
+    not depend on it (mia._run_fits)."""
+    from ..parallel import resolve_workers
+    nj = sh.get("n_jobs", "auto")
+    if nj is None or str(nj).strip().lower() == "auto":
+        nj = (spec.get("synthesis") or {}).get("workers", "auto")
+    return resolve_workers(nj)
 
 
 def _n_test(cfg) -> int:

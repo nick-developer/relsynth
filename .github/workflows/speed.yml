@@ -1,0 +1,81 @@
+name: speed
+
+# Speed gate (2.4.0 Alpha, workstream C): synthesis, quality assessment and CLI start of a few bench
+# datasets against bench/speed_baseline.json. Times are divided by a fixed one-core calibration workload
+# run on the same runner, and a part or stage more than 25% slower than its baseline fails the job
+# (bench/speed.py). Pull requests to main that touch the package: chinook and nyc_tlc_1m; weekly (and on
+# request): also adventureworks. A branch push runs it when the commit message holds "[speed: run]".
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "bench/speed.py"
+      - "bench/profile.py"
+      - "bench/speed_baseline.json"
+      - "pyproject.toml"
+      - ".github/workflows/speed.yml"
+  push:
+    branches-ignore: [main]
+  schedule:
+    - cron: "0 4 * * 0"          # weekly, Sundays
+  workflow_dispatch:
+    inputs:
+      datasets:
+        description: "bench datasets, space separated"
+        default: "chinook nyc_tlc_1m adventureworks"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: speed-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  speed:
+    if: "${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[speed: run]') }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[dev,bench,benchmark,speed]" datasketches psutil==7.2.2
+      - name: Datasets of this run
+        id: sets
+        env:
+          EVENT: ${{ github.event_name }}
+          ASKED: ${{ inputs.datasets }}
+        run: |
+          if [ -n "$ASKED" ]; then sets="$ASKED"
+          elif [ "$EVENT" = "pull_request" ]; then sets="chinook nyc_tlc_1m"
+          else sets="chinook nyc_tlc_1m adventureworks"; fi
+          echo "datasets=$sets" >> "$GITHUB_OUTPUT"
+          echo "key=$(echo "$sets" | tr ' ' '-')" >> "$GITHUB_OUTPUT"
+      # the bench data built by the bench and profile workflows (same key per dataset, restored here)
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: bench/.cache
+          key: bench-data-nyc_tlc_1m-${{ hashFiles('bench/datasets.py', 'bench/builders/**') }}
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: bench/.cache
+          key: bench-data-adventureworks-${{ hashFiles('bench/datasets.py', 'bench/builders/**') }}
+      - name: Measure
+        env:
+          SETS: ${{ steps.sets.outputs.datasets }}
+        # word splitting of SETS is intended: one argument per dataset name
+        run: python -m bench.speed run $SETS --out speed-out/speed.json
+      - name: Record (one line, for the baseline)
+        if: always()
+        run: |
+          echo "=== speed-out/speed.json"
+          python -c "import json,sys; print(json.dumps(json.load(open(sys.argv[1]))))" speed-out/speed.json || true
+      - name: Compare with the baseline (+25% band)
+        run: python -m bench.speed check speed-out/speed.json --band 0.25
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "speed-${{ steps.sets.outputs.key }}", path: speed-out/ }

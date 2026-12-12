@@ -1,14 +1,26 @@
 # Partitioned generation: workers, processes and Spark
 
-By default relsynth samples a synthetic dataset in one process, as release 1.0 did. `synthesis.runtime` makes it generate the fact tables in **partitions** that run in parallel: in this process, in a pool of worker processes, or as the tasks of a Spark job. The output depends on the seed, the dataset index and `partition_rows`, and never on the executor or the number of workers.
+Since 2.4 relsynth uses every CPU it may run on by default, and the output never depends on how many it uses. The fact tables are generated in **partitions** that run in parallel (in this process, in a pool of worker processes, or as the tasks of a Spark job), and the independent jobs of the fit (each segment's copula) run in a pool of processes. The output depends on the seed, the dataset index and `partition_rows`, never on the executor or the number of workers (Props. 950, 1950-1952).
 
 ```yaml
 synthesis:
+  workers: auto              # auto (default): the CPUs this process may use; or an integer >= 1
+  streams: keyed             # keyed (default) | sequential (the single fitting stream of 2.3)
   runtime:
-    executor: process        # none (default) | local | process | spark
-    workers: 8               # processes, or Spark tasks at once
+    executor: auto           # auto (default) | none (1.0-2.3 sampler) | local | process | spark
+    workers: 8               # processes (default: synthesis.workers), or Spark tasks at once (default: Spark's defaultParallelism)
     partition_rows: 1000000  # fact rows per partition, about
 ```
+
+`relsynth run --workers N` sets `synthesis.workers` for one run.
+
+## Workers and random streams (2.4)
+
+* **`synthesis.workers`** (default `auto`) is how many processes the fit, the sample and the assessment may use. `auto` counts the CPUs of the process's affinity mask, capped by a container's CPU limit (cgroup v2 `cpu.max` or v1 `cpu.cfs_quota_us`, rounded up), so a container limited to 2 CPUs on a 64-core host uses 2. Each worker limits its BLAS/OpenMP threads to its share of the CPUs. Set it lower to leave CPUs to the database or other work on the same machine.
+* **`synthesis.streams: keyed`** (default) gives every independent job its own random stream, keyed by labels that name it: a table's attribute fit `(seed, fit, attributes, table)`, a segment's copula, a partition of a fact `(seed, dataset, fact, partition)`. Jobs then run in any order on any worker with the same result (Prop. 1950), and each copula is a draw from the same posterior as before (Prop. 1951).
+* **`runtime.executor: auto`** (default) generates the facts in partitions, in this process with one worker or on a platform without fork (Windows, macOS), and in a pool of forked processes with more on Linux; all give the same dataset (Prop. 1952).
+* **Reproducing 2.3 output.** `streams: sequential` with `runtime.executor: none` runs the 2.3 code path: the same seed gives the 2.3 datasets byte for byte (checked in CI on every fake scenario and the quickstart). The 2.4 default draws differ from 2.3's for the same seed, with the same law.
+* Workers are forked on Linux (they share the model copy-on-write); on other platforms the jobs run in one process (the partitions follow `runtime.start`).
 
 ```python
 import relsynth as rs
@@ -42,7 +54,7 @@ The reason of every `structure` and `whole` fact is in the run report.
 * **Same output for any number of workers** (Prop. 950). Partitions are fixed before any task runs, and each partition's random numbers come from a Philox counter-based generator (Salmon et al., SC 2011) whose key is a hash of (seed, dataset, fact, partition). Run order, worker and executor do not enter. Tested with 1, 2, 8 and 64 processes and with Spark (`tests/unit/test_runtime.py`).
 * **Same law as one process** (Props. 951, 952). In `partition` mode the rows of different anchor rows are independent given the driver's state (Poisson thinning and superposition), so drawing them per block gives the law of drawing them together. In `structure` mode the joins are drawn exactly as in one process; the rest is per row. The output is a different draw from the 1.0 sampler's (other streams), with the same distribution.
 * **Keys and rules across partitions** (Prop. 953). Primary keys are unique and foreign keys resolve in the joined tables; unique keys and rules that contain the anchor key hold because an anchor's rows are never split; the others make the fact `whole`.
-* **No change without `runtime`.** With `executor: none` (the default) the sampler and its output are those of 1.0, byte for byte.
+* **The 1.0 sampler on request.** With `executor: none` the facts are sampled in one process by the sampler of 1.0 to 2.3 (byte for byte with `streams: sequential`).
 
 ## Executors
 

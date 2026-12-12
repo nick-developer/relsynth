@@ -26,7 +26,7 @@ def collections(n_customers: int = 300, seed: int = 3) -> dict[str, list[dict]]:
     for i in range(n_customers):
         cid = object_id("cust", seed, i)
         c = {"_id": cid, "name": f"Customer {i}", "segment": rnd.choice(["retail", "pro", "pro", "gov"]),
-             "since": dt.datetime(2018, 1, 1, tzinfo=dt.timezone.utc) + dt.timedelta(days=rnd.randint(0, 2000)),
+             "since": dt.datetime(2018, 1, 1, tzinfo=dt.UTC) + dt.timedelta(days=rnd.randint(0, 2000)),
              "tags": rnd.sample(TAGS, rnd.randint(0, 3))}
         if rnd.random() < 0.8:
             c["address"] = {"city": rnd.choice(["Athens", "Berlin", "Paris", "Rome"]),
@@ -52,7 +52,7 @@ def collections(n_customers: int = 300, seed: int = 3) -> dict[str, list[dict]]:
             else:
                 pay["iban_country"] = rnd.choice(["DE", "GR", "FR"])
             o = {"_id": object_id("ord", seed, i, k), "customer_id": cid,
-                 "created": dt.datetime(2023, 1, 1, tzinfo=dt.timezone.utc) + dt.timedelta(minutes=rnd.randint(0, 500000)),
+                 "created": dt.datetime(2023, 1, 1, tzinfo=dt.UTC) + dt.timedelta(minutes=rnd.randint(0, 500000)),
                  "status": rnd.choice(["new", "paid", "shipped", "paid"]), "items": items, "n_items": len(items),
                  "payment": pay, "seq": Long(rnd.randint(1, 10 ** 12))}
             r = rnd.random()

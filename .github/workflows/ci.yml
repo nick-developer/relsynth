@@ -121,24 +121,30 @@ jobs:
           exit $bad
 
   unit:
+    # Every Python release with at least a year of upstream support left (devguide.python.org/versions:
+    # 3.10 ended 2026-10, 3.11 ends 2027-10, so both are out) on Linux (x86-64, fork pools), Windows
+    # (x86-64, spawn) and macOS (arm64, spawn): the same suite on each.
     needs: lint
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
-        python: ["3.10", "3.11", "3.12", "3.13"]
-        include:
-          - { os: windows-latest, python: "3.12" }
-          - { os: macos-latest, python: "3.12" }
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.12", "3.13", "3.14", "3.15"]
     runs-on: ${{ matrix.os }}
+    # the suite takes 20-35 min; a hung test fails the job, and faulthandler prints its stack after 15 min
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "${{ matrix.python }}" }
       - run: pip install -e ".[dev]"
+      - name: py-spy for stacks of a hung run (Linux)
+        if: runner.os == 'Linux'
+        run: pip install --require-hashes -r .github/requirements/py-spy.txt
       - name: Unit tests with branch coverage
-        run: pytest tests/unit -q --cov=relsynth --cov-branch --cov-report=xml --cov-report=term
+        shell: bash
+        run: .github/scripts/hang_watch.sh 40 pytest tests/unit -q -o faulthandler_timeout=900 --cov=relsynth --cov-branch --cov-report=xml --cov-report=term
       - name: Coverage per module
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         shell: bash
@@ -189,7 +195,7 @@ jobs:
 
   settings-autotune:
     # Engine settings and autotune (docs/settings.md, docs/autotune.md):
-    # 1. byte identity of the synthetic output with main under default settings
+    # 1. byte identity of the synthetic output with main under the 2.3 settings, and between 1 and 4 workers
     #    (every fake scenario and the quickstart, two seeds);
     # 2. autotune on Chinook as given (no crash, a report), and from a planted bad
     #    setting, which the search must find and undo.
@@ -204,8 +210,21 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
       - run: pip install -e ".[dev,bench]" datasketches
-      - name: Byte identity with main under default settings
-        run: python tools/identity_check.py --base base-main/src --head src --json identity.json
+      # 2.4 changed the default draws once (keyed streams, partitioned facts; Cod3r 2026-12-08): main's draws are
+      # checked under the settings that keep them, and the new default for independence from the worker count
+      # once main has the 2.4 defaults too, both sides run under the 2.3 settings (main before 2.4 has no
+      # synthesis.streams setting and already draws that way)
+      - name: Byte identity with main under the 2.3 settings (streams sequential, runtime none)
+        run: |
+          compat="synthesis.streams=sequential synthesis.runtime.executor=none"
+          base_set=()
+          if grep -q '"streams"' base-main/src/relsynth/spec.py; then base_set=(--base-set $compat); fi
+          python tools/identity_check.py --base base-main/src --head src --json identity.json \
+            "${base_set[@]}" --head-set $compat
+      - name: Same output with 1 and 4 workers under the default settings
+        run: >-
+          python tools/identity_check.py --base src --head src --json identity-workers.json
+          --base-set synthesis.workers=1 --head-set synthesis.workers=4
       - name: Cache the downloaded databases (pinned by SHA-256 in bench/datasets.py)
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -220,11 +239,13 @@ jobs:
           name: settings-autotune
           path: |
             identity.json
+            identity-workers.json
             tune-out/
 
   integration:
     needs: lint
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:16
@@ -318,7 +339,8 @@ jobs:
           from relsynth.connectors.fabric import stand_in_database
           stand_in_database(url, "rs_fabric")
           EOF
-      - run: pytest tests/integration -q
+      - run: pip install --require-hashes -r .github/requirements/py-spy.txt
+      - run: .github/scripts/hang_watch.sh 15 pytest tests/integration -q -o faulthandler_timeout=600
 
   science:
     # The statistical check suite (C00-C82 and the 2.0 checks) on every change, split into four shards

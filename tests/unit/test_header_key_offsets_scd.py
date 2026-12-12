@@ -89,6 +89,22 @@ def test_line_key_offset_from_header_key(tmp_path, names, lo, hi):
     assert not any((log_.get("rows_removed_by_rules") or {}).values())
 
 
+def test_partitioned_runtime_keeps_header_offset_keys(tmp_path):
+    """Child keys made in a partition (here a header offset key) keep their drawn values when the
+    partitions are joined; only surrogate keys the fact numbers itself are numbered again."""
+    names = ("order_no", "line_no", "sold_date_sk", "ship_date_sk", "sales_price")
+    db = _header_db(tmp_path, names, 2, 90)
+    spec = load_spec(_header_spec(db, names, 2, 90))
+    spec["synthesis"].setdefault("runtime", {})["partition_rows"] = 100
+    out = rs.run(spec, write=False, privacy=False, seed=1).data
+    li, dd = out["lines"], out["date_dim"].set_index("d_sk")
+    plan = {x["fact"]: x for x in out.sample_log["runtime"]["facts"]}
+    assert plan["lines"]["mode"] == "partition" and plan["lines"]["partitions"] > 1
+    gap = (pd.to_datetime(li["ship_date_sk"].map(dd["d_date"])) - pd.to_datetime(li["sold_date_sk"].map(dd["d_date"]))).dt.days
+    assert gap.notna().mean() > 0.97 and gap.dropna().between(2, 90).all()
+    assert not (li["ship_date_sk"].to_numpy() == np.arange(1, len(li) + 1)).all()
+
+
 def test_offset_from_a_column_that_is_no_key_is_refused(tmp_path):
     names = ("order_no", "line_no", "sold_date_sk", "ship_date_sk", "sales_price")
     db = _header_db(tmp_path, names, 1, 5, n_orders=5)

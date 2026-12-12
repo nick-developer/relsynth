@@ -128,3 +128,35 @@ def test_unique_key_with_a_null_partner(tmp_path, headers):
     else:
         assert abs(s["header_per_anchor"] - r["header_per_anchor"]) < 0.1, (r, s)
         assert abs(s["null_partner"] - r["null_partner"]) < 0.03, (r, s)
+
+
+@pytest.mark.skipif(__import__("sys").platform != "linux", reason="forked process executor")
+def test_rows_without_a_partner_do_not_depend_on_the_worker_count(tmp_path):
+    """The bootstrap weights of the no-partner count law come from a stream keyed by the fact and segment, not
+    from whichever partition reaches the segment first in a worker."""
+    import relsynth as rs
+    src = _header_detail_db(tmp_path / "hd.db", headers=3)
+    spec = rs.introspect(src, name="hd").set("synthesis.runtime.partition_rows", 150)
+    model = rs.fit(spec.set("synthesis.runtime.executor", "process"))
+    assert model.synthesizer.fact_info["detail"]["null2"]["count_dp"]
+    outs = []
+    for w in (1, 3):
+        model.synthesizer.cfg["runtime"]["workers"] = w
+        outs.append(model.sample(dataset=0)["detail"])
+    pd.testing.assert_frame_equal(outs[0], outs[1])
+
+
+def test_count_law_names_cannot_collide_across_kinds():
+    """A fact named like another fact's null-partner law (or an edge) keeps its own bootstrap stream."""
+    from types import SimpleNamespace
+
+    from relsynth.runtime.streams import KeyedRunCache
+
+    a, b, c, d = object(), object(), object(), object()
+    syn = SimpleNamespace(
+        fact_info={"x": {"count_dp": a, "null2": {"count_dp": b}}, "x#null_partner": {"count_dp": c}},
+        edge_info={"x": {"count_dp": d}})
+    cache = KeyedRunCache(SimpleNamespace(mode="keyed", store={}), seed=1, index=0).bind(syn)
+    labels = [cache._label(("dp", id(o), 0)) for o in (a, b, c, d)]
+    assert len(set(labels)) == 4
+    assert cache._label(("dp", id(b), 0)) == cache._label(("dp", id(b), 0))

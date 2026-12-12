@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 
 from .._version import __version__
 
@@ -38,7 +38,7 @@ def digest(obj) -> str:
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
 def action_statement(*, task: str, agent: str, on_behalf_of: str, backend: dict, scope: str, inputs: dict,

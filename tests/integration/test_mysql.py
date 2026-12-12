@@ -150,4 +150,4 @@ def test_time_zone_is_utc(db):
     _, conn, _ = db
     with conn.engine.connect() as con:
         assert con.exec_driver_sql("SELECT @@session.time_zone").scalar() == "+00:00"
-    assert isinstance(dt.timezone.utc, dt.tzinfo)
+    assert isinstance(dt.UTC, dt.tzinfo)

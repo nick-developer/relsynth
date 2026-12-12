@@ -40,17 +40,29 @@ class KeyedRunCache:
         self.mode = base.mode
         self.store = dict(base.store)
         self.seed, self.index = int(seed), int(index)
-        self._names: dict[int, str] = {}
+        self._names: dict[int, tuple] = {}
 
     def bind(self, syn) -> KeyedRunCache:
-        """Names of the count laws of syn's facts in this process."""
-        self._names = {id(info["count_dp"]): f for f, info in syn.fact_info.items() if info.get("count_dp")}
+        """Names of the count laws in this process: each fact's, the law of its rows without a partner, and each
+        relationship edge's (every law whose bootstrap weights are cached under its memory address)."""
+        # structured names, (kind, name): a fact named like another law's name cannot share its stream
+        names: dict[int, tuple] = {}
+        for f, info in syn.fact_info.items():
+            if info.get("count_dp"):
+                names[id(info["count_dp"])] = ("fact", f)
+            nz = info.get("null2")
+            if isinstance(nz, dict) and nz.get("count_dp"):
+                names[id(nz["count_dp"])] = ("null_partner", f)
+        for e, info in (getattr(syn, "edge_info", None) or {}).items():
+            if isinstance(info, dict) and info.get("count_dp"):
+                names[id(info["count_dp"])] = ("edge", e)
+        self._names = names
         return self
 
     def _label(self, key):
         if isinstance(key, tuple) and key and key[0] == "dp":
             name = self._names.get(key[1])
-            return None if name is None else ("dp", name) + tuple(key[2:])
+            return None if name is None else ("dp",) + name + tuple(key[2:])
         if isinstance(key, tuple) and all(isinstance(x, (str, int, np.integer)) for x in key) and key[:1] != ("counts",):
             return tuple(int(x) if isinstance(x, np.integer) else x for x in key)
         return None

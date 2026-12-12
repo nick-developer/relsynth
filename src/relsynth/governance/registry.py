@@ -25,7 +25,7 @@ import secrets as _secrets
 import stat
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 from typing import Iterator, Protocol
 
@@ -39,7 +39,7 @@ KEYS_TYPE = "https://github.com/nick-developer/relsynth/trusted-keys/1"
 
 
 def now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
 def _lock(fh) -> None:

@@ -32,7 +32,7 @@ TYPES = ("null", "bool", "int", "long", "double", "decimal", "string", "objectId
          "array")
 SCALARS = tuple(t for t in TYPES if t not in ("object", "array", "null"))
 NUMERIC = ("int", "long", "double", "decimal")
-UTC = _dt.timezone.utc
+UTC = _dt.UTC
 _EPOCH = _dt.datetime(1970, 1, 1, tzinfo=UTC)
 _INT32 = 2 ** 31
 

@@ -1,0 +1,980 @@
+{
+ "machine": {
+  "cores_logical": 4,
+  "cores_physical": 2,
+  "memory_gib": 15.6,
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "python": "3.12.16",
+  "cpu": "x86_64",
+  "cpu_model": "AMD EPYC 9V74 80-Core Processor"
+ },
+ "relsynth": "2.3.0",
+ "calibration_s": {
+  "before": 0.7748334559999961,
+  "after": 0.7802383380001174,
+  "mean": 0.7775
+ },
+ "datasets": {
+  "chinook": {
+   "dataset": "chinook",
+   "seed": 1,
+   "prepare_s": 0.4,
+   "overrides": [],
+   "profiler_rate_hz": null,
+   "rows": {
+    "Album": 347,
+    "Artist": 275,
+    "Customer": 59,
+    "Employee": 8,
+    "Genre": 25,
+    "Invoice": 412,
+    "InvoiceLine": 2236,
+    "MediaType": 5,
+    "Playlist": 18,
+    "PlaylistTrack": 8765,
+    "Track": 3503
+   },
+   "rows_total": 15653,
+   "synthesis": {
+    "cmd": "-m relsynth run /home/runner/work/relsynth/relsynth/bench/specs/chinook.yaml --set ...",
+    "exit_code": 0,
+    "wall_s": 12.28,
+    "cpu_s": 27.5,
+    "cores_busy": 2.24,
+    "peak_rss_gib": 0.582,
+    "peak_tree_rss_gib": 1.707,
+    "stages": [
+     {
+      "stage": "start (imports, connect, read spec)",
+      "wall_s": 2.11,
+      "cpu_s": 2.5,
+      "peak_rss_gib": 0.363,
+      "cores_busy": 1.19
+     },
+     {
+      "stage": "fit: preparing tables",
+      "wall_s": 0.05,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "fit: encoding columns",
+      "wall_s": 0.18,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": 0.0
+     },
+     {
+      "stage": "fit: latent segments",
+      "wall_s": 0.59,
+      "cpu_s": 0.8,
+      "peak_rss_gib": 0.499,
+      "cores_busy": 1.28
+     },
+     {
+      "stage": "fit: Gibbs sweep",
+      "wall_s": 2.78,
+      "cpu_s": 10.5,
+      "peak_rss_gib": 0.505,
+      "cores_busy": 3.77
+     },
+     {
+      "stage": "fit: merging segments",
+      "wall_s": 0.28,
+      "cpu_s": 1.0,
+      "peak_rss_gib": 0.505,
+      "cores_busy": 3.48
+     },
+     {
+      "stage": "fit: final Gibbs sweep",
+      "wall_s": 0.48,
+      "cpu_s": 0.9,
+      "peak_rss_gib": 0.404,
+      "cores_busy": 1.86
+     },
+     {
+      "stage": "fit: attributes of Album",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "fit: attributes of Artist",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "fit: attributes of Customer",
+      "wall_s": 0.06,
+      "cpu_s": 1.0,
+      "peak_rss_gib": 0.505,
+      "cores_busy": 17.55
+     },
+     {
+      "stage": "fit: attributes of Employee",
+      "wall_s": 0.09,
+      "cpu_s": 1.0,
+      "peak_rss_gib": 0.404,
+      "cores_busy": 11.31
+     },
+     {
+      "stage": "fit: attributes of Invoice",
+      "wall_s": 0.01,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "fit: attributes of Track",
+      "wall_s": 1.51,
+      "cpu_s": 3.9,
+      "peak_rss_gib": 1.707,
+      "cores_busy": 2.6
+     },
+     {
+      "stage": "fit: fact InvoiceLine",
+      "wall_s": 0.26,
+      "cpu_s": 0.1,
+      "peak_rss_gib": 0.505,
+      "cores_busy": 0.23
+     },
+     {
+      "stage": "fit: fact PlaylistTrack",
+      "wall_s": 0.25,
+      "cpu_s": 0.2,
+      "peak_rss_gib": 0.406,
+      "cores_busy": 0.76
+     },
+     {
+      "stage": "fit: text and identifiers",
+      "wall_s": 0.29,
+      "cpu_s": 0.2,
+      "peak_rss_gib": 0.406,
+      "cores_busy": 0.85
+     },
+     {
+      "stage": "fit: done in",
+      "wall_s": 0.24,
+      "cpu_s": 0.5,
+      "peak_rss_gib": 0.505,
+      "cores_busy": 2.04
+     },
+     {
+      "stage": "sample: entities",
+      "wall_s": 1.37,
+      "cpu_s": 1.0,
+      "peak_rss_gib": 0.565,
+      "cores_busy": 0.74
+     },
+     {
+      "stage": "sample: fact InvoiceLine",
+      "wall_s": 0.11,
+      "cpu_s": 0.3,
+      "peak_rss_gib": 0.487,
+      "cores_busy": 2.44
+     },
+     {
+      "stage": "sample: fact InvoiceLine: in partition",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: fact PlaylistTrack",
+      "wall_s": 0.05,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: fact PlaylistTrack: in partition",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: aggregates",
+      "wall_s": 0.03,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: done in",
+      "wall_s": 1.52,
+      "cpu_s": 2.6,
+      "peak_rss_gib": 0.582,
+      "cores_busy": 1.71
+     },
+     {
+      "stage": "privacy check: fitting a proxy release",
+      "wall_s": 0.02,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     }
+    ],
+    "stderr_tail": []
+   },
+   "quality": {
+    "cmd": "-m bench.assess quality chinook sqlite:/home/runner/work/relsynth/relsynth/bench/.cache/downloads/Chinook_Sqlite.sqlite ...",
+    "exit_code": 0,
+    "wall_s": 8.58,
+    "cpu_s": 13.4,
+    "cores_busy": 1.56,
+    "peak_rss_gib": 0.269,
+    "peak_tree_rss_gib": 0.95,
+    "stages": [
+     {
+      "stage": "start (imports, connect, read spec)",
+      "wall_s": 8.58,
+      "cpu_s": 9.5,
+      "peak_rss_gib": 0.95,
+      "cores_busy": 1.11
+     }
+    ],
+    "stderr_tail": []
+   }
+  },
+  "nyc_tlc_1m": {
+   "dataset": "nyc_tlc_1m",
+   "seed": 1,
+   "prepare_s": 0.0,
+   "overrides": [],
+   "profiler_rate_hz": null,
+   "rows": {
+    "trip": 4152693,
+    "zone": 265
+   },
+   "rows_total": 4152958,
+   "synthesis": {
+    "cmd": "-m relsynth run /home/runner/work/relsynth/relsynth/bench/specs/nyc_tlc.yaml --set ...",
+    "exit_code": 0,
+    "wall_s": 111.23,
+    "cpu_s": 136.7,
+    "cores_busy": 1.23,
+    "peak_rss_gib": 3.356,
+    "peak_tree_rss_gib": 5.677,
+    "stages": [
+     {
+      "stage": "start (imports, connect, read spec)",
+      "wall_s": 3.36,
+      "cpu_s": 8.6,
+      "peak_rss_gib": 0.711,
+      "cores_busy": 2.56
+     },
+     {
+      "stage": "pushdown: trip: , sampled for its attribute models; links from statistics",
+      "wall_s": 0.23,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": 0.0
+     },
+     {
+      "stage": "fit: preparing tables from statistics and samples)",
+      "wall_s": 1.37,
+      "cpu_s": 1.5,
+      "peak_rss_gib": 0.789,
+      "cores_busy": 1.11
+     },
+     {
+      "stage": "fit: encoding columns",
+      "wall_s": 5.71,
+      "cpu_s": 9.3,
+      "peak_rss_gib": 2.062,
+      "cores_busy": 1.63
+     },
+     {
+      "stage": "fit: latent segments",
+      "wall_s": 0.25,
+      "cpu_s": 0.4,
+      "peak_rss_gib": 1.412,
+      "cores_busy": 1.77
+     },
+     {
+      "stage": "fit: Gibbs sweep",
+      "wall_s": 0.2,
+      "cpu_s": 0.3,
+      "peak_rss_gib": 1.422,
+      "cores_busy": 1.27
+     },
+     {
+      "stage": "fit: merging segments",
+      "wall_s": 0.01,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "fit: final Gibbs sweep",
+      "wall_s": 0.05,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": 0.0
+     },
+     {
+      "stage": "fit: attributes of zone",
+      "wall_s": 0.01,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "fit: fact trip",
+      "wall_s": 5.0,
+      "cpu_s": 5.1,
+      "peak_rss_gib": 1.553,
+      "cores_busy": 1.01
+     },
+     {
+      "stage": "fit: text and identifiers",
+      "wall_s": 0.47,
+      "cpu_s": 0.5,
+      "peak_rss_gib": 1.471,
+      "cores_busy": 1.06
+     },
+     {
+      "stage": "fit: done in",
+      "wall_s": 0.83,
+      "cpu_s": 0.8,
+      "peak_rss_gib": 0.929,
+      "cores_busy": 1.01
+     },
+     {
+      "stage": "sample: entities",
+      "wall_s": 0.01,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: fact trip",
+      "wall_s": 7.04,
+      "cpu_s": 22.3,
+      "peak_rss_gib": 5.677,
+      "cores_busy": 3.17
+     },
+     {
+      "stage": "sample: fact trip: in partition",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: aggregates",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: done in",
+      "wall_s": 83.01,
+      "cpu_s": 83.8,
+      "peak_rss_gib": 3.35,
+      "cores_busy": 1.01
+     },
+     {
+      "stage": "privacy check: fitting a proxy release",
+      "wall_s": 3.68,
+      "cpu_s": 3.8,
+      "peak_rss_gib": 2.346,
+      "cores_busy": 1.04
+     }
+    ],
+    "stderr_tail": []
+   },
+   "quality": {
+    "cmd": "-m bench.assess quality nyc_tlc_1m parquet:/home/runner/work/relsynth/relsynth/bench/.cache/nyc_tlc_1m/parquet ...",
+    "exit_code": 0,
+    "wall_s": 121.63,
+    "cpu_s": 167.8,
+    "cores_busy": 1.38,
+    "peak_rss_gib": 3.206,
+    "peak_tree_rss_gib": 11.13,
+    "stages": [
+     {
+      "stage": "start (imports, connect, read spec)",
+      "wall_s": 121.63,
+      "cpu_s": 166.6,
+      "peak_rss_gib": 11.13,
+      "cores_busy": 1.37
+     }
+    ],
+    "stderr_tail": []
+   }
+  },
+  "adventureworks": {
+   "dataset": "adventureworks",
+   "seed": 1,
+   "prepare_s": 0.0,
+   "overrides": [],
+   "profiler_rate_hz": null,
+   "rows": {
+    "DatabaseLog": 0,
+    "DimAccount": 99,
+    "DimCurrency": 105,
+    "DimCustomer": 18484,
+    "DimDate": 3652,
+    "DimDepartmentGroup": 7,
+    "DimEmployee": 296,
+    "DimGeography": 655,
+    "DimOrganization": 14,
+    "DimProduct": 606,
+    "DimProductCategory": 4,
+    "DimProductSubcategory": 37,
+    "DimPromotion": 16,
+    "DimReseller": 701,
+    "DimSalesReason": 10,
+    "DimSalesTerritory": 11,
+    "DimScenario": 3,
+    "FactAdditionalInternationalProductDescription": 1911,
+    "FactCallCenter": 120,
+    "FactCurrencyRate": 14188,
+    "FactFinance": 39594,
+    "FactInternetSales": 60449,
+    "FactInternetSalesReason": 64615,
+    "FactProductInventory": 776286,
+    "FactResellerSales": 59870,
+    "FactSalesQuota": 182,
+    "FactSurveyResponse": 3050,
+    "NewFactCurrencyRate": 52,
+    "ProspectiveBuyer": 2059,
+    "sysdiagrams": 9
+   },
+   "rows_total": 1047085,
+   "synthesis": {
+    "cmd": "-m relsynth run /home/runner/work/relsynth/relsynth/bench/specs/adventureworks.yaml --set ...",
+    "exit_code": 0,
+    "wall_s": 594.86,
+    "cpu_s": 1705.4,
+    "cores_busy": 2.87,
+    "peak_rss_gib": 1.662,
+    "peak_tree_rss_gib": 6.445,
+    "stages": [
+     {
+      "stage": "start (imports, connect, read spec)",
+      "wall_s": 9.84,
+      "cpu_s": 10.3,
+      "peak_rss_gib": 0.836,
+      "cores_busy": 1.04
+     },
+     {
+      "stage": "fit: preparing tables",
+      "wall_s": 11.02,
+      "cpu_s": 10.9,
+      "peak_rss_gib": 1.454,
+      "cores_busy": 0.99
+     },
+     {
+      "stage": "fit: encoding columns",
+      "wall_s": 2.28,
+      "cpu_s": 2.3,
+      "peak_rss_gib": 1.454,
+      "cores_busy": 1.0
+     },
+     {
+      "stage": "fit: latent segments",
+      "wall_s": 2.39,
+      "cpu_s": 4.8,
+      "peak_rss_gib": 1.454,
+      "cores_busy": 1.99
+     },
+     {
+      "stage": "fit: Gibbs sweep",
+      "wall_s": 300.91,
+      "cpu_s": 1180.5,
+      "peak_rss_gib": 1.457,
+      "cores_busy": 3.92
+     },
+     {
+      "stage": "fit: merging segments",
+      "wall_s": 38.57,
+      "cpu_s": 40.6,
+      "peak_rss_gib": 1.194,
+      "cores_busy": 1.05
+     },
+     {
+      "stage": "fit: final Gibbs sweep",
+      "wall_s": 62.86,
+      "cpu_s": 244.5,
+      "peak_rss_gib": 1.457,
+      "cores_busy": 3.89
+     },
+     {
+      "stage": "fit: attributes of DimCustomer",
+      "wall_s": 6.39,
+      "cpu_s": 14.1,
+      "peak_rss_gib": 6.445,
+      "cores_busy": 2.21
+     },
+     {
+      "stage": "fit: attributes of DimEmployee",
+      "wall_s": 1.49,
+      "cpu_s": 3.0,
+      "peak_rss_gib": 2.773,
+      "cores_busy": 2.04
+     },
+     {
+      "stage": "fit: attributes of DimOrganization",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "fit: attributes of DimProduct",
+      "wall_s": 1.42,
+      "cpu_s": 2.0,
+      "peak_rss_gib": 3.95,
+      "cores_busy": 1.41
+     },
+     {
+      "stage": "fit: attributes of DimReseller",
+      "wall_s": 4.68,
+      "cpu_s": 15.2,
+      "peak_rss_gib": 4.503,
+      "cores_busy": 3.24
+     },
+     {
+      "stage": "fit: attributes of ProspectiveBuyer",
+      "wall_s": 6.02,
+      "cpu_s": 16.2,
+      "peak_rss_gib": 4.529,
+      "cores_busy": 2.69
+     },
+     {
+      "stage": "fit: attributes of FactInternetSales__SalesOrderNumber",
+      "wall_s": 0.45,
+      "cpu_s": 0.6,
+      "peak_rss_gib": 5.151,
+      "cores_busy": 1.24
+     },
+     {
+      "stage": "fit: attributes of FactResellerSales__SalesOrderNumber",
+      "wall_s": 4.88,
+      "cpu_s": 4.7,
+      "peak_rss_gib": 1.073,
+      "cores_busy": 0.96
+     },
+     {
+      "stage": "fit: fact FactCallCenter",
+      "wall_s": 0.32,
+      "cpu_s": 0.5,
+      "peak_rss_gib": 1.073,
+      "cores_busy": 1.58
+     },
+     {
+      "stage": "fit: fact FactCurrencyRate",
+      "wall_s": 1.0,
+      "cpu_s": 1.0,
+      "peak_rss_gib": 1.073,
+      "cores_busy": 1.02
+     },
+     {
+      "stage": "fit: fact NewFactCurrencyRate",
+      "wall_s": 0.03,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "fit: fact FactFinance",
+      "wall_s": 3.67,
+      "cpu_s": 3.5,
+      "peak_rss_gib": 1.074,
+      "cores_busy": 0.97
+     },
+     {
+      "stage": "fit: fact FactSalesQuota",
+      "wall_s": 0.12,
+      "cpu_s": 0.2,
+      "peak_rss_gib": 1.074,
+      "cores_busy": 2.16
+     },
+     {
+      "stage": "fit: fact FactProductInventory",
+      "wall_s": 6.3,
+      "cpu_s": 6.1,
+      "peak_rss_gib": 1.16,
+      "cores_busy": 0.96
+     },
+     {
+      "stage": "fit: fact FactSurveyResponse",
+      "wall_s": 0.8,
+      "cpu_s": 0.8,
+      "peak_rss_gib": 1.067,
+      "cores_busy": 0.95
+     },
+     {
+      "stage": "fit: fact FactInternetSales",
+      "wall_s": 1.31,
+      "cpu_s": 1.5,
+      "peak_rss_gib": 1.454,
+      "cores_busy": 1.12
+     },
+     {
+      "stage": "fit: fact FactResellerSales",
+      "wall_s": 5.59,
+      "cpu_s": 5.6,
+      "peak_rss_gib": 1.048,
+      "cores_busy": 1.0
+     },
+     {
+      "stage": "fit: fact FactInternetSalesReason",
+      "wall_s": 2.07,
+      "cpu_s": 6.1,
+      "peak_rss_gib": 1.048,
+      "cores_busy": 2.96
+     },
+     {
+      "stage": "fit: text and identifiers",
+      "wall_s": 5.75,
+      "cpu_s": 6.2,
+      "peak_rss_gib": 1.452,
+      "cores_busy": 1.07
+     },
+     {
+      "stage": "fit: done in",
+      "wall_s": 11.43,
+      "cpu_s": 11.4,
+      "peak_rss_gib": 1.452,
+      "cores_busy": 1.0
+     },
+     {
+      "stage": "sample: entities",
+      "wall_s": 10.38,
+      "cpu_s": 10.2,
+      "peak_rss_gib": 1.513,
+      "cores_busy": 0.98
+     },
+     {
+      "stage": "sample: fact FactCallCenter",
+      "wall_s": 0.05,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: fact FactCallCenter: in partition",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: fact FactCurrencyRate",
+      "wall_s": 0.06,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": 0.0
+     },
+     {
+      "stage": "sample: fact FactCurrencyRate: in partition",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: fact NewFactCurrencyRate",
+      "wall_s": 0.01,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: fact NewFactCurrencyRate: in partition",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: fact FactFinance",
+      "wall_s": 0.14,
+      "cpu_s": 0.3,
+      "peak_rss_gib": 1.152,
+      "cores_busy": 1.92
+     },
+     {
+      "stage": "sample: fact FactFinance: in partition",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: fact FactSalesQuota",
+      "wall_s": 0.03,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: fact FactSalesQuota: in partition",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: fact FactProductInventory",
+      "wall_s": 7.92,
+      "cpu_s": 8.0,
+      "peak_rss_gib": 1.448,
+      "cores_busy": 1.01
+     },
+     {
+      "stage": "sample: fact FactProductInventory: in partition",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: fact FactSurveyResponse",
+      "wall_s": 0.19,
+      "cpu_s": 0.2,
+      "peak_rss_gib": 1.377,
+      "cores_busy": 1.32
+     },
+     {
+      "stage": "sample: fact FactSurveyResponse: in partition",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: fact FactInternetSales",
+      "wall_s": 2.37,
+      "cpu_s": 2.3,
+      "peak_rss_gib": 1.529,
+      "cores_busy": 0.97
+     },
+     {
+      "stage": "sample: fact FactInternetSales: in partition",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: fact FactResellerSales",
+      "wall_s": 1.41,
+      "cpu_s": 1.5,
+      "peak_rss_gib": 1.374,
+      "cores_busy": 1.09
+     },
+     {
+      "stage": "sample: fact FactResellerSales: in partition",
+      "wall_s": 0.0,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: fact FactInternetSalesReason",
+      "wall_s": 0.08,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": 0.0
+     },
+     {
+      "stage": "sample: fact FactInternetSalesReason: in partition",
+      "wall_s": 0.01,
+      "cpu_s": 0.0,
+      "peak_rss_gib": 0.0,
+      "cores_busy": null
+     },
+     {
+      "stage": "sample: aggregates",
+      "wall_s": 2.64,
+      "cpu_s": 2.8,
+      "peak_rss_gib": 1.531,
+      "cores_busy": 1.06
+     },
+     {
+      "stage": "sample: done in",
+      "wall_s": 77.73,
+      "cpu_s": 84.8,
+      "peak_rss_gib": 1.66,
+      "cores_busy": 1.09
+     },
+     {
+      "stage": "privacy check: fitting a proxy release",
+      "wall_s": 0.26,
+      "cpu_s": 0.2,
+      "peak_rss_gib": 1.495,
+      "cores_busy": 0.96
+     }
+    ],
+    "stderr_tail": []
+   },
+   "quality": {
+    "cmd": "-m bench.assess quality adventureworks sqlite:/home/runner/work/relsynth/relsynth/bench/.cache/adventureworks/AdventureWorksDW.db ...",
+    "exit_code": 0,
+    "wall_s": 210.8,
+    "cpu_s": 428.8,
+    "cores_busy": 2.03,
+    "peak_rss_gib": 1.251,
+    "peak_tree_rss_gib": 4.09,
+    "stages": [
+     {
+      "stage": "start (imports, connect, read spec)",
+      "wall_s": 210.8,
+      "cpu_s": 424.4,
+      "peak_rss_gib": 4.09,
+      "cores_busy": 2.01
+     }
+    ],
+    "stderr_tail": []
+   }
+  }
+ },
+ "cli": {
+  "help_wall_s": {
+   "median": 0.106,
+   "min": 0.103,
+   "max": 0.112,
+   "runs": 10
+  },
+  "import_relsynth_cli_s": 0.035,
+  "slowest_imports": [
+   {
+    "module": "relsynth.cli",
+    "depth": 0,
+    "cumulative_s": 0.035
+   },
+   {
+    "module": "relsynth.spec",
+    "depth": 1,
+    "cumulative_s": 0.012
+   },
+   {
+    "module": "yaml",
+    "depth": 2,
+    "cumulative_s": 0.011
+   },
+   {
+    "module": "relsynth",
+    "depth": 1,
+    "cumulative_s": 0.009
+   },
+   {
+    "module": "typing",
+    "depth": 2,
+    "cumulative_s": 0.008
+   },
+   {
+    "module": "logging",
+    "depth": 1,
+    "cumulative_s": 0.005
+   },
+   {
+    "module": "pathlib",
+    "depth": 1,
+    "cumulative_s": 0.004
+   },
+   {
+    "module": "site",
+    "depth": 0,
+    "cumulative_s": 0.003
+   },
+   {
+    "module": "urllib.parse",
+    "depth": 2,
+    "cumulative_s": 0.002
+   },
+   {
+    "module": "traceback",
+    "depth": 2,
+    "cumulative_s": 0.002
+   },
+   {
+    "module": "argparse",
+    "depth": 1,
+    "cumulative_s": 0.002
+   },
+   {
+    "module": "json",
+    "depth": 1,
+    "cumulative_s": 0.001
+   },
+   {
+    "module": "encodings",
+    "depth": 0,
+    "cumulative_s": 0.001
+   },
+   {
+    "module": "os",
+    "depth": 1,
+    "cumulative_s": 0.001
+   },
+   {
+    "module": "json.decoder",
+    "depth": 2,
+    "cumulative_s": 0.001
+   },
+   {
+    "module": "_frozen_importlib_external",
+    "depth": 0,
+    "cumulative_s": 0.001
+   },
+   {
+    "module": "gettext",
+    "depth": 2,
+    "cumulative_s": 0.001
+   },
+   {
+    "module": "_collections_abc",
+    "depth": 2,
+    "cumulative_s": 0.001
+   },
+   {
+    "module": "threading",
+    "depth": 2,
+    "cumulative_s": 0.001
+   },
+   {
+    "module": "weakref",
+    "depth": 2,
+    "cumulative_s": 0.001
+   },
+   {
+    "module": "_distutils_hack",
+    "depth": 1,
+    "cumulative_s": 0.001
+   },
+   {
+    "module": "string",
+    "depth": 2,
+    "cumulative_s": 0.0
+   },
+   {
+    "module": "ntpath",
+    "depth": 2,
+    "cumulative_s": 0.0
+   },
+   {
+    "module": "encodings.aliases",
+    "depth": 1,
+    "cumulative_s": 0.0
+   },
+   {
+    "module": "relsynth._lazy",
+    "depth": 2,
+    "cumulative_s": 0.0
+   }
+  ]
+ },
+ "seconds": 1072.1
+}

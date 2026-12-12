@@ -30,12 +30,18 @@ These settings cannot be stored in the repository; an admin applies them once un
 lint
 types
 dco
-unit (ubuntu-latest, 3.10)
-unit (ubuntu-latest, 3.11)
 unit (ubuntu-latest, 3.12)
 unit (ubuntu-latest, 3.13)
+unit (ubuntu-latest, 3.14)
+unit (ubuntu-latest, 3.15)
 unit (windows-latest, 3.12)
+unit (windows-latest, 3.13)
+unit (windows-latest, 3.14)
+unit (windows-latest, 3.15)
 unit (macos-latest, 3.12)
+unit (macos-latest, 3.13)
+unit (macos-latest, 3.14)
+unit (macos-latest, 3.15)
 e2e
 integration
 science (1/4)

@@ -16,4 +16,6 @@ paths = [
 ]
 regexes = [
   '''Demo-Passw0rd''',
+  # the public fingerprint of Microsoft's package signing key, checked in both Dockerfiles (not a secret)
+  '''BC528686B50D79E339D3721CEB3E94ADBE1229CF''',
 ]

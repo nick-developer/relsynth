@@ -40,13 +40,45 @@ import time
 from pathlib import Path
 
 from ._version import __version__
-from .diagnostics import read_bundle, write_bundle
 from .errors import EXIT_GATE, EXIT_OK, EXIT_SPEC, RelsynthError, exit_code_for
-from .introspect import introspect
-from .pipeline import parse_source, tune, write_model
 from .spec import SpecError
 
-D = importlib.import_module("relsynth.doctor")  # the module, not the API function
+
+# The commands' heavy modules (pandas, SciPy, the engine) load when a command runs, not at start: `relsynth
+# --help` and argument errors answer without them.  The wrappers keep the names that callers and tests patch.
+def read_bundle(*args, **kwargs):
+    from .diagnostics import read_bundle as f
+    return f(*args, **kwargs)
+
+
+def write_bundle(*args, **kwargs):
+    from .diagnostics import write_bundle as f
+    return f(*args, **kwargs)
+
+
+def introspect(*args, **kwargs):
+    from .introspect import introspect as f
+    return f(*args, **kwargs)
+
+
+def parse_source(*args, **kwargs):
+    from .pipeline import parse_source as f
+    return f(*args, **kwargs)
+
+
+def tune(*args, **kwargs):
+    from .pipeline import tune as f
+    return f(*args, **kwargs)
+
+
+def write_model(*args, **kwargs):
+    from .pipeline import write_model as f
+    return f(*args, **kwargs)
+
+
+def _doctor_module():
+    """relsynth.doctor, the module (the package attribute of that name is the API function)."""
+    return importlib.import_module("relsynth.doctor")
 
 log = logging.getLogger("relsynth")
 
@@ -90,10 +122,26 @@ class _Out:
             print(json.dumps(_jsonable(self.data), indent=1, default=str))
 
 
+def _workers_arg(v: str):
+    """--workers: auto or an integer >= 1."""
+    if v.strip().lower() == "auto":
+        return "auto"
+    try:
+        n = int(v)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"expected auto or an integer >= 1, got {v!r}") from None
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"expected auto or an integer >= 1, got {v!r}")
+    return n
+
+
 def _spec(a):
-    """The Spec of a command, with --set overrides applied."""
+    """The Spec of a command, with --set and --workers overrides applied."""
     from .api import Spec
     s = Spec.load(a.spec)
+    # synth_workers: the --workers of run/extend/verify (autotune's own --workers counts parallel seeds)
+    if getattr(a, "synth_workers", None) is not None:
+        s = s.set("synthesis.workers", a.synth_workers)
     if getattr(a, "settings", None):
         ref = a.settings if a.settings.startswith("preset:") else str(Path(a.settings).resolve())
         s = s.set("synthesis.settings_file", ref)
@@ -704,9 +752,9 @@ def _write_like(doc, spec: dict, dest) -> None:
 def cmd_doctor(a, out):
     from .spec import from_ir, read_yaml
     b = read_bundle(a.bundle)
-    issues = D.diagnose(b)
-    patches = D.merge_patches(issues)
-    md = D.render(issues, patches, b)
+    issues = _doctor_module().diagnose(b)
+    patches = _doctor_module().merge_patches(issues)
+    md = _doctor_module().render(issues, patches, b)
     if a.report:
         Path(a.report).write_text(md, encoding="utf-8")
     out.line(md)
@@ -716,7 +764,7 @@ def cmd_doctor(a, out):
         doc = read_yaml(a.spec) if a.spec else b["spec"]
         raw = from_ir(doc)
         _no_dp(raw, "doctor --apply")
-        new = D.apply_patches(raw, patches)
+        new = _doctor_module().apply_patches(raw, patches)
         dest = a.out or (str(Path(a.spec).with_suffix("")) + ".fixed.yaml" if a.spec else "spec.fixed.yaml")
         _write_like(doc, new, dest)
         out.line(f"applied {len(patches)} change(s) -> {dest}")
@@ -970,6 +1018,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--mode", choices=["draw", "mean"], help="posterior draw (default) or posterior means")
     s.add_argument("--pushdown", choices=["auto", "on", "off"], help="override synthesis.pushdown.mode")
     s.add_argument("--seed", type=int, help="override synthesis.seed")
+    s.add_argument("--workers", dest="synth_workers", type=_workers_arg, metavar="N|auto",
+                   help="override synthesis.workers: processes to use (default auto, the available CPUs)")
     s.add_argument("--fail-under", type=float, metavar="SHARE",
                    help="quality gate: exit 1 when the share of passed checks is below SHARE (0-1)")
     s.add_argument("--scenario", help="apply this scenario of synthesis.scenarios (docs/scenarios.md)")
@@ -1004,6 +1054,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--out", default="deltas", help="folder for delta-<period>/<table>.csv")
     s.add_argument("--with-base", action="store_true", help="also write the base dataset to <out>/base")
     s.add_argument("--seed", type=int, help="override synthesis.seed")
+    s.add_argument("--workers", dest="synth_workers", type=_workers_arg, metavar="N|auto",
+                   help="override synthesis.workers: processes to use (default auto, the available CPUs)")
     s.set_defaults(fn=cmd_extend)
 
     s = sub.add_parser("verify", help="model checks on real data (R1-R7): scorecard, convergence, "
@@ -1013,6 +1065,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--no-stability", action="store_true", help="skip the two extra fits (R6, R7)")
     s.add_argument("--pushdown", choices=["auto", "on", "off"], help="default off: every table is loaded whole")
     s.add_argument("--seed", type=int, help="override synthesis.seed")
+    s.add_argument("--workers", dest="synth_workers", type=_workers_arg, metavar="N|auto",
+                   help="override synthesis.workers: processes to use (default auto, the available CPUs)")
     s.add_argument("--no-privacy", action="store_true", help="skip distance-to-closest-record checks")
     _loc_args(s, "target", required=False, help_="also write the first synthetic database here")
     s.add_argument("--report", help="write the checks as Markdown")
@@ -1025,7 +1079,7 @@ def build_parser() -> argparse.ArgumentParser:
                                     "contexts and limits (docs/privacy.md)")
     s.add_argument("--out", default="privacy_report", help="folder for privacy_report.json, .md and .html")
     s.add_argument("--cache", help="folder that keeps shadow fits between runs")
-    s.add_argument("--jobs", type=int, help="parallel shadow fits")
+    s.add_argument("--jobs", type=int, help="parallel shadow fits (default: synthesis.workers, every available CPU)")
     s.add_argument("--no-shadow", action="store_true", help="skip shadow-model membership inference (fast)")
     s.add_argument("--salt-file", help="secret salt for person labels (hex); reused when it exists, else a new "
                                        "one is written there (default: OUT/privacy_salt.key)")

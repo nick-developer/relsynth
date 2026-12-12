@@ -88,6 +88,24 @@ def test_partition_rules(shop, dw):
         shop.spec = sp
         mode, why = partition_rule(shop, "invoice_line")
         assert mode == WHOLE and "anchor key" in why
+        # bridge weights normalised per group: whole table when the group crosses anchor rows
+        sp = copy.deepcopy(keep)
+        sp["tables"]["invoice_line"]["bridge"] = {"group": "track_id", "weight": "unit_price"}
+        shop.spec = sp
+        mode, why = partition_rule(shop, "invoice_line")
+        assert mode == WHOLE and "bridge" in why
+        sp["tables"]["invoice_line"]["bridge"]["group"] = "invoice_id"           # the anchor key: per partition
+        assert partition_rule(shop, "invoice_line")[0] == PARTITION
+        # a running balance whose floor rules.balance_floor auto chooses: one choice for the whole table
+        sp["rules"] = list(sp.get("rules", [])) + [{"table": "invoice_line", "type": "cumulative",
+                                                    "column": "unit_price", "by": "invoice_id"}]
+        keep_auto = getattr(shop, "balance_auto", None)
+        shop.balance_auto = {("invoice_line", "unit_price"): 0.1}
+        try:
+            mode, why = partition_rule(shop, "invoice_line")
+            assert mode == WHOLE and "balance floor" in why
+        finally:
+            shop.balance_auto = keep_auto
     finally:
         shop.spec = keep
 
@@ -136,7 +154,9 @@ def test_partitioned_law_matches_the_whole_sampler(tmp_path):
     """Prop. 951 checked: the scorecard of a partitioned dataset equals that of the
     1.0 sampler (same checks pass) on a scenario with a partitioned fact."""
     s = write_scenario("S9_small_shop", {"kind": "sqlite", "path": str(tmp_path / "shop.db")})
-    base = rs.fit(rs.Spec.from_dict(copy.deepcopy(s)), seed=5)
+    base_spec = copy.deepcopy(s)        # the whole (1.0) sampler; the 2.4 default would partition too
+    base_spec["synthesis"] = {**s.get("synthesis", {}), "runtime": {"executor": "none"}}
+    base = rs.fit(rs.Spec.from_dict(base_spec), seed=5)
     part_spec = copy.deepcopy(s)
     part_spec["synthesis"] = {**s.get("synthesis", {}), "runtime": {"executor": "local", "partition_rows": 250}}
     part = rs.fit(rs.Spec.from_dict(part_spec), seed=5)
@@ -145,11 +165,34 @@ def test_partitioned_law_matches_the_whole_sampler(tmp_path):
     assert b.passed / b.total > 0.9
 
 
-def test_default_runtime_keeps_the_1_0_sampler(shop):
-    a = shop.sample(index=0)
-    b = shop.sample(index=0)
+def test_executor_none_keeps_the_1_0_sampler(shop):
+    keep = dict(shop.cfg["runtime"])
+    shop.cfg["runtime"]["executor"] = "none"
+    try:
+        a = shop.sample(index=0)
+        b = shop.sample(index=0)
+        assert _digest(a) == _digest(b)
+        assert "runtime" not in shop.sample_log
+    finally:
+        shop.cfg["runtime"] = keep
+
+
+def test_default_runtime_is_partitioned_and_worker_independent(shop):
+    """runtime.executor auto (2.4 default, Prop. 1952): partitions in this process with one worker and in a
+    process pool with more, the same dataset either way."""
+    keep = shop.cfg.get("workers")
+    try:
+        shop.cfg["workers"] = 1
+        a = shop.sample(index=0)
+        assert shop.sample_log["runtime"]["executor"]["executor"] == "local"
+        shop.cfg["workers"] = 3
+        b = shop.sample(index=0)
+        # forked worker processes on Linux; without fork the partitions run in this process
+        want = "process" if sys.platform.startswith("linux") else "local"
+        assert shop.sample_log["runtime"]["executor"]["executor"] == want
+    finally:
+        shop.cfg["workers"] = keep
     assert _digest(a) == _digest(b)
-    assert "runtime" not in shop.sample_log
 
 
 def test_runtime_settings_are_validated():

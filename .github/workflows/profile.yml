@@ -1,0 +1,146 @@
+name: profile
+
+# Speed profile of synthesis, assessment, CLI start and the two Docker images (2.4.0 Alpha,
+# workstream C: measure first, then propose targets). A measurement only: no job passes or fails
+# on a number. Each dataset job runs `relsynth run` and the bench's quality and privacy
+# assessments under bench.profile (wall, CPU, cores busy, peak memory, time per stage, py-spy
+# samples); the summary job writes one Markdown report. It runs on demand, and on a push to a
+# branch whose commit message asks for it: "[profile: run]" (every job), "[profile: images]",
+# "[profile: cli]", or "[profile: report=<run id>]" (the report of an earlier run's records).
+
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+    inputs:
+      datasets:
+        description: "JSON list of bench datasets"
+        default: '["chinook","adventureworks","mimic_demo","nyc_tlc_1m","tpch_sf1"]'
+      py_spy_hz:
+        description: "py-spy samples per second (0: off)"
+        default: "20"
+      without_speed:
+        description: "leave out relsynth[speed] (the numba sweep kernel), installed by default as in the images"
+        type: boolean
+        default: false
+      blas_threads:
+        description: "BLAS threads per process (empty: the library's default)"
+        default: ""
+
+permissions:
+  contents: read
+
+# one group per commit (a later push must not cancel the hours-long dataset jobs of an earlier run), and one per
+# dispatch, so several dispatches of one commit (different inputs) all run
+concurrency:
+  group: profile-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  dataset:
+    if: "${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[profile: run]') }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: ${{ fromJSON(inputs.datasets || '["chinook","adventureworks","mimic_demo","nyc_tlc_1m","tpch_sf1"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[dev,bench,benchmark,speed]" datasketches psutil==7.2.2
+      - run: pip install --require-hashes -r .github/requirements/py-spy.txt
+      - if: ${{ inputs.without_speed }}
+        run: pip uninstall -y numba llvmlite
+      - name: Free disk space for the large sets
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      # the bench workflow's cache of the same dataset (same key), so no fresh download
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: bench/.cache
+          key: bench-data-${{ matrix.dataset }}-${{ hashFiles('bench/datasets.py', 'bench/builders/**') }}
+      - name: Profile ${{ matrix.dataset }}
+        env:
+          DATASET: ${{ matrix.dataset }}
+          HZ: ${{ inputs.py_spy_hz || '20' }}
+          BLAS: ${{ inputs.blas_threads }}
+        run: |
+          if [ -n "$BLAS" ]; then export OPENBLAS_NUM_THREADS="$BLAS" OMP_NUM_THREADS="$BLAS" MKL_NUM_THREADS="$BLAS"; fi
+          # the runner's single-core speed (bench/speed.py), so runs on different runners compare
+          python -c "from bench.speed import calibrate; print('calibration s', calibrate())"
+          python -m bench.profile "$DATASET" --py-spy "$HZ" --out "profile-out/$DATASET.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "profile-${{ matrix.dataset }}", path: profile-out/ }
+
+  cli:
+    if: "${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[profile: run]') || contains(github.event.head_commit.message, '[profile: cli]') }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      # a plain install, as a user's `pip install relsynth`
+      - run: pip install . psutil==7.2.2
+      - run: python -m bench.profile --cli --out profile-out/cli.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: profile-cli, path: profile-out/ }
+
+  images:
+    if: "${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[profile: run]') || contains(github.event.head_commit.message, '[profile: images]') }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - run: python -m bench.profile_images --scan --out profile-out/images.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: profile-images, path: profile-out/ }
+
+  summary:
+    # the report of this run's records; a push whose commit message holds "[profile: report=<run id>]"
+    # runs only this job, on the records of that earlier run
+    needs: [dataset, cli, images]
+    if: "${{ always() && (github.event_name != 'push' || contains(github.event.head_commit.message, '[profile: ')) }}"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - id: src
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+          RUN: ${{ github.run_id }}
+        run: |
+          id=$(printf '%s' "$MSG" | grep -oE '\[profile: report=[0-9]+\]' | grep -oE '[0-9]+' | head -1 || true)
+          echo "run=${id:-$RUN}" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: profile-*
+          path: profile-out
+          merge-multiple: true
+          run-id: ${{ steps.src.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Report
+        run: |
+          shopt -s nullglob
+          python -m bench.profile_report profile-out/*.json | tee profile-summary.md
+          cat profile-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Records (JSON, for reading from the log)
+        run: |
+          shopt -s nullglob
+          for f in profile-out/*.json; do echo "=== $f"; python -c "import json,sys;print(json.dumps(json.load(open(sys.argv[1]))))" "$f"; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: profile-summary, path: profile-summary.md }

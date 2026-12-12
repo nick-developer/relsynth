@@ -105,11 +105,31 @@ def make_resolver(spec, t, df, out, index_cache=None):
             if nxt not in par.columns:
                 raise KeyError(f"{path}: {h['parent']}.{nxt} is not available yet (computed later)")
             ix = _positions(_parent_index(par, pk, index_cache), cur)
-            vals = np.append(par[nxt].to_numpy(dtype=object), None)     # ix == -1 reads the None
-            cur = pd.Series(vals[ix], index=df.index)
+            cur = _take(par[nxt], ix, df.index)
         cache[path] = cur
         return cur
     return resolve
+
+
+def _take(col, ix, index):
+    """The values of a parent column at positions ix (-1: null), as a Series on `index`: the values read as
+    objects (Timestamps, numbers, strings) with None where ix is -1, then typed by pandas from those objects.
+    Date-time columns are taken in place, without the objects (a TPC-H lineitem date lookup spent most of
+    its time making and re-parsing Timestamps), and given the dtype pandas infers from the objects."""
+    if pd.api.types.is_datetime64_any_dtype(col.dtype):
+        got = pd.Series(col.array.take(ix, allow_fill=True), index=index)
+        ok = got.notna().to_numpy()
+        if ok.any():                    # all null: the objects are all None, typed as before
+            want = pd.Series(np.array([got.iloc[int(ok.argmax())], None], dtype=object)).dtype
+            if got.dtype == want:
+                return got
+            if not pd.api.types.is_object_dtype(want):     # objects (None where ix is -1): the path below
+                try:
+                    return got.astype(want)
+                except (OverflowError, ValueError):     # e.g. dates beyond the inferred unit's range: as before
+                    pass
+    vals = np.append(col.to_numpy(dtype=object), None)     # ix == -1 reads the None
+    return pd.Series(vals[ix], index=index)
 
 
 _ISO_DATE = r"^\d{4}-\d{2}-\d{2}(?:[ T]00:00:00(?:\.0+)?)?$"

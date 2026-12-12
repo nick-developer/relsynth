@@ -45,7 +45,7 @@ def shop():
 # ---------------------------------------------------------------- values
 def test_extended_json_round_trip(tmp_path):
     d = {"_id": ObjectId("5bd761dcae323e45a93ccfe8"), "i": 3, "l": Long(5), "f": 1.5,
-         "m": decimal.Decimal("40.01"), "t": dt.datetime(2020, 1, 2, 3, 4, 5, 6000, tzinfo=dt.timezone.utc),
+         "m": decimal.Decimal("40.01"), "t": dt.datetime(2020, 1, 2, 3, 4, 5, 6000, tzinfo=dt.UTC),
          "b": True, "n": None, "a": [1, "x", {"y": 2}]}
     j = to_extjson_value(d)
     assert j["_id"] == {"$oid": "5bd761dcae323e45a93ccfe8"} and j["l"] == {"$numberLong": "5"}

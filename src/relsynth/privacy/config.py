@@ -40,7 +40,7 @@ DEFAULTS: dict[str, Any] = {
             # n_test_gated: test shadows when a context gates on the single most exposed
             # person (per_person: gate) and is not blocked; 128 halves the interval width
             "shadow": {"enabled": True, "n_train": 32, "n_test": 32, "n_test_gated": 128, "shadow_size": 1000,
-                       "targets_vulnerable": 10, "targets_random": 10, "n_jobs": 1},
+                       "targets_vulnerable": 10, "targets_random": 10, "n_jobs": "auto"},
         },
     },
     # fewer people than this in the privacy unit: a warning, and a forced fail in

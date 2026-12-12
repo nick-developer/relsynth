@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 
 from ..errors import PrivacyError
 from .accounting import dec, epsilon_of
@@ -215,7 +215,7 @@ class Ledger:
         if not (rho >= 0 and math.isfinite(rho) and delta >= 0):
             raise PrivacyError(f"bad reservation rho={rho} delta={delta}")
         self._check_run_id(run)
-        now = now or datetime.now(timezone.utc)
+        now = now or datetime.now(UTC)
         with self.reg.locked():
             st = self.state(domain, unit)
             if any(s.key == run for s in st.runs.values()):
@@ -229,7 +229,7 @@ class Ledger:
     def reserve_units(self, domain: str, run: str, plan: dict, now: datetime | None = None) -> list[int]:
         """Reserve for several units at once ({unit: (rho, delta)}): every unit's
         caps are checked first, so a refusal reserves nothing (Prop. 1704)."""
-        now = now or datetime.now(timezone.utc)
+        now = now or datetime.now(UTC)
         self._check_run_id(run)
         for u, (r, d) in plan.items():           # every figure first: a bad one must not leave others reserved
             if not (r >= 0 and math.isfinite(r) and d >= 0 and math.isfinite(d)):
@@ -296,7 +296,7 @@ class Ledger:
                         for k, v in st.runs.items()},
                "nondp_releases": list(st.nondp)}
         if caps.period is not None:
-            now = now or datetime.now(timezone.utc)
+            now = now or datetime.now(UTC)
             out["period_rho"] = st.charged(since=now - caps.period)[0]
             out["period_rho_cap"] = caps.period_rho
         return out
@@ -315,7 +315,7 @@ class Ledger:
                "per_release_rho_cap": caps.per_release_rho if caps.per_release_rho is not None else caps.lifetime_rho,
                "per_release_epsilon_cap": caps.per_release_epsilon or caps.lifetime_epsilon}
         if caps.period is not None:
-            now = now or datetime.now(timezone.utc)
+            now = now or datetime.now(UTC)
             out["period_rho_after"] = st.charged(since=now - caps.period)[0] + run_rho
             out["period_rho_cap"] = caps.period_rho
         return out

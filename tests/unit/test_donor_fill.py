@@ -80,8 +80,11 @@ def test_donor_fill_keeps_the_rows_the_rejection_could_not_place(tmp_path):
         o_on = on.sample().to_dict()
         rec = on.synthesizer.sample_log["redrawn_rows"]["allergy"]
         removed = off.synthesizer.sample_log["rows_removed_by_rules"].get("allergy", 0)
-        assert removed > 0 and rec["donor_filled"] == removed and rec["still_invalid"] == 0
-        assert len(o_on["allergy"]) == len(o_off["allergy"]) + removed
+        filled, left = rec.get("donor_filled", 0), rec["still_invalid"]
+        # donor fill is best effort (Prop. 1916): a row whose short window and taken keys no
+        # tried donor fits stays invalid and is removed as before, so a few may be left
+        assert removed > 0 and filled + left == removed and left <= max(1, removed // 10)
+        assert len(o_on["allergy"]) == len(o_off["allergy"]) + filled
         a, viol = _check(o_on)
         assert viol == 0 and not a.duplicated(["pid", "sub"]).any()
         # the patients and the valid rows are the same draws

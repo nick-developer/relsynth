@@ -15,6 +15,13 @@
 
 See docs/documents.md.
 """
-from .pipeline import DocumentSynthesizer
+from typing import TYPE_CHECKING
+
+from .._lazy import lazy_package
+
+if TYPE_CHECKING:       # static view of the lazy names (they load on first use)
+    from .pipeline import DocumentSynthesizer
+
+lazy_package(__name__, {"DocumentSynthesizer": ".pipeline"})
 
 __all__ = ["DocumentSynthesizer"]

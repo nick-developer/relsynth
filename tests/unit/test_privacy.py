@@ -195,6 +195,33 @@ def test_shadow_attack_raw_release_vs_population_generator():
     assert lo < 0.5 < hi or abs(noinfo.pooled["lira"]["auc"] - 0.5) < 0.12
 
 
+def _pop_profiles(ids, sd):
+    """A module-level shadow generator (forked workers call it): the people, resampled with the shadow's seed."""
+    pop = _people(1500, seed=3)
+    pop.index = [f"p{i}" for i in range(len(pop))]
+    return pop.loc[ids].sample(frac=1.0, random_state=sd % (2**32)).reset_index(drop=True)
+
+
+def test_shadow_attack_does_not_depend_on_n_jobs():
+    pop = _people(1500, seed=3)
+    pop.index = [f"p{i}" for i in range(len(pop))]
+    tids = ["p1", "p2"]
+    kinds = pd.Series({"p1": "random", "p2": "random"})
+    args = dict(shadow_size=100, n_train=4, n_test=4, seed=0, ref_profiles=pop.iloc[500:])
+    one = mia.shadow_attack(list(pop.index[3:500]), pop.loc[tids], kinds, _pop_profiles, n_jobs=1, **args)
+    four = mia.shadow_attack(list(pop.index[3:500]), pop.loc[tids], kinds, _pop_profiles, n_jobs=4, **args)
+    pd.testing.assert_frame_equal(one.targets, four.targets)
+    assert one.pooled == four.pooled
+
+
+def test_shadow_jobs_follow_synthesis_workers():
+    from relsynth.parallel import available_cpus
+    from relsynth.privacy.assess import _shadow_jobs
+    assert _shadow_jobs({"synthesis": {"workers": 3}}, {"n_jobs": "auto"}) == 3
+    assert _shadow_jobs({"synthesis": {}}, {}) == available_cpus()
+    assert _shadow_jobs({"synthesis": {"workers": 3}}, {"n_jobs": 2}) == 2
+
+
 def test_shadow_cache_reuses_fits(tmp_path):
     pop = _people(1500, seed=3)
     pop.index = [f"p{i}" for i in range(len(pop))]

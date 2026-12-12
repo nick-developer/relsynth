@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "relsynth-example-generator"
 version = "0.1.0"
 description = "A minimal third-party generator plug-in for relsynth (an example of the generator contract)."
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = "Apache-2.0"
 dependencies = ["relsynth>=1.0", "numpy", "pandas"]
 

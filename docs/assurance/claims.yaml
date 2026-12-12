@@ -263,6 +263,16 @@ claims:
       - prop: prop:pudp
       - source: "NIST SP 800-226, sec. 1.1 (DP protects against all attacks, including with auxiliary data)"
 
+  - id: PRV-51
+    doc: docs/privacy.md
+    area: privacy-measured
+    quote: "Fits run in parallel, on every CPU the process may use by default (n_jobs: auto follows synthesis.workers; set a number with --jobs; the report does not depend on it; forked workers are used on Linux only, so on Windows and macOS the fits run one after the other), and are cached with --cache, so a second run with the same settings costs only the attacks."
+    status: supported
+    evidence:
+      - test: tests/unit/test_privacy.py::test_shadow_attack_does_not_depend_on_n_jobs
+      - test: tests/unit/test_privacy.py::test_shadow_jobs_follow_synthesis_workers
+      - test: tests/unit/test_privacy.py::test_shadow_cache_reuses_fits
+
   # ------------------------------------------------------------------ docs/privacy.md: the quick check of every run (G5)
 
   - id: PRV-40
@@ -933,6 +943,60 @@ claims:
       - code: src/relsynth/runtime/partitioned.py::for_workers
       - test: tests/unit/test_runtime.py::test_workers_get_no_source_or_target_location
 
+  - id: SEC-20
+    doc: docs/security.md
+    area: security
+    quote:
+      - "| The host or cluster running the images | A compromised or vulnerable container: root in the container, writable system files, extra capabilities, known-vulnerable packages, tampered or substituted images | Non-root images that run read-only with every capability dropped, no build tools and no pip (apt stays, but runs only as root), a vulnerability gate, and signed images with SBOM and provenance (see Containers) |"
+      - "The final layers hold no compiler, curl, gpg, pip or package cache, and no copy of the installed wheels."
+      - "Tests (tests/container, run by .github/workflows/docker.yml on the built images): the end-to-end CLI suite and every command's --help run inside the CLI image under a host uid with group 0, read-only, with no capabilities; SQLite, CSV, Parquet and PostgreSQL sources; test_runs_as_uid_10001_group_0_with_a_read_only_root, test_no_new_privileges_and_no_capabilities, test_labels_and_no_build_tools_or_caches; for the service test_starts_hardened_under_an_arbitrary_uid_and_becomes_healthy, test_api_requires_authentication, test_root_filesystem_is_read_only_and_data_dir_writable and test_refuses_to_start_without_an_identity_provider."
+    status: supported
+    evidence:
+      - test: tests/container/test_cli_image.py::test_runs_as_uid_10001_group_0_with_a_read_only_root
+      - test: tests/container/test_cli_image.py::test_no_new_privileges_and_no_capabilities
+      - test: tests/container/test_cli_image.py::test_labels_and_no_build_tools_or_caches
+      - test: tests/container/test_cli_image.py::test_e2e_cli_suite_in_the_image
+      - test: tests/container/test_cli_image.py::test_every_command_and_subcommand_starts_in_the_image
+      - test: tests/container/test_service_image.py::test_starts_hardened_under_an_arbitrary_uid_and_becomes_healthy
+      - test: tests/container/test_service_image.py::test_root_filesystem_is_read_only_and_data_dir_writable
+    note: The container tests run only where the image variables are set (the docker workflow); elsewhere they are skipped.
+
+  - id: SEC-21
+    doc: docs/security.md
+    area: security
+    quote:
+      - "Trivy scans both images on every pull request that touches them, every week, and in the release workflow; any HIGH or CRITICAL finding that has a fixed version fails the job and stops that image's release before it is pushed (each image has its own gate and scans every published platform, linux/amd64 and linux/arm64; PyPI publishing waits for both images)."
+      - "Release images are built for linux/amd64 and linux/arm64 from the same wheel that is published on PyPI, pushed with BuildKit's SBOM and SLSA provenance attestations, signed with cosign (keyless, the certificate names build-images.yml at the release tag), verified with cosign in the same job, and recorded as GitHub artifact attestations."
+      - "The image is pushed by digest; the version and latest tags move to it only after the signature is verified, so a failed signing leaves the previous release's tags in place."
+    status: supported
+    evidence:
+      - test: tests/unit/test_image_workflows.py::test_docker_workflow_gates_on_fixable_high_and_critical
+      - test: tests/unit/test_image_workflows.py::test_release_images_are_scanned_multi_arch_attested_signed_and_verified
+      - test: tests/unit/test_image_workflows.py::test_pypi_upload_waits_for_the_images
+      - source: ".github/workflows/docker.yml, step 'Vulnerability gate (fixable HIGH/CRITICAL fail)'"
+      - source: ".github/workflows/build-images.yml, steps 'Vulnerability gate, every platform', 'Build and push by digest', 'Sign and verify (cosign keyless)', 'Tag the signed image'"
+    note: Workflow configuration, exercised by every pull request that touches the images, the package or the workflow (path filter of docker.yml), the weekly run (scan) and every release dry run (scan, push to a registry in the job, sign, verify); not a unit test.
+
+  - id: SEC-22
+    doc: docs/security.md
+    area: security
+    quote:
+      - "- The service refuses to start unauthenticated."
+    status: supported
+    evidence:
+      - test: tests/container/test_service_image.py::test_refuses_to_start_without_an_identity_provider
+      - test: tests/container/test_service_image.py::test_api_requires_authentication
+
+  - id: SEC-23
+    doc: docs/security.md
+    area: security
+    quote:
+      - "| Data held by worker processes | Rows or credentials reaching processes or machines that should not hold them | Forked workers on the same machine share the driver's memory and send back only results; models pickled for other processes or machines carry no source or target location (see Credentials) |"
+    status: supported
+    evidence:
+      - test: tests/unit/test_runtime.py::test_workers_get_no_source_or_target_location
+      - code: src/relsynth/parallel.py::pmap
+
   # ------------------------------------------------------------------ docs/governance/guide.md (T08)
 
   - id: GOV-01
@@ -1352,7 +1416,7 @@ claims:
   - id: RM-21
     doc: README.md
     area: security
-    quote: "The package's own CI is in .github/workflows/ci.yml: lint, security and licence scans, types, unit tests on Python 3.10–3.13 and three operating systems"
+    quote: "The package's own CI is in .github/workflows/ci.yml: lint, security and licence scans, types, unit tests on Python 3.12–3.15 on Linux, Windows and macOS"
     status: supported
     evidence:
       - report: .github/workflows/ci.yml
@@ -1405,7 +1469,7 @@ claims:
     status: supported
     evidence:
       - test: tests/unit/test_settings.py::test_promoted_constants_keep_the_1_0_values
-      - test: tests/unit/test_runtime.py::test_default_runtime_keeps_the_1_0_sampler
+      - test: tests/unit/test_runtime.py::test_executor_none_keeps_the_1_0_sampler
       - test: tests/unit/test_generators.py::test_copula_is_the_default_and_naming_it_changes_nothing
       - test: tests/unit/test_autotune.py::test_systematic_versus_sporadic
       - test: tests/unit/test_small_dims.py::test_segment_prior_off_by_default_and_wired_per_table
@@ -2824,7 +2888,7 @@ claims:
   - id: RT-01
     doc: docs/runtime.md
     area: structure
-    quote: "The output depends on the seed, the dataset index and partition_rows, and never on the executor or the number of workers."
+    quote: "The output depends on the seed, the dataset index and partition_rows, never on the executor or the number of workers (Props. 950, 1950-1952)."
     status: supported
     evidence:
       - prop: prop:rtdet
@@ -2866,11 +2930,46 @@ claims:
   - id: RT-05
     doc: docs/runtime.md
     area: structure
-    quote: "With executor: none (the default) the sampler and its output are those of 1.0, byte for byte."
-    status: partial
+    quote: "With executor: none the facts are sampled in one process by the sampler of 1.0 to 2.3 (byte for byte with streams: sequential)."
+    status: supported
     evidence:
-      - test: tests/unit/test_runtime.py::test_default_runtime_keeps_the_1_0_sampler
-    note: "The test shows the default run does not enter the partitioned runtime and repeats byte for byte; identity with the 1.0 release's own output is not compared."
+      - test: tests/unit/test_runtime.py::test_executor_none_keeps_the_1_0_sampler
+      - code: tools/identity_check.py::main
+      - source: "CI job settings-autotune, step 'Byte identity with main under the 2.3 settings' (--head-set synthesis.streams=sequential synthesis.runtime.executor=none)"
+
+  - id: RT-10
+    doc: docs/runtime.md
+    area: structure
+    quote: "Since 2.4 relsynth uses every CPU it may run on by default, and the output never depends on how many it uses."
+    status: supported
+    evidence:
+      - prop: prop:pardet
+      - prop: prop:parsample
+      - test: tests/unit/test_parallel.py::test_same_output_for_one_and_three_workers
+      - test: tests/unit/test_parallel.py::test_container_cpu_limit_caps_the_count
+      - test: tests/unit/test_runtime.py::test_default_runtime_is_partitioned_and_worker_independent
+      - code: tools/identity_check.py::main
+      - source: "CI job settings-autotune, step 'Same output with 1 and 4 workers under the default settings'"
+
+  - id: RT-11
+    doc: docs/runtime.md
+    area: statistics
+    quote: "synthesis.streams: keyed (default) gives every independent job its own random stream, keyed by labels that name it: a table's attribute fit (seed, fit, attributes, table), a segment's copula, a partition of a fact (seed, dataset, fact, partition)."
+    status: supported
+    evidence:
+      - prop: prop:pardet
+      - prop: prop:parlaw
+      - test: tests/unit/test_parallel.py::test_job_streams_do_not_depend_on_order
+
+  - id: RT-12
+    doc: docs/runtime.md
+    area: structure
+    quote: "Reproducing 2.3 output. streams: sequential with runtime.executor: none runs the 2.3 code path: the same seed gives the 2.3 datasets byte for byte (checked in CI on every fake scenario and the quickstart)."
+    status: supported
+    evidence:
+      - code: tools/identity_check.py::main
+      - source: "CI job settings-autotune, step 'Byte identity with main under the 2.3 settings'"
+      - test: tests/unit/test_parallel.py::test_keyed_and_sequential_streams_differ_but_both_validate
 
   - id: RT-06
     doc: docs/runtime.md

@@ -568,6 +568,24 @@ fit(self, tables: dict[str, pandas.DataFrame], stats=None)
 Fit the model.  `stats` (pushdown) maps fact tables given as uniform
 samples to their exact statistics (relsynth.pushdown.stats.TableStats):
 the relational model reads those facts only through the statistics.
+Independent jobs run on up to synthesis.workers processes (relsynth.parallel).
+
+#### `Synthesizer.job_stream`
+
+```python
+job_stream(self, *labels) -> numpy.random._generator.Generator
+```
+
+The random stream of one independent job of the fit, keyed by (seed, 'fit', labels)
+(relsynth.runtime.streams; Prop. 950): the same whichever process runs it and in whatever order.
+
+#### `Synthesizer.keyed_streams`
+
+```python
+keyed_streams(self) -> bool
+```
+
+synthesis.streams is keyed: independent jobs draw from their own streams (and may run in parallel).
 
 #### `Synthesizer.model_summary`
 
@@ -604,3 +622,11 @@ same steps with the facts split into partitions (sample_partitioned).
 scenario: the name of a scenario of synthesis.scenarios to apply
 (relsynth.scenarios; default synthesis.scenario), or False for none (the
 baseline, also when the spec names a scenario).
+
+#### `Synthesizer.workers`
+
+```python
+workers(self) -> int
+```
+
+The worker processes of this model's fit and sample (synthesis.workers; relsynth.parallel).

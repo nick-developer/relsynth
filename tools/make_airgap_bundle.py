@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXTRAS = "service,postgres,mysql,oracle,parquet"
+EXTRAS = "service,postgres,mysql,oracle,parquet,speed"   # the service image default (Dockerfile.service)
 THIRD_PARTY_IMAGES = ("postgres:16-alpine", "keycloak/keycloak:26.0.7")
 
 
@@ -79,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             tag = f"relsynth-service:{v}"
             run(["docker", "build", "-f", str(ROOT / "deploy/docker/Dockerfile.service"), "--build-arg", "OFFLINE=1",
-                 "-t", tag, str(ROOT)])
+                 "--build-arg", f"EXTRAS={a.extras}", "-t", tag, str(ROOT)])
             run(["docker", "save", "-o", str(out / "images" / f"relsynth-service-{v}.tar"), tag])
         finally:
             for f in wh.glob("*.whl"):

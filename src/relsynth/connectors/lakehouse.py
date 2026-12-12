@@ -52,7 +52,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 from typing import Any
 
@@ -110,7 +110,7 @@ def parse_time(value) -> datetime:
         t = value
     else:
         t = pd.Timestamp(str(value)).to_pydatetime()
-    return t if t.tzinfo is not None else t.replace(tzinfo=timezone.utc)
+    return t if t.tzinfo is not None else t.replace(tzinfo=UTC)
 
 
 def parse_partition(expr: str) -> tuple[str, str, int | None]:
@@ -543,7 +543,7 @@ class IcebergConnector(LakeConnector):
         tbl = self._table(table)
         out = []
         for s in reversed(tbl.snapshots()):
-            out.append({"version": s.snapshot_id, "time": datetime.fromtimestamp(s.timestamp_ms / 1000, timezone.utc).isoformat(),
+            out.append({"version": s.snapshot_id, "time": datetime.fromtimestamp(s.timestamp_ms / 1000, UTC).isoformat(),
                         "operation": str(s.summary.operation.value) if s.summary else None,
                         "relsynth": {k: v for k, v in (s.summary.additional_properties if s.summary else {}).items()
                                      if k.startswith("relsynth.")}})

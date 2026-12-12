@@ -16,7 +16,20 @@ from scipy.special import ndtr
 
 from ..copula import GaussianCopula
 from ..marginals import Marginal
+from ..parallel import pmap
+from ..runtime.streams import stream
 from .contract import Capabilities, TableGenerator
+
+
+def _fit_copula_job(shared, job):
+    """One copula of a table's fit with keyed streams: the pooled copula (rows drawn from the whole table) or a
+    segment's (rows drawn from the segment), its rows and its chain from the stream (base, kind, segment)."""
+    lo, hi, groups, p, kw, base = shared
+    kind, g, cap = job
+    rng = stream(base, kind, -1 if g is None else int(g))
+    rows = np.arange(len(groups)) if g is None else np.flatnonzero(groups == g)
+    idx = rng.permutation(rows)[:cap]
+    return GaussianCopula(p).fit(lo[idx], hi[idx], rng, **kw)
 
 
 class SegmentMarginals(TableGenerator):
@@ -210,14 +223,23 @@ class CopulaGenerator(SegmentMarginals):
         # correlation, so it is fitted on as many rows as a budget of rows x p^2
         # latent updates per sweep allows (the sampler's cost), at least 2 sample_rows
         n_pool = max(2 * cap, int(ccfg.get("pooled_cells", 1e6) // max(p * p, 1)))
+        fit_groups = [g for g in self.group_m if per_group_copula and p >= 2
+                      and int((groups == g).sum()) >= max(min_rows, 3 * p)]
+        if cfg.get("streams", "keyed") == "keyed":
+            # keyed streams (synthesis.streams): the pooled copula and every segment's copula are independent
+            # chains, each drawing its rows and its chain from its own stream, keyed by the table's stream and
+            # the segment, so they run in parallel (relsynth.parallel) with the same result for any workers
+            base = int(rng.integers(2 ** 63))
+            jobs = [("pooled", None, n_pool)] + [("group", g, cap) for g in fit_groups]
+            fitted = pmap(_fit_copula_job, jobs, shared=(lo, hi, groups, p, kw, base))
+            self.pooled = fitted[0]
+            self.copulas = {g: c for (_, g, _), c in zip(jobs[1:], fitted[1:])}
+            return self
         pooled_idx = rng.permutation(n)[: n_pool]
         self.pooled = GaussianCopula(p).fit(lo[pooled_idx], hi[pooled_idx], rng, **kw)
-        if per_group_copula:
-            for g in self.group_m:
-                idx = np.flatnonzero(groups == g)
-                if p >= 2 and len(idx) >= max(min_rows, 3 * p):
-                    idx = rng.permutation(idx)[:cap]
-                    self.copulas[g] = GaussianCopula(p).fit(lo[idx], hi[idx], rng, **kw)
+        for g in fit_groups:
+            idx = rng.permutation(np.flatnonzero(groups == g))[:cap]
+            self.copulas[g] = GaussianCopula(p).fit(lo[idx], hi[idx], rng, **kw)
         return self
 
     def posterior_draw(self, rng, mode="draw"):

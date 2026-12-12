@@ -126,6 +126,19 @@ two-set requirement are marked extra in `bench/datasets.py` (`REQUIRED_FEATURES`
 | messy values (codes for missing, negatives, outliers, stray text) (`messy_values`) | acs (weekly), adult (pr), census_kdd (weekly), online_retail_ii (weekly), stackexchange (weekly), nyc_tlc_1m (weekly), nyc_tlc_12m (monthly), open_food_facts (monthly), stress_s (pr), stress_m (weekly) | 10 |
 | small privacy units (under 200 people) (`small_privacy_units`) | chinook (pr), mimic_demo (weekly) | 2 |
 
+## Speed gate (2.4)
+
+`bench/speed.py` and `.github/workflows/speed.yml` keep synthesis, quality assessment and CLI start from
+getting slower. The job runs `python -m bench.speed run DATASETS --out speed-out/speed.json` (chinook and nyc_tlc_1m on pull requests to
+main that touch the package; adventureworks too in the weekly run) and then
+`python -m bench.speed check speed-out/speed.json`, which fails when a part (synthesis, quality, `--help`) or
+a synthesis stage that took at least 5 s in the baseline is more than 25% slower than in
+`bench/speed_baseline.json`. Every time is divided by the seconds of a fixed one-core calibration workload
+measured on the same runner before and after the datasets, so a slower or busier runner does not read as a
+regression. The baseline is a speed record of the main branch, written with `check --update`; rebuild it
+with the bench baseline. For where time goes (per-stage cores busy, py-spy), use `bench/profile.py` and the
+`profile` workflow.
+
 ## History record format (schema 1)
 
 ```json
