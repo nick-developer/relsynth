@@ -220,7 +220,8 @@ def execute(spec_or_path, *, scale=None, out=None, bundle_path=None, privacy=Tru
         n_sets = int(pc.get("datasets", 1)) if write and out is not False else 1
         for i in range(1, n_sets):
             extra = step(f"sample {i + 1}", lambda: syn.sample(index=i))
-            syn.release_sample_state()
+            if syn is not None:              # always here (fake came from it); for the type checker
+                syn.release_sample_state()
             if extra is not None:
                 extra = coerce_tables(extra, spec)
                 tgt = dataset_target(spec, out, i)
