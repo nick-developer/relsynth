@@ -36,12 +36,16 @@ on:
       records_from_run:
         description: "With rebuild_baseline: take the records of this earlier run id instead of running the bench"
         default: ""
+      set:
+        description: "Spec overrides for every run, space-separated KEY=VALUE (e.g. synthesis.streams=sequential synthesis.runtime.executor=none): two dispatches with the same seeds compare two settings"
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: bench-${{ github.ref }}-${{ inputs.tier || (github.event.schedule == '0 3 2 * *' && 'monthly') || 'weekly' }}
+  # a dispatch with overrides runs beside one without (a paired comparison of two settings)
+  group: bench-${{ github.ref }}-${{ inputs.tier || (github.event.schedule == '0 3 2 * *' && 'monthly') || 'weekly' }}-${{ inputs.set != '' }}
   cancel-in-progress: false
 
 env:
@@ -96,9 +100,16 @@ jobs:
           FAKE: ${{ matrix.part.fake }}
           # the Kaggle credential reaches only the job of the dataset read from Kaggle (bench/datasets.py KAGGLE)
           KAGGLE_API_TOKEN: ${{ contains(matrix.part.datasets, 'ibm_aml') && secrets.KAGGLE_API_TOKEN || '' }}
+          OVERRIDES: ${{ inputs.set }}
         run: |
+          sets=()
+          for kv in $OVERRIDES; do
+            # a setting path and a plain value only: the overrides reach the command as arguments, never as shell text
+            [[ "$kv" =~ ^[A-Za-z0-9_.]+=[A-Za-z0-9_.:-]+$ ]] || { echo "bad override: $kv" >&2; exit 2; }
+            sets+=(--set "$kv")
+          done
           # shellcheck disable=SC2086
-          python -m bench run ${DATASETS:+--datasets $DATASETS} --seeds "$SEEDS" $FAKE --out-dir bench-out --label "$TIER"
+          python -m bench run ${DATASETS:+--datasets $DATASETS} --seeds "$SEEDS" $FAKE --out-dir bench-out --label "$TIER" "${sets[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: "bench-history-${{ matrix.part.name }}", path: bench-out/ }
