@@ -30,7 +30,10 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import numerics  # noqa: F401  (first: pins the numerics before NumPy loads, as python -m bench does)
+from . import numerics
+
+# importing bench.numerics pins the numerics before NumPy loads, as python -m bench does; pin() is idempotent
+numerics.pin()
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "bench" / "speed_baseline.json"
