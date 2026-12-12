@@ -100,6 +100,8 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
+      # bench.profile_images opens the health URL with relsynth._http (http/https only)
+      - run: pip install .
       - run: python -m bench.profile_images --scan --out profile-out/images.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

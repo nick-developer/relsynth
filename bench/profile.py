@@ -36,7 +36,9 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from . import numerics  # noqa: F401  (first: pins the numerics before NumPy loads, as python -m bench does)
+from .numerics import pin as pin_numerics  # first: pins the numerics before NumPy loads, as python -m bench does
+
+pin_numerics()          # done by the import already; explicit, and a no-op once NumPy is loaded
 
 ROOT = Path(__file__).resolve().parents[1]
 _LINE = re.compile(r"^\[relsynth \d\d:\d\d:\d\d\] (.*)$")
@@ -68,7 +70,7 @@ def _sample(procs: dict) -> tuple[float, float]:
             procs[p.pid]._last = t.user + t.system
             rss += p.memory_info().rss
         except (psutil.NoSuchProcess, psutil.AccessDenied):
-            pass
+            pass                # the process ended (or is not ours): its last CPU time still counts below
         cpu += getattr(procs[p.pid], "_last", 0.0)
     return cpu, rss / (1 << 30)
 
@@ -204,7 +206,7 @@ def _cpu_model() -> str:
             if line.startswith("model name"):
                 return line.split(":", 1)[1].strip()
     except OSError:
-        pass
+        pass                    # no /proc (not Linux): the platform's own name below
     return platform.processor() or platform.machine()
 
 
@@ -265,7 +267,7 @@ def profile_dataset(name: str, seed: int, suites: list[str], rate: int, work: Pa
         rec["rows"] = doc.get("rows")
         rec["rows_total"] = sum(doc["rows"].values()) if isinstance(doc.get("rows"), dict) else None
     except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
-        pass
+        pass                    # the run printed no row counts (it failed): the record keeps its error
     rec["synthesis"] = r
     save(rec)
     aenv = {**env, "RELSYNTH_QUIET": "1"}

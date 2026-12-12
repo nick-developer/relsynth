@@ -106,7 +106,7 @@ rules:
     message: The random module in privacy or DP code; noise must come from the documented samplers (numpy Generator streams or OpenDP), whose guarantees the proofs assume.
     metadata: {category: security, references: ["docs/dp.md", "docs/proofs"]}
     paths:
-      include: ["src/relsynth/dp/", "src/relsynth/privacy/", "src/relsynth/governance/", "src/relsynth/textgen/"]
+      include: ["/src/relsynth/dp/", "/src/relsynth/privacy/", "/src/relsynth/governance/", "/src/relsynth/textgen/"]
     pattern-either:
       - pattern: random.$F(...)
       - pattern: numpy.random.seed(...)
@@ -148,7 +148,7 @@ rules:
     message: A filesystem path in the service built from a request or stored value without the realpath + prefix check of policy.check_source.
     metadata: {cwe: "CWE-22: Path Traversal", category: security}
     paths:
-      include: ["src/relsynth/service/"]
+      include: ["/src/relsynth/service/"]
     patterns:
       - pattern-either:
           - pattern: open($PATH, ...)

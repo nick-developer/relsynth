@@ -28,20 +28,20 @@ DEFAULT = ["chinook", "adventureworks", "contoso_sqlite"]
 
 
 def run_one(name: str, backend_cfg, scope: str = "aggregates") -> dict:
-    import relsynth as rs
     from relsynth.agents.backends import make_backend
     from relsynth.agents.evaluation import evaluate, truth_from_spec
     from relsynth.agents.review import review
+    from relsynth.api import introspect     # the function (relsynth.introspect is also a module)
     ds = DATASETS[name]
     loc = ds.location()
     t0 = time.perf_counter()
-    draft = rs.introspect(loc, declared=False).raw
+    draft = introspect(loc, declared=False).raw
     t_draft = time.perf_counter() - t0
     if name == "bi_corep_lr":
         truth_spec = yaml.safe_load(Path(ds.spec()).read_text(encoding="utf-8"))
         truth_kind = "curated spec"
     else:
-        truth_spec = rs.introspect(loc).raw
+        truth_spec = introspect(loc).raw
         truth_kind = "declared catalog"
     backend = make_backend(backend_cfg)
     res = review(draft, source=loc, backend=backend, scope=scope)
