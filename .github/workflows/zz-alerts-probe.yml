@@ -1,0 +1,24 @@
+name: alerts-probe
+# temporary: prints the open code-scanning alerts to the job log (removed before review)
+on:
+  push:
+    branches: [claude/project-thread-dkce46]
+    paths: [.github/workflows/zz-alerts-probe.yml]
+permissions:
+  contents: read
+  security-events: read
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          for p in 1 2 3 4; do
+            gh api "repos/$REPO/code-scanning/alerts?state=open&per_page=100&page=$p" \
+              --jq '.[] | [.number,.tool.name,.rule.id,(.rule.security_severity_level // .rule.severity),.most_recent_instance.location.path,.most_recent_instance.location.start_line,.most_recent_instance.message.text] | @tsv'
+          done
+          echo "--- dependabot"
+          gh api "repos/$REPO/dependabot/alerts?state=open&per_page=100" \
+            --jq '.[] | [.number,.security_advisory.severity,.dependency.package.name,.dependency.manifest_path,.security_vulnerability.first_patched_version.identifier] | @tsv' || true
