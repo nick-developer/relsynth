@@ -379,10 +379,15 @@ def domain_item(name: str, real, syn) -> dict:
 
 def _failure_text(el, limit: int = 600) -> str:
     """The assertion of a failed junit test case on one line, at most `limit` characters
-    (the message attribute, else the last lines of its text)."""
+    (the message attribute, else the last line of its text).  A longer message keeps its
+    start (the check and what it compared) and its end (where a traceback names the
+    exception), with " ... " between them."""
     lines = (el.text or "").strip().splitlines()
     text = " ".join((el.get("message") or (lines[-1] if lines else "") or "no message").split())
-    return text if len(text) <= limit else text[: limit - 3] + "..."
+    if len(text) <= limit:
+        return text
+    head = max(1, (limit - 5) // 3)
+    return text[:head] + " ... " + text[len(text) - (limit - 5 - head):]
 
 
 def run_fake(shard: str | None = None) -> dict:

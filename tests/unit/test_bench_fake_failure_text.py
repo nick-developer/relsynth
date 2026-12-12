@@ -17,10 +17,11 @@ def test_last_line_of_the_text_without_a_message():
     assert _failure_text(el) == "ValueError: bad input"
 
 
-def test_long_messages_are_cut():
-    el = ET.fromstring(f'<failure message="{"x" * 1000}"/>')
-    out = _failure_text(el, limit=50)
-    assert len(out) == 50 and out.endswith("...")
+def test_long_messages_keep_their_start_and_the_exception():
+    msg = "C00 Layer 1 checks: " + "frame " * 300 + "ValueError: bad input"
+    out = _failure_text(ET.fromstring(f'<failure message="{msg}"/>'), limit=80)
+    assert len(out) == 80 and " ... " in out
+    assert out.startswith("C00 Layer 1") and out.endswith("ValueError: bad input")
 
 
 def test_empty_failure():
