@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import zipfile
 from pathlib import Path
 
@@ -116,13 +117,16 @@ def test_no_source_row_is_persisted(client, flow, settings, store):
     arts = Artifacts(settings.data_dir, store, KeyWrapper("local", settings.master_key_ref))
     for a in store.artifacts("acme", flow["run"]["id"]):
         assert SECRET_MARK.encode() not in arts.read_bytes("acme", a), a["name"]
+    # the files and the metadata store hold random ids, hashes and base64 text, where the three-letter marker
+    # alone turns up by chance (about 1 in 260,000 per position): there a source value is matched whole
+    real = re.compile(rf"{SECRET_MARK}\d{{4}}Person".encode())
     for f in Path(settings.data_dir).rglob("*"):
-        # Ciphertext is checked decrypted above: random bytes contain a short marker by chance
+        # Ciphertext is checked decrypted above
         if f.is_file() and f.suffix != ".enc":
-            assert SECRET_MARK.encode() not in f.read_bytes(), f
+            assert not real.search(f.read_bytes()), f
     assert not list((Path(settings.data_dir) / "work").rglob("*.csv"))       # plaintext work files are gone
     dump = "\n".join(store.engine.raw_connection().driver_connection.iterdump())
-    assert SECRET_MARK not in dump
+    assert not real.search(dump.encode())
 
 
 def test_tenant_isolation_on_every_route(client, flow):

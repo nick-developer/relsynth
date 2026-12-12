@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from unit.test_reserved_unknown_keys import _db as _forum, _spec as _forum_spec  # noqa: E402
 from unit.test_derived_link_rules import RULE as WARD_RULE, _rate as _ward_rate, _spec as _ward_spec, _ward  # noqa: E402
 from unit.test_donor_fill import _check as _clinic_check, _clinic, _spec as _clinic_spec  # noqa: E402
+from unit.test_entity_donor_fill import _db as _visits, _late as _visit_late, _spec as _visit_spec  # noqa: E402
 from unit.test_unique_strata_relabel import bank as _bank2, spec as _bank2_spec  # noqa: E402
 from unit.test_strata_relabel import HEAD, _spec as _town_spec, _town  # noqa: E402
 from unit.test_scoped_rules import RULE, _bank, _first_share, _spec as _bank_spec  # noqa: E402
@@ -197,3 +198,25 @@ def test_c1918_unique_role_keys_hold_and_strata_follow_the_accounts(tmp_path):
         assert not (~rule_ok(d, {"table": "disp", "type": "check", "expr": "notnull(type) and type == 'OWNER'",
                                  "scope": "any", "by": "account_id"}, pk="disp_id")).any()
     assert fired > 0
+
+
+def test_c1919_entity_donor_fill_places_rows_inside_their_window(tmp_path):
+    db = tmp_path / "vo.db"
+    _visits(db)
+    filled = 0
+    for seed in (1, 2, 3):
+        off = rs.fit(_visit_spec(db, "off"), seed=seed).sample().to_dict()
+        m = rs.fit(_visit_spec(db, "on"), seed=seed)
+        on = m.sample().to_dict()
+        filled += m.synthesizer.sample_log.get("donor_fill", {}).get("orders", 0)
+        # (a) no row is left after the end of its visit; (b) the visits, rows and links are the same draws
+        assert _visit_late(on) == 0
+        assert on["visits"].equals(off["visits"])
+        assert on["orders"][["o_id", "o_visit"]].equals(off["orders"][["o_id", "o_visit"]])
+        # (b) only rows that broke the rule changed
+        late0 = pd.to_datetime(off["orders"]["o_time"]) >= pd.to_datetime(
+            off["orders"]["o_visit"].map(off["visits"].set_index("v_id")["v_end"]))
+        changed = (on["orders"]["o_cat"].astype(str) != off["orders"]["o_cat"].astype(str)) | \
+            (on["orders"]["o_time"].astype(str) != off["orders"]["o_time"].astype(str))
+        assert not (changed & ~late0).any()
+    assert filled > 0

@@ -527,6 +527,9 @@ def sample_occupancy(fk, th, z1, z2, m_real, rng):
     m_syn = np.array([len(J) for J in mem2], float)
     ra = fk.get("row_active")
     active = np.asarray(ra, bool) if ra is not None and len(ra) == len(z1) else rng.random(len(z1)) < pi[z1]
+    if fk.get("occ_min_one") and not (ra is not None and len(ra) == len(z1)):
+        # mandatory participation: every anchor row is active (the engine's _sample_occ)
+        active = np.ones(len(z1), bool)
     us, vs, bl = [], [], []
 
     def draw(sel):
