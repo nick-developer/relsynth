@@ -638,3 +638,26 @@ def test_bench_pins_numerics_before_numpy_loads():
         out = subprocess.run([sys.executable, "-c", probe], env=env, capture_output=True, text=True,
                              check=True).stdout
         assert out.strip() == "[]"
+
+
+def test_coerce_leaves_the_callers_frame_unchanged_and_coerce_each_casts_in_place():
+    import numpy as np
+    import pandas as pd
+
+    from relsynth.data import coerce, coerce_each
+
+    spec = {"tables": {"t": {"columns": {"k": {"type": "id"}, "x": {"type": "float"}, "c": {"type": "categorical"},
+                                         "d": {"type": "date"}}}}}
+    df = pd.DataFrame({"k": [1.0, 2.0, np.nan], "x": ["1.5", "x", None], "c": [1.0, np.nan, 3.0],
+                       "d": ["2020-01-02", "bad", None], "drop": [1, 2, 3]})
+    before = df.copy()
+    out = coerce(df, spec["tables"]["t"])
+    pd.testing.assert_frame_equal(df, before)            # no deep copy first, yet the input is never written to
+    assert list(out.columns) == ["k", "x", "c", "d"]
+    assert out["x"].tolist()[0] == 1.5 and np.isnan(out["x"].tolist()[1])
+    assert out["c"].tolist()[0] == "1" and out["k"].dtype == "Int64"
+    tables = {"t": df}
+    same = coerce_each(tables, spec)
+    assert same is tables and tables["t"] is not df      # the dict is updated table by table
+    pd.testing.assert_frame_equal(tables["t"], out)
+    pd.testing.assert_frame_equal(df, before)

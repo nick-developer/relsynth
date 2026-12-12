@@ -425,7 +425,7 @@ class FittedModel:
         {"default": x, "tables": {name: y}}); scenario names a scenario of
         synthesis.scenarios to apply (docs/scenarios.md; default: the spec's
         synthesis.scenario; False: none, the baseline)."""
-        from .data import coerce
+        from .data import coerce_each
         if dataset is None:
             dataset, self._next = self._next, self._next + 1
         sc = _scale_section(scale, self.spec)
@@ -435,7 +435,7 @@ class FittedModel:
             raise
         except Exception as e:  # noqa: BLE001
             raise EngineError(f"sampling failed: {e}") from e
-        out = {t: coerce(df, self.spec["tables"][t]) for t, df in out.items()}
+        out = coerce_each(out, self.spec)
         return SyntheticData(out, self.spec, dataset, dict(self.synthesizer.sample_log))
 
     def evaluate(self, data: SyntheticData | Mapping, privacy: bool = True) -> EvaluationReport:

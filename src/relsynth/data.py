@@ -281,12 +281,14 @@ def coerce(df: pd.DataFrame, tspec: dict, optional=(), notes=None, table="") -> 
     `optional` (lookups, derived and aggregate columns) may be absent: they are
     computed from the rest of the database (relsynth.prepare).  What the casts
     turn into nulls is listed in `notes`."""
-    df = df.copy()
     cols = [c for c in tspec["columns"] if c in df.columns]
     missing = set(tspec["columns"]) - set(df.columns) - set(optional)
     if missing:
         raise ValueError(f"columns missing from data: {sorted(missing)}")
-    df = df[cols]
+    # a new frame over the kept columns: each cast below replaces a whole column, so the caller's frame is
+    # never written to, and no deep copy of every column (a full second copy of a large table, consolidated
+    # block by block) is made first
+    df = df.loc[:, cols].copy(deep=False)
     for c, cs in tspec["columns"].items():
         if c not in df.columns:
             continue
@@ -316,6 +318,16 @@ def coerce(df: pd.DataFrame, tspec: dict, optional=(), notes=None, table="") -> 
             else:
                 df[c] = o.where(s.isna(), s.astype(str))
     return df
+
+
+def coerce_each(tables: dict, spec: dict) -> dict:
+    """coerce() every table of `tables` (a dict the caller hands over: it is updated in place and returned),
+    one table at a time, so each frame read before is released as soon as its cast copy exists.  A dict
+    comprehension keeps every input table alive until the last cast finishes: with a large synthetic output
+    that is a second copy of the whole dataset at the end of the run."""
+    for t in list(tables):
+        tables[t] = coerce(tables[t], spec["tables"][t])
+    return tables
 
 
 def _typed_text(s: pd.Series) -> bool:
