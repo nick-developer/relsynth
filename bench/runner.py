@@ -377,6 +377,19 @@ def domain_item(name: str, real, syn) -> dict:
     return {"id": f"domain:{name}", "pass": (s == r) if identity else None, "value": s, "real": r}
 
 
+def _failure_text(el, limit: int = 600) -> str:
+    """The assertion of a failed junit test case on one line, at most `limit` characters
+    (the message attribute, else the last line of its text).  A longer message keeps its
+    start (the check and what it compared) and its end (where a traceback names the
+    exception), with " ... " between them."""
+    lines = (el.text or "").strip().splitlines()
+    text = " ".join((el.get("message") or (lines[-1] if lines else "") or "no message").split())
+    if len(text) <= limit:
+        return text
+    head = max(1, (limit - 5) // 3)
+    return text[:head] + " ... " + text[len(text) - (limit - 5 - head):]
+
+
 def run_fake(shard: str | None = None) -> dict:
     """The statistical check suite C00-C78, one result per check."""
     rec = {"dataset": "fake", "seed": None}
@@ -397,7 +410,11 @@ def run_fake(shard: str | None = None) -> dict:
                 if not m:
                     continue
                 skipped = tc.find("skipped") is not None
-                failed = tc.find("failure") is not None or tc.find("error") is not None
+                bad = tc.find("failure") if tc.find("failure") is not None else tc.find("error")
+                failed = bad is not None
+                if failed:
+                    # the reason in the job log: a failed check is otherwise only "pass: false"
+                    print(f"[bench] fake suite: {m.group(1)} failed: {_failure_text(bad)}", flush=True)
                 checks.append({"id": f"science:{m.group(1)}", "pass": None if skipped else not failed})
         else:
             rec["error"] = "pytest wrote no junit report"

@@ -380,6 +380,11 @@ def sample_partitioned(syn, scale=None, index=None, executor: Executor | dict | 
             parts = [_task(shared, blocks[0])]
         frames = [r[0] for r in parts]
         df = pd.concat(frames, ignore_index=True) if len(frames) > 1 else frames[0].reset_index(drop=True)
+        _join_late(syn, f, frames, [r[4] for r in parts])
+        # the partitions' frames are in df now: free them before the next fact (a large fact's
+        # rows were held twice, as partitions and joined, until the end of this loop)
+        parts = [(None, *r[1:]) for r in parts]
+        del frames
         for c in parts[0][2]:
             if (f, c) in syn.pii:
                 from ..engine import _unique_codes
@@ -388,7 +393,6 @@ def sample_partitioned(syn, scale=None, index=None, executor: Executor | dict | 
                 df[c] = np.arange(1, len(df) + 1)
         for r in parts:
             _merge_log(syn.sample_log, r[3])
-        _join_late(syn, f, frames, [r[4] for r in parts])
         if getattr(syn, "_scen", None) is not None:
             # a scenario's marginal maps run once on the joined, finished table (whole-
             # table ranks), as in Synthesizer.sample (relsynth.scenarios)

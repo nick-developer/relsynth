@@ -281,12 +281,17 @@ def coerce(df: pd.DataFrame, tspec: dict, optional=(), notes=None, table="") -> 
     `optional` (lookups, derived and aggregate columns) may be absent: they are
     computed from the rest of the database (relsynth.prepare).  What the casts
     turn into nulls is listed in `notes`."""
-    df = df.copy()
     cols = [c for c in tspec["columns"] if c in df.columns]
     missing = set(tspec["columns"]) - set(df.columns) - set(optional)
     if missing:
         raise ValueError(f"columns missing from data: {sorted(missing)}")
-    df = df[cols]
+    # a new frame of the spec's columns; each cast below replaces a whole column of it, so the
+    # caller's frame is never changed.  No deep copy first: it consolidated every block of a
+    # large table at once and doubled its memory (TPC-DS SF1 went past the bench's 12 GiB).
+    # With copy-on-write (pandas 3, or pandas 2 with the option on) the columns left as they
+    # are stay shared until someone writes to them; without it a later in-place write to the
+    # result would reach the caller's frame, so the selection is copied as before.
+    df = df[cols].copy(deep=not _copy_on_write())
     for c, cs in tspec["columns"].items():
         if c not in df.columns:
             continue
@@ -316,6 +321,23 @@ def coerce(df: pd.DataFrame, tspec: dict, optional=(), notes=None, table="") -> 
             else:
                 df[c] = o.where(s.isna(), s.astype(str))
     return df
+
+
+def _copy_on_write() -> bool:
+    """Whether pandas runs with copy-on-write (always from pandas 3)."""
+    if int(pd.__version__.split(".", 1)[0]) >= 3:
+        return True
+    return pd.get_option("mode.copy_on_write") is True     # "warn" is not copy-on-write
+
+
+def coerce_tables(tables: dict, spec: dict) -> dict:
+    """coerce() each table of `tables` to its spec in place, table by table, so the
+    uncast frame of a table can be freed before the next one is cast (a dict
+    comprehension keeps every uncast table alive until the last cast is done).
+    Returns `tables`."""
+    for t in list(tables):
+        tables[t] = coerce(tables[t], spec["tables"][t])
+    return tables
 
 
 def _typed_text(s: pd.Series) -> bool:

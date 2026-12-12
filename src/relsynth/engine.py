@@ -3602,6 +3602,19 @@ class Synthesizer:
         return {"out": out, "zs": zs, "keys": keys, "scale": sc, "t0": t0, "index": index,
                 "prng": prng, "mode": mode}
 
+    # per-dataset state the last sample() keeps on the model: its internal tables (as large as the
+    # dataset), the entities' segments and keys, the facts' conditioning values and late-rule groups,
+    # the link weight cache and edge masks.  extend (relsynth.timeseries.incremental) reuses the first
+    # three when present and samples the dataset again when not; nothing else reads them after sample().
+    _SAMPLE_STATE = ("internal_out", "_zs", "_keys", "_given", "_late_groups", "_wcache", "_edge_masks")
+
+    def release_sample_state(self) -> None:
+        """Drop what the last sample() kept on the model (_SAMPLE_STATE), so a caller that has
+        taken the dataset does not hold a second copy of it (relsynth run casts and writes the
+        tables after sampling; the model's references would keep every replaced column alive)."""
+        for name in self._SAMPLE_STATE:
+            self.__dict__.pop(name, None)
+
     def _sample_end(self, ctx):
         """The last part of sample(): hidden columns dropped, aggregates, the
         external form of the tables."""
