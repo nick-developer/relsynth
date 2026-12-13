@@ -2,6 +2,14 @@
 
 **Bayesian synthetic data for whole relational databases.** relsynth reads a database (Oracle, SQL Server, PostgreSQL, MySQL, MariaDB, SQLite), a cloud warehouse (Databricks SQL, Microsoft Fabric, Snowflake, BigQuery), a lakehouse table (Apache Iceberg, Delta Lake) or a folder of CSV or Parquet files. It identifies the tables, keys, links and business rules, fits one Bayesian model of the whole schema, and writes a synthetic database with the same table structure. Every primary and foreign key resolves, every rule holds, and the statistics match the source. Each statement the engine relies on is a numbered proposition with a proof ([docs/proofs/relsynth-proofs.pdf](docs/proofs/relsynth-proofs.pdf)) and a test that checks it.
 
+> **Alpha.** relsynth 2.4 is the first Alpha release for a wider audience of database administrators, data
+> scientists and backend developers. It is tested on 20 benchmark datasets, but interfaces, settings and draws may
+> still change between 2.x releases. Start with [getting started](docs/getting-started.md), read the
+> [known limitations](docs/known-limitations.md), and tell us what breaks through
+> [GitHub issues](docs/reporting-issues.md) (never attach rows or values from your data).
+
+Release 2.4 adds a **universal score and grade** (0-100 per area for fidelity, utility, privacy and integrity, an A-F grade with privacy and integrity gates, and an explanation of every number: [reading the score](docs/reading-the-score.md)), **generator selection** per table by trial or by rules, **signed Docker images** for the CLI and the service on GitHub Container Registry ([docs/docker.md](docs/docker.md)), **parallel fit and sample by default** on every core with per-table random streams, a faster CLI and engine, generic fidelity fixes found on the benchmark datasets (scoped first/last/any rules, donor fill, stratum relabelling, mandatory participation, calendar-day date offsets), sample notebooks for banking and healthcare, and a getting-started guide. It needs Python 3.12 or newer. Draws change for the same seed; see the [changelog](CHANGELOG.md#240-2026-12-13) for the list and the settings that restore 2.3.0 output.
+
 Release 2.3 adds **neural generators** (`tvae`, `ddpm` and the family generator `ctvae`, opt-in), **what-if scenarios** with self-exciting event histories and status chains, **generator selection** by rules or by trial, **DP stage 1 inside the source database**, spec-driven **segment shrinkage** for small tables, many fidelity fixes in the engine (count laws, sequences, role-playing links, late rules, unique keys, categorical repair) and a **benchmark matrix** of 30 datasets in PR, weekly and monthly tiers. Draws change for the same seed where these fixes apply; see the [changelog](CHANGELOG.md#230-2026-12-05) for the list and the setting that restores each.
 
 Release 2.2 closes privacy gaps found by a roadmap audit: **several privacy units** in one DP run with composite keys followed and generated, a **quick privacy check** at the end of `relsynth run` by default (not in DP mode), an opt-in **privacy margin for small dimension tables** (segment shrinkage and a near-copy guard), privacy benchmarks for **every built-in generator**, and `cart` smoothing continuous values by default. See the [changelog](CHANGELOG.md#220-2026-11-13) for the other skip conditions.
@@ -18,11 +26,12 @@ relsynth run spec.yaml --target "sqlite:synthetic.db" --fail-under 0.98
 
 | You are | Start with |
 |---|---|
+| New to relsynth | [Getting started](docs/getting-started.md): a first run on a sample database in a few minutes, then a guide by role |
 | A business user who wants test data or a shareable copy of a database | [Quick start (command line)](#quick-start-command-line), then the [user guide](docs/user-guide.md) |
-| A data scientist or engineer who wants it in Python | [Quick start (Python)](#quick-start-python), then the [API reference](docs/api.md) |
+| A data scientist or engineer who wants it in Python | [Quick start (Python)](#quick-start-python), the [sample notebooks](examples/notebooks/README.md) (banking, healthcare), then the [API reference](docs/api.md) |
 | Setting up a CI/CD job | [CI/CD](#cicd) and [docs/cicd.md](docs/cicd.md) |
 | Running relsynth as a service for many teams (SSO, approvals, Kubernetes, air-gapped) | [docs/service/](docs/service/README.md) |
-| A privacy officer or data protection officer | [Privacy and differential privacy](#privacy-differential-privacy-and-governance), [docs/privacy.md](docs/privacy.md), [docs/dp.md](docs/dp.md), [governance](docs/governance/guide.md) |
+| A privacy officer or data protection officer | [Reading the score](docs/reading-the-score.md), [Privacy and differential privacy](#privacy-differential-privacy-and-governance), [docs/privacy.md](docs/privacy.md), [docs/dp.md](docs/dp.md), [governance](docs/governance/guide.md) |
 | Synthesising MongoDB, Cosmos DB, DynamoDB or Couchbase collections | [Document databases](#document-databases) and [docs/documents.md](docs/documents.md) |
 | On a privacy, legal or audit team | [docs/assurance/](docs/assurance/README.md): the assurance case, regulation mapping, DPIA template and claim register |
 | A database administrator | [Connectors](docs/connectors.md), [security](docs/security.md), [large tables](docs/pushdown.md) |
@@ -114,16 +123,18 @@ pip install "relsynth[text-pii]"           # optional: Presidio, spaCy and GLiNE
 From a checkout or a wheel file:
 
 ```bash
-pip install .                   # or: pip install relsynth-2.3.0-py3-none-any.whl
+pip install .                   # or: pip install relsynth-2.4.0-py3-none-any.whl
 relsynth version                # versions of relsynth and its main dependencies
 ```
 
-A container image is described in the [Dockerfile](Dockerfile) (all drivers and ODBC Driver 18 included):
+Signed container images for linux/amd64 and linux/arm64 are on GitHub Container Registry: the CLI with every driver and ODBC Driver 18, and the service ([docs/docker.md](docs/docker.md) shows how to verify their signatures and run them hardened):
 
 ```bash
-docker build -t relsynth:2.3.0 .
-docker run --rm -v "$PWD:/work" -e PGPASSWORD relsynth:2.3.0 run /work/spec.yaml --json
+docker run --rm -v "$PWD:/work" -e PGPASSWORD ghcr.io/nick-developer/relsynth:2.4.0 run /work/spec.yaml --json
+docker pull ghcr.io/nick-developer/relsynth-service:2.4.0   # configure it as in docs/service/deployment.md
 ```
+
+To build them yourself: `docker build -t relsynth:2.4.0 .` (CLI, [Dockerfile](Dockerfile)) and `docker build -f deploy/docker/Dockerfile.service -t relsynth-service:2.4.0 .`.
 
 ## Quick start (command line)
 
@@ -324,7 +335,7 @@ A job that refreshes a test database every night and fails when quality drops:
 
 ```yaml
 # .github/workflows/synthetic-data.yml (excerpt)
-- run: pip install "relsynth[postgres]==2.3.0"
+- run: pip install "relsynth[postgres]==2.4.0"
 - run: relsynth check spec.yaml --connect --json
 - run: relsynth run spec.yaml --target-url-env TEST_DB_URL --fail-under 0.98 --json > run.json
   env:
@@ -377,7 +388,7 @@ The relational part of the model is unchanged: Proposition 100 proves it, and a 
 - **Generator plug-ins** ([docs/generators.md](docs/generators.md), [docs/compute.md](docs/compute.md)). `tables.<t>.generator` picks the model of a table's columns; the engine keeps keys, links, segments, counts and rules whatever the generator. Third-party generators install through the `relsynth.generators` entry point; `compute.yaml` presets control GPUs.
 - **Neural generators** ([docs/neural.md](docs/neural.md), `relsynth[neural]`). `tvae` (a conditional tabular VAE) and `ddpm` (TabDDPM-style diffusion, conditioned on the row's segment like ClavaDDPM) model a table's columns through relsynth's Bayesian marginals, on the CPU or a GPU. `ctvae` draws the rows that share an anchor row (the lines of an invoice, an account's transactions) jointly, with a transformer prior over the rows of a family. Optional DP-SGD reports its epsilon for the network weights; DP mode remains the formal guarantee.
 - **Generator selection** ([docs/generators.md](docs/generators.md), `synthesis.generator_selection`). `off` (the default) keeps the spec's generator; `auto` picks each table's generator by rules on its size, column kinds and compute; `trial` fits every installed candidate and keeps the one with the fewest failed privacy items, then the best scorecard. The choice and its reasons are in the diagnostics bundle.
-- **Engine settings and autotune** ([docs/settings.md](docs/settings.md), [docs/autotune.md](docs/autotune.md)). 146 settings with type, range and the checks they affect, from defaults, a settings file, presets (`fast`, `thorough`), the spec or `--set`. Adding the settings changed no output: their defaults reproduce the earlier engine byte for byte. Release 2.2.0 kept that output (its small-dimension settings were off by default); release 2.3.0 keeps them off and adds `marginals.segment_prior_rows: auto`, segment shrinkage with its strength estimated from the data, which a spec turns on per table. `relsynth autotune` separates systematic failures from noise over several seeds and changes settings until your objectives hold, or says why they cannot.
+- **Engine settings and autotune** ([docs/settings.md](docs/settings.md), [docs/autotune.md](docs/autotune.md)). 175 settings with type, range and the checks they affect, from defaults, a settings file, presets (`fast`, `thorough`), the spec or `--set`. Adding the settings changed no output: their defaults reproduce the earlier engine byte for byte. Release 2.2.0 kept that output (its small-dimension settings were off by default); release 2.3.0 keeps them off and adds `marginals.segment_prior_rows: auto`, segment shrinkage with its strength estimated from the data, which a spec turns on per table. `relsynth autotune` separates systematic failures from noise over several seeds and changes settings until your objectives hold, or says why they cannot.
 - **Partitioned generation** ([docs/runtime.md](docs/runtime.md)). `synthesis.runtime` runs fact rows in partitions on the `local`, `process` or `spark` executor. Each partition draws from a Philox stream keyed by seed, dataset, fact and partition, so the output is the same for 1, 8 or 64 workers and for Spark (Prop. 950).
 - **IR 2.0** ([docs/ir-guide.md](docs/ir-guide.md)). One versioned document describes a data estate: entities with shapes (record, document, node, edge, event), nested arrays, keys, references, hierarchies, time and versioning, partitions, rules and the privacy unit. 1.0 specs convert without loss (same synthetic data); ODCS v3 data contracts and OpenLineage are exported and checked.
 
@@ -536,6 +547,8 @@ What each test module covers is in [docs/testing.md](docs/testing.md).
 
 ## Limitations
 
+[docs/known-limitations.md](docs/known-limitations.md) lists what this Alpha release does not yet do well, measured on the benchmark datasets, with workarounds. In general:
+
 - The scorecard on real data compares with the source, which is itself only one draw. A check can fail by chance, and each check's level is reported (`alpha`).
 - Rules that hold on every source row but are not declared or found are reproduced statistically, not exactly. Declare them in the spec.
 - Differential privacy mode releases one-way statistics, degrees and one correlation matrix per table, so its utility is nearly flat in ε (0.80–0.91 of the checks pass from ε = 0.5 to 8 on Chinook, Contoso and AdventureWorks). It has one privacy unit, no in-database pushdown, and placeholders for pii, text and binary columns ([docs/dp.md](docs/dp.md)). `measure: mst` or `aim` release privately chosen two-way marginals instead: on one table the two-way error drops by about a quarter and falls with ε up to about ε = 4, while on the multi-table databases the share of checks passing stays within the copula's intervals (docs/dp.md sec. 7).
@@ -548,6 +561,12 @@ What each test module covers is in [docs/testing.md](docs/testing.md).
 
 | Document | Contents |
 |---|---|
+| [docs/getting-started.md](docs/getting-started.md) | A first run on the bundled sample database, then where to go by role |
+| [examples/notebooks/](examples/notebooks/README.md) | Sample notebooks: banking (IBM AML) and healthcare (Synthea) |
+| [docs/reading-the-score.md](docs/reading-the-score.md) | The score and grade: areas, gates, sensitivity, what to do about a low score |
+| [docs/known-limitations.md](docs/known-limitations.md) | What the Alpha release does not do well yet, with workarounds |
+| [docs/docker.md](docs/docker.md) | The CLI and service images: verify, run hardened, build |
+| [docs/reporting-issues.md](docs/reporting-issues.md) | Reporting a problem without sharing your data |
 | [docs/user-guide.md](docs/user-guide.md) | The workflow step by step, with a worked example |
 | [docs/spec-reference.md](docs/spec-reference.md) | Every specification option, with recipes ([template](docs/spec-template.yaml)) |
 | [docs/settings.md](docs/settings.md) | Engine settings: settings files, presets, per-table overrides, editable attributes ([reference](docs/settings-reference.md)) |

@@ -1,7 +1,7 @@
 # relsynth with every database driver, for CI/CD jobs and scheduled runs.
 #
-#   docker build -t relsynth:2.3.0 .
-#   docker run --rm -v "$PWD:/work" -e PGPASSWORD relsynth:2.3.0 run /work/spec.yaml --json
+#   docker build -t relsynth:2.4.0 .
+#   docker run --rm -v "$PWD:/work" -e PGPASSWORD relsynth:2.4.0 run /work/spec.yaml --json
 #
 # The image runs as an unprivileged user (uid 10001, group 0, so it also runs under an arbitrary
 # uid as on OpenShift), needs no writable root filesystem (mount the folder with the spec and any

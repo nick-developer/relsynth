@@ -14,6 +14,7 @@ authors = [{ name = "nick-developer" }]
 maintainers = [{ name = "nick-developer" }]
 keywords = ["synthetic data", "relational databases", "Bayesian", "privacy", "data warehouse", "test data"]
 classifiers = [
+    "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Operating System :: OS Independent",
