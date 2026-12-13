@@ -83,6 +83,15 @@ The 1.0 scorecard items keep their limits and outcomes and are placed in an
 area: {", ".join(f"`{k}` -> {v}" for k, v in SCORECARD_AREAS.items())}; every
 other 1.0 item is fidelity.
 
+The disclosure items (`dcr_ratio`, `exact_match_rate` and the three text items) judge content the
+generator produced: rows the spec copies on purpose (a table's unknown members, every row of a
+`mode: copy` table) are left out on both sides. The report counts the excluded synthetic
+unknown-member rows (`unknown_members_excluded_from_privacy`) and names each text column not
+judged with the reason (`text_skipped`: `copy` for a copied table; Prop. 1912). Runs of tokens
+(`text_rare_ngram_copies`) are compared in the text generator's token space, where e-mail
+addresses and long numbers are the placeholders the generator fills, so a filled address is not
+counted as a copied run; rare tokens and whole texts are still judged on the raw text (Prop. 1913).
+
 ## Score and grade (Props 1930-1934)
 
 Every report (`relsynth evaluate`, `relsynth run`, `relsynth.assess_quality`)
