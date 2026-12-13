@@ -254,7 +254,7 @@ jobs:
           shopt -s nullglob
           # records of a run with spec overrides (inputs.set) never become the baseline, also when
           # imported later through records_from_run
-          over=(bench-out/OVERRIDES bench-out/*/OVERRIDES)
+          over=(bench-out/OVERRIDE[S] bench-out/*/OVERRIDE[S])   # globs: nullglob drops them when absent
           if [ ${#over[@]} -gt 0 ]; then echo "run $RUN was dispatched with spec overrides: not a baseline" >&2; exit 1; fi
           copied=()
           for f in bench-out/*/*.json; do
