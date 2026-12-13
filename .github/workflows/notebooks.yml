@@ -1,0 +1,63 @@
+name: notebooks
+
+# The sample notebooks of examples/notebooks run end to end: healthcare (Synthea 1K) and banking (a subsample
+# of IBM's AML data, read from Kaggle with the KAGGLE_API_TOKEN secret, which only that job receives).
+# Pull requests that touch them, weekly, and on request; a branch push runs them when the commit message
+# holds "[notebooks: run]". The executed notebooks are kept as an artifact.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "examples/notebooks/**"
+      - ".github/workflows/notebooks.yml"
+      - ".github/scripts/run_notebook.py"
+  push:
+    branches-ignore: [main]
+  schedule:
+    - cron: "0 6 * * 0"          # weekly, Sundays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notebooks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  notebook:
+    if: "${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[notebooks: run]') }}"
+    name: notebook (${{ matrix.nb.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        nb:
+          - { name: healthcare_synthea, data: synthea_1k }
+          - { name: banking_ibm_aml, data: ibm_aml }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[bench,benchmark]"
+      - run: pip install --require-hashes -r .github/requirements/notebooks.txt
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: bench/.cache
+          key: notebooks-${{ matrix.nb.data }}-${{ hashFiles('bench/datasets.py', 'bench/builders/**', 'examples/notebooks/nbdata.py') }}
+      - name: Run ${{ matrix.nb.name }}
+        env:
+          NB: ${{ matrix.nb.name }}
+          NB_WORK: ${{ runner.temp }}/nb-out
+          # the Kaggle credential reaches only the banking notebook
+          KAGGLE_API_TOKEN: ${{ matrix.nb.data == 'ibm_aml' && secrets.KAGGLE_API_TOKEN || '' }}
+        run: python .github/scripts/run_notebook.py "examples/notebooks/$NB.ipynb" "nb-run/$NB.ipynb"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: notebook-${{ matrix.nb.name }}
+          path: nb-run/
+          retention-days: 14
