@@ -4390,6 +4390,7 @@ claims:
       - test: tests/unit/test_textgen.py::test_dp_ngram_charges_stay_in_budget
 
 not_claims:
+  - {doc: docs/user-guide.md, quote: "The quick score sums the scorecard up as 0-100 per area and a grade; reading the score explains each number, and relsynth evaluate --quality gives the calibrated score.", reason: "reading guide: points to the score guide (the score is RM-76)"}
   - {doc: README.md, quote: "Start with getting started, read the > known limitations, and tell us what breaks through > GitHub issues (never attach rows or values from your data).", reason: "reading guide and advice to the reader"}
   - {doc: docs/privacy.md, quote: "Every key is optional.", reason: "describes the configuration file format"}
   - {doc: docs/privacy.md, quote: "Viswanath, The composition theorem for differential privacy, ICML 2015.", reason: "bibliography entry"}
