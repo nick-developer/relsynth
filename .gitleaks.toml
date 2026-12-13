@@ -18,4 +18,6 @@ regexes = [
   '''Demo-Passw0rd''',
   # the public fingerprint of Microsoft's package signing key, checked in both Dockerfiles (not a secret)
   '''BC528686B50D79E339D3721CEB3E94ADBE1229CF''',
+  # the SHA-256 of that public key file (microsoft.asc), also checked in both Dockerfiles (not a secret)
+  '''2fa9c05d591a1582a9aba276272478c262e95ad00acf60eaee1644d93941e3c6''',
 ]
