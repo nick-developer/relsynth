@@ -16,7 +16,7 @@ specification the weekly benchmark uses (`bench/specs/`), written from the data 
 From a clone of the repository:
 
 ```shell
-pip install -e ".[bench,benchmark]" jupyterlab
+pip install -e ".[bench,benchmark,parquet]" jupyterlab
 cd examples/notebooks
 jupyter lab
 ```
