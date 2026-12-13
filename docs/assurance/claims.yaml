@@ -2361,6 +2361,17 @@ claims:
       - test: tests/unit/test_strata_relabel.py::test_relabel_any_fixes_failing_groups_with_free_rows_only
       - test: tests/unit/test_strata_relabel.py::test_every_household_gets_a_head_and_vehicles_stay_on_heads
 
+  - id: SPEC-DAYOFF-1
+    doc: docs/spec-reference.md
+    area: structure
+    quote: "A date offset from a datetime base counts whole days from the base's calendar day, so a date on the day of an 18:00 event stays on that day (Prop. 2000)."
+    status: supported
+    evidence:
+      - prop: prop:dayoffset
+      - check: C2000
+      - test: tests/unit/test_date_offset_datetime_base.py::test_reproduced_dates_keep_the_source_day_for_late_bases
+      - test: tests/unit/test_date_offset_datetime_base.py::test_date_base_is_taken_at_its_calendar_day
+
   - id: SET-DONOR-1
     doc: docs/settings-reference.md
     area: structure

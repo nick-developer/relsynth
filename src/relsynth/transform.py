@@ -105,24 +105,32 @@ def offset_base_days(o, base):
     return _days(np.asarray(base, dtype=object))
 
 
+def _day_target(o) -> bool:
+    """A date column (whole days, integer offset) offset from a base that may carry a time of day."""
+    return o.get("unit") == "day" and o.get("type") == "integer"
+
+
 def offset_days(o, read):
     """Day numbers of a date offset's base for each row: its offset_from base, and where that is
-    null its offset_fallback base (read(path) gives a base column's values)."""
+    null its offset_fallback base (read(path) gives a base column's values).  For a date column the
+    base is taken at its calendar day (Prop. 2000): a datetime base keeps its day, so a date drawn
+    as base + whole days never moves to the day before when the base is late in the day."""
     b = np.asarray(offset_base_days(o, read(o["base"])), dtype=float)
     fb = o.get("fallback")
     if fb is not None:
         b2 = np.asarray(offset_base_days({"year_base": o.get("fallback_year")}, read(fb)), dtype=float)
         b = np.where(np.isfinite(b), b, b2)
-    return b
+    return np.floor(b) if _day_target(o) else b
 
 
 def offset_base_expr(o):
-    """The derive rule's base: its offset_from base, or with offset_fallback the first set of the two."""
+    """The derive rule's base: its offset_from base, or with offset_fallback the first set of the two;
+    the calendar day of that base for a date column (Prop. 2000)."""
     bx = o.get("base_expr", o["base"])
-    if o.get("fallback") is None:
-        return bx
-    fx = f"year_start({o['fallback']})" if o.get("fallback_year") else o["fallback"]
-    return f"coalesce(days({bx}), days({fx}))"
+    if o.get("fallback") is not None:
+        fx = f"year_start({o['fallback']})" if o.get("fallback_year") else o["fallback"]
+        bx = f"coalesce(days({bx}), days({fx}))"
+    return f"floor(days({bx}))" if _day_target(o) else bx
 
 
 RATIO_PREFIX = "__ratio__"
