@@ -10,6 +10,11 @@ linux/arm64, built from the same wheel as the PyPI package:
 
 `latest` points to the newest release. Pin a version, or better a digest, in anything automated.
 
+The same images are on **Docker Hub**, in the `relsynth` repository: `X.Y.Z` and `latest` are the CLI,
+`X.Y.Z-service` and `service` the service. They are copies by digest of the GHCR images (same bytes, same
+SBOM and provenance), published after the package reaches PyPI and signed again for Docker Hub; verify them
+with the identity `.github/workflows/dockerhub.yml` in place of `build-images.yml` below.
+
 ## Verify before you run
 
 Every image is signed with cosign (keyless: the certificate names the repository's release workflow

@@ -27,6 +27,11 @@ each described below:
 - **Docker images on GitHub Container Registry**: `ghcr.io/nick-developer/relsynth` (CLI) and
   `ghcr.io/nick-developer/relsynth-service`, for linux/amd64 and linux/arm64, scanned, with SBOM and build
   provenance, signed keyless with cosign ([docs/docker.md](docs/docker.md)).
+- **The same images on Docker Hub** (`relsynth` repository: `X.Y.Z` and `latest` for the CLI, `X.Y.Z-service`
+  and `service` for the service), published by the release workflow once the package is on PyPI
+  (`dockerhub.yml`). Nothing is rebuilt: each GHCR image is copied by digest after its signature is verified,
+  signed again with cosign for Docker Hub, attested, pulled back and run locked down; the repository's
+  description and overview come from docs/dockerhub/.
 - **Getting started, reading the score, known limitations**: docs/getting-started.md (a first run on the bundled
   quickstart database, then a guide by role), docs/reading-the-score.md, docs/known-limitations.md,
   docs/docker.md, docs/reporting-issues.md; sample notebooks for banking (IBM AML subsample) and healthcare

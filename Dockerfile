@@ -36,10 +36,11 @@ FROM base
 ARG VERSION=dev
 ARG REVISION=unknown
 LABEL org.opencontainers.image.title="relsynth" \
-      org.opencontainers.image.description="Synthetic copies of relational databases (CLI with every database driver)" \
+      org.opencontainers.image.description="relsynth CLI: privacy-first Bayesian synthetic data for whole relational databases, with keys, business rules and statistics kept; drivers for PostgreSQL, SQL Server, Oracle, MySQL, MariaDB, SQLite, DuckDB, cloud warehouses, Iceberg, Delta, CSV and Parquet; quality score, privacy attacks and optional differential privacy" \
+      org.opencontainers.image.vendor="relsynth project" \
       org.opencontainers.image.source="https://github.com/nick-developer/relsynth" \
       org.opencontainers.image.url="https://github.com/nick-developer/relsynth" \
-      org.opencontainers.image.documentation="https://github.com/nick-developer/relsynth/blob/main/README.md" \
+      org.opencontainers.image.documentation="https://github.com/nick-developer/relsynth/blob/main/docs/docker.md" \
       org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"

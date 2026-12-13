@@ -16,6 +16,8 @@ name: pypi_upload
 #   * the Docker images are built from the same wheel for amd64 and arm64, scanned, pushed to
 #     ghcr.io with SBOM and provenance attestations, and signed and verified with cosign
 #     (build-images.yml).
+#   * once the package is on PyPI, the same images (same digests) are copied to Docker Hub after their
+#     signatures are verified, signed there, smoke-tested and described (dockerhub.yml).
 #
 # The file name is part of the PyPI trusted-publisher configuration (workflow
 # "pypi_upload.yml", environment "pypi"): do not rename it.
@@ -116,3 +118,20 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: release-dist, path: dist/ }
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  dockerhub:
+    # once the package is on PyPI: the signed GHCR images, copied by digest to Docker Hub, signed there and
+    # described (dockerhub.yml); a dry run checks the Docker Hub texts only
+    needs: [images, publish]
+    if: ${{ !cancelled() && needs.images.result == 'success' && (needs.publish.result == 'success' || github.event_name != 'release') }}
+    uses: $/.github/workflows/dockerhub.yml
+    permissions:
+      contents: read
+      packages: read             # read the GHCR images
+      id-token: write            # cosign keyless signing, attestations
+      attestations: write        # GitHub artifact attestation of the Docker Hub digest
+    with:
+      dry_run: ${{ github.event_name != 'release' }}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}

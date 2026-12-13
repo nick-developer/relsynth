@@ -997,6 +997,19 @@ claims:
       - test: tests/unit/test_runtime.py::test_workers_get_no_source_or_target_location
       - code: src/relsynth/parallel.py::pmap
 
+  - id: SEC-24
+    doc: docs/security.md
+    area: security
+    quote:
+      - "- The same bytes on Docker Hub."
+      - "After the PyPI upload, dockerhub.yml verifies each GHCR image's signature (build-images.yml at the release tag), copies it to Docker Hub by digest with its SBOM and provenance (no rebuild, so the digest is the same), signs and verifies the copy with cosign (the certificate names dockerhub.yml at the release tag), records a GitHub artifact attestation, and runs the pulled image with no network, no capabilities and a read-only root before moving the latest or service tag."
+      - "The Docker Hub token is a repository secret used only in that workflow's dockerhub environment and never reaches a command line."
+    status: supported
+    evidence:
+      - test: tests/unit/test_image_workflows.py::test_dockerhub_copies_the_verified_ghcr_digest_after_pypi
+      - test: tests/unit/test_image_workflows.py::test_dockerhub_texts_fit_the_limits
+      - source: ".github/workflows/dockerhub.yml"
+
   # ------------------------------------------------------------------ docs/governance/guide.md (T08)
 
   - id: GOV-01
@@ -2357,12 +2370,13 @@ claims:
   - id: RM-79
     doc: README.md
     area: security
-    quote: "Signed container images for linux/amd64 and linux/arm64 are on GitHub Container Registry: the CLI with every driver and ODBC Driver 18, and the service (docs/docker.md shows how to verify their signatures and run them hardened):"
+    quote: "Signed container images for linux/amd64 and linux/arm64 are on GitHub Container Registry and, with the same digests, in the relsynth repository on Docker Hub (tags X.Y.Z and X.Y.Z-service): the CLI with every driver and ODBC Driver 18, and the service (docs/docker.md shows how to verify their signatures and run them hardened):"
     status: supported
-    note: Published by pypi_upload.yml through build-images.yml at each release tag; the first release to publish them is 2.4.0.
+    note: Published by pypi_upload.yml through build-images.yml (GHCR) and, after the PyPI upload, dockerhub.yml (Docker Hub) at each release tag; the first release to publish them is 2.4.0.
     evidence:
       - claim: SEC-20
       - claim: SEC-21
+      - claim: SEC-24
 
   - id: SET-PART-1
     doc: docs/settings-reference.md
