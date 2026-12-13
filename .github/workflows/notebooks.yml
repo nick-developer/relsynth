@@ -21,8 +21,10 @@ on:
 permissions:
   contents: read
 
+# a push run is keyed by its commit: a later push whose message does not ask for the notebooks (its job is
+# skipped) must not cancel a run that does
 concurrency:
-  group: notebooks-${{ github.event_name }}-${{ github.ref }}
+  group: notebooks-${{ github.event_name }}-${{ github.ref }}-${{ github.event_name == 'push' && github.sha || '' }}
   cancel-in-progress: true
 
 jobs:
