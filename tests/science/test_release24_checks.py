@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 import sys
 from pathlib import Path
 
@@ -23,7 +24,7 @@ import relsynth as rs  # noqa: E402
 
 def test_c2000_date_offsets_keep_the_calendar_day_of_a_datetime_base(tmp_path):
     db = _db(tmp_path, n=400, seed=11)
-    with sqlite3.connect(db) as con:
+    with closing(sqlite3.connect(db)) as con, con:
         real = {t: pd.read_sql(f"select * from {t}", con) for t in ("encounters", "allergies")}
     g_real = _gaps(real)
     for seed in (1, 2, 3):

@@ -7,6 +7,7 @@ rounds the gap to -1 and moves the date to the day before."""
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 
 import numpy as np
 import pandas as pd
@@ -30,7 +31,7 @@ def _db(tmp_path, n=240, seed=5):
             rows.append((len(rows) + 1, i, (t.normalize() + pd.Timedelta(days=gap)).strftime("%Y-%m-%d"),
                          rng.choice(["peanut", "pollen", "dust"])))
     db = tmp_path / "enc.db"
-    with sqlite3.connect(db) as con:
+    with closing(sqlite3.connect(db)) as con, con:
         pd.DataFrame(enc, columns=["eid", "start", "kind"]).to_sql("encounters", con, index=False)
         pd.DataFrame(rows, columns=["aid", "eid", "start", "what"]).to_sql("allergies", con, index=False)
     return db
@@ -68,7 +69,8 @@ def test_date_base_is_taken_at_its_calendar_day():
 @pytest.mark.parametrize("seed", [1, 2])
 def test_reproduced_dates_keep_the_source_day_for_late_bases(tmp_path, seed):
     db = _db(tmp_path)
-    real = {t: pd.read_sql(f"select * from {t}", sqlite3.connect(db)) for t in ("encounters", "allergies")}
+    with closing(sqlite3.connect(db)) as con:
+        real = {t: pd.read_sql(f"select * from {t}", con) for t in ("encounters", "allergies")}
     out = rs.run(_spec(db), write=False, privacy=False, seed=seed, privacy_check=False).data
     g_real, g_syn = _gaps(real), _gaps(out)
     assert (g_real >= 0).all()

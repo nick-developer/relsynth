@@ -531,8 +531,9 @@ class Plan:
                 oc = OFFSET_PREFIX + c
                 T["columns"][oc] = {"type": "integer" if cs["type"] in ("date", "integer") else "float",
                                     "nullable": True}
+                # unit and type as in col_offsets, so this first rule takes a date's calendar-day base too
                 o_ = {"base": str(base), "base_expr": bexpr, "fallback": None if fb is None else str(fb),
-                      "fallback_year": fyear}
+                      "fallback_year": fyear, "unit": unit, "type": T["columns"][oc]["type"]}
                 rule = {"table": t, "type": "derive", "expr": f"{c} = add_days({offset_base_expr(o_)}, {oc})"
                         if unit == "day" else f"{c} = {base} + {oc}"}
                 s["rules"].append(rule)

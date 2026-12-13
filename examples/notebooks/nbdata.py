@@ -39,14 +39,14 @@ def ibm_aml_subsample(transfers: int | None = None) -> str:
     Reads the authors' Kaggle copy with the KAGGLE_API_TOKEN environment variable (a kaggle.json
     document, "username:key" or an API token). Default size: NB_TRANSFERS or 100,000."""
     import duckdb
-    n = int(transfers or os.environ.get("NB_TRANSFERS") or 100_000)
+    n = int(transfers if transfers is not None else (os.environ.get("NB_TRANSFERS") or 100_000))
     if n < 1:
         raise ValueError("transfers must be a positive number")
     out = CACHE / f"ibm_aml_{n}"
-    if out.is_dir() and len(list(out.glob("*.parquet"))) == 4:
+    if (out / "COMPLETE").exists():
         return f"parquet:{out}"
     full = Path(D.DATASETS["ibm_aml"].location().split(":", 1)[1])
-    out.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)     # a folder left by an interrupted build is rewritten
     con = duckdb.connect()
     # paths and the size go through the relation API and a bound parameter: no SQL text is built from a value
     con.read_parquet(str(full / "trans.parquet")).to_view("trans")
@@ -59,4 +59,5 @@ def ibm_aml_subsample(transfers: int | None = None) -> str:
     con.sql("SELECT DISTINCT bank_id FROM used ORDER BY bank_id").write_parquet(str(out / "bank.parquet"))
     con.read_parquet(str(full / "currency.parquet")).write_parquet(str(out / "currency.parquet"))
     con.sql("SELECT * FROM sub").write_parquet(str(out / "trans.parquet"), compression="zstd")
+    (out / "COMPLETE").write_text(f"{n} transfers\n", encoding="utf-8")
     return f"parquet:{out}"

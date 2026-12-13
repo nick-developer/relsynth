@@ -61,7 +61,7 @@ each described below:
 - **A date offset from a datetime base kept a day too many** (Prop. 2000): a date column offset from a
   datetime column (Synthea `allergies.START` from `ENCOUNTER.START`, MIMIC chart dates from `admittime`)
   counted days from the base's instant, so an allergy recorded at an 18:00 encounter could start the next
-  day. Whole-day offsets now count from the base's calendar day, in memory and in pushdown SQL.
+  day. Whole-day offsets now count from the base's calendar day, both when the offsets are fitted and in the rule that rebuilds the date.
 - **Lower memory in sampling and type coercion**: large tables are coerced in place and partition frames are
   freed as they are written (TPC-DS SF1 peak 8.5 GiB, was over 12 GiB); output unchanged.
 
