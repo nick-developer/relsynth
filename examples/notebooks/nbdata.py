@@ -8,7 +8,6 @@ The notebooks run from a clone of the repository (they import `bench` from its r
 from __future__ import annotations
 
 import os
-import subprocess  # nosec B404 - runs the repository's own builder script, no shell
 import sys
 from pathlib import Path
 
@@ -34,24 +33,30 @@ def synthea_1k() -> str:
 
 def ibm_aml_subsample(transfers: int | None = None) -> str:
     """The first `transfers` transfers (file order) of IBM's AML data set, variant HI-Small (Altman et al.
-    2023; CDLA-Sharing-1.0), as the benchmark's four Parquet tables (bank, account, currency, trans): a
-    relsynth source location. Reads the authors' Kaggle copy with the KAGGLE_API_TOKEN environment
-    variable (a kaggle.json document, "username:key" or an API token). Default: NB_TRANSFERS or 100,000."""
+    2023; CDLA-Sharing-1.0), with the banks and accounts they touch and every currency, as Parquet tables
+    (bank, account, currency, trans): a relsynth source location. The benchmark's builder makes the four
+    tables from the whole file first, so each currency keeps the rate it converts at in the full data.
+    Reads the authors' Kaggle copy with the KAGGLE_API_TOKEN environment variable (a kaggle.json
+    document, "username:key" or an API token). Default size: NB_TRANSFERS or 100,000."""
+    import duckdb
     n = int(transfers or os.environ.get("NB_TRANSFERS") or 100_000)
     if n < 1:
         raise ValueError("transfers must be a positive number")
     out = CACHE / f"ibm_aml_{n}"
-    if out.is_dir() and any(out.glob("*.parquet")):
+    if out.is_dir() and len(list(out.glob("*.parquet"))) == 4:
         return f"parquet:{out}"
-    full = D.download_kaggle("ibm-aml-HI-Small_Trans.csv")
+    full = Path(D.DATASETS["ibm_aml"].location().split(":", 1)[1])
     out.mkdir(parents=True, exist_ok=True)
-    head = out.parent / f"ibm_aml_{n}.csv"
-    with open(full, encoding="utf-8") as src, open(head, "w", encoding="utf-8") as dst:
-        for i, line in enumerate(src):
-            if i > n:                       # the header and n rows
-                break
-            dst.write(line)
-    builder = ROOT / "bench" / "builders" / "aml_parquet.py"
-    subprocess.run([sys.executable, str(builder), str(head), str(out)], check=True)  # noqa: S603  # nosec B603 - fixed argv: the repository's builder
-    head.unlink()
+    con = duckdb.connect()
+    # paths and the size go through the relation API and a bound parameter: no SQL text is built from a value
+    con.read_parquet(str(full / "trans.parquet")).to_view("trans")
+    con.read_parquet(str(full / "account.parquet")).to_view("account")
+    con.execute("CREATE TEMP TABLE sub AS SELECT * FROM trans WHERE trans_id <= ? ORDER BY trans_id", [n])
+    used = con.sql("SELECT a.* FROM account a WHERE a.account_key IN "
+                   "(SELECT from_account_key FROM sub UNION SELECT to_account_key FROM sub) ORDER BY a.account_key")
+    used.to_view("used")
+    used.write_parquet(str(out / "account.parquet"))
+    con.sql("SELECT DISTINCT bank_id FROM used ORDER BY bank_id").write_parquet(str(out / "bank.parquet"))
+    con.read_parquet(str(full / "currency.parquet")).write_parquet(str(out / "currency.parquet"))
+    con.sql("SELECT * FROM sub").write_parquet(str(out / "trans.parquet"), compression="zstd")
     return f"parquet:{out}"
