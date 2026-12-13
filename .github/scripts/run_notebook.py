@@ -19,4 +19,9 @@ try:
 finally:
     out.parent.mkdir(parents=True, exist_ok=True)
     nbformat.write(nb, out)
+    # the printed results of every cell, so the job log shows the scores without the artifact
+    for i, cell in enumerate(nb.cells):
+        for o in cell.get("outputs", []):
+            if o.get("output_type") == "stream" and o.get("name") == "stdout":
+                print(f"--- cell {i}\n{o.get('text', '').rstrip()}")
     print(f"{src.name}: {time.time() - t0:.0f} s", flush=True)

@@ -5,8 +5,8 @@ tables, score and grade them, and read the privacy results.
 
 | Notebook | Data | What it shows | Time on 4 cores |
 |---|---|---|---|
-| [healthcare_synthea.ipynb](healthcare_synthea.ipynb) | Synthea 1K sample: 1,163 generated patients, 18 linked tables (Apache-2.0, MITRE; SDV's copy) | A many-table database with dates, codes and claims; the calibrated quality report; the quick privacy check | see the notebooks job |
-| [banking_ibm_aml.ipynb](banking_ibm_aml.ipynb) | IBM Transactions for Anti-Money Laundering, HI-Small (Altman et al. 2023; CDLA-Sharing-1.0): the first 100,000 transfers and the banks and accounts they touch | Transfers between accounts with business rules; the full privacy audit (`relsynth privacy`) scored into the grade | see the notebooks job |
+| [healthcare_synthea.ipynb](healthcare_synthea.ipynb) | Synthea 1K sample: 1,163 generated patients, 18 linked tables (Apache-2.0, MITRE; SDV's copy) | A many-table database with dates, codes and claims; the calibrated quality report; the quick privacy check | about 80 minutes |
+| [banking_ibm_aml.ipynb](banking_ibm_aml.ipynb) | IBM Transactions for Anti-Money Laundering, HI-Small (Altman et al. 2023; CDLA-Sharing-1.0): the first 100,000 transfers and the banks and accounts they touch | Transfers between accounts with business rules; the full privacy audit (`relsynth privacy`) scored into the grade | about 3 minutes |
 
 Both data sets are generated or simulated: no real person or customer is in them. Each notebook uses the
 specification the weekly benchmark uses (`bench/specs/`), written from the data set's own documentation.
