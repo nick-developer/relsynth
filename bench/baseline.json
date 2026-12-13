@@ -103,7 +103,10 @@
   "stress_m-20261212T213857-2808b8d-ip-10-0-142-112.json",
   "synthea_1k-20261212T215918-2808b8d-runnervm5g69j.json",
   "tpcds_sf1-20261212T213609-2808b8d-runnervm5g69j.json",
-  "tpch_sf1-20261212T212631-2808b8d-runnervm5g69j.json"
+  "tpch_sf1-20261212T212631-2808b8d-runnervm5g69j.json",
+  "census_kdd-20261213T015324-c81413f-runnervm5g69j.json",
+  "covtype-20261213T015322-c81413f-runnervm5g69j.json",
+  "synthea_1k-20261213T015328-c81413f-runnervm5g69j.json"
  ],
  "relsynth": [
   "2.1.0",
@@ -123,6 +126,7 @@
   "a70b34336e5c",
   "beccf5145393",
   "bf4f0d09f90b",
+  "c81413f73dd8",
   "e32cf9196dfb",
   "e9a0f14b7bdb"
  ],
@@ -15557,9 +15561,9 @@
    "sd": 0.006494,
    "spread": 0.012987,
    "seconds": [
-    233.8,
-    239.8,
-    231.4
+    293.6,
+    296.6,
+    295.7
    ],
    "checks": {
     "area:fidelity": {
@@ -16368,8 +16372,8 @@
    "errors": 0,
    "tracked": {
     "metric:cpu_seconds_per_million_rows": {
-     "mean": 1749.266667,
-     "sd": 56.968178,
+     "mean": 2273.3,
+     "sd": 46.978612,
      "n": 3,
      "direction": "lower",
      "kind": "cost"
@@ -16387,8 +16391,8 @@
      "direction": "higher"
     },
     "metric:peak_memory_mib": {
-     "mean": 2889.433333,
-     "sd": 3.010537,
+     "mean": 2889.033333,
+     "sd": 7.159842,
      "n": 3,
      "direction": "lower",
      "kind": "cost"
@@ -20709,9 +20713,9 @@
    "sd": 0.002803,
    "spread": 0.005605,
    "seconds": [
-    297.5,
-    297.0,
-    307.7
+    222.0,
+    222.4,
+    228.6
    ],
    "checks": {
     "area:fidelity": {
@@ -21777,8 +21781,8 @@
    "errors": 0,
    "tracked": {
     "metric:cpu_seconds_per_million_rows": {
-     "mean": 717.6,
-     "sd": 9.585927,
+     "mean": 525.866667,
+     "sd": 10.752829,
      "n": 3,
      "direction": "lower",
      "kind": "cost"
@@ -21796,8 +21800,8 @@
      "direction": "higher"
     },
     "metric:peak_memory_mib": {
-     "mean": 1987.633333,
-     "sd": 2.702468,
+     "mean": 1989.533333,
+     "sd": 3.066486,
      "n": 3,
      "direction": "lower",
      "kind": "cost"
@@ -103538,19 +103542,19 @@
     1
    ],
    "pass_rates": [
-    0.828041
+    0.839588
    ],
    "passed": [
-    2008
+    2036
    ],
    "judged": [
     2425
    ],
-   "mean": 0.828041,
+   "mean": 0.839588,
    "sd": 0.0,
    "spread": 0.000412,
    "seconds": [
-    1111.3
+    1464.9
    ],
    "checks": {
     "area:fidelity": {
@@ -104000,12 +104004,9 @@
      "calibrated": false
     },
     "quality:beta_recall_gap:medications": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:beta_recall_gap:observations": {
      "passed": 0,
@@ -104037,12 +104038,9 @@
      "calibrated": false
     },
     "quality:beta_recall_gap:procedures": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:beta_recall_gap:providers": {
      "passed": 1,
@@ -104089,12 +104087,9 @@
      ]
     },
     "quality:fanout2_w1_rel:claims.APPOINTMENTID->encounters | claims_transactions.CLAIMID->claims": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:fanout2_w1_rel:claims.PATIENTID->patients | claims_transactions.CLAIMID->claims": {
      "passed": 0,
@@ -104130,9 +104125,12 @@
      "calibrated": false
     },
     "quality:fanout2_w1_rel:encounters.ORGANIZATION->organizations | claims_transactions.APPOINTMENTID->encounters": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:fanout2_w1_rel:encounters.ORGANIZATION->organizations | conditions.ENCOUNTER->encounters": {
      "passed": 0,
@@ -104174,12 +104172,9 @@
      ]
     },
     "quality:fanout2_w1_rel:encounters.ORGANIZATION->organizations | procedures.ENCOUNTER->encounters": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:fanout2_w1_rel:encounters.ORGANIZATION->organizations | supplies.ENCOUNTER->encounters": {
      "passed": 1,
@@ -104205,9 +104200,12 @@
      "calibrated": false
     },
     "quality:fanout2_w1_rel:encounters.PATIENT->patients | claims_transactions.APPOINTMENTID->encounters": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:fanout2_w1_rel:encounters.PATIENT->patients | conditions.ENCOUNTER->encounters": {
      "passed": 0,
@@ -104218,12 +104216,9 @@
      ]
     },
     "quality:fanout2_w1_rel:encounters.PATIENT->patients | devices.ENCOUNTER->encounters": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:fanout2_w1_rel:encounters.PATIENT->patients | imaging_studies.ENCOUNTER->encounters": {
      "passed": 1,
@@ -104244,12 +104239,9 @@
      "calibrated": false
     },
     "quality:fanout2_w1_rel:encounters.PATIENT->patients | observations.ENCOUNTER->encounters": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:fanout2_w1_rel:encounters.PATIENT->patients | procedures.ENCOUNTER->encounters": {
      "passed": 1,
@@ -104543,12 +104535,9 @@
      "calibrated": false
     },
     "quality:fanout_dispersion_log_ratio:immunizations.PATIENT->patients": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:fanout_dispersion_log_ratio:medications.ENCOUNTER->encounters": {
      "passed": 1,
@@ -104814,12 +104803,9 @@
      "calibrated": false
     },
     "quality:fanout_w1_rel:procedures.PATIENT->patients": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:fanout_w1_rel:providers.ORGANIZATION->organizations": {
      "passed": 1,
@@ -104852,12 +104838,9 @@
      "calibrated": false
     },
     "quality:fanout_zero_share_diff:careplans.PATIENT->patients": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:fanout_zero_share_diff:claims.APPOINTMENTID->encounters": {
      "passed": 1,
@@ -104929,12 +104912,9 @@
      "calibrated": false
     },
     "quality:fanout_zero_share_diff:conditions.PATIENT->patients": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:fanout_zero_share_diff:devices.ENCOUNTER->encounters": {
      "passed": 1,
@@ -104942,12 +104922,9 @@
      "calibrated": false
     },
     "quality:fanout_zero_share_diff:devices.PATIENT->patients": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:fanout_zero_share_diff:encounters.ORGANIZATION->organizations": {
      "passed": 0,
@@ -104978,9 +104955,12 @@
      "calibrated": false
     },
     "quality:fanout_zero_share_diff:imaging_studies.PATIENT->patients": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:fanout_zero_share_diff:immunizations.ENCOUNTER->encounters": {
      "passed": 1,
@@ -105056,9 +105036,12 @@
      "calibrated": false
     },
     "quality:fanout_zero_share_diff:supplies.PATIENT->patients": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:hop_trend_gap:allergies.ENCOUNTER->encounters:1": {
      "passed": 0,
@@ -105147,12 +105130,9 @@
      ]
     },
     "quality:hop_trend_gap:claims_transactions.CLAIMID->claims:1": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:claims_transactions.PATIENTID->patients:1": {
      "passed": 0,
@@ -105163,12 +105143,9 @@
      ]
     },
     "quality:hop_trend_gap:claims_transactions.PATIENTINSURANCEID->patients:1": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:claims_transactions.PLACEOFSERVICE->organizations:1": {
      "passed": 0,
@@ -105220,12 +105197,9 @@
      "calibrated": false
     },
     "quality:hop_trend_gap:encounters.ORGANIZATION->organizations | careplans.ENCOUNTER->encounters:2": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:encounters.ORGANIZATION->organizations | claims.APPOINTMENTID->encounters:2": {
      "passed": 1,
@@ -105241,12 +105215,9 @@
      ]
     },
     "quality:hop_trend_gap:encounters.ORGANIZATION->organizations | conditions.ENCOUNTER->encounters:2": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:encounters.ORGANIZATION->organizations | devices.ENCOUNTER->encounters:2": {
      "passed": 1,
@@ -105264,12 +105235,9 @@
      "calibrated": false
     },
     "quality:hop_trend_gap:encounters.ORGANIZATION->organizations | medications.ENCOUNTER->encounters:2": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:encounters.ORGANIZATION->organizations | observations.ENCOUNTER->encounters:2": {
      "passed": 1,
@@ -105277,12 +105245,9 @@
      "calibrated": false
     },
     "quality:hop_trend_gap:encounters.ORGANIZATION->organizations | procedures.ENCOUNTER->encounters:2": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:encounters.ORGANIZATION->organizations | supplies.ENCOUNTER->encounters:2": {
      "passed": 1,
@@ -105290,12 +105255,9 @@
      "calibrated": false
     },
     "quality:hop_trend_gap:encounters.ORGANIZATION->organizations:1": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:encounters.PATIENT->patients | allergies.ENCOUNTER->encounters:2": {
      "passed": 0,
@@ -105353,12 +105315,9 @@
      ]
     },
     "quality:hop_trend_gap:encounters.PATIENT->patients | medications.ENCOUNTER->encounters:2": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:encounters.PATIENT->patients | observations.ENCOUNTER->encounters:2": {
      "passed": 0,
@@ -105460,12 +105419,9 @@
      "calibrated": false
     },
     "quality:hop_trend_gap:encounters.PROVIDER->providers | careplans.ENCOUNTER->encounters:2": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:encounters.PROVIDER->providers | claims.APPOINTMENTID->encounters:2": {
      "passed": 1,
@@ -105498,12 +105454,9 @@
      "calibrated": false
     },
     "quality:hop_trend_gap:encounters.PROVIDER->providers | medications.ENCOUNTER->encounters:2": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:encounters.PROVIDER->providers | observations.ENCOUNTER->encounters:2": {
      "passed": 1,
@@ -105554,12 +105507,9 @@
      "calibrated": false
     },
     "quality:hop_trend_gap:medications.PATIENT->patients:1": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:medications.PAYER->payers:1": {
      "passed": 1,
@@ -105567,9 +105517,12 @@
      "calibrated": false
     },
     "quality:hop_trend_gap:observations.ENCOUNTER->encounters:1": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:hop_trend_gap:observations.PATIENT->patients:1": {
      "passed": 0,
@@ -105598,12 +105551,9 @@
      "calibrated": false
     },
     "quality:hop_trend_gap:procedures.ENCOUNTER->encounters:1": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:procedures.PATIENT->patients:1": {
      "passed": 0,
@@ -105640,12 +105590,9 @@
      ]
     },
     "quality:hop_trend_gap:providers.ORGANIZATION->organizations | encounters.PROVIDER->providers:2": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_gap:providers.ORGANIZATION->organizations:1": {
      "passed": 1,
@@ -105831,9 +105778,12 @@
      ]
     },
     "quality:hop_trend_worst_gap:devices.ENCOUNTER->encounters:1": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:hop_trend_worst_gap:devices.PATIENT->patients:1": {
      "passed": 0,
@@ -106156,20 +106106,14 @@
      ]
     },
     "quality:hop_trend_worst_gap:encounters.PROVIDER->providers | allergies.ENCOUNTER->encounters:2": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_worst_gap:encounters.PROVIDER->providers | careplans.ENCOUNTER->encounters:2": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_worst_gap:encounters.PROVIDER->providers | claims.APPOINTMENTID->encounters:2": {
      "passed": 0,
@@ -106211,12 +106155,9 @@
      "calibrated": false
     },
     "quality:hop_trend_worst_gap:encounters.PROVIDER->providers | medications.ENCOUNTER->encounters:2": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_worst_gap:encounters.PROVIDER->providers | observations.ENCOUNTER->encounters:2": {
      "passed": 1,
@@ -106224,12 +106165,9 @@
      "calibrated": false
     },
     "quality:hop_trend_worst_gap:encounters.PROVIDER->providers | procedures.ENCOUNTER->encounters:2": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_worst_gap:encounters.PROVIDER->providers | supplies.ENCOUNTER->encounters:2": {
      "passed": 1,
@@ -106237,12 +106175,9 @@
      "calibrated": false
     },
     "quality:hop_trend_worst_gap:encounters.PROVIDER->providers:1": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_worst_gap:imaging_studies.ENCOUNTER->encounters:1": {
      "passed": 0,
@@ -106274,12 +106209,9 @@
      ]
     },
     "quality:hop_trend_worst_gap:medications.ENCOUNTER->encounters:1": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_worst_gap:medications.PATIENT->patients:1": {
      "passed": 0,
@@ -106402,12 +106334,9 @@
      ]
     },
     "quality:hop_trend_worst_gap:supplies.ENCOUNTER->encounters:1": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:hop_trend_worst_gap:supplies.PATIENT->patients:1": {
      "passed": 0,
@@ -106489,12 +106418,9 @@
      "calibrated": false
     },
     "quality:js_distance:careplans:REASONCODE": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:js_distance:careplans:REASONDESCRIPTION": {
      "passed": 1,
@@ -106775,12 +106701,9 @@
      "calibrated": false
     },
     "quality:js_distance:encounters:REASONCODE": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:js_distance:encounters:REASONDESCRIPTION": {
      "passed": 1,
@@ -106888,12 +106811,9 @@
      "calibrated": false
     },
     "quality:js_distance:medications:REASONCODE": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:js_distance:medications:REASONDESCRIPTION": {
      "passed": 1,
@@ -107097,12 +107017,9 @@
      "calibrated": false
     },
     "quality:js_distance:procedures:REASONCODE": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:js_distance:procedures:REASONDESCRIPTION": {
      "passed": 1,
@@ -107200,12 +107117,9 @@
      "calibrated": false
     },
     "quality:kway2_tvd_max:encounters": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:kway2_tvd_max:imaging_studies": {
      "passed": 1,
@@ -107255,12 +107169,9 @@
      "calibrated": false
     },
     "quality:kway2_tvd_max:procedures": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:kway2_tvd_max:providers": {
      "passed": 1,
@@ -107330,12 +107241,9 @@
      "calibrated": false
     },
     "quality:kway2_tvd_mean:medications": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:kway2_tvd_mean:observations": {
      "passed": 0,
@@ -107427,12 +107335,9 @@
      "calibrated": false
     },
     "quality:kway3_tvd_mean:encounters": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:kway3_tvd_mean:imaging_studies": {
      "passed": 1,
@@ -107485,12 +107390,9 @@
      ]
     },
     "quality:kway3_tvd_mean:procedures": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:kway3_tvd_mean:providers": {
      "passed": 1,
@@ -107508,9 +107410,12 @@
      "calibrated": false
     },
     "quality:mt_trts_gap:organizations:LON": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:mt_trts_gap:patients:GENDER": {
      "passed": 0,
@@ -107603,12 +107508,9 @@
      "calibrated": false
     },
     "quality:trts_gap:organizations:LON": {
-     "passed": 0,
+     "passed": 1,
      "judged": 1,
-     "calibrated": false,
-     "failed_seeds": [
-      1
-     ]
+     "calibrated": false
     },
     "quality:trts_gap:patients:GENDER": {
      "passed": 1,
@@ -107616,9 +107518,12 @@
      "calibrated": false
     },
     "quality:trts_gap:payer_transitions:OWNERSHIP": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:trts_gap:procedures:STOP": {
      "passed": 1,
@@ -107631,9 +107536,12 @@
      "calibrated": false
     },
     "quality:trts_gap:supplies:QUANTITY": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:tstr_gap:allergies:SEVERITY2": {
      "passed": 1,
@@ -107700,9 +107608,12 @@
      "calibrated": false
     },
     "quality:tstr_gap:payer_transitions:OWNERSHIP": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:tstr_gap:procedures:STOP": {
      "passed": 1,
@@ -107971,9 +107882,12 @@
      "calibrated": false
     },
     "quality:w1_rank_normal:patients:LAT": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:w1_rank_normal:patients:LON": {
      "passed": 1,
@@ -108254,9 +108168,12 @@
      "calibrated": false
     },
     "quality:w1_raw_sd:organizations:UTILIZATION": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:w1_raw_sd:patients:BIRTHDATE": {
      "passed": 1,
@@ -108279,9 +108196,12 @@
      "calibrated": false
     },
     "quality:w1_raw_sd:patients:LAT": {
-     "passed": 1,
+     "passed": 0,
      "judged": 1,
-     "calibrated": false
+     "calibrated": false,
+     "failed_seeds": [
+      1
+     ]
     },
     "quality:w1_raw_sd:patients:LON": {
      "passed": 1,
@@ -116951,14 +116871,14 @@
      "direction": "higher"
     },
     "metric:cpu_seconds_per_million_rows": {
-     "mean": 853.1,
+     "mean": 1175.0,
      "sd": 0.0,
      "n": 1,
      "direction": "lower",
      "kind": "cost"
     },
     "metric:fidelity_pass_rate": {
-     "mean": 0.8124,
+     "mean": 0.8311,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
@@ -116970,44 +116890,44 @@
      "direction": "higher"
     },
     "metric:k_hop_trend_1-hop": {
-     "mean": 0.804402,
+     "mean": 0.822216,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:k_hop_trend_2-hop": {
-     "mean": 0.778944,
+     "mean": 0.793446,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
     },
     "metric:peak_memory_mib": {
-     "mean": 5767.8,
+     "mean": 5708.8,
      "sd": 0.0,
      "n": 1,
      "direction": "lower",
      "kind": "cost"
     },
     "metric:privacy_check_closest_distance_auc": {
-     "mean": 0.51463,
+     "mean": 0.516324,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:privacy_check_domias_auc": {
-     "mean": 0.519533,
+     "mean": 0.517613,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:utility_gap_max": {
-     "mean": 0.700747,
+     "mean": 0.830947,
      "sd": 0.0,
      "n": 1,
      "direction": "lower"
     },
     "metric:utility_pass_rate": {
-     "mean": 0.7045,
+     "mean": 0.6364,
      "sd": 0.0,
      "n": 1,
      "direction": "higher"
@@ -148030,9 +147950,22 @@
   }
  },
  "kept": [
+  "acs",
   "adult",
+  "adventureworks",
+  "berka",
   "chinook",
+  "contoso_parquet",
+  "electricity",
+  "fake",
+  "mimic_demo",
   "mongodb_samples",
-  "stress_s"
+  "nyc_tlc_1m",
+  "online_retail_ii",
+  "stackexchange",
+  "stress_m",
+  "stress_s",
+  "tpcds_sf1",
+  "tpch_sf1"
  ]
 }
