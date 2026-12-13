@@ -110,6 +110,8 @@ jobs:
           done
           # shellcheck disable=SC2086
           python -m bench run ${DATASETS:+--datasets $DATASETS} --seeds "$SEEDS" $FAKE --out-dir bench-out --label "$TIER" "${sets[@]}"
+          # the records of a run with overrides carry them, so no later baseline import takes them as defaults
+          if [ ${#sets[@]} -gt 0 ]; then printf '%s\n' $OVERRIDES > bench-out/OVERRIDES; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: "bench-history-${{ matrix.part.name }}", path: bench-out/ }
@@ -250,6 +252,10 @@ jobs:
           # a lone artifact (a dispatch with `only` of one set) is extracted straight into bench-out/
           # the baseline is built from the history copies, so its sources are the committed file names
           shopt -s nullglob
+          # records of a run with spec overrides (inputs.set) never become the baseline, also when
+          # imported later through records_from_run
+          over=(bench-out/OVERRIDES bench-out/*/OVERRIDES)
+          if [ ${#over[@]} -gt 0 ]; then echo "run $RUN was dispatched with spec overrides: not a baseline" >&2; exit 1; fi
           copied=()
           for f in bench-out/*/*.json; do
             part=$(basename "$(dirname "$f")"); dst="bench/history/${part#bench-history-}-$(basename "$f")"
