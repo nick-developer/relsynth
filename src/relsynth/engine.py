@@ -5543,6 +5543,92 @@ class Synthesizer:
             ok = ok3
         return df, ok, filled
 
+    def _entity_donor_fill(self, t, df, out, seg, tm, bad_of, tries=16, near_copy=None, fixed=()):
+        """Rows of entity t still breaking a rule after the rejection rounds and the categorical
+        repair take the modelled attributes of a valid row (rules.donor_fill; Prop. 1919, the
+        entity form of Prop. 1916).  Rejection draws each row from Q(x | z, rules); the valid rows
+        of segment z are accepted draws from that law given their own links, so a donor whose
+        attributes keep this row's rules (its links' dates, such as an order inside a short ICU
+        stay) and the table's unique keys is a draw from the pool of accepted draws.  The first
+        half of the tries draw donors from the row's segment, the second half from every valid
+        row.  Columns in `fixed` (the anchors of anchored links) keep the row's own values, so its
+        links stay valid as checked.  Derived columns (dates offset from a link's date) are
+        recomputed from the row's own links.  Every trial is rebuilt from the table as it was
+        before the round, with the fills still kept, so a refused fill leaves no trace on other
+        rows (group effects): a fill that breaks a row that was valid goes back (the fills sharing
+        a unique key value with the broken rows, or every fill of the round when none does), and
+        the kept fills are checked again after every change.  `near_copy` (rows -> mask; the
+        near-copy guard) keeps near copies of source records out of the donors and out of the
+        filled rows.  Returns the table, the number of rows filled and their positions."""
+        cols = [c for c in tm.out_cols if c in df.columns and c not in set(fixed)]
+        if not cols:
+            return df, 0, np.zeros(0, np.int64)
+        rng = self._side_rng(1919, t)
+        seg = np.asarray(seg)
+        filled_rows = []
+
+        def put(frame, rows, vals):
+            for c in cols:
+                col = frame[c].to_numpy(dtype=object, copy=True)
+                col[rows] = vals[c]
+                try:
+                    frame[c] = pd.Series(col, index=frame.index).astype(frame[c].dtype)
+                except (TypeError, ValueError):
+                    frame[c] = col
+
+        def broken(frame, rows):
+            """Rows breaking a rule or a key, and filled rows that are near copies."""
+            b = bad_of(frame)
+            if near_copy is not None and len(rows):
+                b[rows] |= np.asarray(near_copy(frame.iloc[rows]), bool)
+            return b
+        for k_try in range(tries):
+            bad = bad_of(df)
+            rows = np.flatnonzero(bad)
+            good = np.flatnonzero(~bad)
+            if near_copy is not None and len(good) and len(rows):
+                good = good[~np.asarray(near_copy(df.iloc[good]), bool)]
+            if not len(rows) or not len(good):
+                break
+            by_seg = pd.Series(good).groupby(seg[good]).apply(lambda x: x.to_numpy()) if len(seg) == len(df) else {}
+            donors = np.empty(len(rows), np.int64)
+            for j, i in enumerate(rows):
+                pool = by_seg.get(seg[i], good) if (k_try < tries // 2 and len(seg) == len(df)) else good
+                donors[j] = pool[int(rng.integers(len(pool)))]
+            vals = {c: df[c].to_numpy(dtype=object)[donors] for c in cols}
+            snap = df
+
+            def trial(mask):
+                """The table before the round with the fills of `mask` applied and recomputed."""
+                fr = snap.copy()
+                put(fr, rows[mask], {c: v[mask] for c, v in vals.items()})
+                _mark_fresh(fr, rows[mask])
+                return self._computed(t, fr, out)
+            keep = np.ones(len(rows), bool)
+            cur = trial(keep)
+            for _ in range(4):
+                after = broken(cur, rows[keep])
+                drop = keep & after[rows]
+                new_break = after & ~bad
+                if new_break.any():
+                    # a fill broke a row that was valid: the fills sharing a unique key with it go
+                    # back, or every fill of the round when none does (a group effect, a balance)
+                    hits = self._key_hits(t, cur, new_break)[rows] & keep
+                    drop |= hits if hits.any() else keep
+                if not drop.any():
+                    break
+                keep &= ~drop
+                if not keep.any():
+                    break
+                cur = trial(keep)
+            else:
+                keep[:] = False
+            if keep.any():
+                df = cur
+            filled_rows.append(rows[keep])
+        done = np.concatenate(filled_rows) if filled_rows else np.zeros(0, np.int64)
+        return df, int(len(done)), done
+
     def _key_hits(self, f, df, rows):
         """Rows of fact f that share a declared unique key value with one of `rows` (a mask)."""
         T = self.spec["tables"][f]
@@ -5729,6 +5815,13 @@ class Synthesizer:
                 "segments_short": int(((rel.pi * m > E + 1e-9) & (m > 0)).sum())}
         else:
             active = rng.random(len(z1)) < rel.pi[z1]
+        if min_one and not (ra is not None and len(ra) == len(z1)):
+            # mandatory participation: every source anchor row has rows, so every (eligible) anchor
+            # row is active.  The activity share pi drawn from its Beta posterior is below 1 even when
+            # all n source rows are active (mean (a + n) / (a + b + n)), which left about one row per
+            # segment without rows: an order header without lines.  The draw above still runs, so
+            # the random stream is the same as before for every other row.
+            active = elig.copy() if elig is not None else np.ones(len(z1), bool)
         us, vs, bl = [], [], []
 
         def split(idx, g):
@@ -5821,6 +5914,14 @@ class Synthesizer:
                     draw(need)
                 else:
                     first_present(np.flatnonzero(need))
+            has = np.zeros(len(z1), bool)
+            for ii in us:
+                has[ii] = True
+            left = int((active & ~has).sum())
+            if left:
+                # anchors whose segment has no partner block to draw from (every rate 0, or no eligible
+                # partner row): reported, never hidden
+                self.sample_log.setdefault("participation_unmet", {})[f] = left
         u = np.concatenate(us) if us else np.zeros(0, dtype=np.int64)
         v = np.concatenate(vs) if vs else np.zeros(0, dtype=np.int64)
         blk = np.concatenate(bl) if bl else np.zeros(0, dtype=np.int64)
@@ -6012,6 +6113,20 @@ class Synthesizer:
                     redrawn[kept] = True            # their anchored links follow below
                     self.sample_log.setdefault("categorical_repair", {})[t] = {
                         "rows": n_bad, "repaired": int(len(kept)), "share": round(len(kept) / max(len(df), 1), 6)}
+            if (bad.any() and tm.out_cols and self.spec["tables"][t].get("role") != "fact"
+                    and _setting(self, "rules", "donor_fill", "off") == "on"):
+                # entity rows still breaking a rule: the attributes of a valid row of their segment
+                # (rules.donor_fill, Prop. 1919; the entity form of Prop. 1916; facts have their own
+                # donor fill, which also checks their unique keys).  The anchors of anchored links
+                # keep the row's values, so its links (and the rules read through them) stay as checked
+                bad = attr_bad(df, nc=False)
+                if bad.any():
+                    df, filled, _ = self._entity_donor_fill(
+                        t, df, out, seg, tm, lambda fr: attr_bad(fr, nc=False),
+                        near_copy=None if ncg is None else ncg.near_copies,
+                        fixed=[r["anchor"] for r in self.fk[t] if r.get("anchor")])
+                    if filled:
+                        self.sample_log.setdefault("donor_fill", {})[t] = filled
             if ncg is not None and has_fb.any():
                 back = np.flatnonzero(attr_bad(df, nc=False) & has_fb)
                 if len(back):

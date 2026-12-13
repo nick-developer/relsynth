@@ -17,7 +17,8 @@ pytest.importorskip("fastapi")
 from relsynth.service.config import Settings  # noqa: E402
 from relsynth.service.store import Store  # noqa: E402
 
-SECRET_MARK = "Qzx"          # every real customer name contains it; synthetic output must not
+SECRET_MARK = "QzxVq"        # every real customer name contains it; synthetic output must not
+# (five letters: random ids, hashes and base64 in the store hold it by chance about once per 10**9 positions)
 
 
 def make_shop(path: Path, n: int = 120, seed: int = 1) -> Path:

@@ -1,0 +1,4237 @@
+{
+ "schema": 1,
+ "relsynth": "2.3.0",
+ "git": {
+  "sha": "2808b8df2ca17af4b6ff47ddb432142385b0956e",
+  "branch": "claude/project-thread-dkce46",
+  "dirty": false
+ },
+ "machine": {
+  "node": "runnervm5g69j",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpus": 4,
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "ci": true,
+  "numerics": {
+   "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR"
+  }
+ },
+ "started": "2026-12-12T21:27:53+00:00",
+ "label": "weekly",
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "suites": [
+  "scorecard",
+  "quality",
+  "privacy",
+  "repro"
+ ],
+ "runs": [
+  {
+   "dataset": "covtype",
+   "seed": 1,
+   "pushdown": "auto",
+   "spec_sha256": "cfbef43ac795e9a33b9c4a03ea5f82e7a9378c92191f248b129691a04f8f4585",
+   "seconds": 297.5,
+   "cost": {
+    "cpu_seconds": 412.6,
+    "peak_mib": 1990.7
+   },
+   "generation": "ok",
+   "returncode": 0,
+   "exit_code": 0,
+   "rows": {
+    "covtype": 581012
+   },
+   "pushed": [],
+   "scorecard": {
+    "passed": 116,
+    "total": 117
+   },
+   "privacy_check": {
+    "status": "pass",
+    "seconds": 55.89
+   },
+   "quality": {
+    "seconds": 399.2,
+    "cpu_seconds": 946.7,
+    "peak_mib": 1451.3
+   },
+   "score": {
+    "areas": {
+     "fidelity": 87.5,
+     "utility": 100.0,
+     "integrity": 100.0,
+     "privacy": 100.0
+    },
+    "overall": 96.7,
+    "grade": "A",
+    "band_grade": "A",
+    "gates_applied": []
+   },
+   "checks": [
+    {
+     "id": "scorecard:covtype.Elevation|marginal_ks",
+     "pass": true,
+     "value": 0.0075,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Elevation|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Aspect|marginal_ks",
+     "pass": true,
+     "value": 0.0038,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Aspect|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Slope|marginal_ks",
+     "pass": true,
+     "value": 0.008,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Slope|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Hydrology|marginal_ks",
+     "pass": true,
+     "value": 0.0289,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Hydrology|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Vertical_Distance_To_Hydrology|marginal_ks",
+     "pass": true,
+     "value": 0.0067,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Vertical_Distance_To_Hydrology|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Roadways|marginal_ks",
+     "pass": true,
+     "value": 0.0046,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Roadways|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_9am|marginal_ks",
+     "pass": true,
+     "value": 0.0044,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_9am|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_Noon|marginal_ks",
+     "pass": true,
+     "value": 0.0047,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_Noon|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_3pm|marginal_ks",
+     "pass": true,
+     "value": 0.0032,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_3pm|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Fire_Points|marginal_ks",
+     "pass": true,
+     "value": 0.0042,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Fire_Points|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_0|marginal_tvd",
+     "pass": true,
+     "value": 0.0017,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_0|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_1|marginal_tvd",
+     "pass": true,
+     "value": 0.0004,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_1|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_2|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_2|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_3|marginal_tvd",
+     "pass": true,
+     "value": 0.0023,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_3|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type0|marginal_tvd",
+     "pass": true,
+     "value": 0.0005,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type0|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type1|marginal_tvd",
+     "pass": true,
+     "value": 0.0005,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type1|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type2|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type2|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type3|marginal_tvd",
+     "pass": true,
+     "value": 0.0004,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type3|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type4|marginal_tvd",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type4|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type5|marginal_tvd",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type5|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type6|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type6|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type7|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type7|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type8|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type8|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type9|marginal_tvd",
+     "pass": true,
+     "value": 0.0015,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type9|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type10|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type10|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type11|marginal_tvd",
+     "pass": true,
+     "value": 0.0009,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type11|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type12|marginal_tvd",
+     "pass": true,
+     "value": 0.0005,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type12|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type13|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type13|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type14|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type14|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type15|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type15|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type16|marginal_tvd",
+     "pass": true,
+     "value": 0.0004,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type16|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type17|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type17|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type18|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type18|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type19|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type19|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type20|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type20|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type21|marginal_tvd",
+     "pass": true,
+     "value": 0.0007,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type21|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type22|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type22|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type23|marginal_tvd",
+     "pass": true,
+     "value": 0.0005,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type23|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type24|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type24|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type25|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type25|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type26|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type26|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type27|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type27|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type28|marginal_tvd",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type28|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type29|marginal_tvd",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type29|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type30|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type30|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type31|marginal_tvd",
+     "pass": true,
+     "value": 0.001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type31|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type32|marginal_tvd",
+     "pass": true,
+     "value": 0.0005,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type32|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type33|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type33|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type34|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type34|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type35|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type35|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type36|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type36|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type37|marginal_tvd",
+     "pass": true,
+     "value": 0.0004,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type37|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type38|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type38|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type39|marginal_tvd",
+     "pass": true,
+     "value": 0.0009,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type39|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.label|marginal_tvd",
+     "pass": true,
+     "value": 0.0038,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.label|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype|association_max_diff",
+     "pass": false,
+     "value": 0.5046,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:covtype|discriminator_auc",
+     "pass": true,
+     "value": 0.5057,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:covtype|dcr_ratio",
+     "pass": true,
+     "value": 1.598,
+     "limit": 0.5
+    },
+    {
+     "id": "scorecard:covtype|exact_match_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.01
+    },
+    {
+     "id": "scorecard:covtype: Vertical_Distance_To_Hydrology <= Horizontal_Distance_To_Hydrology|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.000126
+    },
+    {
+     "id": "scorecard:covtype: notnull(Wilderness_Area_0) and notnull(Wilderness_Area_1) and notnull(Wilderness_Area_2) and notnull(Wilderness_Area_3) and Wilderness_Area_0 + Wilderness_Area_1 + Wilderness_Area_2 + Wilderness_Area_3 == 1|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:covtype: notnull(Soil_Type0) and notnull(Soil_Type1) and notnull(Soil_Type2) and notnull(Soil_Type3) and notnull(Soil_Type4) and notnull(Soil_Type5) and notnull(Soil_Type6) and notnull(Soil_Type7) and notnull(Soil_Type8) and notnull(Soil_Type9) and notnull(Soil_Type10) and notnull(Soil_Type11) and notnull(Soil_Type12) and notnull(Soil_Type13) and notnull(Soil_Type14) and notnull(Soil_Type15) and notnull(Soil_Type16) and notnull(Soil_Type17) and notnull(Soil_Type18) and notnull(Soil_Type19) and notnull(Soil_Type20) and notnull(Soil_Type21) and notnull(Soil_Type22) and notnull(Soil_Type23) and notnull(Soil_Type24) and notnull(Soil_Type25) and notnull(Soil_Type26) and notnull(Soil_Type27) and notnull(Soil_Type28) and notnull(Soil_Type29) and notnull(Soil_Type30) and notnull(Soil_Type31) and notnull(Soil_Type32) and notnull(Soil_Type33) and notnull(Soil_Type34) and notnull(Soil_Type35) and notnull(Soil_Type36) and notnull(Soil_Type37) and notnull(Soil_Type38) and notnull(Soil_Type39) and Soil_Type0 + Soil_Type1 + Soil_Type2 + Soil_Type3 + Soil_Type4 + Soil_Type5 + Soil_Type6 + Soil_Type7 + Soil_Type8 + Soil_Type9 + Soil_Type10 + Soil_Type11 + Soil_Type12 + Soil_Type13 + Soil_Type14 + Soil_Type15 + Soil_Type16 + Soil_Type17 + Soil_Type18 + Soil_Type19 + Soil_Type20 + Soil_Type21 + Soil_Type22 + Soil_Type23 + Soil_Type24 + Soil_Type25 + Soil_Type26 + Soil_Type27 + Soil_Type28 + Soil_Type29 + Soil_Type30 + Soil_Type31 + Soil_Type32 + Soil_Type33 + Soil_Type34 + Soil_Type35 + Soil_Type36 + Soil_Type37 + Soil_Type38 + Soil_Type39 == 1|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "metric:privacy_check_domias_auc",
+     "pass": null,
+     "value": 0.519466,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:privacy_check_closest_distance_auc",
+     "pass": null,
+     "value": 0.516795,
+     "direction": "lower"
+    },
+    {
+     "id": "domain:X1 pk_duplicates|covtype",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|covtype",
+     "pass": null,
+     "value": 0.0,
+     "real": null
+    },
+    {
+     "id": "domain:X5 rows_ratio",
+     "pass": null,
+     "value": 1.0,
+     "real": null
+    },
+    {
+     "id": "metric:cpu_seconds_per_million_rows",
+     "pass": null,
+     "kind": "cost",
+     "value": 710.1,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:peak_memory_mib",
+     "pass": null,
+     "kind": "cost",
+     "value": 1990.7,
+     "direction": "lower"
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Elevation",
+     "pass": true,
+     "value": 0.018092,
+     "limit": 0.05,
+     "alpha": 0.000851
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Elevation",
+     "pass": true,
+     "value": 0.018758,
+     "limit": 0.05,
+     "alpha": 0.001627
+    },
+    {
+     "id": "quality:js_distance:covtype:Elevation",
+     "pass": true,
+     "value": 0.02012,
+     "limit": 0.05,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Aspect",
+     "pass": true,
+     "value": 0.007213,
+     "limit": 0.05,
+     "alpha": 0.002299
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Aspect",
+     "pass": true,
+     "value": 0.010015,
+     "limit": 0.05,
+     "alpha": 0.000584
+    },
+    {
+     "id": "quality:js_distance:covtype:Aspect",
+     "pass": true,
+     "value": 0.022582,
+     "limit": 0.05,
+     "alpha": 0.000127
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Slope",
+     "pass": true,
+     "value": 0.024752,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Slope",
+     "pass": true,
+     "value": 0.026272,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:js_distance:covtype:Slope",
+     "pass": true,
+     "value": 0.027309,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Horizontal_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.041593,
+     "limit": 0.05,
+     "alpha": 0.000574
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Horizontal_Distance_To_Hydrology",
+     "pass": false,
+     "value": 0.050354,
+     "limit": 0.05,
+     "alpha": 0.000594
+    },
+    {
+     "id": "quality:js_distance:covtype:Horizontal_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.036953,
+     "limit": 0.05,
+     "alpha": 5e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Vertical_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.037715,
+     "limit": 0.05,
+     "alpha": 0.000779
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Vertical_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.027592,
+     "limit": 0.05,
+     "alpha": 0.000898
+    },
+    {
+     "id": "quality:js_distance:covtype:Vertical_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.02768,
+     "limit": 0.05,
+     "alpha": 3e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Horizontal_Distance_To_Roadways",
+     "pass": true,
+     "value": 0.010293,
+     "limit": 0.05,
+     "alpha": 0.000482
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Horizontal_Distance_To_Roadways",
+     "pass": true,
+     "value": 0.014898,
+     "limit": 0.05,
+     "alpha": 0.00013
+    },
+    {
+     "id": "quality:js_distance:covtype:Horizontal_Distance_To_Roadways",
+     "pass": true,
+     "value": 0.019241,
+     "limit": 0.05,
+     "alpha": 3e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Hillshade_9am",
+     "pass": true,
+     "value": 0.012043,
+     "limit": 0.05,
+     "alpha": 8.3e-05
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Hillshade_9am",
+     "pass": true,
+     "value": 0.011444,
+     "limit": 0.05,
+     "alpha": 0.000112
+    },
+    {
+     "id": "quality:js_distance:covtype:Hillshade_9am",
+     "pass": true,
+     "value": 0.014835,
+     "limit": 0.05,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Hillshade_Noon",
+     "pass": true,
+     "value": 0.021261,
+     "limit": 0.05,
+     "alpha": 3.4e-05
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Hillshade_Noon",
+     "pass": true,
+     "value": 0.015302,
+     "limit": 0.05,
+     "alpha": 3.3e-05
+    },
+    {
+     "id": "quality:js_distance:covtype:Hillshade_Noon",
+     "pass": true,
+     "value": 0.026387,
+     "limit": 0.05,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Hillshade_3pm",
+     "pass": true,
+     "value": 0.01043,
+     "limit": 0.05,
+     "alpha": 1.1e-05
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Hillshade_3pm",
+     "pass": true,
+     "value": 0.011156,
+     "limit": 0.05,
+     "alpha": 1.7e-05
+    },
+    {
+     "id": "quality:js_distance:covtype:Hillshade_3pm",
+     "pass": true,
+     "value": 0.021124,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Horizontal_Distance_To_Fire_Points",
+     "pass": true,
+     "value": 0.010063,
+     "limit": 0.05,
+     "alpha": 0.000856
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Horizontal_Distance_To_Fire_Points",
+     "pass": true,
+     "value": 0.013744,
+     "limit": 0.05,
+     "alpha": 0.00034
+    },
+    {
+     "id": "quality:js_distance:covtype:Horizontal_Distance_To_Fire_Points",
+     "pass": true,
+     "value": 0.021263,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:js_distance:covtype:Wilderness_Area_0",
+     "pass": true,
+     "value": 0.00158,
+     "limit": 0.05,
+     "alpha": 0.000262
+    },
+    {
+     "id": "quality:js_distance:covtype:Wilderness_Area_1",
+     "pass": true,
+     "value": 0.00324,
+     "limit": 0.05,
+     "alpha": 0.005189
+    },
+    {
+     "id": "quality:js_distance:covtype:Wilderness_Area_2",
+     "pass": true,
+     "value": 0.003082,
+     "limit": 0.05,
+     "alpha": 0.002616
+    },
+    {
+     "id": "quality:js_distance:covtype:Wilderness_Area_3",
+     "pass": true,
+     "value": 0.006001,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type0",
+     "pass": true,
+     "value": 0.000299,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type1",
+     "pass": true,
+     "value": 0.00443,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type2",
+     "pass": true,
+     "value": 0.000478,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type3",
+     "pass": true,
+     "value": 0.00086,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type4",
+     "pass": true,
+     "value": 0.001652,
+     "limit": 0.05,
+     "alpha": 0.001761
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type5",
+     "pass": true,
+     "value": 0.004469,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type6",
+     "pass": true,
+     "value": 0.007071,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type7",
+     "pass": true,
+     "value": 0.006522,
+     "limit": 0.05,
+     "alpha": 0.000313
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type8",
+     "pass": true,
+     "value": 0.000512,
+     "limit": 0.05,
+     "alpha": 0.003448
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type9",
+     "pass": true,
+     "value": 0.001471,
+     "limit": 0.05,
+     "alpha": 0.000664
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type10",
+     "pass": true,
+     "value": 0.004902,
+     "limit": 0.05,
+     "alpha": 0.000248
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type11",
+     "pass": true,
+     "value": 0.000971,
+     "limit": 0.05,
+     "alpha": 0.000286
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type12",
+     "pass": true,
+     "value": 0.004589,
+     "limit": 0.05,
+     "alpha": 0.000139
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type13",
+     "pass": true,
+     "value": 0.001458,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type14",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type15",
+     "pass": true,
+     "value": 0.007963,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type16",
+     "pass": true,
+     "value": 0.00351,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type17",
+     "pass": true,
+     "value": 0.00158,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type18",
+     "pass": true,
+     "value": 0.003855,
+     "limit": 0.05,
+     "alpha": 0.002113
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type19",
+     "pass": true,
+     "value": 0.001147,
+     "limit": 0.05,
+     "alpha": 0.004265
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type20",
+     "pass": true,
+     "value": 0.003038,
+     "limit": 0.05,
+     "alpha": 0.001383
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type21",
+     "pass": true,
+     "value": 0.00552,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type22",
+     "pass": true,
+     "value": 0.00128,
+     "limit": 0.05,
+     "alpha": 0.00544
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type23",
+     "pass": true,
+     "value": 0.00467,
+     "limit": 0.05,
+     "alpha": 0.004407
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type24",
+     "pass": true,
+     "value": 0.009178,
+     "limit": 0.05,
+     "alpha": 0.000677
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type25",
+     "pass": true,
+     "value": 0.001524,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type26",
+     "pass": true,
+     "value": 0.005338,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type27",
+     "pass": true,
+     "value": 0.002978,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type28",
+     "pass": true,
+     "value": 0.001227,
+     "limit": 0.05,
+     "alpha": 0.001373
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type29",
+     "pass": true,
+     "value": 0.000377,
+     "limit": 0.05,
+     "alpha": 0.000714
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type30",
+     "pass": true,
+     "value": 0.007932,
+     "limit": 0.05,
+     "alpha": 0.005745
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type31",
+     "pass": true,
+     "value": 0.003726,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type32",
+     "pass": true,
+     "value": 0.005603,
+     "limit": 0.05,
+     "alpha": 0.000528
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type33",
+     "pass": true,
+     "value": 0.004446,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type34",
+     "pass": true,
+     "value": 0.003082,
+     "limit": 0.05,
+     "alpha": 0.002508
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type35",
+     "pass": true,
+     "value": 0.005448,
+     "limit": 0.05,
+     "alpha": 0.000313
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type36",
+     "pass": true,
+     "value": 0.005987,
+     "limit": 0.05,
+     "alpha": 9.5e-05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type37",
+     "pass": true,
+     "value": 0.000402,
+     "limit": 0.05,
+     "alpha": 0.001154
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type38",
+     "pass": true,
+     "value": 0.005556,
+     "limit": 0.05,
+     "alpha": 0.00026
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type39",
+     "pass": true,
+     "value": 0.007489,
+     "limit": 0.05,
+     "alpha": 0.001124
+    },
+    {
+     "id": "quality:js_distance:covtype:label",
+     "pass": true,
+     "value": 0.011851,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:kway2_tvd_mean:covtype",
+     "pass": true,
+     "value": 0.008469,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:kway2_tvd_max:covtype",
+     "pass": false,
+     "value": 0.2023,
+     "limit": 0.15
+    },
+    {
+     "id": "quality:kway3_tvd_mean:covtype",
+     "pass": true,
+     "value": 0.015643,
+     "limit": 0.08
+    },
+    {
+     "id": "quality:alpha_precision_gap:covtype",
+     "pass": true,
+     "value": 0.02164,
+     "limit": 0.1,
+     "alpha": 6.4e-05
+    },
+    {
+     "id": "quality:beta_recall_gap:covtype",
+     "pass": false,
+     "value": 0.29124,
+     "limit": 0.1,
+     "alpha": 0.0005
+    },
+    {
+     "id": "quality:tstr_gap:covtype:Wilderness_Area_0",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:trts_gap:covtype:Wilderness_Area_0",
+     "pass": true,
+     "value": 0.001152,
+     "limit": 0.05
+    },
+    {
+     "id": "area:fidelity",
+     "pass": false,
+     "value": 0.9792,
+     "limit": 0
+    },
+    {
+     "id": "metric:fidelity_pass_rate",
+     "pass": null,
+     "value": 0.9792,
+     "direction": "higher"
+    },
+    {
+     "id": "area:utility",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:utility_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "area:integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:integrity_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "goal:business_rule_preservation",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0.99
+    },
+    {
+     "id": "goal:distribution_match",
+     "pass": false,
+     "value": 0.9792,
+     "limit": 0.95
+    },
+    {
+     "id": "goal:utility_gap",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "metric:utility_gap_max",
+     "pass": null,
+     "value": 0.0,
+     "direction": "lower"
+    }
+   ]
+  },
+  {
+   "dataset": "covtype",
+   "seed": 2,
+   "pushdown": "auto",
+   "spec_sha256": "cfbef43ac795e9a33b9c4a03ea5f82e7a9378c92191f248b129691a04f8f4585",
+   "seconds": 297.0,
+   "cost": {
+    "cpu_seconds": 423.2,
+    "peak_mib": 1986.6
+   },
+   "generation": "ok",
+   "returncode": 0,
+   "exit_code": 0,
+   "rows": {
+    "covtype": 581012
+   },
+   "pushed": [],
+   "scorecard": {
+    "passed": 116,
+    "total": 117
+   },
+   "privacy_check": {
+    "status": "pass",
+    "seconds": 57.15
+   },
+   "quality": {
+    "seconds": 401.5,
+    "cpu_seconds": 959.3,
+    "peak_mib": 1454.3
+   },
+   "score": {
+    "areas": {
+     "fidelity": 88.1,
+     "utility": 100.0,
+     "integrity": 100.0,
+     "privacy": 100.0
+    },
+    "overall": 96.9,
+    "grade": "A",
+    "band_grade": "A",
+    "gates_applied": []
+   },
+   "checks": [
+    {
+     "id": "scorecard:covtype.Elevation|marginal_ks",
+     "pass": true,
+     "value": 0.0076,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Elevation|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Aspect|marginal_ks",
+     "pass": true,
+     "value": 0.0035,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Aspect|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Slope|marginal_ks",
+     "pass": true,
+     "value": 0.0051,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Slope|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Hydrology|marginal_ks",
+     "pass": true,
+     "value": 0.0275,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Hydrology|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Vertical_Distance_To_Hydrology|marginal_ks",
+     "pass": true,
+     "value": 0.0065,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Vertical_Distance_To_Hydrology|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Roadways|marginal_ks",
+     "pass": true,
+     "value": 0.0042,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Roadways|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_9am|marginal_ks",
+     "pass": true,
+     "value": 0.0035,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_9am|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_Noon|marginal_ks",
+     "pass": true,
+     "value": 0.0042,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_Noon|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_3pm|marginal_ks",
+     "pass": true,
+     "value": 0.0034,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_3pm|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Fire_Points|marginal_ks",
+     "pass": true,
+     "value": 0.0037,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Fire_Points|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_0|marginal_tvd",
+     "pass": true,
+     "value": 0.0019,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_0|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_1|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_1|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_2|marginal_tvd",
+     "pass": true,
+     "value": 0.0022,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_2|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_3|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_3|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type0|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type0|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type1|marginal_tvd",
+     "pass": true,
+     "value": 0.0004,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type1|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type2|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type2|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type3|marginal_tvd",
+     "pass": true,
+     "value": 0.0004,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type3|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type4|marginal_tvd",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type4|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type5|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type5|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type6|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type6|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type7|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type7|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type8|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type8|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type9|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type9|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type10|marginal_tvd",
+     "pass": true,
+     "value": 0.0008,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type10|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type11|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type11|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type12|marginal_tvd",
+     "pass": true,
+     "value": 0.0007,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type12|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type13|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type13|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type14|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type14|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type15|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type15|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type16|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type16|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type17|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type17|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type18|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type18|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type19|marginal_tvd",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type19|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type20|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type20|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type21|marginal_tvd",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type21|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type22|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type22|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type23|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type23|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type24|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type24|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type25|marginal_tvd",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type25|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type26|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type26|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type27|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type27|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type28|marginal_tvd",
+     "pass": true,
+     "value": 0.0007,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type28|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type29|marginal_tvd",
+     "pass": true,
+     "value": 0.0009,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type29|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type30|marginal_tvd",
+     "pass": true,
+     "value": 0.0004,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type30|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type31|marginal_tvd",
+     "pass": true,
+     "value": 0.0007,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type31|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type32|marginal_tvd",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type32|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type33|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type33|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type34|marginal_tvd",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type34|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type35|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type35|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type36|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type36|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type37|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type37|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type38|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type38|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type39|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type39|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.label|marginal_tvd",
+     "pass": true,
+     "value": 0.0027,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.label|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype|association_max_diff",
+     "pass": false,
+     "value": 0.5062,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:covtype|discriminator_auc",
+     "pass": true,
+     "value": 0.5111,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:covtype|dcr_ratio",
+     "pass": true,
+     "value": 1.585,
+     "limit": 0.5
+    },
+    {
+     "id": "scorecard:covtype|exact_match_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.01
+    },
+    {
+     "id": "scorecard:covtype: Vertical_Distance_To_Hydrology <= Horizontal_Distance_To_Hydrology|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.000126
+    },
+    {
+     "id": "scorecard:covtype: notnull(Wilderness_Area_0) and notnull(Wilderness_Area_1) and notnull(Wilderness_Area_2) and notnull(Wilderness_Area_3) and Wilderness_Area_0 + Wilderness_Area_1 + Wilderness_Area_2 + Wilderness_Area_3 == 1|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:covtype: notnull(Soil_Type0) and notnull(Soil_Type1) and notnull(Soil_Type2) and notnull(Soil_Type3) and notnull(Soil_Type4) and notnull(Soil_Type5) and notnull(Soil_Type6) and notnull(Soil_Type7) and notnull(Soil_Type8) and notnull(Soil_Type9) and notnull(Soil_Type10) and notnull(Soil_Type11) and notnull(Soil_Type12) and notnull(Soil_Type13) and notnull(Soil_Type14) and notnull(Soil_Type15) and notnull(Soil_Type16) and notnull(Soil_Type17) and notnull(Soil_Type18) and notnull(Soil_Type19) and notnull(Soil_Type20) and notnull(Soil_Type21) and notnull(Soil_Type22) and notnull(Soil_Type23) and notnull(Soil_Type24) and notnull(Soil_Type25) and notnull(Soil_Type26) and notnull(Soil_Type27) and notnull(Soil_Type28) and notnull(Soil_Type29) and notnull(Soil_Type30) and notnull(Soil_Type31) and notnull(Soil_Type32) and notnull(Soil_Type33) and notnull(Soil_Type34) and notnull(Soil_Type35) and notnull(Soil_Type36) and notnull(Soil_Type37) and notnull(Soil_Type38) and notnull(Soil_Type39) and Soil_Type0 + Soil_Type1 + Soil_Type2 + Soil_Type3 + Soil_Type4 + Soil_Type5 + Soil_Type6 + Soil_Type7 + Soil_Type8 + Soil_Type9 + Soil_Type10 + Soil_Type11 + Soil_Type12 + Soil_Type13 + Soil_Type14 + Soil_Type15 + Soil_Type16 + Soil_Type17 + Soil_Type18 + Soil_Type19 + Soil_Type20 + Soil_Type21 + Soil_Type22 + Soil_Type23 + Soil_Type24 + Soil_Type25 + Soil_Type26 + Soil_Type27 + Soil_Type28 + Soil_Type29 + Soil_Type30 + Soil_Type31 + Soil_Type32 + Soil_Type33 + Soil_Type34 + Soil_Type35 + Soil_Type36 + Soil_Type37 + Soil_Type38 + Soil_Type39 == 1|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "metric:privacy_check_domias_auc",
+     "pass": null,
+     "value": 0.535454,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:privacy_check_closest_distance_auc",
+     "pass": null,
+     "value": 0.513747,
+     "direction": "lower"
+    },
+    {
+     "id": "domain:X1 pk_duplicates|covtype",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|covtype",
+     "pass": null,
+     "value": 0.0,
+     "real": null
+    },
+    {
+     "id": "domain:X5 rows_ratio",
+     "pass": null,
+     "value": 1.0,
+     "real": null
+    },
+    {
+     "id": "metric:cpu_seconds_per_million_rows",
+     "pass": null,
+     "kind": "cost",
+     "value": 728.4,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:peak_memory_mib",
+     "pass": null,
+     "kind": "cost",
+     "value": 1986.6,
+     "direction": "lower"
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Elevation",
+     "pass": true,
+     "value": 0.018269,
+     "limit": 0.05,
+     "alpha": 0.000851
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Elevation",
+     "pass": true,
+     "value": 0.017695,
+     "limit": 0.05,
+     "alpha": 0.001627
+    },
+    {
+     "id": "quality:js_distance:covtype:Elevation",
+     "pass": true,
+     "value": 0.018937,
+     "limit": 0.05,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Aspect",
+     "pass": true,
+     "value": 0.005544,
+     "limit": 0.05,
+     "alpha": 0.002299
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Aspect",
+     "pass": true,
+     "value": 0.008981,
+     "limit": 0.05,
+     "alpha": 0.000584
+    },
+    {
+     "id": "quality:js_distance:covtype:Aspect",
+     "pass": true,
+     "value": 0.016686,
+     "limit": 0.05,
+     "alpha": 0.000127
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Slope",
+     "pass": true,
+     "value": 0.013964,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Slope",
+     "pass": true,
+     "value": 0.013796,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:js_distance:covtype:Slope",
+     "pass": true,
+     "value": 0.019939,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Horizontal_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.037144,
+     "limit": 0.05,
+     "alpha": 0.000574
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Horizontal_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.045864,
+     "limit": 0.05,
+     "alpha": 0.000594
+    },
+    {
+     "id": "quality:js_distance:covtype:Horizontal_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.03559,
+     "limit": 0.05,
+     "alpha": 5e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Vertical_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.030788,
+     "limit": 0.05,
+     "alpha": 0.000779
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Vertical_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.022977,
+     "limit": 0.05,
+     "alpha": 0.000898
+    },
+    {
+     "id": "quality:js_distance:covtype:Vertical_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.024504,
+     "limit": 0.05,
+     "alpha": 3e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Horizontal_Distance_To_Roadways",
+     "pass": true,
+     "value": 0.011205,
+     "limit": 0.05,
+     "alpha": 0.000482
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Horizontal_Distance_To_Roadways",
+     "pass": true,
+     "value": 0.014963,
+     "limit": 0.05,
+     "alpha": 0.00013
+    },
+    {
+     "id": "quality:js_distance:covtype:Horizontal_Distance_To_Roadways",
+     "pass": true,
+     "value": 0.013145,
+     "limit": 0.05,
+     "alpha": 3e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Hillshade_9am",
+     "pass": true,
+     "value": 0.01046,
+     "limit": 0.05,
+     "alpha": 8.3e-05
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Hillshade_9am",
+     "pass": true,
+     "value": 0.009534,
+     "limit": 0.05,
+     "alpha": 0.000112
+    },
+    {
+     "id": "quality:js_distance:covtype:Hillshade_9am",
+     "pass": true,
+     "value": 0.025404,
+     "limit": 0.05,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Hillshade_Noon",
+     "pass": true,
+     "value": 0.015498,
+     "limit": 0.05,
+     "alpha": 3.4e-05
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Hillshade_Noon",
+     "pass": true,
+     "value": 0.010837,
+     "limit": 0.05,
+     "alpha": 3.3e-05
+    },
+    {
+     "id": "quality:js_distance:covtype:Hillshade_Noon",
+     "pass": true,
+     "value": 0.016781,
+     "limit": 0.05,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Hillshade_3pm",
+     "pass": true,
+     "value": 0.010246,
+     "limit": 0.05,
+     "alpha": 1.1e-05
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Hillshade_3pm",
+     "pass": true,
+     "value": 0.010719,
+     "limit": 0.05,
+     "alpha": 1.7e-05
+    },
+    {
+     "id": "quality:js_distance:covtype:Hillshade_3pm",
+     "pass": true,
+     "value": 0.019049,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Horizontal_Distance_To_Fire_Points",
+     "pass": true,
+     "value": 0.011445,
+     "limit": 0.05,
+     "alpha": 0.000856
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Horizontal_Distance_To_Fire_Points",
+     "pass": true,
+     "value": 0.015772,
+     "limit": 0.05,
+     "alpha": 0.00034
+    },
+    {
+     "id": "quality:js_distance:covtype:Horizontal_Distance_To_Fire_Points",
+     "pass": true,
+     "value": 0.017682,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:js_distance:covtype:Wilderness_Area_0",
+     "pass": true,
+     "value": 0.005078,
+     "limit": 0.05,
+     "alpha": 0.000262
+    },
+    {
+     "id": "quality:js_distance:covtype:Wilderness_Area_1",
+     "pass": true,
+     "value": 0.000384,
+     "limit": 0.05,
+     "alpha": 0.005189
+    },
+    {
+     "id": "quality:js_distance:covtype:Wilderness_Area_2",
+     "pass": true,
+     "value": 0.004843,
+     "limit": 0.05,
+     "alpha": 0.002616
+    },
+    {
+     "id": "quality:js_distance:covtype:Wilderness_Area_3",
+     "pass": true,
+     "value": 0.000172,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type0",
+     "pass": true,
+     "value": 0.004039,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type1",
+     "pass": true,
+     "value": 0.00443,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type2",
+     "pass": true,
+     "value": 0.001426,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type3",
+     "pass": true,
+     "value": 0.006638,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type4",
+     "pass": true,
+     "value": 0.003885,
+     "limit": 0.05,
+     "alpha": 0.001761
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type5",
+     "pass": true,
+     "value": 0.004265,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type6",
+     "pass": true,
+     "value": 0.003501,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type7",
+     "pass": true,
+     "value": 0.001608,
+     "limit": 0.05,
+     "alpha": 0.000313
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type8",
+     "pass": true,
+     "value": 0.001031,
+     "limit": 0.05,
+     "alpha": 0.003448
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type9",
+     "pass": true,
+     "value": 9.2e-05,
+     "limit": 0.05,
+     "alpha": 0.000664
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type10",
+     "pass": true,
+     "value": 0.004318,
+     "limit": 0.05,
+     "alpha": 0.000248
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type11",
+     "pass": true,
+     "value": 0.008577,
+     "limit": 0.05,
+     "alpha": 0.000286
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type12",
+     "pass": true,
+     "value": 0.002924,
+     "limit": 0.05,
+     "alpha": 0.000139
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type13",
+     "pass": true,
+     "value": 0.004144,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type14",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type15",
+     "pass": true,
+     "value": 0.0011,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type16",
+     "pass": true,
+     "value": 0.002318,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type17",
+     "pass": true,
+     "value": 0.010427,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type18",
+     "pass": true,
+     "value": 0.002288,
+     "limit": 0.05,
+     "alpha": 0.002113
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type19",
+     "pass": true,
+     "value": 0.002306,
+     "limit": 0.05,
+     "alpha": 0.004265
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type20",
+     "pass": true,
+     "value": 0.001786,
+     "limit": 0.05,
+     "alpha": 0.001383
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type21",
+     "pass": true,
+     "value": 0.001885,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type22",
+     "pass": true,
+     "value": 0.001063,
+     "limit": 0.05,
+     "alpha": 0.00544
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type23",
+     "pass": true,
+     "value": 0.000338,
+     "limit": 0.05,
+     "alpha": 0.004407
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type24",
+     "pass": true,
+     "value": 0.010949,
+     "limit": 0.05,
+     "alpha": 0.000677
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type25",
+     "pass": true,
+     "value": 0.007027,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type26",
+     "pass": true,
+     "value": 0.000917,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type27",
+     "pass": true,
+     "value": 0.00166,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type28",
+     "pass": true,
+     "value": 0.003483,
+     "limit": 0.05,
+     "alpha": 0.001373
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type29",
+     "pass": true,
+     "value": 0.002941,
+     "limit": 0.05,
+     "alpha": 0.000714
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type30",
+     "pass": true,
+     "value": 0.010544,
+     "limit": 0.05,
+     "alpha": 0.005745
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type31",
+     "pass": true,
+     "value": 0.002801,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type32",
+     "pass": true,
+     "value": 0.003801,
+     "limit": 0.05,
+     "alpha": 0.000528
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type33",
+     "pass": true,
+     "value": 0.010664,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type34",
+     "pass": true,
+     "value": 0.004187,
+     "limit": 0.05,
+     "alpha": 0.002508
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type35",
+     "pass": true,
+     "value": 0.001608,
+     "limit": 0.05,
+     "alpha": 0.000313
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type36",
+     "pass": true,
+     "value": 0.007429,
+     "limit": 0.05,
+     "alpha": 9.5e-05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type37",
+     "pass": true,
+     "value": 0.004365,
+     "limit": 0.05,
+     "alpha": 0.001154
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type38",
+     "pass": true,
+     "value": 0.004177,
+     "limit": 0.05,
+     "alpha": 0.00026
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type39",
+     "pass": true,
+     "value": 0.005052,
+     "limit": 0.05,
+     "alpha": 0.001124
+    },
+    {
+     "id": "quality:js_distance:covtype:label",
+     "pass": true,
+     "value": 0.011419,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:kway2_tvd_mean:covtype",
+     "pass": true,
+     "value": 0.007885,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:kway2_tvd_max:covtype",
+     "pass": false,
+     "value": 0.1951,
+     "limit": 0.15
+    },
+    {
+     "id": "quality:kway3_tvd_mean:covtype",
+     "pass": true,
+     "value": 0.014571,
+     "limit": 0.08
+    },
+    {
+     "id": "quality:alpha_precision_gap:covtype",
+     "pass": true,
+     "value": 0.02616,
+     "limit": 0.1,
+     "alpha": 6.4e-05
+    },
+    {
+     "id": "quality:beta_recall_gap:covtype",
+     "pass": false,
+     "value": 0.26036,
+     "limit": 0.1,
+     "alpha": 0.0005
+    },
+    {
+     "id": "quality:tstr_gap:covtype:Wilderness_Area_0",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:trts_gap:covtype:Wilderness_Area_0",
+     "pass": true,
+     "value": 4.9e-05,
+     "limit": 0.05
+    },
+    {
+     "id": "area:fidelity",
+     "pass": false,
+     "value": 0.9844,
+     "limit": 0
+    },
+    {
+     "id": "metric:fidelity_pass_rate",
+     "pass": null,
+     "value": 0.9844,
+     "direction": "higher"
+    },
+    {
+     "id": "area:utility",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:utility_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "area:integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:integrity_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "goal:business_rule_preservation",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0.99
+    },
+    {
+     "id": "goal:distribution_match",
+     "pass": false,
+     "value": 0.9844,
+     "limit": 0.95
+    },
+    {
+     "id": "goal:utility_gap",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "metric:utility_gap_max",
+     "pass": null,
+     "value": 0.0,
+     "direction": "lower"
+    }
+   ]
+  },
+  {
+   "dataset": "covtype",
+   "seed": 3,
+   "pushdown": "auto",
+   "spec_sha256": "cfbef43ac795e9a33b9c4a03ea5f82e7a9378c92191f248b129691a04f8f4585",
+   "seconds": 307.7,
+   "cost": {
+    "cpu_seconds": 415.0,
+    "peak_mib": 1985.6
+   },
+   "generation": "ok",
+   "returncode": 0,
+   "exit_code": 0,
+   "rows": {
+    "covtype": 581012
+   },
+   "pushed": [],
+   "scorecard": {
+    "passed": 116,
+    "total": 117
+   },
+   "privacy_check": {
+    "status": "pass",
+    "seconds": 55.85
+   },
+   "quality": {
+    "seconds": 405.8,
+    "cpu_seconds": 971.9,
+    "peak_mib": 1454.8
+   },
+   "score": {
+    "areas": {
+     "fidelity": 87.9,
+     "utility": 100.0,
+     "integrity": 100.0,
+     "privacy": 100.0
+    },
+    "overall": 96.8,
+    "grade": "A",
+    "band_grade": "A",
+    "gates_applied": []
+   },
+   "checks": [
+    {
+     "id": "scorecard:covtype.Elevation|marginal_ks",
+     "pass": true,
+     "value": 0.0072,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Elevation|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Aspect|marginal_ks",
+     "pass": true,
+     "value": 0.0043,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Aspect|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Slope|marginal_ks",
+     "pass": true,
+     "value": 0.0073,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Slope|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Hydrology|marginal_ks",
+     "pass": true,
+     "value": 0.0283,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Hydrology|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Vertical_Distance_To_Hydrology|marginal_ks",
+     "pass": true,
+     "value": 0.0066,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Vertical_Distance_To_Hydrology|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Roadways|marginal_ks",
+     "pass": true,
+     "value": 0.0043,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Roadways|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_9am|marginal_ks",
+     "pass": true,
+     "value": 0.0034,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_9am|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_Noon|marginal_ks",
+     "pass": true,
+     "value": 0.0034,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_Noon|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_3pm|marginal_ks",
+     "pass": true,
+     "value": 0.0038,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Hillshade_3pm|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Fire_Points|marginal_ks",
+     "pass": true,
+     "value": 0.0043,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Horizontal_Distance_To_Fire_Points|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_0|marginal_tvd",
+     "pass": true,
+     "value": 0.002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_0|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_1|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_1|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_2|marginal_tvd",
+     "pass": true,
+     "value": 0.0016,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_2|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_3|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Wilderness_Area_3|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type0|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type0|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type1|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type1|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type2|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type2|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type3|marginal_tvd",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type3|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type4|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type4|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type5|marginal_tvd",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type5|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type6|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type6|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type7|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type7|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type8|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type8|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type9|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type9|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type10|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type10|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type11|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type11|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type12|marginal_tvd",
+     "pass": true,
+     "value": 0.0005,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type12|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type13|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type13|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type14|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type14|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type15|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type15|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type16|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type16|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type17|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type17|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type18|marginal_tvd",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type18|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type19|marginal_tvd",
+     "pass": true,
+     "value": 0.0004,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type19|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type20|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type20|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type21|marginal_tvd",
+     "pass": true,
+     "value": 0.0008,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type21|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type22|marginal_tvd",
+     "pass": true,
+     "value": 0.0012,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type22|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type23|marginal_tvd",
+     "pass": true,
+     "value": 0.0004,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type23|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type24|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type24|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type25|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type25|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type26|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type26|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type27|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type27|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type28|marginal_tvd",
+     "pass": true,
+     "value": 0.0008,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type28|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type29|marginal_tvd",
+     "pass": true,
+     "value": 0.0004,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type29|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type30|marginal_tvd",
+     "pass": true,
+     "value": 0.0005,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type30|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type31|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type31|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type32|marginal_tvd",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type32|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type33|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type33|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type34|marginal_tvd",
+     "pass": true,
+     "value": 0.0001,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type34|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type35|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type35|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type36|marginal_tvd",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type36|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type37|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type37|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type38|marginal_tvd",
+     "pass": true,
+     "value": 0.0007,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type38|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type39|marginal_tvd",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.Soil_Type39|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype.label|marginal_tvd",
+     "pass": true,
+     "value": 0.0029,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:covtype.label|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:covtype|association_max_diff",
+     "pass": false,
+     "value": 0.4952,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:covtype|discriminator_auc",
+     "pass": true,
+     "value": 0.5128,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:covtype|dcr_ratio",
+     "pass": true,
+     "value": 1.6242,
+     "limit": 0.5
+    },
+    {
+     "id": "scorecard:covtype|exact_match_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.01
+    },
+    {
+     "id": "scorecard:covtype: Vertical_Distance_To_Hydrology <= Horizontal_Distance_To_Hydrology|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.000126
+    },
+    {
+     "id": "scorecard:covtype: notnull(Wilderness_Area_0) and notnull(Wilderness_Area_1) and notnull(Wilderness_Area_2) and notnull(Wilderness_Area_3) and Wilderness_Area_0 + Wilderness_Area_1 + Wilderness_Area_2 + Wilderness_Area_3 == 1|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "scorecard:covtype: notnull(Soil_Type0) and notnull(Soil_Type1) and notnull(Soil_Type2) and notnull(Soil_Type3) and notnull(Soil_Type4) and notnull(Soil_Type5) and notnull(Soil_Type6) and notnull(Soil_Type7) and notnull(Soil_Type8) and notnull(Soil_Type9) and notnull(Soil_Type10) and notnull(Soil_Type11) and notnull(Soil_Type12) and notnull(Soil_Type13) and notnull(Soil_Type14) and notnull(Soil_Type15) and notnull(Soil_Type16) and notnull(Soil_Type17) and notnull(Soil_Type18) and notnull(Soil_Type19) and notnull(Soil_Type20) and notnull(Soil_Type21) and notnull(Soil_Type22) and notnull(Soil_Type23) and notnull(Soil_Type24) and notnull(Soil_Type25) and notnull(Soil_Type26) and notnull(Soil_Type27) and notnull(Soil_Type28) and notnull(Soil_Type29) and notnull(Soil_Type30) and notnull(Soil_Type31) and notnull(Soil_Type32) and notnull(Soil_Type33) and notnull(Soil_Type34) and notnull(Soil_Type35) and notnull(Soil_Type36) and notnull(Soil_Type37) and notnull(Soil_Type38) and notnull(Soil_Type39) and Soil_Type0 + Soil_Type1 + Soil_Type2 + Soil_Type3 + Soil_Type4 + Soil_Type5 + Soil_Type6 + Soil_Type7 + Soil_Type8 + Soil_Type9 + Soil_Type10 + Soil_Type11 + Soil_Type12 + Soil_Type13 + Soil_Type14 + Soil_Type15 + Soil_Type16 + Soil_Type17 + Soil_Type18 + Soil_Type19 + Soil_Type20 + Soil_Type21 + Soil_Type22 + Soil_Type23 + Soil_Type24 + Soil_Type25 + Soil_Type26 + Soil_Type27 + Soil_Type28 + Soil_Type29 + Soil_Type30 + Soil_Type31 + Soil_Type32 + Soil_Type33 + Soil_Type34 + Soil_Type35 + Soil_Type36 + Soil_Type37 + Soil_Type38 + Soil_Type39 == 1|rule_violation_rate",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.0
+    },
+    {
+     "id": "metric:privacy_check_domias_auc",
+     "pass": null,
+     "value": 0.514359,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:privacy_check_closest_distance_auc",
+     "pass": null,
+     "value": 0.528858,
+     "direction": "lower"
+    },
+    {
+     "id": "domain:X1 pk_duplicates|covtype",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|covtype",
+     "pass": null,
+     "value": 0.0,
+     "real": null
+    },
+    {
+     "id": "domain:X5 rows_ratio",
+     "pass": null,
+     "value": 1.0,
+     "real": null
+    },
+    {
+     "id": "metric:cpu_seconds_per_million_rows",
+     "pass": null,
+     "kind": "cost",
+     "value": 714.3,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:peak_memory_mib",
+     "pass": null,
+     "kind": "cost",
+     "value": 1985.6,
+     "direction": "lower"
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Elevation",
+     "pass": true,
+     "value": 0.020225,
+     "limit": 0.05,
+     "alpha": 0.000851
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Elevation",
+     "pass": true,
+     "value": 0.021752,
+     "limit": 0.05,
+     "alpha": 0.001627
+    },
+    {
+     "id": "quality:js_distance:covtype:Elevation",
+     "pass": true,
+     "value": 0.017012,
+     "limit": 0.05,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Aspect",
+     "pass": true,
+     "value": 0.014575,
+     "limit": 0.05,
+     "alpha": 0.002299
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Aspect",
+     "pass": true,
+     "value": 0.013506,
+     "limit": 0.05,
+     "alpha": 0.000584
+    },
+    {
+     "id": "quality:js_distance:covtype:Aspect",
+     "pass": true,
+     "value": 0.016387,
+     "limit": 0.05,
+     "alpha": 0.000127
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Slope",
+     "pass": true,
+     "value": 0.032696,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Slope",
+     "pass": true,
+     "value": 0.031243,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:js_distance:covtype:Slope",
+     "pass": true,
+     "value": 0.028391,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Horizontal_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.046775,
+     "limit": 0.05,
+     "alpha": 0.000574
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Horizontal_Distance_To_Hydrology",
+     "pass": false,
+     "value": 0.056472,
+     "limit": 0.05,
+     "alpha": 0.000594
+    },
+    {
+     "id": "quality:js_distance:covtype:Horizontal_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.040549,
+     "limit": 0.05,
+     "alpha": 5e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Vertical_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.028984,
+     "limit": 0.05,
+     "alpha": 0.000779
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Vertical_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.022061,
+     "limit": 0.05,
+     "alpha": 0.000898
+    },
+    {
+     "id": "quality:js_distance:covtype:Vertical_Distance_To_Hydrology",
+     "pass": true,
+     "value": 0.026338,
+     "limit": 0.05,
+     "alpha": 3e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Horizontal_Distance_To_Roadways",
+     "pass": true,
+     "value": 0.006575,
+     "limit": 0.05,
+     "alpha": 0.000482
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Horizontal_Distance_To_Roadways",
+     "pass": true,
+     "value": 0.011341,
+     "limit": 0.05,
+     "alpha": 0.00013
+    },
+    {
+     "id": "quality:js_distance:covtype:Horizontal_Distance_To_Roadways",
+     "pass": true,
+     "value": 0.009386,
+     "limit": 0.05,
+     "alpha": 3e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Hillshade_9am",
+     "pass": true,
+     "value": 0.011113,
+     "limit": 0.05,
+     "alpha": 8.3e-05
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Hillshade_9am",
+     "pass": true,
+     "value": 0.011815,
+     "limit": 0.05,
+     "alpha": 0.000112
+    },
+    {
+     "id": "quality:js_distance:covtype:Hillshade_9am",
+     "pass": true,
+     "value": 0.031283,
+     "limit": 0.05,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Hillshade_Noon",
+     "pass": true,
+     "value": 0.026716,
+     "limit": 0.05,
+     "alpha": 3.4e-05
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Hillshade_Noon",
+     "pass": true,
+     "value": 0.022467,
+     "limit": 0.05,
+     "alpha": 3.3e-05
+    },
+    {
+     "id": "quality:js_distance:covtype:Hillshade_Noon",
+     "pass": true,
+     "value": 0.026178,
+     "limit": 0.05,
+     "alpha": 4e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Hillshade_3pm",
+     "pass": true,
+     "value": 0.020968,
+     "limit": 0.05,
+     "alpha": 1.1e-05
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Hillshade_3pm",
+     "pass": true,
+     "value": 0.021542,
+     "limit": 0.05,
+     "alpha": 1.7e-05
+    },
+    {
+     "id": "quality:js_distance:covtype:Hillshade_3pm",
+     "pass": true,
+     "value": 0.028075,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:w1_raw_sd:covtype:Horizontal_Distance_To_Fire_Points",
+     "pass": true,
+     "value": 0.020566,
+     "limit": 0.05,
+     "alpha": 0.000856
+    },
+    {
+     "id": "quality:w1_rank_normal:covtype:Horizontal_Distance_To_Fire_Points",
+     "pass": true,
+     "value": 0.022529,
+     "limit": 0.05,
+     "alpha": 0.00034
+    },
+    {
+     "id": "quality:js_distance:covtype:Horizontal_Distance_To_Fire_Points",
+     "pass": true,
+     "value": 0.023618,
+     "limit": 0.05,
+     "alpha": 1e-06
+    },
+    {
+     "id": "quality:js_distance:covtype:Wilderness_Area_0",
+     "pass": true,
+     "value": 0.000555,
+     "limit": 0.05,
+     "alpha": 0.000262
+    },
+    {
+     "id": "quality:js_distance:covtype:Wilderness_Area_1",
+     "pass": true,
+     "value": 0.002123,
+     "limit": 0.05,
+     "alpha": 0.005189
+    },
+    {
+     "id": "quality:js_distance:covtype:Wilderness_Area_2",
+     "pass": true,
+     "value": 0.001028,
+     "limit": 0.05,
+     "alpha": 0.002616
+    },
+    {
+     "id": "quality:js_distance:covtype:Wilderness_Area_3",
+     "pass": true,
+     "value": 0.001292,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type0",
+     "pass": true,
+     "value": 0.003195,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type1",
+     "pass": true,
+     "value": 0.011802,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type2",
+     "pass": true,
+     "value": 0.005999,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type3",
+     "pass": true,
+     "value": 0.007246,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type4",
+     "pass": true,
+     "value": 0.00381,
+     "limit": 0.05,
+     "alpha": 0.001761
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type5",
+     "pass": true,
+     "value": 0.000199,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type6",
+     "pass": true,
+     "value": 0.001906,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type7",
+     "pass": true,
+     "value": 0.005448,
+     "limit": 0.05,
+     "alpha": 0.000313
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type8",
+     "pass": true,
+     "value": 0.004324,
+     "limit": 0.05,
+     "alpha": 0.003448
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type9",
+     "pass": true,
+     "value": 0.0051,
+     "limit": 0.05,
+     "alpha": 0.000664
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type10",
+     "pass": true,
+     "value": 0.003584,
+     "limit": 0.05,
+     "alpha": 0.000248
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type11",
+     "pass": true,
+     "value": 0.010066,
+     "limit": 0.05,
+     "alpha": 0.000286
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type12",
+     "pass": true,
+     "value": 0.003567,
+     "limit": 0.05,
+     "alpha": 0.000139
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type13",
+     "pass": true,
+     "value": 0.007736,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type14",
+     "pass": true,
+     "value": 0.005,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type15",
+     "pass": true,
+     "value": 0.009236,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type16",
+     "pass": true,
+     "value": 0.002318,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type17",
+     "pass": true,
+     "value": 0.00235,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type18",
+     "pass": true,
+     "value": 0.0039,
+     "limit": 0.05,
+     "alpha": 0.002113
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type19",
+     "pass": true,
+     "value": 0.004491,
+     "limit": 0.05,
+     "alpha": 0.004265
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type20",
+     "pass": true,
+     "value": 0.001179,
+     "limit": 0.05,
+     "alpha": 0.001383
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type21",
+     "pass": true,
+     "value": 0.00736,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type22",
+     "pass": true,
+     "value": 0.000213,
+     "limit": 0.05,
+     "alpha": 0.00544
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type23",
+     "pass": true,
+     "value": 0.00489,
+     "limit": 0.05,
+     "alpha": 0.004407
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type24",
+     "pass": true,
+     "value": 0.002508,
+     "limit": 0.05,
+     "alpha": 0.000677
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type25",
+     "pass": true,
+     "value": 0.003407,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type26",
+     "pass": true,
+     "value": 0.005863,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type27",
+     "pass": true,
+     "value": 0.004256,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type28",
+     "pass": true,
+     "value": 0.001334,
+     "limit": 0.05,
+     "alpha": 0.001373
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type29",
+     "pass": true,
+     "value": 0.007188,
+     "limit": 0.05,
+     "alpha": 0.000714
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type30",
+     "pass": true,
+     "value": 0.007103,
+     "limit": 0.05,
+     "alpha": 0.005745
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type31",
+     "pass": true,
+     "value": 0.006011,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type32",
+     "pass": true,
+     "value": 0.000719,
+     "limit": 0.05,
+     "alpha": 0.000528
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type33",
+     "pass": true,
+     "value": 0.009349,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type34",
+     "pass": true,
+     "value": 0.003082,
+     "limit": 0.05,
+     "alpha": 0.002508
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type35",
+     "pass": true,
+     "value": 0.006522,
+     "limit": 0.05,
+     "alpha": 0.000313
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type36",
+     "pass": true,
+     "value": 0.001901,
+     "limit": 0.05,
+     "alpha": 9.5e-05
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type37",
+     "pass": true,
+     "value": 0.002029,
+     "limit": 0.05,
+     "alpha": 0.001154
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type38",
+     "pass": true,
+     "value": 0.001831,
+     "limit": 0.05,
+     "alpha": 0.00026
+    },
+    {
+     "id": "quality:js_distance:covtype:Soil_Type39",
+     "pass": true,
+     "value": 0.011706,
+     "limit": 0.05,
+     "alpha": 0.001124
+    },
+    {
+     "id": "quality:js_distance:covtype:label",
+     "pass": true,
+     "value": 0.010658,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:kway2_tvd_mean:covtype",
+     "pass": true,
+     "value": 0.00874,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:kway2_tvd_max:covtype",
+     "pass": false,
+     "value": 0.1955,
+     "limit": 0.15
+    },
+    {
+     "id": "quality:kway3_tvd_mean:covtype",
+     "pass": true,
+     "value": 0.015343,
+     "limit": 0.08
+    },
+    {
+     "id": "quality:alpha_precision_gap:covtype",
+     "pass": true,
+     "value": 0.01892,
+     "limit": 0.1,
+     "alpha": 6.4e-05
+    },
+    {
+     "id": "quality:beta_recall_gap:covtype",
+     "pass": false,
+     "value": 0.27078,
+     "limit": 0.1,
+     "alpha": 0.0005
+    },
+    {
+     "id": "quality:tstr_gap:covtype:Wilderness_Area_0",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:trts_gap:covtype:Wilderness_Area_0",
+     "pass": true,
+     "value": 7.6e-05,
+     "limit": 0.05
+    },
+    {
+     "id": "area:fidelity",
+     "pass": false,
+     "value": 0.9792,
+     "limit": 0
+    },
+    {
+     "id": "metric:fidelity_pass_rate",
+     "pass": null,
+     "value": 0.9792,
+     "direction": "higher"
+    },
+    {
+     "id": "area:utility",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:utility_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "area:integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:integrity_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "goal:business_rule_preservation",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0.99
+    },
+    {
+     "id": "goal:distribution_match",
+     "pass": false,
+     "value": 0.9792,
+     "limit": 0.95
+    },
+    {
+     "id": "goal:utility_gap",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.05
+    },
+    {
+     "id": "metric:utility_gap_max",
+     "pass": null,
+     "value": 0.0,
+     "direction": "lower"
+    }
+   ]
+  }
+ ],
+ "pending": {},
+ "finished": "2026-12-12T22:04:07+00:00"
+}

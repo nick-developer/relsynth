@@ -68,6 +68,13 @@ for t in sorted((t for t in meta["tables"] if t in files), key=lambda t: (depth(
             ty = "TEXT"
         if st == "numerical" and pd.api.types.is_integer_dtype(df[c]):
             ty = "INTEGER"
+        if st == "categorical" and pd.api.types.is_float_dtype(df[c]) and df[c].isna().any():
+            v = df[c].dropna()
+            if len(v) and bool((v == v.round()).all()):
+                # integer codes read as floats because of an empty cell (Synthea REASONCODE): stored
+                # as the CSV writes them ('10509002', not '10509002.0')
+                df[c] = df[c].astype("Int64").astype(object).where(df[c].notna(), None).map(
+                    lambda x: None if x is None else str(x))
         if st == "datetime":
             v = pd.to_datetime(df[c], errors="coerce", format=cm.get("datetime_format"), utc=True)
             timed = bool(((v.dt.hour != 0) | (v.dt.minute != 0) | (v.dt.second != 0)).any())

@@ -9,6 +9,10 @@
 #  - claims_transactions.PATIENTINSURANCEID holds patient ids (the dictionary: a payer-transition member
 #    id; MEMBERID is empty in the copy), so it links to patients;
 #  - claims.REFERRINGPROVIDERID is empty.
+# Codes (SNOMED-CT, RxNorm, CVX, DICOM body sites: every CODE, REASONCODE and PROCEDURECODE column) are
+# Strings in the dictionary: nominal labels, typed categorical. Typed integer, they were modelled as
+# numbers and a quarter of the synthetic codes were values between source codes (careplans: 956 of
+# 3,792 rows on seed 1; CODE agreed with DESCRIPTION on 61% of rows).
 # The dictionary states no date order; the date rules, roles and offsets are relsynth introspect's
 # draft, kept where the dictionary does not speak.
 # The draft's derives UNITAMOUNT = AMOUNT, TRANSFERS = AMOUNT and OUTSTANDING = AMOUNT held only where both
@@ -39,7 +43,7 @@ tables:
       ENCOUNTER:
         type: id
       CODE:
-        type: integer
+        type: categorical
       SYSTEM:
         type: constant
       DESCRIPTION:
@@ -89,11 +93,11 @@ tables:
       ENCOUNTER:
         type: id
       CODE:
-        type: integer
+        type: categorical
       DESCRIPTION:
         type: categorical
       REASONCODE:
-        type: integer
+        type: categorical
       REASONDESCRIPTION:
         type: categorical
     primary_key: Id
@@ -231,7 +235,7 @@ tables:
         type: lookup
         lookup: APPOINTMENTID.ORGANIZATION
       PROCEDURECODE:
-        type: integer
+        type: categorical
       MODIFIER1:
         type: constant
       MODIFIER2:
@@ -301,7 +305,7 @@ tables:
       ENCOUNTER:
         type: id
       CODE:
-        type: integer
+        type: categorical
       DESCRIPTION:
         type: categorical
     fact:
@@ -321,7 +325,7 @@ tables:
       ENCOUNTER:
         type: id
       CODE:
-        type: integer
+        type: categorical
       DESCRIPTION:
         type: categorical
       UDI:
@@ -354,7 +358,7 @@ tables:
         type: categorical
         description: such as ambulatory, emergency, inpatient, wellness, urgentcare
       CODE:
-        type: integer
+        type: categorical
       DESCRIPTION:
         type: categorical
       BASE_ENCOUNTER_COST:
@@ -366,7 +370,7 @@ tables:
       PAYER_COVERAGE:
         type: float
       REASONCODE:
-        type: integer
+        type: categorical
       REASONDESCRIPTION:
         type: categorical
     primary_key: Id
@@ -396,7 +400,7 @@ tables:
       SERIES_UID:
         type: categorical
       BODYSITE_CODE:
-        type: integer
+        type: categorical
       BODYSITE_DESCRIPTION:
         type: categorical
       MODALITY_CODE:
@@ -412,7 +416,7 @@ tables:
       SOP_DESCRIPTION:
         type: categorical
       PROCEDURE_CODE:
-        type: integer
+        type: categorical
     fact:
       anchor: encounters
       time_column: DATE
@@ -429,7 +433,7 @@ tables:
       ENCOUNTER:
         type: id
       CODE:
-        type: integer
+        type: categorical
       DESCRIPTION:
         type: categorical
       BASE_COST:
@@ -458,7 +462,7 @@ tables:
       ENCOUNTER:
         type: id
       CODE:
-        type: integer
+        type: categorical
       DESCRIPTION:
         type: text
       BASE_COST:
@@ -471,7 +475,7 @@ tables:
       TOTALCOST:
         type: float
       REASONCODE:
-        type: integer
+        type: categorical
       REASONDESCRIPTION:
         type: categorical
     fact:
@@ -708,13 +712,13 @@ tables:
       ENCOUNTER:
         type: id
       CODE:
-        type: integer
+        type: categorical
       DESCRIPTION:
         type: text
       BASE_COST:
         type: float
       REASONCODE:
-        type: integer
+        type: categorical
       REASONDESCRIPTION:
         type: categorical
     fact:
@@ -767,7 +771,7 @@ tables:
       ENCOUNTER:
         type: id
       CODE:
-        type: integer
+        type: categorical
       DESCRIPTION:
         type: categorical
       QUANTITY:

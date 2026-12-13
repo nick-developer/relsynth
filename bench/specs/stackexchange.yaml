@@ -32,6 +32,7 @@ tables:
         type: categorical
       Date:
         type: datetime
+        offset_from: UserId.CreationDate
       Class:
         type: categorical
         description: 1 Gold, 2 Silver, 3 Bronze

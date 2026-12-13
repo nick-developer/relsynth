@@ -1,0 +1,2227 @@
+{
+ "schema": 1,
+ "relsynth": "2.3.0",
+ "git": {
+  "sha": "2808b8df2ca17af4b6ff47ddb432142385b0956e",
+  "branch": "claude/project-thread-dkce46",
+  "dirty": false
+ },
+ "machine": {
+  "node": "runnervm5g69j",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "cpus": 4,
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "ci": true,
+  "numerics": {
+   "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR"
+  }
+ },
+ "started": "2026-12-12T21:26:25+00:00",
+ "label": "weekly",
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "suites": [
+  "scorecard",
+  "quality",
+  "privacy",
+  "repro"
+ ],
+ "runs": [
+  {
+   "dataset": "online_retail_ii",
+   "seed": 1,
+   "pushdown": "auto",
+   "spec_sha256": "1c3f2e457881b2f2517ca2c53dd766c24ca7137724ea7d2b098ca4352d16f7ef",
+   "seconds": 46.8,
+   "cost": {
+    "cpu_seconds": 70.0,
+    "peak_mib": 1270.3
+   },
+   "generation": "ok",
+   "returncode": 0,
+   "exit_code": 0,
+   "rows": {
+    "customer": 5942,
+    "invoice": 53628,
+    "invoice_line": 1074253,
+    "product": 5305
+   },
+   "pushed": [
+    "invoice_line"
+   ],
+   "scorecard": {
+    "passed": 32,
+    "total": 34
+   },
+   "privacy_check": {
+    "status": "skipped",
+    "seconds": 0.0
+   },
+   "quality": {
+    "seconds": 47.4,
+    "cpu_seconds": 59.9,
+    "peak_mib": 746.2
+   },
+   "score": {
+    "areas": {
+     "fidelity": 96.7,
+     "utility": 100.0,
+     "integrity": 100.0,
+     "privacy": 100.0
+    },
+    "overall": 99.2,
+    "grade": "A",
+    "band_grade": "A",
+    "gates_applied": []
+   },
+   "checks": [
+    {
+     "id": "scorecard:customer.country|marginal_tvd",
+     "pass": true,
+     "value": 0.0128,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:customer.country|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:customer|association_max_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:customer|discriminator_auc",
+     "pass": true,
+     "value": 0.5006,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:invoice.invoice_date|marginal_ks",
+     "pass": true,
+     "value": 0.0062,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:invoice.invoice_date|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:invoice|association_max_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:invoice|discriminator_auc",
+     "pass": true,
+     "value": 0.5042,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:invoice_line.quantity|marginal_ks",
+     "pass": true,
+     "value": 0.0069,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:invoice_line.quantity|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:invoice_line.price|marginal_ks",
+     "pass": true,
+     "value": 0.0061,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:invoice_line.price|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:invoice_line|association_max_diff",
+     "pass": true,
+     "value": 0.0233,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:invoice_line|discriminator_auc",
+     "pass": true,
+     "value": 0.5036,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:product|association_max_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:invoice_line.joined:invoice.invoice_date|join_ks",
+     "pass": true,
+     "value": 0.0408,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:invoice_line.joined:invoice.customer_id.country|join_tvd",
+     "pass": true,
+     "value": 0.0269,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:invoice_line.joined|join_assoc_max_z",
+     "pass": true,
+     "value": 2.2559,
+     "limit": 3.022
+    },
+    {
+     "id": "scorecard:invoice.customer_id->customer|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:invoice.customer_id->customer|cardinality_ks",
+     "pass": false,
+     "value": 0.1259,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:invoice.customer_id->customer|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.0039,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:invoice.customer_id->customer|null_fk_diff",
+     "pass": true,
+     "value": 0.0032,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:invoice_line.invoice->invoice|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:invoice_line.invoice->invoice|cardinality_ks",
+     "pass": true,
+     "value": 0.1148,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:invoice_line.invoice->invoice|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.0064,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:invoice_line.invoice->invoice|null_fk_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:invoice_line.stock_code->product|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:invoice_line.stock_code->product|cardinality_ks",
+     "pass": true,
+     "value": 0.0426,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:invoice_line.stock_code->product|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.0064,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:invoice_line.stock_code->product|null_fk_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:product.description|text_rare_token_leaks",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:product.description|text_rare_ngram_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:product.description|text_rare_exact_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:invoice_line: pairs (invoice, stock_code)|pair_repeat_share_diff",
+     "pass": false,
+     "value": 0.0185,
+     "limit": 0.01
+    },
+    {
+     "id": "domain:X1 pk_duplicates|customer",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|customer",
+     "pass": null,
+     "value": 0.0,
+     "real": null
+    },
+    {
+     "id": "domain:X1 pk_duplicates|invoice",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|invoice",
+     "pass": null,
+     "value": 0.001082,
+     "real": null
+    },
+    {
+     "id": "domain:X1 pk_duplicates|invoice_line",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|invoice_line",
+     "pass": null,
+     "value": 0.0,
+     "real": null
+    },
+    {
+     "id": "domain:X1 pk_duplicates|product",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|product",
+     "pass": null,
+     "value": 0.000754,
+     "real": null
+    },
+    {
+     "id": "domain:X5 rows_ratio",
+     "pass": null,
+     "value": 1.006078,
+     "real": null
+    },
+    {
+     "id": "domain:X2 fk_orphans|invoice.customer_id",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|invoice.customer_id",
+     "pass": null,
+     "value": 0.163416,
+     "real": 0.156676
+    },
+    {
+     "id": "domain:X2 fk_orphans|invoice_line.invoice",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|invoice_line.invoice",
+     "pass": null,
+     "value": 0.135465,
+     "real": 0.157563
+    },
+    {
+     "id": "domain:X2 fk_orphans|invoice_line.stock_code",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|invoice_line.stock_code",
+     "pass": null,
+     "value": 0.102588,
+     "real": 0.116536
+    },
+    {
+     "id": "metric:cpu_seconds_per_million_rows",
+     "pass": null,
+     "kind": "cost",
+     "value": 61.5,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:peak_memory_mib",
+     "pass": null,
+     "kind": "cost",
+     "value": 1270.3,
+     "direction": "lower"
+    },
+    {
+     "id": "quality:js_distance:customer:country",
+     "pass": true,
+     "value": 0.05743,
+     "limit": 0.066,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:alpha_precision_gap:customer",
+     "pass": true,
+     "value": 0.002541,
+     "limit": 0.1,
+     "alpha": 0.004043
+    },
+    {
+     "id": "quality:beta_recall_gap:customer",
+     "pass": true,
+     "value": 0.002442,
+     "limit": 0.1,
+     "alpha": 0.004125
+    },
+    {
+     "id": "quality:w1_raw_sd:invoice:invoice_date",
+     "pass": true,
+     "value": 0.009477,
+     "limit": 0.08748,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:invoice:invoice_date",
+     "pass": true,
+     "value": 0.014041,
+     "limit": 0.081636,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:invoice:invoice_date",
+     "pass": true,
+     "value": 0.018833,
+     "limit": 0.05,
+     "alpha": 0.003707
+    },
+    {
+     "id": "quality:alpha_precision_gap:invoice",
+     "pass": true,
+     "value": 0.0127,
+     "limit": 0.1,
+     "alpha": 0.000126
+    },
+    {
+     "id": "quality:beta_recall_gap:invoice",
+     "pass": false,
+     "value": 0.127702,
+     "limit": 0.1,
+     "alpha": 8.8e-05
+    },
+    {
+     "id": "quality:w1_raw_sd:invoice_line:quantity",
+     "pass": true,
+     "value": 0.076969,
+     "limit": 0.128852,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:invoice_line:quantity",
+     "pass": true,
+     "value": 0.015154,
+     "limit": 0.298692,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:invoice_line:quantity",
+     "pass": true,
+     "value": 0.017823,
+     "limit": 0.15167,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:invoice_line:price",
+     "pass": true,
+     "value": 0.047034,
+     "limit": 1.072338,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:invoice_line:price",
+     "pass": true,
+     "value": 0.013897,
+     "limit": 0.182324,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:invoice_line:price",
+     "pass": true,
+     "value": 0.028474,
+     "limit": 0.272004,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:kway2_tvd_mean:invoice_line",
+     "pass": true,
+     "value": 0.0303,
+     "limit": 0.161067,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:kway2_tvd_max:invoice_line",
+     "pass": true,
+     "value": 0.0303,
+     "limit": 0.161067,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:alpha_precision_gap:invoice_line",
+     "pass": true,
+     "value": 0.028858,
+     "limit": 0.266736,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:beta_recall_gap:invoice_line",
+     "pass": true,
+     "value": 0.019736,
+     "limit": 0.972411,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:tstr_gap:invoice_line:price",
+     "pass": true,
+     "value": -0.014227,
+     "limit": 0.092041,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:trts_gap:invoice_line:price",
+     "pass": true,
+     "value": 0.019436,
+     "limit": 1.767207,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:invoice.customer_id->customer",
+     "pass": true,
+     "value": 0.091541,
+     "limit": 0.105456,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:invoice.customer_id->customer",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:invoice.customer_id->customer",
+     "pass": true,
+     "value": 0.101297,
+     "limit": 2.111822,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:invoice_line.invoice->invoice",
+     "pass": true,
+     "value": 0.261182,
+     "limit": 0.322629,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:invoice_line.invoice->invoice",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:invoice_line.invoice->invoice",
+     "pass": true,
+     "value": 0.392827,
+     "limit": 1.149902,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:invoice_line.stock_code->product",
+     "pass": true,
+     "value": 0.054793,
+     "limit": 0.179437,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:invoice_line.stock_code->product",
+     "pass": false,
+     "value": 0.042601,
+     "limit": 0.03
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:invoice_line.stock_code->product",
+     "pass": true,
+     "value": 0.031478,
+     "limit": 3.545794,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout2_w1_rel:invoice.customer_id->customer | invoice_line.invoice->invoice",
+     "pass": true,
+     "value": 0.119383,
+     "limit": 0.15,
+     "alpha": 0.006459
+    },
+    {
+     "id": "quality:hop_trend_gap:invoice.customer_id->customer:1",
+     "pass": true,
+     "value": 0.04595,
+     "limit": 0.075323,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:invoice.customer_id->customer:1",
+     "pass": true,
+     "value": 0.04595,
+     "limit": 0.15,
+     "alpha": 5.8e-05
+    },
+    {
+     "id": "quality:hop_trend_gap:invoice_line.invoice->invoice:1",
+     "pass": true,
+     "value": 0.00486,
+     "limit": 0.05,
+     "alpha": 0.00187
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:invoice_line.invoice->invoice:1",
+     "pass": true,
+     "value": 0.005942,
+     "limit": 0.15,
+     "alpha": 0.000534
+    },
+    {
+     "id": "quality:hop_trend_gap:invoice.customer_id->customer | invoice_line.invoice->invoice:2",
+     "pass": true,
+     "value": 0.034375,
+     "limit": 0.101401,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:invoice.customer_id->customer | invoice_line.invoice->invoice:2",
+     "pass": true,
+     "value": 0.037,
+     "limit": 0.15,
+     "alpha": 0.001351
+    },
+    {
+     "id": "quality:dda_accuracy:customer:logistic",
+     "pass": false,
+     "value": 0.61,
+     "limit": 0.6
+    },
+    {
+     "id": "quality:dda_accuracy:invoice:logistic",
+     "pass": false,
+     "value": 0.6755,
+     "limit": 0.6,
+     "alpha": 2e-06
+    },
+    {
+     "id": "quality:mt_tstr_gap:invoice:invoice_date",
+     "pass": true,
+     "value": -0.003428,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:mt_trts_gap:invoice:invoice_date",
+     "pass": true,
+     "value": 0.005958,
+     "limit": 0.05,
+     "alpha": 0.004425
+    },
+    {
+     "id": "quality:dda_accuracy:product:logistic",
+     "pass": false,
+     "value": 0.6094,
+     "limit": 0.6
+    },
+    {
+     "id": "area:fidelity",
+     "pass": false,
+     "value": 0.8923,
+     "limit": 0
+    },
+    {
+     "id": "metric:fidelity_pass_rate",
+     "pass": null,
+     "value": 0.8923,
+     "direction": "higher"
+    },
+    {
+     "id": "area:utility",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:utility_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "area:integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:integrity_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "goal:referential_integrity",
+     "pass": true,
+     "value": 1.0,
+     "real": 1.0
+    },
+    {
+     "id": "goal:distribution_match",
+     "pass": false,
+     "value": 0.8923,
+     "limit": 0.95
+    },
+    {
+     "id": "goal:utility_gap",
+     "pass": true,
+     "value": -0.003428,
+     "limit": 0.05
+    },
+    {
+     "id": "metric:utility_gap_max",
+     "pass": null,
+     "value": -0.003428,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:c2st_agg_accuracy_max",
+     "pass": null,
+     "value": 0.6755,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:cardinality_similarity_mean",
+     "pass": null,
+     "value": 0.905581,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:cardinality_similarity_min",
+     "pass": null,
+     "value": 0.874116,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:k_hop_trend_1-hop",
+     "pass": null,
+     "value": 0.974595,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:k_hop_trend_2-hop",
+     "pass": null,
+     "value": 0.965625,
+     "direction": "higher"
+    }
+   ]
+  },
+  {
+   "dataset": "online_retail_ii",
+   "seed": 2,
+   "pushdown": "auto",
+   "spec_sha256": "1c3f2e457881b2f2517ca2c53dd766c24ca7137724ea7d2b098ca4352d16f7ef",
+   "seconds": 49.1,
+   "cost": {
+    "cpu_seconds": 80.9,
+    "peak_mib": 1261.2
+   },
+   "generation": "ok",
+   "returncode": 0,
+   "exit_code": 0,
+   "rows": {
+    "customer": 5942,
+    "invoice": 53628,
+    "invoice_line": 1059712,
+    "product": 5305
+   },
+   "pushed": [
+    "invoice_line"
+   ],
+   "scorecard": {
+    "passed": 32,
+    "total": 34
+   },
+   "privacy_check": {
+    "status": "skipped",
+    "seconds": 0.0
+   },
+   "quality": {
+    "seconds": 47.3,
+    "cpu_seconds": 59.7,
+    "peak_mib": 743.9
+   },
+   "score": {
+    "areas": {
+     "fidelity": 95.7,
+     "utility": 100.0,
+     "integrity": 100.0,
+     "privacy": 100.0
+    },
+    "overall": 98.9,
+    "grade": "A",
+    "band_grade": "A",
+    "gates_applied": []
+   },
+   "checks": [
+    {
+     "id": "scorecard:customer.country|marginal_tvd",
+     "pass": true,
+     "value": 0.0128,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:customer.country|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:customer|association_max_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:customer|discriminator_auc",
+     "pass": true,
+     "value": 0.4928,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:invoice.invoice_date|marginal_ks",
+     "pass": true,
+     "value": 0.007,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:invoice.invoice_date|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:invoice|association_max_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:invoice|discriminator_auc",
+     "pass": true,
+     "value": 0.4941,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:invoice_line.quantity|marginal_ks",
+     "pass": true,
+     "value": 0.0079,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:invoice_line.quantity|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:invoice_line.price|marginal_ks",
+     "pass": true,
+     "value": 0.0071,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:invoice_line.price|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:invoice_line|association_max_diff",
+     "pass": true,
+     "value": 0.0217,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:invoice_line|discriminator_auc",
+     "pass": true,
+     "value": 0.4904,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:product|association_max_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:invoice_line.joined:invoice.invoice_date|join_ks",
+     "pass": true,
+     "value": 0.0234,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:invoice_line.joined:invoice.customer_id.country|join_tvd",
+     "pass": true,
+     "value": 0.0324,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:invoice_line.joined|join_assoc_max_z",
+     "pass": true,
+     "value": 2.665,
+     "limit": 3.022
+    },
+    {
+     "id": "scorecard:invoice.customer_id->customer|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:invoice.customer_id->customer|cardinality_ks",
+     "pass": true,
+     "value": 0.1197,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:invoice.customer_id->customer|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.0012,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:invoice.customer_id->customer|null_fk_diff",
+     "pass": true,
+     "value": 0.001,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:invoice_line.invoice->invoice|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:invoice_line.invoice->invoice|cardinality_ks",
+     "pass": true,
+     "value": 0.1035,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:invoice_line.invoice->invoice|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.0072,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:invoice_line.invoice->invoice|null_fk_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:invoice_line.stock_code->product|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:invoice_line.stock_code->product|cardinality_ks",
+     "pass": false,
+     "value": 0.135,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:invoice_line.stock_code->product|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.0072,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:invoice_line.stock_code->product|null_fk_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:product.description|text_rare_token_leaks",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:product.description|text_rare_ngram_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:product.description|text_rare_exact_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:invoice_line: pairs (invoice, stock_code)|pair_repeat_share_diff",
+     "pass": false,
+     "value": 0.0197,
+     "limit": 0.01
+    },
+    {
+     "id": "domain:X1 pk_duplicates|customer",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|customer",
+     "pass": null,
+     "value": 0.0,
+     "real": null
+    },
+    {
+     "id": "domain:X1 pk_duplicates|invoice",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|invoice",
+     "pass": null,
+     "value": 0.000342,
+     "real": null
+    },
+    {
+     "id": "domain:X1 pk_duplicates|invoice_line",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|invoice_line",
+     "pass": null,
+     "value": 0.0,
+     "real": null
+    },
+    {
+     "id": "domain:X1 pk_duplicates|product",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|product",
+     "pass": null,
+     "value": 0.002262,
+     "real": null
+    },
+    {
+     "id": "domain:X5 rows_ratio",
+     "pass": null,
+     "value": 0.993236,
+     "real": null
+    },
+    {
+     "id": "domain:X2 fk_orphans|invoice.customer_id",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|invoice.customer_id",
+     "pass": null,
+     "value": 0.150854,
+     "real": 0.156676
+    },
+    {
+     "id": "domain:X2 fk_orphans|invoice_line.invoice",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|invoice_line.invoice",
+     "pass": null,
+     "value": 0.109211,
+     "real": 0.157563
+    },
+    {
+     "id": "domain:X2 fk_orphans|invoice_line.stock_code",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|invoice_line.stock_code",
+     "pass": null,
+     "value": 0.095854,
+     "real": 0.116536
+    },
+    {
+     "id": "metric:cpu_seconds_per_million_rows",
+     "pass": null,
+     "kind": "cost",
+     "value": 71.9,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:peak_memory_mib",
+     "pass": null,
+     "kind": "cost",
+     "value": 1261.2,
+     "direction": "lower"
+    },
+    {
+     "id": "quality:js_distance:customer:country",
+     "pass": true,
+     "value": 0.050812,
+     "limit": 0.066,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:alpha_precision_gap:customer",
+     "pass": true,
+     "value": 0.004765,
+     "limit": 0.1,
+     "alpha": 0.004043
+    },
+    {
+     "id": "quality:beta_recall_gap:customer",
+     "pass": true,
+     "value": 0.004765,
+     "limit": 0.1,
+     "alpha": 0.004125
+    },
+    {
+     "id": "quality:w1_raw_sd:invoice:invoice_date",
+     "pass": true,
+     "value": 0.01307,
+     "limit": 0.08748,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:invoice:invoice_date",
+     "pass": true,
+     "value": 0.015845,
+     "limit": 0.081636,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:invoice:invoice_date",
+     "pass": true,
+     "value": 0.02121,
+     "limit": 0.05,
+     "alpha": 0.003707
+    },
+    {
+     "id": "quality:alpha_precision_gap:invoice",
+     "pass": true,
+     "value": 0.01508,
+     "limit": 0.1,
+     "alpha": 0.000126
+    },
+    {
+     "id": "quality:beta_recall_gap:invoice",
+     "pass": false,
+     "value": 0.114478,
+     "limit": 0.1,
+     "alpha": 8.8e-05
+    },
+    {
+     "id": "quality:w1_raw_sd:invoice_line:quantity",
+     "pass": true,
+     "value": 0.072845,
+     "limit": 0.128852,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:invoice_line:quantity",
+     "pass": true,
+     "value": 0.025506,
+     "limit": 0.298692,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:invoice_line:quantity",
+     "pass": true,
+     "value": 0.029144,
+     "limit": 0.15167,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:invoice_line:price",
+     "pass": true,
+     "value": 0.182431,
+     "limit": 1.072338,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:invoice_line:price",
+     "pass": true,
+     "value": 0.016034,
+     "limit": 0.182324,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:invoice_line:price",
+     "pass": true,
+     "value": 0.025531,
+     "limit": 0.272004,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:kway2_tvd_mean:invoice_line",
+     "pass": true,
+     "value": 0.0351,
+     "limit": 0.161067,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:kway2_tvd_max:invoice_line",
+     "pass": true,
+     "value": 0.0351,
+     "limit": 0.161067,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:alpha_precision_gap:invoice_line",
+     "pass": true,
+     "value": 0.020307,
+     "limit": 0.266736,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:beta_recall_gap:invoice_line",
+     "pass": true,
+     "value": 0.01186,
+     "limit": 0.972411,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:tstr_gap:invoice_line:price",
+     "pass": true,
+     "value": -0.016803,
+     "limit": 0.092041,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:trts_gap:invoice_line:price",
+     "pass": true,
+     "value": 0.009129,
+     "limit": 1.767207,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:invoice.customer_id->customer",
+     "pass": true,
+     "value": 0.101279,
+     "limit": 0.105456,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:invoice.customer_id->customer",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:invoice.customer_id->customer",
+     "pass": true,
+     "value": 0.18037,
+     "limit": 2.111822,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:invoice_line.invoice->invoice",
+     "pass": true,
+     "value": 0.247902,
+     "limit": 0.322629,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:invoice_line.invoice->invoice",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:invoice_line.invoice->invoice",
+     "pass": true,
+     "value": 0.578899,
+     "limit": 1.149902,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:invoice_line.stock_code->product",
+     "pass": true,
+     "value": 0.092085,
+     "limit": 0.179437,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:invoice_line.stock_code->product",
+     "pass": false,
+     "value": 0.134967,
+     "limit": 0.03
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:invoice_line.stock_code->product",
+     "pass": true,
+     "value": 0.024279,
+     "limit": 3.545794,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout2_w1_rel:invoice.customer_id->customer | invoice_line.invoice->invoice",
+     "pass": true,
+     "value": 0.118849,
+     "limit": 0.15,
+     "alpha": 0.006459
+    },
+    {
+     "id": "quality:hop_trend_gap:invoice.customer_id->customer:1",
+     "pass": true,
+     "value": 0.0392,
+     "limit": 0.075323,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:invoice.customer_id->customer:1",
+     "pass": true,
+     "value": 0.0392,
+     "limit": 0.15,
+     "alpha": 5.8e-05
+    },
+    {
+     "id": "quality:hop_trend_gap:invoice_line.invoice->invoice:1",
+     "pass": true,
+     "value": 0.002542,
+     "limit": 0.05,
+     "alpha": 0.00187
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:invoice_line.invoice->invoice:1",
+     "pass": true,
+     "value": 0.004384,
+     "limit": 0.15,
+     "alpha": 0.000534
+    },
+    {
+     "id": "quality:hop_trend_gap:invoice.customer_id->customer | invoice_line.invoice->invoice:2",
+     "pass": true,
+     "value": 0.031075,
+     "limit": 0.101401,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:invoice.customer_id->customer | invoice_line.invoice->invoice:2",
+     "pass": true,
+     "value": 0.0312,
+     "limit": 0.15,
+     "alpha": 0.001351
+    },
+    {
+     "id": "quality:dda_accuracy:customer:logistic",
+     "pass": false,
+     "value": 0.6062,
+     "limit": 0.6
+    },
+    {
+     "id": "quality:dda_accuracy:invoice:logistic",
+     "pass": false,
+     "value": 0.6735,
+     "limit": 0.6,
+     "alpha": 2e-06
+    },
+    {
+     "id": "quality:mt_tstr_gap:invoice:invoice_date",
+     "pass": true,
+     "value": -0.001249,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:mt_trts_gap:invoice:invoice_date",
+     "pass": true,
+     "value": 0.0027,
+     "limit": 0.05,
+     "alpha": 0.004425
+    },
+    {
+     "id": "quality:dda_accuracy:product:logistic",
+     "pass": false,
+     "value": 0.66,
+     "limit": 0.6
+    },
+    {
+     "id": "area:fidelity",
+     "pass": false,
+     "value": 0.8923,
+     "limit": 0
+    },
+    {
+     "id": "metric:fidelity_pass_rate",
+     "pass": null,
+     "value": 0.8923,
+     "direction": "higher"
+    },
+    {
+     "id": "area:utility",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:utility_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "area:integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:integrity_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "goal:referential_integrity",
+     "pass": true,
+     "value": 1.0,
+     "real": 1.0
+    },
+    {
+     "id": "goal:distribution_match",
+     "pass": false,
+     "value": 0.8923,
+     "limit": 0.95
+    },
+    {
+     "id": "goal:utility_gap",
+     "pass": true,
+     "value": -0.001249,
+     "limit": 0.05
+    },
+    {
+     "id": "metric:utility_gap_max",
+     "pass": null,
+     "value": -0.001249,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:c2st_agg_accuracy_max",
+     "pass": null,
+     "value": 0.6735,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:cardinality_similarity_mean",
+     "pass": null,
+     "value": 0.880635,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:cardinality_similarity_min",
+     "pass": null,
+     "value": 0.865033,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:k_hop_trend_1-hop",
+     "pass": null,
+     "value": 0.979129,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:k_hop_trend_2-hop",
+     "pass": null,
+     "value": 0.968925,
+     "direction": "higher"
+    }
+   ]
+  },
+  {
+   "dataset": "online_retail_ii",
+   "seed": 3,
+   "pushdown": "auto",
+   "spec_sha256": "1c3f2e457881b2f2517ca2c53dd766c24ca7137724ea7d2b098ca4352d16f7ef",
+   "seconds": 49.3,
+   "cost": {
+    "cpu_seconds": 81.2,
+    "peak_mib": 1259.0
+   },
+   "generation": "ok",
+   "returncode": 0,
+   "exit_code": 0,
+   "rows": {
+    "customer": 5942,
+    "invoice": 53628,
+    "invoice_line": 1067708,
+    "product": 5305
+   },
+   "pushed": [
+    "invoice_line"
+   ],
+   "scorecard": {
+    "passed": 33,
+    "total": 34
+   },
+   "privacy_check": {
+    "status": "skipped",
+    "seconds": 0.0
+   },
+   "quality": {
+    "seconds": 47.8,
+    "cpu_seconds": 60.4,
+    "peak_mib": 746.2
+   },
+   "score": {
+    "areas": {
+     "fidelity": 97.1,
+     "utility": 100.0,
+     "integrity": 100.0,
+     "privacy": 100.0
+    },
+    "overall": 99.3,
+    "grade": "A",
+    "band_grade": "A",
+    "gates_applied": []
+   },
+   "checks": [
+    {
+     "id": "scorecard:customer.country|marginal_tvd",
+     "pass": true,
+     "value": 0.0163,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:customer.country|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:customer|association_max_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:customer|discriminator_auc",
+     "pass": true,
+     "value": 0.506,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:invoice.invoice_date|marginal_ks",
+     "pass": true,
+     "value": 0.0064,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:invoice.invoice_date|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:invoice|association_max_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:invoice|discriminator_auc",
+     "pass": true,
+     "value": 0.5121,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:invoice_line.quantity|marginal_ks",
+     "pass": true,
+     "value": 0.0072,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:invoice_line.quantity|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:invoice_line.price|marginal_ks",
+     "pass": true,
+     "value": 0.0057,
+     "limit": 0.08
+    },
+    {
+     "id": "scorecard:invoice_line.price|null_rate_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:invoice_line|association_max_diff",
+     "pass": true,
+     "value": 0.0101,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:invoice_line|discriminator_auc",
+     "pass": true,
+     "value": 0.4992,
+     "limit": 0.65
+    },
+    {
+     "id": "scorecard:product|association_max_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.15
+    },
+    {
+     "id": "scorecard:invoice_line.joined:invoice.invoice_date|join_ks",
+     "pass": true,
+     "value": 0.0311,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:invoice_line.joined:invoice.customer_id.country|join_tvd",
+     "pass": true,
+     "value": 0.0342,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:invoice_line.joined|join_assoc_max_z",
+     "pass": true,
+     "value": 1.9907,
+     "limit": 3.022
+    },
+    {
+     "id": "scorecard:invoice.customer_id->customer|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:invoice.customer_id->customer|cardinality_ks",
+     "pass": true,
+     "value": 0.1079,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:invoice.customer_id->customer|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:invoice.customer_id->customer|null_fk_diff",
+     "pass": true,
+     "value": 0.0002,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:invoice_line.invoice->invoice|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:invoice_line.invoice->invoice|cardinality_ks",
+     "pass": true,
+     "value": 0.1155,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:invoice_line.invoice->invoice|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:invoice_line.invoice->invoice|null_fk_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:invoice_line.stock_code->product|fk_integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 1.0
+    },
+    {
+     "id": "scorecard:invoice_line.stock_code->product|cardinality_ks",
+     "pass": true,
+     "value": 0.0371,
+     "limit": 0.12
+    },
+    {
+     "id": "scorecard:invoice_line.stock_code->product|cardinality_mean_rel_err",
+     "pass": true,
+     "value": 0.0003,
+     "limit": 0.1
+    },
+    {
+     "id": "scorecard:invoice_line.stock_code->product|null_fk_diff",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "scorecard:product.description|text_rare_token_leaks",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:product.description|text_rare_ngram_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:product.description|text_rare_exact_copies",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0
+    },
+    {
+     "id": "scorecard:invoice_line: pairs (invoice, stock_code)|pair_repeat_share_diff",
+     "pass": false,
+     "value": 0.0193,
+     "limit": 0.01
+    },
+    {
+     "id": "domain:X1 pk_duplicates|customer",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|customer",
+     "pass": null,
+     "value": 0.0,
+     "real": null
+    },
+    {
+     "id": "domain:X1 pk_duplicates|invoice",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|invoice",
+     "pass": null,
+     "value": 6.2e-05,
+     "real": null
+    },
+    {
+     "id": "domain:X1 pk_duplicates|invoice_line",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|invoice_line",
+     "pass": null,
+     "value": 0.0,
+     "real": null
+    },
+    {
+     "id": "domain:X1 pk_duplicates|product",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X6 null_share_mad|product",
+     "pass": null,
+     "value": 0.000754,
+     "real": null
+    },
+    {
+     "id": "domain:X5 rows_ratio",
+     "pass": null,
+     "value": 1.000298,
+     "real": null
+    },
+    {
+     "id": "domain:X2 fk_orphans|invoice.customer_id",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|invoice.customer_id",
+     "pass": null,
+     "value": 0.165998,
+     "real": 0.156676
+    },
+    {
+     "id": "domain:X2 fk_orphans|invoice_line.invoice",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|invoice_line.invoice",
+     "pass": null,
+     "value": 0.135426,
+     "real": 0.157563
+    },
+    {
+     "id": "domain:X2 fk_orphans|invoice_line.stock_code",
+     "pass": true,
+     "value": 0.0,
+     "real": 0.0
+    },
+    {
+     "id": "domain:X4 fanout_top1pct|invoice_line.stock_code",
+     "pass": null,
+     "value": 0.09842,
+     "real": 0.116536
+    },
+    {
+     "id": "metric:cpu_seconds_per_million_rows",
+     "pass": null,
+     "kind": "cost",
+     "value": 71.7,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:peak_memory_mib",
+     "pass": null,
+     "kind": "cost",
+     "value": 1259.0,
+     "direction": "lower"
+    },
+    {
+     "id": "quality:js_distance:customer:country",
+     "pass": true,
+     "value": 0.053323,
+     "limit": 0.066,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:alpha_precision_gap:customer",
+     "pass": true,
+     "value": 0.007156,
+     "limit": 0.1,
+     "alpha": 0.004043
+    },
+    {
+     "id": "quality:beta_recall_gap:customer",
+     "pass": true,
+     "value": 0.007213,
+     "limit": 0.1,
+     "alpha": 0.004125
+    },
+    {
+     "id": "quality:w1_raw_sd:invoice:invoice_date",
+     "pass": true,
+     "value": 0.006896,
+     "limit": 0.08748,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:invoice:invoice_date",
+     "pass": true,
+     "value": 0.01262,
+     "limit": 0.081636,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:invoice:invoice_date",
+     "pass": true,
+     "value": 0.018116,
+     "limit": 0.05,
+     "alpha": 0.003707
+    },
+    {
+     "id": "quality:alpha_precision_gap:invoice",
+     "pass": true,
+     "value": 0.00698,
+     "limit": 0.1,
+     "alpha": 0.000126
+    },
+    {
+     "id": "quality:beta_recall_gap:invoice",
+     "pass": false,
+     "value": 0.1127,
+     "limit": 0.1,
+     "alpha": 8.8e-05
+    },
+    {
+     "id": "quality:w1_raw_sd:invoice_line:quantity",
+     "pass": true,
+     "value": 0.045754,
+     "limit": 0.128852,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:invoice_line:quantity",
+     "pass": true,
+     "value": 0.014541,
+     "limit": 0.298692,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:invoice_line:quantity",
+     "pass": true,
+     "value": 0.020429,
+     "limit": 0.15167,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_raw_sd:invoice_line:price",
+     "pass": true,
+     "value": 0.108441,
+     "limit": 1.072338,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:w1_rank_normal:invoice_line:price",
+     "pass": true,
+     "value": 0.017455,
+     "limit": 0.182324,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:js_distance:invoice_line:price",
+     "pass": true,
+     "value": 0.026428,
+     "limit": 0.272004,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:kway2_tvd_mean:invoice_line",
+     "pass": true,
+     "value": 0.03925,
+     "limit": 0.161067,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:kway2_tvd_max:invoice_line",
+     "pass": true,
+     "value": 0.03925,
+     "limit": 0.161067,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:alpha_precision_gap:invoice_line",
+     "pass": true,
+     "value": 0.013515,
+     "limit": 0.266736,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:beta_recall_gap:invoice_line",
+     "pass": true,
+     "value": 0.021553,
+     "limit": 0.972411,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:tstr_gap:invoice_line:price",
+     "pass": true,
+     "value": -0.018651,
+     "limit": 0.092041,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:trts_gap:invoice_line:price",
+     "pass": true,
+     "value": 0.01395,
+     "limit": 1.767207,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:invoice.customer_id->customer",
+     "pass": false,
+     "value": 0.106025,
+     "limit": 0.105456,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:invoice.customer_id->customer",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:invoice.customer_id->customer",
+     "pass": true,
+     "value": 0.049861,
+     "limit": 2.111822,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:invoice_line.invoice->invoice",
+     "pass": true,
+     "value": 0.259285,
+     "limit": 0.322629,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:invoice_line.invoice->invoice",
+     "pass": true,
+     "value": 0.0,
+     "limit": 0.03
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:invoice_line.invoice->invoice",
+     "pass": true,
+     "value": 0.416447,
+     "limit": 1.149902,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_w1_rel:invoice_line.stock_code->product",
+     "pass": true,
+     "value": 0.053487,
+     "limit": 0.179437,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout_zero_share_diff:invoice_line.stock_code->product",
+     "pass": false,
+     "value": 0.035815,
+     "limit": 0.03
+    },
+    {
+     "id": "quality:fanout_dispersion_log_ratio:invoice_line.stock_code->product",
+     "pass": true,
+     "value": 0.056708,
+     "limit": 3.545794,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:fanout2_w1_rel:invoice.customer_id->customer | invoice_line.invoice->invoice",
+     "pass": true,
+     "value": 0.091855,
+     "limit": 0.15,
+     "alpha": 0.006459
+    },
+    {
+     "id": "quality:hop_trend_gap:invoice.customer_id->customer:1",
+     "pass": true,
+     "value": 0.04245,
+     "limit": 0.075323,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:invoice.customer_id->customer:1",
+     "pass": true,
+     "value": 0.04245,
+     "limit": 0.15,
+     "alpha": 5.8e-05
+    },
+    {
+     "id": "quality:hop_trend_gap:invoice_line.invoice->invoice:1",
+     "pass": true,
+     "value": 0.003689,
+     "limit": 0.05,
+     "alpha": 0.00187
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:invoice_line.invoice->invoice:1",
+     "pass": true,
+     "value": 0.006192,
+     "limit": 0.15,
+     "alpha": 0.000534
+    },
+    {
+     "id": "quality:hop_trend_gap:invoice.customer_id->customer | invoice_line.invoice->invoice:2",
+     "pass": true,
+     "value": 0.031175,
+     "limit": 0.101401,
+     "alpha": 0.01
+    },
+    {
+     "id": "quality:hop_trend_worst_gap:invoice.customer_id->customer | invoice_line.invoice->invoice:2",
+     "pass": true,
+     "value": 0.0318,
+     "limit": 0.15,
+     "alpha": 0.001351
+    },
+    {
+     "id": "quality:dda_accuracy:customer:logistic",
+     "pass": false,
+     "value": 0.602,
+     "limit": 0.6
+    },
+    {
+     "id": "quality:dda_accuracy:invoice:logistic",
+     "pass": false,
+     "value": 0.6676,
+     "limit": 0.6,
+     "alpha": 2e-06
+    },
+    {
+     "id": "quality:mt_tstr_gap:invoice:invoice_date",
+     "pass": true,
+     "value": -0.002102,
+     "limit": 0.05
+    },
+    {
+     "id": "quality:mt_trts_gap:invoice:invoice_date",
+     "pass": true,
+     "value": 0.00455,
+     "limit": 0.05,
+     "alpha": 0.004425
+    },
+    {
+     "id": "quality:dda_accuracy:product:logistic",
+     "pass": false,
+     "value": 0.616,
+     "limit": 0.6
+    },
+    {
+     "id": "area:fidelity",
+     "pass": false,
+     "value": 0.8923,
+     "limit": 0
+    },
+    {
+     "id": "metric:fidelity_pass_rate",
+     "pass": null,
+     "value": 0.8923,
+     "direction": "higher"
+    },
+    {
+     "id": "area:utility",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:utility_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "area:integrity",
+     "pass": true,
+     "value": 1.0,
+     "limit": 0
+    },
+    {
+     "id": "metric:integrity_pass_rate",
+     "pass": null,
+     "value": 1.0,
+     "direction": "higher"
+    },
+    {
+     "id": "goal:referential_integrity",
+     "pass": true,
+     "value": 1.0,
+     "real": 1.0
+    },
+    {
+     "id": "goal:distribution_match",
+     "pass": false,
+     "value": 0.8923,
+     "limit": 0.95
+    },
+    {
+     "id": "goal:utility_gap",
+     "pass": true,
+     "value": -0.002102,
+     "limit": 0.05
+    },
+    {
+     "id": "metric:utility_gap_max",
+     "pass": null,
+     "value": -0.002102,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:c2st_agg_accuracy_max",
+     "pass": null,
+     "value": 0.6676,
+     "direction": "lower"
+    },
+    {
+     "id": "metric:cardinality_similarity_mean",
+     "pass": null,
+     "value": 0.913176,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:cardinality_similarity_min",
+     "pass": null,
+     "value": 0.884538,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:k_hop_trend_1-hop",
+     "pass": null,
+     "value": 0.976931,
+     "direction": "higher"
+    },
+    {
+     "id": "metric:k_hop_trend_2-hop",
+     "pass": null,
+     "value": 0.968825,
+     "direction": "higher"
+    }
+   ]
+  }
+ ],
+ "pending": {},
+ "finished": "2026-12-12T21:31:26+00:00"
+}
