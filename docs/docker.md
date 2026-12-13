@@ -29,8 +29,8 @@ spec and where the output goes, and pass secrets as environment variables (never
 the command line):
 
 ```shell
-docker run --rm -v "$PWD:/work" ghcr.io/nick-developer/relsynth:2.4.0 check spec.yaml
-docker run --rm -v "$PWD:/work" -e PGPASSWORD ghcr.io/nick-developer/relsynth:2.4.0 \
+docker run --rm -v "$PWD:/work" --user "$(id -u):0" ghcr.io/nick-developer/relsynth:2.4.0 check spec.yaml
+docker run --rm -v "$PWD:/work" --user "$(id -u):0" -e PGPASSWORD ghcr.io/nick-developer/relsynth:2.4.0 \
   run spec.yaml --target sqlite:synthetic.db --report scorecard.md
 ```
 
@@ -51,7 +51,7 @@ filesystem. Running them locked down changes nothing:
 
 ```shell
 docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
-  -v "$PWD:/work" ghcr.io/nick-developer/relsynth:2.4.0 run spec.yaml --target sqlite:synthetic.db
+  -v "$PWD:/work" --user "$(id -u):0" ghcr.io/nick-developer/relsynth:2.4.0 run spec.yaml --target sqlite:synthetic.db
 ```
 
 The final layers hold no compiler, `curl`, `gpg`, `pip` or package cache. Debian security updates

@@ -27,7 +27,14 @@ docker run --rm ghcr.io/nick-developer/relsynth:2.4.0 --version
 `examples/quickstart/shop.db` is a small SQLite music shop: 9 tables and 6,680 rows (customers, staff,
 invoices and their lines, tracks, albums, genres, playlists), generated from a known model, so it
 holds no real person. `spec.yaml` next to it is the specification that `relsynth introspect` drafted
-from it, unedited. Work in a copy, so the repository stays clean:
+from it, unedited. The examples are not part of the pip package: get them from the repository at the
+release you installed (or the source archive on its GitHub release page), and work in a copy so the
+checkout stays clean:
+
+```shell
+git clone --depth 1 --branch v2.4.0 https://github.com/nick-developer/relsynth.git
+cd relsynth
+```
 
 ```bash
 cp -r examples/quickstart my-first-run

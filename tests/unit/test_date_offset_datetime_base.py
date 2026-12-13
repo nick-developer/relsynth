@@ -17,7 +17,7 @@ import relsynth as rs
 from relsynth.transform import offset_base_expr, offset_days
 
 
-def _db(tmp_path, n=240, seed=5):
+def _db(tmp_path, n=240, seed=5, target_fmt="%Y-%m-%d"):
     rng = np.random.default_rng(seed)
     day0 = pd.Timestamp("2015-01-01")
     enc, rows = [], []
@@ -28,7 +28,7 @@ def _db(tmp_path, n=240, seed=5):
         enc.append((i, t.strftime("%Y-%m-%d %H:%M:%S"), rng.choice(["ambulatory", "inpatient"])))
         for k in range(int(rng.integers(0, 3))):
             gap = 0 if rng.random() < 0.8 else int(rng.integers(1, 30))
-            rows.append((len(rows) + 1, i, (t.normalize() + pd.Timedelta(days=gap)).strftime("%Y-%m-%d"),
+            rows.append((len(rows) + 1, i, (t.normalize() + pd.Timedelta(days=gap) + (t - t.normalize())).strftime(target_fmt),
                          rng.choice(["peanut", "pollen", "dust"])))
     db = tmp_path / "enc.db"
     with closing(sqlite3.connect(db)) as con, con:
@@ -77,3 +77,15 @@ def test_reproduced_dates_keep_the_source_day_for_late_bases(tmp_path, seed):
     # same-day allergies keep their share; none lands on the day before its encounter
     assert (g_syn >= 0).all(), g_syn.value_counts().head()
     assert abs((g_syn == 0).mean() - (g_real == 0).mean()) < 0.1
+
+
+def test_date_target_holding_a_time_counts_whole_calendar_days(tmp_path):
+    """A date-typed target stored with a time of day (as some sources keep dates) is taken at its calendar
+    day too: a target at 18:30 on its 18:30 encounter's day fits gap 0, not 1 (Prop. 2000)."""
+    db = _db(tmp_path, target_fmt="%Y-%m-%d %H:%M:%S")
+    with closing(sqlite3.connect(db)) as con:
+        real = {t: pd.read_sql(f"select * from {t}", con) for t in ("encounters", "allergies")}
+    out = rs.run(_spec(db), write=False, privacy=False, seed=1, privacy_check=False).data
+    g_real, g_syn = _gaps(real), _gaps(out)
+    assert (g_syn >= 0).all()
+    assert abs((g_syn == 0).mean() - (g_real == 0).mean()) < 0.1, g_syn.value_counts().head()

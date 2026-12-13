@@ -130,7 +130,7 @@ relsynth version                # versions of relsynth and its main dependencies
 Signed container images for linux/amd64 and linux/arm64 are on GitHub Container Registry: the CLI with every driver and ODBC Driver 18, and the service ([docs/docker.md](docs/docker.md) shows how to verify their signatures and run them hardened):
 
 ```bash
-docker run --rm -v "$PWD:/work" -e PGPASSWORD ghcr.io/nick-developer/relsynth:2.4.0 run /work/spec.yaml --json
+docker run --rm -v "$PWD:/work" --user "$(id -u):0" -e PGPASSWORD ghcr.io/nick-developer/relsynth:2.4.0 run /work/spec.yaml --json
 docker pull ghcr.io/nick-developer/relsynth-service:2.4.0   # configure it as in docs/service/deployment.md
 ```
 

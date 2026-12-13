@@ -759,6 +759,10 @@ class Plan:
                 fcand = bool(o.get("fallback_cand", o.get("fallback_year")))
                 o["fallback_year"] = fcand and _looks_like_years(read(o["fallback"]))
                 a = _days(np.asarray(df[o["column"]], dtype=object))
+                if _day_target(o):
+                    # a date column may hold a time of day (coerce keeps it): its calendar day, like the
+                    # base's, so a same-day pair has gap 0 (Prop. 2000)
+                    a = np.floor(a)
                 b = offset_days(o, read)
             else:
                 a = pd.to_numeric(df[o["column"]], errors="coerce").to_numpy(dtype=float)

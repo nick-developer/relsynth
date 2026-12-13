@@ -56,7 +56,15 @@ jobs:
           NB_WORK: ${{ runner.temp }}/nb-out
           # the Kaggle credential reaches only the banking notebook
           KAGGLE_API_TOKEN: ${{ matrix.nb.data == 'ibm_aml' && secrets.KAGGLE_API_TOKEN || '' }}
-        run: python .github/scripts/run_notebook.py "examples/notebooks/$NB.ipynb" "nb-run/$NB.ipynb"
+          DATA: ${{ matrix.nb.data }}
+        # a pull request from a fork gets no secrets: the banking notebook is then reported as skipped
+        run: |
+          if [ "$DATA" = "ibm_aml" ] && [ -z "$KAGGLE_API_TOKEN" ]; then
+            echo "::notice::$NB skipped: KAGGLE_API_TOKEN is not available to this run (fork pull request)"
+            mkdir -p nb-run && echo "skipped: no KAGGLE_API_TOKEN" > "nb-run/$NB.skipped"
+            exit 0
+          fi
+          python .github/scripts/run_notebook.py "examples/notebooks/$NB.ipynb" "nb-run/$NB.ipynb"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
