@@ -5,7 +5,7 @@ linux/arm64, built from the same wheel as the PyPI package:
 
 | Image | What it holds |
 |---|---|
-| `ghcr.io/nick-developer/relsynth:2.4.0` | the `relsynth` command line with every database driver (PostgreSQL, SQL Server with ODBC Driver 18, Oracle, MySQL and MariaDB, DuckDB, the warehouses and lakehouses) |
+| `ghcr.io/nick-developer/relsynth:2.4.0` | the `relsynth` command line with the drivers of every supported relational database (PostgreSQL, SQL Server with ODBC Driver 18, Oracle, MySQL and MariaDB, SQLite, DuckDB), warehouse and lakehouse, and of MongoDB, Cosmos DB and DynamoDB; Couchbase and the `pymssql` alternative need their extras in an image built `FROM` it |
 | `ghcr.io/nick-developer/relsynth-service:2.4.0` | the [service](service/README.md): API, web UI and worker |
 
 `latest` points to the newest release. Pin a version, or better a digest, in anything automated.

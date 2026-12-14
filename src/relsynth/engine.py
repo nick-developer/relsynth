@@ -7652,7 +7652,7 @@ class Synthesizer:
         # a version date stored as an offset from another column (start = hire date +
         # gap): the hidden offset is set so that recomputing gives the new date
         from .expr import _days
-        from .transform import offset_days
+        from .transform import _day_target, offset_days
         for o in self.plan.col_offsets:
             if o["table"] != t or o["column"] not in (vf, vt) or o["unit"] != "day":
                 continue
@@ -7666,7 +7666,9 @@ class Synthesizer:
                 # a base through foreign keys (start = the employer's founding date + gap):
                 # read from the parent rows, as the derive pass will
                 return self._resolver(t, df, out)(p) if "." in p else df[p]
-            off = _days(df[o["column"]].to_numpy(dtype=object)) - offset_days(o, read)
+            tgt = _days(df[o["column"]].to_numpy(dtype=object))
+            # a date target is taken at its calendar day, as in the fit (Prop. 2000)
+            off = (np.floor(tgt) if _day_target(o) else tgt) - offset_days(o, read)
             df[o["offset"]] = pd.array(np.where(np.isnan(off), np.nan, np.round(off)), dtype="Float64") \
                 .astype("Int64") if o["type"] == "integer" else off
         return df

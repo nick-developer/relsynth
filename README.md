@@ -127,7 +127,7 @@ pip install .                   # or: pip install relsynth-2.4.0-py3-none-any.wh
 relsynth version                # versions of relsynth and its main dependencies
 ```
 
-Signed container images for linux/amd64 and linux/arm64 are on GitHub Container Registry and, with the same digests, in the `relsynth` repository on Docker Hub (tags `X.Y.Z` and `X.Y.Z-service`): the CLI with every driver and ODBC Driver 18, and the service ([docs/docker.md](docs/docker.md) shows how to verify their signatures and run them hardened):
+Signed container images for linux/amd64 and linux/arm64 are on GitHub Container Registry and, with the same digests, in the `relsynth` repository on Docker Hub (tags `X.Y.Z` and `X.Y.Z-service`): the CLI with the drivers of every supported relational database, warehouse and lakehouse (SQL Server through ODBC Driver 18) and of MongoDB, Cosmos DB and DynamoDB, and the service ([docs/docker.md](docs/docker.md) shows how to verify their signatures and run them hardened):
 
 ```bash
 docker run --rm -v "$PWD:/work" --user "$(id -u):0" -e PGPASSWORD ghcr.io/nick-developer/relsynth:2.4.0 run /work/spec.yaml --json

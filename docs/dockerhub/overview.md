@@ -1,6 +1,6 @@
 # relsynth: privacy-first synthetic data for whole relational databases
 
-**relsynth** reads a relational database, a cloud warehouse, a lakehouse table or a folder of CSV or Parquet files, finds its tables, keys, links and business rules, fits one Bayesian model of the whole schema, and writes a **synthetic database with the same structure**. Every primary and foreign key resolves, every declared rule holds, the statistics follow the source, and no source row is copied. It is the open-source Python package [`relsynth` on PyPI](https://pypi.org/project/relsynth/) (Apache-2.0), packaged here as two hardened, signed images.
+**relsynth** reads a relational database, a cloud warehouse, a lakehouse table or a folder of CSV or Parquet files, finds its tables, keys, links and business rules, fits one Bayesian model of the whole schema, and writes a **synthetic database with the same structure**. Every primary and foreign key resolves, every declared rule holds, and the statistics follow the source. Rows are drawn from the model; only tables you declare `mode: copy` (public reference data such as country codes) are copied. It is the open-source Python package [`relsynth` on PyPI](https://pypi.org/project/relsynth/) (Apache-2.0), packaged here as two hardened, signed images.
 
 > **Alpha.** relsynth @VERSION@ is an Alpha release. It is tested on 20 benchmark datasets, but settings and draws may still change between 2.x releases. Read the [known limitations](https://github.com/nick-developer/relsynth/blob/main/docs/known-limitations.md) and report problems on [GitHub](https://github.com/nick-developer/relsynth/issues) (never attach rows or values from your data).
 
@@ -8,7 +8,7 @@
 
 | Tag | Image |
 |---|---|
-| `@VERSION@`, `latest` | the `relsynth` command line with every database driver |
+| `@VERSION@`, `latest` | the `relsynth` command line with the drivers of every supported relational database, warehouse and lakehouse, and of MongoDB, Cosmos DB and DynamoDB |
 | `@VERSION@-service`, `service` | the relsynth service: REST API, web UI and job worker, with single sign-on |
 
 Both are built for **linux/amd64** and **linux/arm64** from the same wheel as the PyPI release. `latest` and `service` move to each new release: pin a version, or better a digest, in anything automated. The same images are on the GitHub Container Registry as `ghcr.io/nick-developer/relsynth` and `ghcr.io/nick-developer/relsynth-service`.
@@ -18,12 +18,12 @@ Both are built for **linux/amd64** and **linux/arm64** from the same wheel as th
 - **Whole databases, not single tables.** Star and snowflake schemas, operational schemas, self-referencing hierarchies, order headers with lines, bridges, slowly changing dimensions, time-stamped facts, event sequences and free text.
 - **Structure and rules kept.** Same columns and types; unique primary keys, resolving foreign keys, composite and unique keys, and business rules such as `amount = unit_price * quantity` or `ship_date >= order_date` on every row.
 - **Bayesian statistics.** A Bayesian Gaussian copula per table over mixed types, latent segments across tables, fitted laws for counts and participation. Each synthetic database is one draw from the posterior predictive distribution; you set the scale per table (`--scale 0.1` for test data, `--scale 10` for load tests).
-- **Privacy by default.** Rows are drawn from a fitted model, never copied. Every run ends with a quick membership check; `relsynth privacy` runs membership, attribute inference, singling-out and linkability attacks per person. **Differential privacy** (`--epsilon`) gives a user-level (epsilon, delta) guarantee, with a privacy budget ledger, signed run manifests and approvals for governance.
+- **Privacy by default.** Rows are drawn from a fitted model; only tables declared `mode: copy` are copied. Every run ends with a quick membership check; `relsynth privacy` runs membership, attribute inference, singling-out and linkability attacks per person. **Differential privacy** (`--epsilon`) gives a user-level (epsilon, delta) guarantee, with a privacy budget ledger, signed run manifests and approvals for governance.
 - **A score you can read.** A 0-100 score per area (fidelity, utility, privacy, integrity) and an A-F grade with privacy and integrity gates, each number explained.
 - **Fast.** Parallel fit and sample on every core, in-database pushdown for tables larger than memory, partitioned generation.
 - **Sources and targets.** PostgreSQL, SQL Server, Oracle, MySQL, MariaDB, SQLite, DuckDB, Databricks SQL, Microsoft Fabric, Snowflake, BigQuery, Apache Iceberg, Delta Lake, CSV and Parquet; document databases (MongoDB, Cosmos DB, DynamoDB, Couchbase) with `relsynth docs`.
 
-Typical uses: realistic **test and development databases**, shareable copies of production data for analytics, **AI and machine-learning training data**, load tests, and demos, without exposing personal data.
+Typical uses: realistic **test and development databases**, copies of production data for analytics, **AI and machine-learning training data**, load tests and demos. Whether a synthetic database may be shared is decided by your privacy assessment and release policy: `relsynth privacy` measures the risk of a release against the attacks it runs, and only differential privacy (`--epsilon`) gives a formal guarantee.
 
 ## Quick start
 

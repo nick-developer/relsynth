@@ -93,8 +93,12 @@ def test_dockerhub_copies_the_verified_ghcr_digest_after_pypi():
     tags = hub["jobs"]["tags"]
     assert tags["needs"] == "image"                                 # after both legs passed
     move = "\n".join(str(s.get("run", "")) for s in tags["steps"])
-    assert move.index("cosign verify") < move.index('imagetools create -t "$image:$alias"')
-    assert hub["jobs"]["description"]["if"] == tags["if"]           # an older re-publish touches neither
+    assert move.index("sort -V") < move.index("cosign verify")      # never back to an older release
+    assert move.index("cosign verify") < move.index('imagetools create -t "$image:$alias"')   # both, first
+    assert "trap 'restore' ERR" in move                             # a half-done promotion is undone
+    assert tags["concurrency"]["group"] == hub["jobs"]["description"]["concurrency"]["group"]
+    assert hub["jobs"]["description"]["needs"] == "tags"
+    assert "promoted == 'true'" in hub["jobs"]["description"]["if"]
     assert '[ "$got" = "$DIGEST" ]' in text[order["copy"]]          # the Docker Hub digest is the GHCR digest
     assert "dockerhub.yml" in str(steps[order["sign"]]["env"]["SIGNER"])
     desc = "\n".join(str(s.get("run", "")) for s in _steps(hub, "description"))
