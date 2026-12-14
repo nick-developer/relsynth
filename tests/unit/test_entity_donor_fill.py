@@ -80,8 +80,8 @@ def test_rows_no_random_donor_fits_take_a_screened_donor(tmp_path, monkeypatch):
     """Rows the random donor tries leave (a window that only few valid rows fit, as the shortest
     ICU stay of the MIMIC-IV demo: 0.5% of the order timings fit a 34-minute stay) are given one
     screened round: the first valid row, in random order, whose attributes keep the row's rules.
-    With the random tries switched off the screened round alone must place every such row (seed 3
-    leaves two rows without it)."""
+    With the random tries switched off, the rows seed 3 leaves without any fill (two orders after
+    their visit) must all be placed by the screened round alone, with the same rows and links."""
     from relsynth.engine import Synthesizer
     db = tmp_path / "vo.db"
     _db(db)

@@ -645,7 +645,8 @@ SYNTH_DOC = {
                         "and the categorical repair takes, the same way, the modelled attributes of a valid row "
                         "that keep its rules and the table's unique keys; its derived dates are recomputed from "
                         "its own links; a row no random donor fits takes the first valid row, in random order "
-                        "(its segment's first), whose attributes keep its rules (Prop. 1919).",
+                        "(its segment's first), whose attributes keep its rules, when they read no group-level "
+                        "column (Prop. 1919).",
     "generator": "Default generator plug-in of every table's attribute columns (a table's own `generator` wins): "
                  "copula (Bayesian Gaussian copula, relsynth 1.0), independent, cart, or an installed plug-in.",
     "generator_selection.mode": "off | auto | trial: how each table's generator is chosen when the table names "

@@ -1062,7 +1062,8 @@ claims:
     doc: docs/dockerhub/overview.md
     area: scope
     quote: "| @VERSION@, latest | the relsynth command line with the drivers of every supported relational database, warehouse and lakehouse, and of MongoDB, Cosmos DB and DynamoDB |"
-    status: supported
+    status: partial
+    note: As SEC-26, the same image and driver list.
     evidence:
       - claim: SEC-26
 
