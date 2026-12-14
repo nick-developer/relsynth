@@ -1472,6 +1472,23 @@ rules:
 - table: microbiologyevents
   type: check
   expr: days(chartdate) <= days(subject_id.dod)
+# microbiology results are nested (MIMIC-IV docs): an organism is reported with its isolate number, an
+# antibiotic only for an isolated organism and always with its interpretation, a dilution only for an antibiotic
+- table: microbiologyevents
+  type: check
+  expr: (isnull(org_name) and isnull(isolate_num)) or (notnull(org_name) and notnull(isolate_num))
+- table: microbiologyevents
+  type: check
+  expr: isnull(ab_name) or notnull(org_name)
+- table: microbiologyevents
+  type: check
+  expr: (isnull(ab_name) and isnull(interpretation)) or (notnull(ab_name) and notnull(interpretation))
+- table: microbiologyevents
+  type: check
+  expr: isnull(dilution_text) or notnull(ab_name)
+- table: microbiologyevents
+  type: check
+  expr: isnull(dilution_value) or notnull(dilution_text)
 - table: omr
   type: check
   expr: days(chartdate) < days(subject_id.dod)
