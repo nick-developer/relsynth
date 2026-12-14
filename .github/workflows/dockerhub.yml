@@ -98,8 +98,9 @@ jobs:
           [ -n "$NAMESPACE" ] || { echo "::error::set the DOCKERHUB_USERNAME secret"; exit 1; }
           v=$(python3 -c "import re, pathlib; print(re.search(r'__version__\s*=\s*[\"\']([^\"\']+)', pathlib.Path('src/relsynth/_version.py').read_text()).group(1))")
           [ "${REF#refs/tags/v}" = "$v" ] || { echo "::error::$REF is not the tag of version $v"; exit 1; }
-          ns="${NAMESPACE,,}"
-          echo "::add-mask::$ns"
+          # the namespace is the secret itself (masked by GitHub), so it must already be lowercase
+          [ "$NAMESPACE" = "${NAMESPACE,,}" ] || { echo "::error::DOCKERHUB_USERNAME must be lowercase (it names the Docker Hub repository)"; exit 1; }
+          ns="$NAMESPACE"
           [[ "$ns" =~ ^[a-z0-9]+([._-][a-z0-9]+)*$ ]] || { echo "::error::not a Docker Hub namespace"; exit 1; }
           {
             echo "version=$v"
@@ -228,7 +229,8 @@ jobs:
           SIGNER: https://github.com/${{ github.repository }}/.github/workflows/dockerhub.yml@${{ github.ref }}
         run: |
           set -euo pipefail
-          ns="${NAMESPACE,,}"; echo "::add-mask::$ns"
+          [ "$NAMESPACE" = "${NAMESPACE,,}" ] || { echo "::error::DOCKERHUB_USERNAME must be lowercase (it names the Docker Hub repository)"; exit 1; }
+          ns="$NAMESPACE"
           [[ "$ns" =~ ^[a-z0-9]+([._-][a-z0-9]+)*$ ]] || { echo "::error::not a Docker Hub namespace"; exit 1; }
           image="docker.io/$ns/relsynth"
           v=$(python3 -c "import re, pathlib; print(re.search(r'__version__\s*=\s*[\"\']([^\"\']+)', pathlib.Path('src/relsynth/_version.py').read_text()).group(1))")
@@ -260,16 +262,18 @@ jobs:
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
           set -euo pipefail
-          ns="${NAMESPACE,,}"; echo "::add-mask::$ns"
+          [ "$NAMESPACE" = "${NAMESPACE,,}" ] || { echo "::error::DOCKERHUB_USERNAME must be lowercase (it names the Docker Hub repository)"; exit 1; }
+          ns="$NAMESPACE"
           python3 .github/scripts/dockerhub_texts.py render --image "docker.io/$ns/relsynth" --out "$RUNNER_TEMP/repo.json"
           # the token goes to curl on stdin and in a header file, never on a command line
           umask 077
-          jwt=$(jq -n '{username: env.DOCKERHUB_USERNAME, password: env.DOCKERHUB_TOKEN}' \
+          # the session token goes straight from the login response into a header file: never echoed or held
+          # in a shell variable, so no log line can carry it
+          jq -n '{username: env.DOCKERHUB_USERNAME, password: env.DOCKERHUB_TOKEN}' \
             | curl -fsS --proto '=https' -H 'Content-Type: application/json' --data-binary @- \
-                https://hub.docker.com/v2/users/login | jq -r '.token // empty')
-          [ -n "$jwt" ] || { echo "::error::Docker Hub login for the description failed"; exit 1; }
-          echo "::add-mask::$jwt"
-          printf 'Authorization: JWT %s\n' "$jwt" > "$RUNNER_TEMP/auth"
+                https://hub.docker.com/v2/users/login \
+            | jq -r 'if (.token // "") == "" then empty else "Authorization: JWT " + .token end' > "$RUNNER_TEMP/auth"
+          [ -s "$RUNNER_TEMP/auth" ] || { echo "::error::Docker Hub login for the description failed"; exit 1; }
           code=$(curl -sS --proto '=https' -o "$RUNNER_TEMP/resp.json" -w '%{http_code}' -X PATCH \
             -H @"$RUNNER_TEMP/auth" -H 'Content-Type: application/json' --data-binary @"$RUNNER_TEMP/repo.json" \
             "https://hub.docker.com/v2/repositories/$ns/relsynth/")
