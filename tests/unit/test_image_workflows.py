@@ -87,9 +87,14 @@ def test_dockerhub_copies_the_verified_ghcr_digest_after_pypi():
         "copy": next(i for i, r in enumerate(text) if 'imagetools create -t "$TARGET:$TAG"' in r),
         "sign": next(i for i, r in enumerate(text) if "cosign sign" in r),
         "smoke": next(i for i, r in enumerate(text) if "--network none" in r and "--cap-drop ALL" in r),
-        "alias": next(i for i, r in enumerate(text) if '"$TARGET:$ALIAS"' in r),
     }
-    assert order["verify_source"] < order["copy"] < order["sign"] < order["smoke"] < order["alias"]
+    assert order["verify_source"] < order["copy"] < order["sign"] < order["smoke"]
+    assert not any("latest" in r or ":service" in r for r in text)  # no moving tag inside a matrix leg
+    tags = hub["jobs"]["tags"]
+    assert tags["needs"] == "image"                                 # after both legs passed
+    move = "\n".join(str(s.get("run", "")) for s in tags["steps"])
+    assert move.index("cosign verify") < move.index('imagetools create -t "$image:$alias"')
+    assert hub["jobs"]["description"]["if"] == tags["if"]           # an older re-publish touches neither
     assert '[ "$got" = "$DIGEST" ]' in text[order["copy"]]          # the Docker Hub digest is the GHCR digest
     assert "dockerhub.yml" in str(steps[order["sign"]]["env"]["SIGNER"])
     desc = "\n".join(str(s.get("run", "")) for s in _steps(hub, "description"))

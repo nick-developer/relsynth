@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Docker Hub texts of the relsynth repository: check them, or render the description update body.
 
 ``check`` verifies Docker Hub's limits (short description at most 100 characters on one line, overview at

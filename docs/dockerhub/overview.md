@@ -2,7 +2,7 @@
 
 **relsynth** reads a relational database, a cloud warehouse, a lakehouse table or a folder of CSV or Parquet files, finds its tables, keys, links and business rules, fits one Bayesian model of the whole schema, and writes a **synthetic database with the same structure**. Every primary and foreign key resolves, every declared rule holds, the statistics follow the source, and no source row is copied. It is the open-source Python package [`relsynth` on PyPI](https://pypi.org/project/relsynth/) (Apache-2.0), packaged here as two hardened, signed images.
 
-> **Alpha.** relsynth 2.4 is the first Alpha release. It is tested on 20 benchmark datasets, but settings and draws may still change between 2.x releases. Read the [known limitations](https://github.com/nick-developer/relsynth/blob/main/docs/known-limitations.md) and report problems on [GitHub](https://github.com/nick-developer/relsynth/issues) (never attach rows or values from your data).
+> **Alpha.** relsynth @VERSION@ is an Alpha release. It is tested on 20 benchmark datasets, but settings and draws may still change between 2.x releases. Read the [known limitations](https://github.com/nick-developer/relsynth/blob/main/docs/known-limitations.md) and report problems on [GitHub](https://github.com/nick-developer/relsynth/issues) (never attach rows or values from your data).
 
 ## Tags
 

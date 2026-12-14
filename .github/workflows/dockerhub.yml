@@ -99,11 +99,13 @@ jobs:
           v=$(python3 -c "import re, pathlib; print(re.search(r'__version__\s*=\s*[\"\']([^\"\']+)', pathlib.Path('src/relsynth/_version.py').read_text()).group(1))")
           [ "${REF#refs/tags/v}" = "$v" ] || { echo "::error::$REF is not the tag of version $v"; exit 1; }
           ns="${NAMESPACE,,}"
+          echo "::add-mask::$ns"
           [[ "$ns" =~ ^[a-z0-9]+([._-][a-z0-9]+)*$ ]] || { echo "::error::not a Docker Hub namespace"; exit 1; }
           {
             echo "version=$v"
             echo "source=ghcr.io/$OWNER/$SOURCE"
             echo "target=docker.io/$ns/relsynth"
+            echo "attest=index.docker.io/$ns/relsynth"     # the registry name attest-build-provenance expects
             echo "tag=$v$SUFFIX"
           } >> "$GITHUB_OUTPUT"
       # Buildx v0.39.0 (imagetools), checked against the SHA-256 of its release, as in build-images.yml
@@ -181,23 +183,70 @@ jobs:
           echo "$out" | head -5
           if [ "$ENTRY" = "version" ]; then echo "$out" | grep -F "$VERSION"; fi
           docker image inspect "$IMAGE" --format '{{index .Config.Labels "org.opencontainers.image.version"}}' | grep -Fx "$VERSION"
-      - name: Move the ${{ matrix.alias }} tag to the signed copy
-        if: github.event_name != 'workflow_dispatch' || inputs.latest
-        env:
-          TARGET: ${{ steps.n.outputs.target }}
-          DIGEST: ${{ steps.src.outputs.digest }}
-          ALIAS: ${{ matrix.alias }}
-        run: docker buildx imagetools create -t "$TARGET:$ALIAS" "$TARGET@$DIGEST"
       - name: GitHub artifact attestation of the Docker Hub image
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-name: ${{ steps.n.outputs.target }}
+          subject-name: ${{ steps.n.outputs.attest }}
           subject-digest: ${{ steps.src.outputs.digest }}
           push-to-registry: true
 
-  description:
-    # the short description and overview on hub.docker.com, after both images are out
+  tags:
+    # latest and service move only after BOTH images are copied, signed, verified and smoke-tested, so
+    # Docker Hub never pairs a new CLI with an old service; skipped when re-publishing an older release
     needs: image
+    if: github.event_name != 'workflow_dispatch' || inputs.latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: dockerhub
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Install Buildx (checksum-verified)
+        env:
+          BUILDX_VERSION: v0.39.0
+          BUILDX_SHA256: 5fb31a097304fbf6dd4038649a0decf32c2b9510e4047acd7d68b9d700c46194   # linux-amd64
+        run: |
+          set -euo pipefail
+          dir="$HOME/.docker/cli-plugins"; mkdir -p "$dir"
+          curl -fsSL -o "$RUNNER_TEMP/docker-buildx" \
+            "https://github.com/docker/buildx/releases/download/$BUILDX_VERSION/buildx-$BUILDX_VERSION.linux-amd64"
+          echo "$BUILDX_SHA256  $RUNNER_TEMP/docker-buildx" | sha256sum -c -
+          install -m 0755 "$RUNNER_TEMP/docker-buildx" "$dir/docker-buildx"
+          docker buildx version | grep -F " $BUILDX_VERSION "
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with: { cosign-release: "${{ env.COSIGN_VERSION }}" }
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: docker.io
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Move latest and service to the signed copies of this release
+        env:
+          NAMESPACE: ${{ secrets.DOCKERHUB_USERNAME }}
+          SIGNER: https://github.com/${{ github.repository }}/.github/workflows/dockerhub.yml@${{ github.ref }}
+        run: |
+          set -euo pipefail
+          ns="${NAMESPACE,,}"; echo "::add-mask::$ns"
+          [[ "$ns" =~ ^[a-z0-9]+([._-][a-z0-9]+)*$ ]] || { echo "::error::not a Docker Hub namespace"; exit 1; }
+          image="docker.io/$ns/relsynth"
+          v=$(python3 -c "import re, pathlib; print(re.search(r'__version__\s*=\s*[\"\']([^\"\']+)', pathlib.Path('src/relsynth/_version.py').read_text()).group(1))")
+          for pair in "$v:latest" "$v-service:service"; do
+            tag="${pair%%:*}"; alias="${pair##*:}"
+            digest=$(docker buildx imagetools inspect "$image:$tag" --format '{{json .Manifest.Digest}}' | tr -d '"')
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $tag"; exit 1; }
+            cosign verify --certificate-identity "$SIGNER" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com "$image@$digest" > /dev/null
+            docker buildx imagetools create -t "$image:$alias" "$image@$digest"
+            echo "$alias -> $tag ($digest)"
+          done
+
+  description:
+    # the short description and overview on hub.docker.com, after both images are out; skipped when
+    # re-publishing an older release, so the overview always shows the newest version
+    needs: image
+    if: github.event_name != 'workflow_dispatch' || inputs.latest
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: dockerhub
@@ -211,7 +260,7 @@ jobs:
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
           set -euo pipefail
-          ns="${NAMESPACE,,}"
+          ns="${NAMESPACE,,}"; echo "::add-mask::$ns"
           python3 .github/scripts/dockerhub_texts.py render --image "docker.io/$ns/relsynth" --out "$RUNNER_TEMP/repo.json"
           # the token goes to curl on stdin and in a header file, never on a command line
           umask 077
