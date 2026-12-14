@@ -80,8 +80,8 @@ def test_rows_no_random_donor_fits_take_a_screened_donor(tmp_path, monkeypatch):
     """Rows the random donor tries leave (a window that only few valid rows fit, as the shortest
     ICU stay of the MIMIC-IV demo: 0.5% of the order timings fit a 34-minute stay) are given one
     screened round: the first valid row, in random order, whose attributes keep the row's rules.
-    With the random tries switched off, the rows seed 3 leaves without any fill (two orders after
-    their visit) must all be placed by the screened round alone, with the same rows and links."""
+    With the random tries switched off, the rows a seed leaves without any fill (orders after their
+    visit) must all be placed by the screened round alone, with the same rows and links."""
     from relsynth.engine import Synthesizer
     db = tmp_path / "vo.db"
     _db(db)
@@ -93,11 +93,16 @@ def test_rows_no_random_donor_fits_take_a_screened_donor(tmp_path, monkeypatch):
 
     def no_screen(self, *a, **k):
         return fill(self, *a, **{**k, "tries": 0, "screen": None})
-    monkeypatch.setattr(Synthesizer, "_entity_donor_fill", no_screen)
-    left = rs.run(_spec(db, "on"), write=False, privacy=False, seed=3)
+    # the draws depend on the platform's floating point, so the first seed that leaves rows is used
+    # (seed 3 on Linux leaves two)
+    for seed in range(1, 13):
+        monkeypatch.setattr(Synthesizer, "_entity_donor_fill", no_screen)
+        left = rs.run(_spec(db, "on"), write=False, privacy=False, seed=seed)
+        if left.data.sample_log["rule_violations"]["orders"][rule] > 0:
+            break
     assert left.data.sample_log["rule_violations"]["orders"][rule] > 0
     monkeypatch.setattr(Synthesizer, "_entity_donor_fill", no_random)
-    on = rs.run(_spec(db, "on"), write=False, privacy=False, seed=3)
+    on = rs.run(_spec(db, "on"), write=False, privacy=False, seed=seed)
     assert on.data.sample_log["rule_violations"]["orders"][rule] == 0
     assert _late(on.data) == 0
     assert on.data.sample_log["donor_fill_screened"]["orders"] >= 1
