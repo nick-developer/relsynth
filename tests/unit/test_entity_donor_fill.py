@@ -80,30 +80,59 @@ def test_rows_no_random_donor_fits_take_a_screened_donor(tmp_path, monkeypatch):
     """Rows the random donor tries leave (a window that only few valid rows fit, as the shortest
     ICU stay of the MIMIC-IV demo: 0.5% of the order timings fit a 34-minute stay) are given one
     screened round: the first valid row, in random order, whose attributes keep the row's rules.
-    With the random tries switched off, the rows a seed leaves without any fill (orders after their
-    visit) must all be placed by the screened round alone, with the same rows and links."""
+    The draws depend on the platform's floating point (a seed that leaves rows on Linux may leave
+    none on macOS), so the test breaks rows itself: before the fill, three orders of short visits
+    keep an offset of one day, which no short visit fits.  With the random tries switched off, the
+    screened round alone must place them, with the same rows and links; without it they stay
+    broken."""
     from relsynth.engine import Synthesizer
     db = tmp_path / "vo.db"
     _db(db)
     fill = Synthesizer._entity_donor_fill
     rule = "days(o_time) < days(o_visit.v_end)"
+    off_col = "__offset__o_time"
+    broke = []
 
-    def no_random(self, *a, **k):
-        return fill(self, *a, **{**k, "tries": 0})
+    computed = Synthesizer._computed
+    state = {"on": False}
 
-    def no_screen(self, *a, **k):
-        return fill(self, *a, **{**k, "tries": 0, "screen": None})
-    # the draws depend on the platform's floating point, so the first seed that leaves rows is used
-    # (seed 3 on Linux leaves two)
-    for seed in range(1, 13):
-        monkeypatch.setattr(Synthesizer, "_entity_donor_fill", no_screen)
-        left = rs.run(_spec(db, "on"), write=False, privacy=False, seed=seed)
-        if left.data.sample_log["rule_violations"]["orders"][rule] > 0:
-            break
-    assert left.data.sample_log["rule_violations"]["orders"][rule] > 0
-    monkeypatch.setattr(Synthesizer, "_entity_donor_fill", no_random)
-    on = rs.run(_spec(db, "on"), write=False, privacy=False, seed=seed)
+    def breaking_computed(self, t, df, out, *a, **k):
+        # until the fill starts, three orders of short visits (picked on the first call) keep an
+        # offset of one day, which no short visit fits (rejection redraws them, this puts them
+        # back), so they reach the fill broken; the link moves' trial recomputes (strict=False)
+        # are left alone, as they would move the orders to long visits
+        if (state["on"] and t == "orders" and k.get("strict", True) and off_col in df.columns
+                and "visits" in out):
+            v = out["visits"].set_index("v_id")
+            dur = (pd.to_datetime(df["o_visit"].map(v["v_end"]))
+                   - pd.to_datetime(df["o_visit"].map(v["v_start"]))).dt.total_seconds().to_numpy() / 86400
+            if not state.get("ids"):
+                state["ids"] = df["o_id"].to_numpy()[np.flatnonzero(dur < 0.2)[:3]].tolist()
+                assert len(state["ids"]) == 3
+            rows = np.flatnonzero(df["o_id"].isin(state["ids"]).to_numpy())
+            df = df.copy()
+            col = df[off_col].to_numpy(dtype=float, copy=True)
+            col[rows] = 1.0
+            df[off_col] = col
+            broke.append(rows.tolist())
+        return computed(self, t, df, out, *a, **k)
+
+    def run(seed, **over):
+        def wrapped(self, *a, **k):
+            state["on"] = False
+            state.pop("ids", None)
+            return fill(self, *a, **{**k, **over})
+        monkeypatch.setattr(Synthesizer, "_entity_donor_fill", wrapped)
+        monkeypatch.setattr(Synthesizer, "_computed", breaking_computed)
+        state.pop("ids", None)
+        state["on"] = True
+        return rs.run(_spec(db, "on"), write=False, privacy=False, seed=seed)
+
+    left = run(1, tries=0, screen=None)
+    assert broke and left.data.sample_log["rule_violations"]["orders"][rule] >= 3
+    assert _late(left.data) >= 3
+    on = run(1, tries=0)
     assert on.data.sample_log["rule_violations"]["orders"][rule] == 0
     assert _late(on.data) == 0
-    assert on.data.sample_log["donor_fill_screened"]["orders"] >= 1
+    assert on.data.sample_log["donor_fill_screened"]["orders"] >= 3
     assert on.data["orders"]["o_visit"].tolist() == left.data["orders"]["o_visit"].tolist()
