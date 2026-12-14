@@ -651,11 +651,13 @@ tables:
         type: datetime
         offset_from: chartdate
       test_itemid:
-        type: integer
+        type: categorical
+        description: item code of the name beside it (1:1 in the source, so the pair is drawn as one)
       test_name:
         type: categorical
       org_itemid:
-        type: integer
+        type: categorical
+        description: item code of the name beside it (1:1 in the source, so the pair is drawn as one)
       org_name:
         type: categorical
       isolate_num:
@@ -663,7 +665,8 @@ tables:
       quantity:
         type: constant
       ab_itemid:
-        type: integer
+        type: categorical
+        description: item code of the name beside it (1:1 in the source, so the pair is drawn as one)
       ab_name:
         type: categorical
       dilution_text:
