@@ -5543,7 +5543,8 @@ class Synthesizer:
             ok = ok3
         return df, ok, filled
 
-    def _entity_donor_fill(self, t, df, out, seg, tm, bad_of, tries=16, near_copy=None, fixed=()):
+    def _entity_donor_fill(self, t, df, out, seg, tm, bad_of, tries=16, near_copy=None, fixed=(), screen=None,
+                           screen_max=4096):
         """Rows of entity t still breaking a rule after the rejection rounds and the categorical
         repair take the modelled attributes of a valid row (rules.donor_fill; Prop. 1919, the
         entity form of Prop. 1916).  Rejection draws each row from Q(x | z, rules); the valid rows
@@ -5559,7 +5560,14 @@ class Synthesizer:
         a unique key value with the broken rows, or every fill of the round when none does), and
         the kept fills are checked again after every change.  `near_copy` (rows -> mask; the
         near-copy guard) keeps near copies of source records out of the donors and out of the
-        filled rows.  Returns the table, the number of rows filled and their positions."""
+        filled rows.  When `screen` (rows -> mask of rows breaking the rules) is given, the rows the
+        random tries leave are given one more round with screened donors: each such row is tried,
+        as a copy of itself, with the attributes of up to `screen_max` valid rows in random order
+        (its segment's first), and takes the first that keeps its rules.  That is a uniform draw
+        from the valid rows that fit it, the law the random tries reach as their number grows, so
+        a row whose window only few donors fit (an order in the shortest ICU stay) is no longer
+        left breaking its rule; the round is then checked on the whole table like the others.
+        Returns the table, the number of rows filled and their positions."""
         cols = [c for c in tm.out_cols if c in df.columns and c not in set(fixed)]
         if not cols:
             return df, 0, np.zeros(0, np.int64)
@@ -5582,19 +5590,9 @@ class Synthesizer:
             if near_copy is not None and len(rows):
                 b[rows] |= np.asarray(near_copy(frame.iloc[rows]), bool)
             return b
-        for k_try in range(tries):
-            bad = bad_of(df)
-            rows = np.flatnonzero(bad)
-            good = np.flatnonzero(~bad)
-            if near_copy is not None and len(good) and len(rows):
-                good = good[~np.asarray(near_copy(df.iloc[good]), bool)]
-            if not len(rows) or not len(good):
-                break
-            by_seg = pd.Series(good).groupby(seg[good]).apply(lambda x: x.to_numpy()) if len(seg) == len(df) else {}
-            donors = np.empty(len(rows), np.int64)
-            for j, i in enumerate(rows):
-                pool = by_seg.get(seg[i], good) if (k_try < tries // 2 and len(seg) == len(df)) else good
-                donors[j] = pool[int(rng.integers(len(pool)))]
+
+        def fill_round(df, bad, rows, donors):
+            """One round: the rows take their donors' attributes; the fills that break a row go back."""
             vals = {c: df[c].to_numpy(dtype=object)[donors] for c in cols}
             snap = df
 
@@ -5623,9 +5621,47 @@ class Synthesizer:
                 cur = trial(keep)
             else:
                 keep[:] = False
-            if keep.any():
-                df = cur
-            filled_rows.append(rows[keep])
+            return (cur if keep.any() else df), rows[keep]
+
+        def candidates():
+            bad = bad_of(df)
+            rows = np.flatnonzero(bad)
+            good = np.flatnonzero(~bad)
+            if near_copy is not None and len(good) and len(rows):
+                good = good[~np.asarray(near_copy(df.iloc[good]), bool)]
+            return bad, rows, good
+        same_len = len(seg) == len(df)
+        for k_try in range(tries):
+            bad, rows, good = candidates()
+            if not len(rows) or not len(good):
+                break
+            by_seg = pd.Series(good).groupby(seg[good]).apply(lambda x: x.to_numpy()) if same_len else {}
+            donors = np.empty(len(rows), np.int64)
+            for j, i in enumerate(rows):
+                pool = by_seg.get(seg[i], good) if (k_try < tries // 2 and same_len) else good
+                donors[j] = pool[int(rng.integers(len(pool)))]
+            df, kept = fill_round(df, bad, rows, donors)
+            filled_rows.append(kept)
+        if screen is not None:
+            bad, rows, good = candidates()
+            if len(rows) and len(good):
+                found = np.full(len(rows), -1, np.int64)
+                for j, i in enumerate(rows):
+                    order = rng.permutation(good)
+                    if same_len:
+                        # the row's segment first, as in the random tries
+                        order = np.concatenate([order[seg[order] == seg[i]], order[seg[order] != seg[i]]])
+                    order = order[:screen_max]
+                    trial_rows = df.iloc[np.repeat(i, len(order))].reset_index(drop=True)
+                    put(trial_rows, np.arange(len(order)), {c: df[c].to_numpy(dtype=object)[order] for c in cols})
+                    _mark_fresh(trial_rows, np.arange(len(order)))
+                    fits = np.flatnonzero(~np.asarray(screen(self._computed(t, trial_rows, out)), bool))
+                    if len(fits):
+                        found[j] = order[fits[0]]
+                if (found >= 0).any():
+                    df, kept = fill_round(df, bad, rows[found >= 0], found[found >= 0])
+                    filled_rows.append(kept)
+                    self.sample_log.setdefault("donor_fill_screened", {})[t] = int(len(kept))
         done = np.concatenate(filled_rows) if filled_rows else np.zeros(0, np.int64)
         return df, int(len(done)), done
 
@@ -6121,10 +6157,17 @@ class Synthesizer:
                 # keep the row's values, so its links (and the rules read through them) stay as checked
                 bad = attr_bad(df, nc=False)
                 if bad.any():
+                    def rule_bad(frame):
+                        # the rules alone (no keys): a donor screened on copies of one row
+                        ok_ = np.ones(len(frame), bool)
+                        res_ = self._resolver(t, frame, out)
+                        for r_ in arules + xrules:
+                            ok_ &= check_mask(frame, r_["expr"], res_)
+                        return ~ok_
                     df, filled, _ = self._entity_donor_fill(
                         t, df, out, seg, tm, lambda fr: attr_bad(fr, nc=False),
                         near_copy=None if ncg is None else ncg.near_copies,
-                        fixed=[r["anchor"] for r in self.fk[t] if r.get("anchor")])
+                        fixed=[r["anchor"] for r in self.fk[t] if r.get("anchor")], screen=rule_bad)
                     if filled:
                         self.sample_log.setdefault("donor_fill", {})[t] = filled
             if ncg is not None and has_fb.any():

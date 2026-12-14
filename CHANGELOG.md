@@ -67,6 +67,15 @@ each described below:
   datetime column (Synthea `allergies.START` from `ENCOUNTER.START`, MIMIC chart dates from `admittime`)
   counted days from the base's instant, so an allergy recorded at an 18:00 encounter could start the next
   day. Whole-day offsets now count from the base's calendar day, both when the offsets are fitted and in the rule that rebuilds the date.
+- **An entity row whose window few donors fit could stay broken** (`synthesis.rules.donor_fill: on`; Prop. 1919).
+  The fill tried 16 random donors; in the shortest ICU stay of the MIMIC-IV demo (34 minutes) only 0.5% of the
+  order timings fit, so one order header (3 ingredient rows) could stay after the end of its stay. Rows the random
+  tries leave now take the first valid row, in random order, whose attributes keep their rules (a uniform draw from
+  the donors that fit), checked on the whole table as before. Output is unchanged with `off` (the default).
+- **MIMIC bench spec**: microbiology codes (`ab_itemid`, `org_itemid`, `test_itemid`) are typed categorical, so
+  each is drawn with its name (1:1 in the source), and five check rules state how the results nest (an organism
+  with its isolate number, an antibiotic only for an organism and with its interpretation, a dilution only for an
+  antibiotic). Every microbiology null-rate check now passes on 6 seeds.
 - **Lower memory in sampling and type coercion**: large tables are coerced in place and partition frames are
   freed as they are written (TPC-DS SF1 peak 8.5 GiB, was over 12 GiB); output unchanged.
 

@@ -74,3 +74,31 @@ def test_entity_rows_left_by_rejection_take_a_valid_donor(tmp_path):
         # the fill changes only the rows it fills: same rows, same links
         assert len(on.data["orders"]) == len(off.data["orders"])
         assert on.data["orders"]["o_visit"].tolist() == off.data["orders"]["o_visit"].tolist()
+
+
+def test_rows_no_random_donor_fits_take_a_screened_donor(tmp_path, monkeypatch):
+    """Rows the random donor tries leave (a window that only few valid rows fit, as the shortest
+    ICU stay of the MIMIC-IV demo: 0.5% of the order timings fit a 34-minute stay) are given one
+    screened round: the first valid row, in random order, whose attributes keep the row's rules.
+    With the random tries switched off the screened round alone must place every such row (seed 3
+    leaves two rows without it)."""
+    from relsynth.engine import Synthesizer
+    db = tmp_path / "vo.db"
+    _db(db)
+    fill = Synthesizer._entity_donor_fill
+    rule = "days(o_time) < days(o_visit.v_end)"
+
+    def no_random(self, *a, **k):
+        return fill(self, *a, **{**k, "tries": 0})
+
+    def no_screen(self, *a, **k):
+        return fill(self, *a, **{**k, "tries": 0, "screen": None})
+    monkeypatch.setattr(Synthesizer, "_entity_donor_fill", no_screen)
+    left = rs.run(_spec(db, "on"), write=False, privacy=False, seed=3)
+    assert left.data.sample_log["rule_violations"]["orders"][rule] > 0
+    monkeypatch.setattr(Synthesizer, "_entity_donor_fill", no_random)
+    on = rs.run(_spec(db, "on"), write=False, privacy=False, seed=3)
+    assert on.data.sample_log["rule_violations"]["orders"][rule] == 0
+    assert _late(on.data) == 0
+    assert on.data.sample_log["donor_fill_screened"]["orders"] >= 1
+    assert on.data["orders"]["o_visit"].tolist() == left.data["orders"]["o_visit"].tolist()
