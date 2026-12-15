@@ -1,8 +1,8 @@
 # The relsynth service image: API, web UI and job worker in one image.
 #
-#   docker build -f deploy/docker/Dockerfile.service -t relsynth-service:2.3.0 .
-#   docker run --rm -p 8080:8080 -e RELSYNTH_SVC_... relsynth-service:2.3.0 serve
-#   docker run --rm -e RELSYNTH_SVC_... relsynth-service:2.3.0 worker
+#   docker build -f deploy/docker/Dockerfile.service -t relsynth-service:2.4.0 .
+#   docker run --rm -p 8080:8080 -e RELSYNTH_SVC_... relsynth-service:2.4.0 serve
+#   docker run --rm -e RELSYNTH_SVC_... relsynth-service:2.4.0 worker
 #
 # Offline (air-gapped) build: put every wheel in deploy/docker/wheelhouse/
 # (tools/make_airgap_bundle.py does it) and pass --build-arg OFFLINE=1; pip then
@@ -46,7 +46,8 @@ ARG WITH_MSSQL=0
 ARG VERSION=dev
 ARG REVISION=unknown
 LABEL org.opencontainers.image.title="relsynth-service" \
-      org.opencontainers.image.description="relsynth service: API, web UI and job worker" \
+      org.opencontainers.image.description="relsynth service: REST API, web UI and job worker for privacy-first synthetic relational databases, with single sign-on (OIDC), approvals, privacy budget ledger and signed run manifests" \
+      org.opencontainers.image.vendor="relsynth project" \
       org.opencontainers.image.source="https://github.com/nick-developer/relsynth" \
       org.opencontainers.image.url="https://github.com/nick-developer/relsynth" \
       org.opencontainers.image.documentation="https://github.com/nick-developer/relsynth/blob/main/docs/service/deployment.md" \
@@ -56,12 +57,15 @@ LABEL org.opencontainers.image.title="relsynth-service" \
 ARG DEBIAN_FRONTEND=noninteractive
 # Microsoft's package signing key is used only if its fingerprint is this one (published by Microsoft)
 ARG MS_KEY_FPR=BC528686B50D79E339D3721CEB3E94ADBE1229CF
+# ... and the key file itself is byte-for-byte this one (SHA-256 of microsoft.asc, 2026-12-13)
+ARG MS_KEY_SHA256=2fa9c05d591a1582a9aba276272478c262e95ad00acf60eaee1644d93941e3c6
 # a failed command in a pipe must fail the build
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update && apt-get upgrade -y --no-install-recommends \
  && if [ "$WITH_MSSQL" = "1" ]; then \
       apt-get install -y --no-install-recommends curl gnupg ca-certificates unixodbc \
       && curl -fsSL -o /tmp/microsoft.asc https://packages.microsoft.com/keys/microsoft.asc \
+      && echo "$MS_KEY_SHA256  /tmp/microsoft.asc" | sha256sum -c - \
       && test "$(gpg --show-keys --with-colons /tmp/microsoft.asc | awk -F: '/^fpr/ {print $10}')" = "$MS_KEY_FPR" \
       && gpg --dearmor -o /usr/share/keyrings/microsoft.gpg /tmp/microsoft.asc && rm -f /tmp/microsoft.asc \
       && echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/debian/12/prod bookworm main" \

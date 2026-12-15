@@ -133,9 +133,13 @@ relsynth run spec.yaml --target sqlite:synthetic.db --report scorecard.md
 
 ```
 scorecard: 107/110 checks passed (97.3%)
-  FAIL playlist_track: support (playlist_id, track_id.album_id): novel_combination_rate = 0.7912 (limit 0.0099)
-  FAIL playlist_track: support (playlist_id, track_id.genre_id): novel_combination_rate = 0.7912 (limit 0.0081)
-  FAIL playlist_track: support (track_id.album_id, track_id.genre_id): novel_combination_rate = 0.0603 (limit 0.0099)
+  FAIL playlist_track: support (playlist_id, track_id.album_id): novel_combination_rate = 0.8109 (limit 0.0099)
+  FAIL playlist_track: support (playlist_id, track_id.genre_id): novel_combination_rate = 0.8109 (limit 0.0081)
+  FAIL playlist_track: support (track_id.album_id, track_id.genre_id): novel_combination_rate = 0.0843 (limit 0.0099)
+privacy check: skipped (no privacy unit: name the table that holds the people (privacy.unit))
+quick score: 98.5/100, grade A
+  fidelity 95.5  utility n/a  privacy 100  integrity 100
+  Quick score 98.5 (A) is the weighted geometric mean of fidelity 95.5, privacy 100 and integrity 100, each weighted 0.33. Utility had no checks and is left out; the other weights are rescaled to sum to 1. No gate applied.
 diagnostics bundle -> diagnostics_bundle.json
 ```
 
@@ -147,6 +151,8 @@ The run took about 3 seconds. It:
 4. wrote it to `synthetic.db` with the same tables, columns, keys and types;
 5. compared it with the source;
 6. wrote `diagnostics_bundle.json`, which holds aggregates only and no rows.
+
+The quick score sums the scorecard up as 0-100 per area and a grade; [reading the score](reading-the-score.md) explains each number, and `relsynth evaluate --quality` gives the calibrated score.
 
 In `synthetic.db`, every key resolves, the manager hierarchy has no cycles, `invoice.total` equals the sum of its lines, every line's `unit_price` is its track's price, every city sits in its own state and country, and every track's genre is its album's genre.
 
@@ -188,7 +194,7 @@ Scorecard: 107 of 110 checks passed.
   never occur together in the source (e.g. a code that belongs to another version). The anchor playlist has no
   reference parents to stratify by, so no setting makes this exact (a limit of the segment model on small links);
   if the link is a business rule, write it as a check rule on the keys.
-  - evidence: `{'syn': 0.7912}`
+  - evidence: `{'syn': 0.8109}`
 …
 ```
 

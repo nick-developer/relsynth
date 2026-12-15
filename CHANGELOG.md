@@ -4,7 +4,38 @@ All notable user-visible changes are recorded here, following [Keep a Changelog 
 
 ## Unreleased
 
+## 2.4.0 (2026-12-13)
+
+**First Alpha release** (PyPI classifier "Development Status :: 3 - Alpha"). Interfaces, settings and draws may
+still change between 2.x releases; feedback through GitHub issues ([reporting issues](docs/reporting-issues.md)).
+
+**Draws change for the same seed and spec.** Pin `relsynth==2.3.0` to keep earlier synthetic data. The changes,
+each described below:
+
+- `synthesis.streams: keyed`, `runtime.executor: auto` and `synthesis.workers: auto` are the defaults (per-table
+  random streams, so output no longer depends on the worker count). `synthesis.streams: sequential` with
+  `runtime.executor: none` reproduces 2.3.0 byte for byte.
+- Mandatory participation: every anchor of an occupancy fact is active (no order header without lines).
+- New defaults on: `uniqueness.stratum_relabel`, `rules.scope_any_relabel`, `rules.derived_link_rules`; they
+  change draws only for specs with scoped rules, unique keys over strata or link rules on derived dates.
+- A date offset from a datetime base counts from the base's calendar day (Prop. 2000).
+- New and opt-in, so draws change only for specs that set them: `null_anchor: keep` (Prop. 1902) and
+  `rules.donor_fill` (Props. 1916, 1919).
+
 ### Added
+
+- **Docker images on GitHub Container Registry**: `ghcr.io/nick-developer/relsynth` (CLI) and
+  `ghcr.io/nick-developer/relsynth-service`, for linux/amd64 and linux/arm64, scanned, with SBOM and build
+  provenance, signed keyless with cosign ([docs/docker.md](docs/docker.md)).
+- **The same images on Docker Hub** (`relsynth` repository: `X.Y.Z` and `latest` for the CLI, `X.Y.Z-service`
+  and `service` for the service), published by the release workflow once the package is on PyPI
+  (`dockerhub.yml`). Nothing is rebuilt: each GHCR image is copied by digest after its signature is verified,
+  signed again with cosign for Docker Hub, attested, pulled back and run locked down; the repository's
+  description and overview come from docs/dockerhub/.
+- **Getting started, reading the score, known limitations**: docs/getting-started.md (a first run on the bundled
+  quickstart database, then a guide by role), docs/reading-the-score.md, docs/known-limitations.md,
+  docs/docker.md, docs/reporting-issues.md; sample notebooks for banking (IBM AML subsample) and healthcare
+  (Synthea 1K) in examples/notebooks, run weekly by the `notebooks` workflow.
 
 - **Universal score and grade** (`relsynth.quality.score`; docs/metrics.md, "Score and grade"; Props. 1930-1934). Every report now gives a score from 0 to 100 for fidelity, utility, privacy and integrity, an overall score and a grade from A to F, with one sentence that says how they were derived, a privacy officer view (every privacy check in plain words) and a data scientist view (the check families below 100 and the worst checks). A check scores 1 within its limit and L/T beyond it (centred for accuracies and AUCs, T/L where higher is better, 1/0 for integrity); an area is the mean of its check families' means; the overall score is the weighted geometric mean of the areas (0.25 each by default; an area without checks is left out and the weights rescaled). Grades A >= 90, B >= 80, C >= 70, D >= 60, E >= 50, F below; a failed privacy check caps the grade at D, a failed integrity check at C, and a release whose privacy was not assessed at C (a REVIEW privacy result lowers the score only). The privacy area takes the scorecard's privacy items, the quick check of `relsynth run` and, with `--privacy-report`, the full privacy report at one release context (`internal` by default). Each report also recomputes the score with one area weighted 0.4 and the others 0.2 and says whether the grade moves; benchmark comparisons show each dataset's score as a mean and range over seeds. `relsynth evaluate --quality` gives the calibrated score, `relsynth run` and `relsynth evaluate` without `--quality` a labelled quick score over the 1.0 scorecard. Set weights, bands, gates and the privacy context in `synthesis.evaluation.score`, or the weights and context with `--score-weights` and `--score-context`; `relsynth evaluate --report FILE` writes the Markdown. Checks, limits, verdicts and synthetic data are unchanged.
 - **Generator selection: per-table trial and two new auto rules** (`synthesis.generator_selection`; docs/generators.md; Props. 1935-1936). `trial` now chooses the generator of each table by that table's own scorecard items: fewest failed privacy items, then the highest quick score. A mixed choice is fitted and scored once more and kept only when it is at least as good on the whole scorecard as the best single candidate, which is used otherwise. `auto` gains two rules: a categorical column with at least 5% of its rows in levels of fewer than 5 rows gets `copula` (privacy first), and a fact with at least 300 families of 2 or more rows on average gets the family generator `ctvae` when it is installed. Selection records each table's traits and, in trial mode, what auto would have chosen; `python -m bench selections` reports how often the two agree, and `.github/workflows/selection-trial.yml` runs the trial on every hosted bench dataset. The default stays `off`, so output is unchanged.
@@ -32,6 +63,23 @@ All notable user-visible changes are recorded here, following [Keep a Changelog 
 
 ### Fixed
 
+- **A date offset from a datetime base kept a day too many** (Prop. 2000): a date column offset from a
+  datetime column (Synthea `allergies.START` from `ENCOUNTER.START`, MIMIC chart dates from `admittime`)
+  counted days from the base's instant, so an allergy recorded at an 18:00 encounter could start the next
+  day. Whole-day offsets now count from the base's calendar day, both when the offsets are fitted and in the rule that rebuilds the date.
+- **An entity row whose window few donors fit could stay broken** (`synthesis.rules.donor_fill: on`; Prop. 1919).
+  The fill tried 16 random donors; in the shortest ICU stay of the MIMIC-IV demo (34 minutes) only 0.5% of the
+  order timings fit, so one order header (3 ingredient rows) could stay after the end of its stay. Rows the random
+  tries leave now take the first valid row, in random order, whose attributes keep their rules (a uniform draw from
+  the donors that fit; up to 256 rows and 1,024 donors each, only when the rules read no group-level column),
+  checked on the whole table as before. Output is unchanged with `off` (the default).
+- **MIMIC bench spec**: microbiology codes (`ab_itemid`, `org_itemid`, `test_itemid`) are typed categorical, so
+  each is drawn with its name (1:1 in the source), and five check rules state how the results nest (an organism
+  with its isolate number, an antibiotic only for an organism and with its interpretation, a dilution only for an
+  antibiotic). Every microbiology null-rate check passes on 6 seeds (bench run 49314031749).
+- **Lower memory in sampling and type coercion**: large tables are coerced in place and partition frames are
+  freed as they are written (TPC-DS SF1 peak 8.5 GiB, was over 12 GiB); output unchanged.
+
 - **Order headers without lines under mandatory participation** (two-link facts: order lines over header x product). When every source header has lines, every synthetic header now takes part: the anchors' activity was drawn with a Beta-posterior share below 1, which left about one header per latent segment without lines (AdventureWorks seed 3: one internet order, hence one customer without a sale and a DateFirstPurchase without an order). Headers a segment cannot fill are counted in `sample_log.participation_unmet`. Draws change only where a header was left empty (later draws of that fact follow from it); the exported replica also draws every header active (it keeps its 40 rejection rounds, without the exact fallback).
 - **StackExchange bench spec draws badge dates from the user's sign-up** (`bench/specs/stackexchange.yaml`: `Badges.Date` `offset_from: UserId.CreationDate`). Badge dates were drawn apart from the user, and the check rule (a badge is awarded on or after sign-up) was met only by rejection: seeds 4-6 kept 1-4 badges dated before their user (integrity area 0.97). As an offset, no badge breaks the rule and the badge-to-sign-up gap follows the source (KS 0.57 -> 0.02; badges on the sign-up day 3% -> 55%, source 54%); the badge-date marginal KS moves from 0.008 to 0.031. Spec change only.
 - **Synthea bench spec types its clinical codes as categorical** (`bench/specs/synthea.yaml`). SNOMED, LOINC, RxNorm and CVX codes are strings in the Synthea data dictionary but were typed `integer`, so about a quarter of the synthetic codes were numbers between real codes (careplans: 956 of 3,792 rows; `careplans.CODE` marginal KS 0.107 against 0.017-0.039 in the bench history). Typed categorical, every synthetic code is a real one. Spec change only; the engine is unchanged. The SDV-metadata builder (`bench/builders/sdv_sqlite.py`) now stores integer codes of a categorical column with empty cells as the CSV writes them (`10509002`, not `10509002.0`): the float text broke the comparison of `REASONCODE` with its synthetic copy.
@@ -49,6 +97,8 @@ All notable user-visible changes are recorded here, following [Keep a Changelog 
 - `relsynth.cli._dataset_target` and `relsynth.cli.run_pipeline` (kept for model scripts exported by earlier versions) now warn with a `DeprecationWarning`; use `relsynth.pipeline.dataset_target` and `relsynth.pipeline.run_pipeline`. New model exports import from `relsynth.pipeline`.
 
 ### Security
+
+- The images check Microsoft's package-signing key by SHA-256 as well as by fingerprint before trusting it.
 
 - **SQL composition helper** `relsynth.sqltext` (`compose`, `ident`, `literal`, `join`): statements whose table or column names cannot be bound as parameters are built from quoted fragments only, and a plain string in a hole raises `TypeError`. The benchmark builders and domain checks use it (and bound parameters where DuckDB allows them); a table name holding a double quote no longer breaks the TPC export. Clears 19 Semgrep `relsynth-sql-string-building` alerts.
 - `synthesis.compute.file` confinement to the spec's folder is now an exact prefix test on resolved paths, which CodeQL recognises (2 `py/path-injection` alerts); behaviour is unchanged.

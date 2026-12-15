@@ -1,0 +1,18 @@
+%=====================================================================
+\section{Dates offset from a datetime base (2.4)}\label{sec:release24}
+% numbered 2000-- (2.4.0 Alpha, release owner); the shared counter is restored at the end
+\newcounter{savedpropr24}\setcounter{savedpropr24}{\value{proposition}}
+A \texttt{date} column with \texttt{offset\_from} is stored as a whole number of days $g$ from its base and rebuilt by the derive rule $y = \texttt{add\_days}(b, g)$ (\texttt{relsynth.transform}, \texttt{offset\_days} and \texttt{offset\_base\_expr}). When the base is a \texttt{datetime} (an encounter at 18:00), its day number $b$ has a fraction $\phi = b - \lfloor b\rfloor \in [0,1)$. Up to 2.3 the gap was $g = \operatorname{round}(y - b)$: a date on the base's own day gave $g = \operatorname{round}(-\phi) = -1$ for $\phi > 1/2$, and the rebuilt value $b-1$ fell on the day before. Class of data: fact tables whose date column is the calendar day of a parent event that carries a time of day (allergies, conditions or claims dated on their encounter's day, order lines dated on a timestamped header).
+
+\setcounter{proposition}{1999}
+\begin{proposition}[A date offset keeps its calendar day]\label{prop:dayoffset}
+Let $y$ be a \texttt{date} column (whole day numbers) with \texttt{offset\_from} base $b$ (a date, datetime, or the day number of a year or fallback base). Since 2.4 the gap is $g = \operatorname{round}(y - \lfloor b\rfloor)$ and the derive rule is $y' = \lfloor b\rfloor + g$ (\texttt{floor(days(b))}, before the cap at the latest source date). Then (a) a source row is rebuilt exactly: $y' = y$ for every $\phi\in[0,1)$; in particular a date on the base's day has $g = 0$; (b) for a drawn gap $g$ the date is $g$ calendar days after the base's day, whatever the base's time of day; (c) when every base value is a whole day (a date or year base) the gaps and the rule's values are those of 2.3.
+\end{proposition}
+\begin{proof}
+(a) $y$ and $\lfloor b\rfloor$ are integers, so $y - \lfloor b\rfloor$ is an integer, the rounding is exact and $\lfloor b\rfloor + g = y$. (b) $y' = \lfloor b\rfloor + g$ is the day number of the base's calendar day plus $g$; it does not depend on $\phi$. (c) When $b$ is integral, $\lfloor b\rfloor = b$, so $g$ and $y'$ are the 2.3 values; the identity runs of the fake scenarios and the quickstart (no datetime base under a date column) are byte-identical with 2.3.
+\end{proof}
+\noindent A \texttt{datetime} column offset from a datetime base keeps the fractional gap and the base's time of day (no floor): its source rows were already rebuilt exactly.
+
+\paragraph{Checks.} C2000 (\texttt{tests/science/test\_release24\_checks.py}) and \texttt{tests/unit/test\_date\_offset\_datetime\_base.py}: on encounters with half the start times after noon, no synthetic allergy falls before its encounter's day and the share of same-day allergies follows the source (seeds 1--3); the base's day and the rule are computed as stated; \texttt{tools/identity\_check.py} gives byte-identical output with 2.3 on the fake scenarios and the quickstart (c). The Synthea 1K bench (\texttt{allergies.START} from \texttt{ENCOUNTER.START}) is run on three seeds.
+
+\setcounter{proposition}{\value{savedpropr24}}

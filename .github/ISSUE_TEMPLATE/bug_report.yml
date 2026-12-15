@@ -5,8 +5,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        Security problems go to a private report, not here: see SECURITY.md.
-        Never paste real personal data, passwords or connection strings; relsynth masks them in its own output.
+        Thank you for testing relsynth. Security problems go to a private report, not here: see SECURITY.md.
+        **Never paste data**: no rows from your database (real or synthetic), no personal data, passwords,
+        connection strings or salt files. relsynth masks secrets in its own output; check anything you paste.
+        See docs/reporting-issues.md for what helps us most.
   - type: textarea
     id: what
     attributes:
@@ -16,18 +18,33 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: Commands, a minimal spec, or a fake dataset that shows the problem.
+      description: The commands you ran, in order. If you can, reproduce the problem on examples/quickstart or a small fake database.
       render: shell
     validations: { required: true }
   - type: textarea
     id: version
     attributes:
-      label: Environment
-      description: Output of `relsynth version --json`, the database and its version, the operating system.
+      label: Version and environment
+      description: Output of `relsynth version --json`, how you installed it (pip, the Docker image and its tag), the database and its version, the operating system.
       render: json
     validations: { required: true }
   - type: textarea
+    id: spec
+    attributes:
+      label: Spec (anonymised)
+      description: The spec, or the part of it that matters. Remove hostnames, user names and secret names, and rename tables or columns whose names are confidential; keep the structure (types, keys, relationships, rules, settings).
+      render: yaml
+    validations: { required: false }
+  - type: textarea
     id: bundle
     attributes:
-      label: Diagnostics
-      description: Relevant log lines, or the `relsynth doctor` report of the diagnostics bundle (it holds aggregates only).
+      label: Logs and diagnostics (anonymised)
+      description: The error and the log lines before it (`--log-level debug`), the score section of the report, or the `relsynth doctor` report of the diagnostics bundle (it holds aggregates only). Remove hostnames and anything that looks like a value from your data.
+      render: text
+  - type: checkboxes
+    id: nodata
+    attributes:
+      label: Data
+      options:
+        - label: This report contains no rows, values or personal data from my database, and no secrets.
+          required: true

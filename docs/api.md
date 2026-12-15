@@ -608,6 +608,16 @@ distribution (Rubin 1993); the per-call draws of the samplers (count-law
 and tail weights) are fixed for the run as well (see posterior.py).
 index numbers the dataset (see _restore_fit_state); None is dataset 0.
 
+#### `Synthesizer.release_sample_state`
+
+```python
+release_sample_state(self) -> None
+```
+
+Drop what the last sample() kept on the model (_SAMPLE_STATE), so a caller that has
+taken the dataset does not hold a second copy of it (relsynth run casts and writes the
+tables after sampling; the model's references would keep every replaced column alive).
+
 #### `Synthesizer.sample`
 
 ```python

@@ -5543,7 +5543,8 @@ class Synthesizer:
             ok = ok3
         return df, ok, filled
 
-    def _entity_donor_fill(self, t, df, out, seg, tm, bad_of, tries=16, near_copy=None, fixed=()):
+    def _entity_donor_fill(self, t, df, out, seg, tm, bad_of, tries=16, near_copy=None, fixed=(), screen=None,
+                           screen_max=1024, screen_rows=256):
         """Rows of entity t still breaking a rule after the rejection rounds and the categorical
         repair take the modelled attributes of a valid row (rules.donor_fill; Prop. 1919, the
         entity form of Prop. 1916).  Rejection draws each row from Q(x | z, rules); the valid rows
@@ -5559,7 +5560,18 @@ class Synthesizer:
         a unique key value with the broken rows, or every fill of the round when none does), and
         the kept fills are checked again after every change.  `near_copy` (rows -> mask; the
         near-copy guard) keeps near copies of source records out of the donors and out of the
-        filled rows.  Returns the table, the number of rows filled and their positions."""
+        filled rows.  When `screen` (rows -> mask of rows breaking the rules) is given, the rows the
+        random tries leave (at most `screen_rows` of them) are given one more round with screened
+        donors: each such row is tried, as a copy of itself, with the attributes of valid rows in
+        random order (up to half of `screen_max` from its segment, the rest from the others), and
+        takes the first that keeps its rules.  That is a uniform draw from the valid rows that fit
+        it, the law the random tries reach as their number grows, so a row whose window only few
+        donors fit (an order in the shortest ICU stay) is no longer left breaking its rule; the
+        round is then checked on the whole table like the others.  The copies are recomputed on a
+        stream of their own, so the data stream is as without the screen; the caller passes a
+        screen only when the rules read no group-level column (group effects, running balances,
+        aggregates, stated distributions), whose value a copy of one row cannot show.
+        Returns the table, the number of rows filled and their positions."""
         cols = [c for c in tm.out_cols if c in df.columns and c not in set(fixed)]
         if not cols:
             return df, 0, np.zeros(0, np.int64)
@@ -5582,19 +5594,9 @@ class Synthesizer:
             if near_copy is not None and len(rows):
                 b[rows] |= np.asarray(near_copy(frame.iloc[rows]), bool)
             return b
-        for k_try in range(tries):
-            bad = bad_of(df)
-            rows = np.flatnonzero(bad)
-            good = np.flatnonzero(~bad)
-            if near_copy is not None and len(good) and len(rows):
-                good = good[~np.asarray(near_copy(df.iloc[good]), bool)]
-            if not len(rows) or not len(good):
-                break
-            by_seg = pd.Series(good).groupby(seg[good]).apply(lambda x: x.to_numpy()) if len(seg) == len(df) else {}
-            donors = np.empty(len(rows), np.int64)
-            for j, i in enumerate(rows):
-                pool = by_seg.get(seg[i], good) if (k_try < tries // 2 and len(seg) == len(df)) else good
-                donors[j] = pool[int(rng.integers(len(pool)))]
+
+        def fill_round(df, bad, rows, donors):
+            """One round: the rows take their donors' attributes; the fills that break a row go back."""
             vals = {c: df[c].to_numpy(dtype=object)[donors] for c in cols}
             snap = df
 
@@ -5623,11 +5625,82 @@ class Synthesizer:
                 cur = trial(keep)
             else:
                 keep[:] = False
-            if keep.any():
-                df = cur
-            filled_rows.append(rows[keep])
+            return (cur if keep.any() else df), rows[keep]
+
+        def candidates():
+            bad = bad_of(df)
+            rows = np.flatnonzero(bad)
+            good = np.flatnonzero(~bad)
+            if near_copy is not None and len(good) and len(rows):
+                good = good[~np.asarray(near_copy(df.iloc[good]), bool)]
+            return bad, rows, good
+        same_len = len(seg) == len(df)
+        for k_try in range(tries):
+            bad, rows, good = candidates()
+            if not len(rows) or not len(good):
+                break
+            by_seg = pd.Series(good).groupby(seg[good]).apply(lambda x: x.to_numpy()) if same_len else {}
+            donors = np.empty(len(rows), np.int64)
+            for j, i in enumerate(rows):
+                pool = by_seg.get(seg[i], good) if (k_try < tries // 2 and same_len) else good
+                donors[j] = pool[int(rng.integers(len(pool)))]
+            df, kept = fill_round(df, bad, rows, donors)
+            filled_rows.append(kept)
+        if screen is not None:
+            bad, rows, good = candidates()
+            rows = rows[:screen_rows]
+            if len(rows) and len(good):
+                found = np.full(len(rows), -1, np.int64)
+                shuffled = rng.permutation(good)
+                half = screen_max // 2
+                keep_rng, keep_rm = self.rng, self.rm.rng
+                self.rng = self.rm.rng = self._side_rng(1919, f"{t}/screen")
+                try:
+                    for j, i in enumerate(rows):
+                        if same_len:
+                            # up to half the budget from the row's segment, as in the random tries,
+                            # the rest from the other segments
+                            mine = shuffled[seg[shuffled] == seg[i]][:half]
+                            other = shuffled[seg[shuffled] != seg[i]][:screen_max - len(mine)]
+                            order = np.concatenate([mine, other])
+                        else:
+                            order = shuffled[:screen_max]
+                        trial_rows = df.iloc[np.repeat(i, len(order))].reset_index(drop=True)
+                        put(trial_rows, np.arange(len(order)),
+                            {c: df[c].to_numpy(dtype=object)[order] for c in cols})
+                        _mark_fresh(trial_rows, np.arange(len(order)))
+                        fits = np.flatnonzero(~np.asarray(screen(self._computed(t, trial_rows, out)), bool))
+                        if len(fits):
+                            found[j] = order[fits[0]]
+                finally:
+                    self.rng, self.rm.rng = keep_rng, keep_rm
+                if (found >= 0).any():
+                    df, kept = fill_round(df, bad, rows[found >= 0], found[found >= 0])
+                    filled_rows.append(kept)
+                    self.sample_log.setdefault("donor_fill_screened", {})[t] = int(len(kept))
         done = np.concatenate(filled_rows) if filled_rows else np.zeros(0, np.int64)
         return df, int(len(done)), done
+
+    def _group_level_columns(self, t):
+        """Columns of table t whose value depends on other rows than its own: group effects, running
+        balances, aggregates over children, stated distributions and sequences, and every derive
+        rule reading one of them (a copy of one row cannot show their value in the table)."""
+        T = self.spec["tables"][t]
+        ctx = {g["column"] for g in T.get("group_effects") or [] if g.get("column")}
+        ctx |= {c for c, cs in (T.get("columns") or {}).items()
+                if isinstance(cs, dict) and (cs.get("distribution") or cs.get("type") == "sequence")}
+        rules_t = [r for r in self.spec["rules"] if r["table"] == t]
+        ctx |= {r["column"] for r in rules_t if r["type"] in ("cumulative", "aggregate") and r.get("column")}
+        derives = [split_assignment(r["expr"]) for r in rules_t if r["type"] == "derive"]
+        grew = True
+        while grew:
+            grew = False
+            for lhs, rhs in derives:
+                lhs = lhs.strip()
+                if lhs not in ctx and names_in(rhs) & ctx:
+                    ctx.add(lhs)
+                    grew = True
+        return ctx
 
     def _key_hits(self, f, df, rows):
         """Rows of fact f that share a declared unique key value with one of `rows` (a mask)."""
@@ -6121,10 +6194,20 @@ class Synthesizer:
                 # keep the row's values, so its links (and the rules read through them) stay as checked
                 bad = attr_bad(df, nc=False)
                 if bad.any():
+                    def rule_bad(frame):
+                        # the rules alone (no keys): a donor screened on copies of one row
+                        ok_ = np.ones(len(frame), bool)
+                        res_ = self._resolver(t, frame, out)
+                        for r_ in arules + xrules:
+                            ok_ &= check_mask(frame, r_["expr"], res_)
+                        return ~ok_
+                    ctx = self._group_level_columns(t)
+                    screenable = not any(names_in(r_["expr"]) & ctx for r_ in arules + xrules)
                     df, filled, _ = self._entity_donor_fill(
                         t, df, out, seg, tm, lambda fr: attr_bad(fr, nc=False),
                         near_copy=None if ncg is None else ncg.near_copies,
-                        fixed=[r["anchor"] for r in self.fk[t] if r.get("anchor")])
+                        fixed=[r["anchor"] for r in self.fk[t] if r.get("anchor")],
+                        screen=rule_bad if screenable else None)
                     if filled:
                         self.sample_log.setdefault("donor_fill", {})[t] = filled
             if ncg is not None and has_fb.any():
@@ -7652,7 +7735,7 @@ class Synthesizer:
         # a version date stored as an offset from another column (start = hire date +
         # gap): the hidden offset is set so that recomputing gives the new date
         from .expr import _days
-        from .transform import offset_days
+        from .transform import _day_target, offset_days
         for o in self.plan.col_offsets:
             if o["table"] != t or o["column"] not in (vf, vt) or o["unit"] != "day":
                 continue
@@ -7666,7 +7749,9 @@ class Synthesizer:
                 # a base through foreign keys (start = the employer's founding date + gap):
                 # read from the parent rows, as the derive pass will
                 return self._resolver(t, df, out)(p) if "." in p else df[p]
-            off = _days(df[o["column"]].to_numpy(dtype=object)) - offset_days(o, read)
+            tgt = _days(df[o["column"]].to_numpy(dtype=object))
+            # a date target is taken at its calendar day, as in the fit (Prop. 2000)
+            off = (np.floor(tgt) if _day_target(o) else tgt) - offset_days(o, read)
             df[o["offset"]] = pd.array(np.where(np.isnan(off), np.nan, np.round(off)), dtype="Float64") \
                 .astype("Int64") if o["type"] == "integer" else off
         return df

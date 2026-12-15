@@ -65,3 +65,50 @@ def test_pypi_upload_waits_for_the_images():
     assert doc["jobs"]["images"]["uses"].endswith("/.github/workflows/build-images.yml")
     assert "images" in doc["jobs"]["publish"]["needs"]
     assert doc["jobs"]["images"]["with"]["registry"] == "${{ github.event_name == 'release' && 'ghcr' || 'local' }}"
+
+
+def test_dockerhub_copies_the_verified_ghcr_digest_after_pypi():
+    """Docker Hub gets the GHCR release digest only after PyPI: source signature verified, copied by digest
+    (no build), signed and verified again, smoke-tested locked down, and the moving tag set last."""
+    doc, _ = _load("pypi_upload.yml")
+    job = doc["jobs"]["dockerhub"]
+    assert set(job["needs"]) == {"images", "publish"}
+    assert job["uses"].endswith(".github/workflows/dockerhub.yml")
+    assert "inherit" not in str(job.get("secrets"))                 # only the two Docker Hub secrets
+    hub, on = _load("dockerhub.yml")
+    assert {"workflow_call", "workflow_dispatch"} <= set(on)
+    assert hub["jobs"]["image"]["environment"] == "dockerhub"
+    steps = _steps(hub, "image")
+    text = [str(s.get("run", "")) for s in steps]
+    assert not any(s.get("uses", "").startswith("docker/build-push-action") for s in steps)
+    order = {
+        "verify_source": next(i for i, r in enumerate(text) if "build-images.yml" in str(steps[i].get("env", {}))
+                              and "cosign verify" in r),
+        "copy": next(i for i, r in enumerate(text) if 'imagetools create -t "$TARGET:$TAG"' in r),
+        "sign": next(i for i, r in enumerate(text) if "cosign sign" in r),
+        "smoke": next(i for i, r in enumerate(text) if "--network none" in r and "--cap-drop ALL" in r),
+    }
+    assert order["verify_source"] < order["copy"] < order["sign"] < order["smoke"]
+    assert not any("latest" in r or ":service" in r for r in text)  # no moving tag inside a matrix leg
+    tags = hub["jobs"]["tags"]
+    assert tags["needs"] == "image"                                 # after both legs passed
+    move = "\n".join(str(s.get("run", "")) for s in tags["steps"])
+    assert move.index("sort -V") < move.index("cosign verify")      # never back to an older release
+    assert move.index("cosign verify") < move.index('imagetools create -t "$image:$alias"')   # both, first
+    assert "trap 'restore' ERR" in move                             # a half-done promotion is undone
+    assert tags["concurrency"]["group"] == hub["jobs"]["description"]["concurrency"]["group"]
+    assert hub["jobs"]["description"]["needs"] == "tags"
+    assert "promoted == 'true'" in hub["jobs"]["description"]["if"]
+    assert '[ "$got" = "$DIGEST" ]' in text[order["copy"]]          # the Docker Hub digest is the GHCR digest
+    assert "dockerhub.yml" in str(steps[order["sign"]]["env"]["SIGNER"])
+    desc = "\n".join(str(s.get("run", "")) for s in _steps(hub, "description"))
+    assert "DOCKERHUB_TOKEN" not in desc.split("jq -n", 1)[0]       # the token is read from the environment
+    assert "--proto '=https'" in desc
+
+
+def test_dockerhub_texts_fit_the_limits():
+    import subprocess
+    import sys
+    script = WF.parent / "scripts" / "dockerhub_texts.py"
+    done = subprocess.run([sys.executable, str(script), "check"], capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr

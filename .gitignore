@@ -13,3 +13,4 @@ bench/.cache/
 
 # written by `relsynth run` into the working folder by default
 diagnostics_bundle.json
+nb-out/

@@ -1,0 +1,318 @@
+name: dockerhub
+
+# Publishes the release images on Docker Hub, as a reusable workflow called by pypi_upload.yml once the
+# package is on PyPI (and on request, for a release that is already out):
+#
+#   docker.io/<namespace>/relsynth:X.Y.Z           and :latest    the CLI   (ghcr.io/nick-developer/relsynth)
+#   docker.io/<namespace>/relsynth:X.Y.Z-service   and :service   the service (ghcr.io/nick-developer/relsynth-service)
+#
+# Nothing is rebuilt. Each image is the GHCR image of the release, copied by digest after its cosign
+# signature from build-images.yml at the release tag has been verified, so Docker Hub serves the same
+# scanned bytes (same digest, for linux/amd64 and linux/arm64) with BuildKit's SBOM and SLSA provenance.
+# The copy is then signed with cosign (keyless: the certificate names this workflow at the release tag)
+# and verified, recorded as a GitHub artifact attestation, pulled back and run locked down as a smoke test.
+# Finally the repository's short description and overview are set from docs/dockerhub/.
+#
+# Secrets: DOCKERHUB_USERNAME and DOCKERHUB_TOKEN (a personal access token with Read & Write scope for
+# the images; the description update needs Read, Write, Delete). The namespace is the user name
+# (DOCKERHUB_USERNAME). Verify a Docker Hub image with:
+#
+#   cosign verify docker.io/<namespace>/relsynth:X.Y.Z \
+#     --certificate-identity-regexp '^https://github.com/nick-developer/relsynth/.github/workflows/dockerhub.yml@refs/tags/v' \
+#     --certificate-oidc-issuer https://token.actions.githubusercontent.com
+
+on:
+  workflow_call:
+    inputs:
+      dry_run:
+        description: "Check the Docker Hub texts only; push nothing"
+        type: boolean
+        default: false
+    secrets:
+      DOCKERHUB_USERNAME:
+        required: false
+      DOCKERHUB_TOKEN:
+        required: false
+  workflow_dispatch:             # re-publish a released version: run it on the release tag (vX.Y.Z)
+    inputs:
+      dry_run:
+        description: "Check the Docker Hub texts only; push nothing"
+        type: boolean
+        default: true
+      latest:
+        description: "Also move the latest and service tags (off when re-publishing an older release)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dockerhub-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  COSIGN_VERSION: v3.1.6
+  OWNER: nick-developer
+
+jobs:
+  texts:
+    # the short description and the overview, checked on every run (dry runs included)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Docker Hub limits (short description <= 100 characters, overview <= 25,000)
+        run: python3 .github/scripts/dockerhub_texts.py check
+
+  image:
+    needs: texts
+    if: ${{ !inputs.dry_run && github.repository == 'nick-developer/relsynth' && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: dockerhub
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { source: relsynth, suffix: "", alias: latest, entry: "version" }
+          - { source: relsynth-service, suffix: "-service", alias: service, entry: "--help" }
+    permissions:
+      contents: read
+      packages: read             # read the GHCR image (also while its package is still private)
+      id-token: write            # cosign keyless signing, attestations
+      attestations: write        # GitHub artifact attestation of the Docker Hub digest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Names
+        id: n
+        env:
+          REF: ${{ github.ref }}
+          NAMESPACE: ${{ secrets.DOCKERHUB_USERNAME }}
+          SOURCE: ${{ matrix.source }}
+          SUFFIX: ${{ matrix.suffix }}
+        run: |
+          set -euo pipefail
+          [ -n "$NAMESPACE" ] || { echo "::error::set the DOCKERHUB_USERNAME secret"; exit 1; }
+          v=$(python3 -c "import re, pathlib; print(re.search(r'__version__\s*=\s*[\"\']([^\"\']+)', pathlib.Path('src/relsynth/_version.py').read_text()).group(1))")
+          [ "${REF#refs/tags/v}" = "$v" ] || { echo "::error::$REF is not the tag of version $v"; exit 1; }
+          # the namespace is the secret itself (masked by GitHub), so it must already be lowercase
+          [ "$NAMESPACE" = "${NAMESPACE,,}" ] || { echo "::error::DOCKERHUB_USERNAME must be lowercase (it names the Docker Hub repository)"; exit 1; }
+          ns="$NAMESPACE"
+          [[ "$ns" =~ ^[a-z0-9]+([._-][a-z0-9]+)*$ ]] || { echo "::error::not a Docker Hub namespace"; exit 1; }
+          {
+            echo "version=$v"
+            echo "source=ghcr.io/$OWNER/$SOURCE"
+            echo "target=docker.io/$ns/relsynth"
+            echo "attest=index.docker.io/$ns/relsynth"     # the registry name attest-build-provenance expects
+            echo "tag=$v$SUFFIX"
+          } >> "$GITHUB_OUTPUT"
+      # Buildx v0.39.0 (imagetools), checked against the SHA-256 of its release, as in build-images.yml
+      - name: Install Buildx (checksum-verified)
+        env:
+          BUILDX_VERSION: v0.39.0
+          BUILDX_SHA256: 5fb31a097304fbf6dd4038649a0decf32c2b9510e4047acd7d68b9d700c46194   # linux-amd64
+        run: |
+          set -euo pipefail
+          dir="$HOME/.docker/cli-plugins"; mkdir -p "$dir"
+          curl -fsSL -o "$RUNNER_TEMP/docker-buildx" \
+            "https://github.com/docker/buildx/releases/download/$BUILDX_VERSION/buildx-$BUILDX_VERSION.linux-amd64"
+          echo "$BUILDX_SHA256  $RUNNER_TEMP/docker-buildx" | sha256sum -c -
+          install -m 0755 "$RUNNER_TEMP/docker-buildx" "$dir/docker-buildx"
+          docker buildx version | grep -F " $BUILDX_VERSION "
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with: { cosign-release: "${{ env.COSIGN_VERSION }}" }
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: The GHCR release image, verified (signed by build-images.yml at this tag)
+        id: src
+        env:
+          IMAGE: ${{ steps.n.outputs.source }}
+          VERSION: ${{ steps.n.outputs.version }}
+          SIGNER: https://github.com/${{ github.repository }}/.github/workflows/build-images.yml@${{ github.ref }}
+        run: |
+          set -euo pipefail
+          digest=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{json .Manifest.Digest}}' | tr -d '"')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $IMAGE:$VERSION"; exit 1; }
+          cosign verify --certificate-identity "$SIGNER" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$IMAGE@$digest" > /dev/null
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "verified: $IMAGE@$digest"
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: docker.io
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      # The copy is pushed under the version tag only; the moving tag follows once the copy is signed and verified.
+      - name: Copy by digest (both platforms, SBOM and provenance included)
+        env:
+          SRC: ${{ steps.n.outputs.source }}@${{ steps.src.outputs.digest }}
+          DIGEST: ${{ steps.src.outputs.digest }}
+          TARGET: ${{ steps.n.outputs.target }}
+          TAG: ${{ steps.n.outputs.tag }}
+        run: |
+          set -euo pipefail
+          docker buildx imagetools create -t "$TARGET:$TAG" "$SRC"
+          got=$(docker buildx imagetools inspect "$TARGET:$TAG" --format '{{json .Manifest.Digest}}' | tr -d '"')
+          [ "$got" = "$DIGEST" ] || { echo "::error::Docker Hub digest $got differs from the GHCR digest $DIGEST"; exit 1; }
+          docker buildx imagetools inspect "$TARGET@$DIGEST" | grep -E "Platform" | sort -u
+      - name: Sign and verify on Docker Hub (cosign keyless)
+        env:
+          REF: ${{ steps.n.outputs.target }}@${{ steps.src.outputs.digest }}
+          SIGNER: https://github.com/${{ github.repository }}/.github/workflows/dockerhub.yml@${{ github.ref }}
+        run: |
+          set -euo pipefail
+          cosign sign --yes "$REF"
+          cosign verify --certificate-identity "$SIGNER" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$REF" > /dev/null
+          echo "signed and verified: $REF"
+      - name: Smoke test, pulled from Docker Hub and run locked down (no network, no capabilities, read-only)
+        env:
+          IMAGE: ${{ steps.n.outputs.target }}:${{ steps.n.outputs.tag }}
+          VERSION: ${{ steps.n.outputs.version }}
+          ENTRY: ${{ matrix.entry }}
+        run: |
+          set -euo pipefail
+          docker pull --quiet "$IMAGE"
+          out=$(docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL \
+            --security-opt no-new-privileges --user 54321:0 "$IMAGE" $ENTRY)
+          echo "$out" | head -5
+          if [ "$ENTRY" = "version" ]; then echo "$out" | grep -F "$VERSION"; fi
+          docker image inspect "$IMAGE" --format '{{index .Config.Labels "org.opencontainers.image.version"}}' | grep -Fx "$VERSION"
+      - name: GitHub artifact attestation of the Docker Hub image
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.n.outputs.attest }}
+          subject-digest: ${{ steps.src.outputs.digest }}
+          push-to-registry: true
+
+  tags:
+    # latest and service move only after BOTH images are copied, signed, verified and smoke-tested, so
+    # Docker Hub never pairs a new CLI with an old service; skipped when re-publishing an older release
+    # and never back to an older release than the one latest already names; one promotion at a time
+    needs: image
+    if: github.event_name != 'workflow_dispatch' || inputs.latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: dockerhub
+    concurrency:
+      group: dockerhub-promote
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    outputs:
+      promoted: ${{ steps.move.outputs.promoted }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Install Buildx (checksum-verified)
+        env:
+          BUILDX_VERSION: v0.39.0
+          BUILDX_SHA256: 5fb31a097304fbf6dd4038649a0decf32c2b9510e4047acd7d68b9d700c46194   # linux-amd64
+        run: |
+          set -euo pipefail
+          dir="$HOME/.docker/cli-plugins"; mkdir -p "$dir"
+          curl -fsSL -o "$RUNNER_TEMP/docker-buildx" \
+            "https://github.com/docker/buildx/releases/download/$BUILDX_VERSION/buildx-$BUILDX_VERSION.linux-amd64"
+          echo "$BUILDX_SHA256  $RUNNER_TEMP/docker-buildx" | sha256sum -c -
+          install -m 0755 "$RUNNER_TEMP/docker-buildx" "$dir/docker-buildx"
+          docker buildx version | grep -F " $BUILDX_VERSION "
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with: { cosign-release: "${{ env.COSIGN_VERSION }}" }
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: docker.io
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Move latest and service to the signed copies of this release
+        id: move
+        env:
+          NAMESPACE: ${{ secrets.DOCKERHUB_USERNAME }}
+          SIGNER: https://github.com/${{ github.repository }}/.github/workflows/dockerhub.yml@${{ github.ref }}
+        run: |
+          set -euo pipefail
+          [ "$NAMESPACE" = "${NAMESPACE,,}" ] || { echo "::error::DOCKERHUB_USERNAME must be lowercase (it names the Docker Hub repository)"; exit 1; }
+          ns="$NAMESPACE"
+          [[ "$ns" =~ ^[a-z0-9]+([._-][a-z0-9]+)*$ ]] || { echo "::error::not a Docker Hub namespace"; exit 1; }
+          image="docker.io/$ns/relsynth"
+          v=$(python3 -c "import re, pathlib; print(re.search(r'__version__\s*=\s*[\"\']([^\"\']+)', pathlib.Path('src/relsynth/_version.py').read_text()).group(1))")
+          digest_of() { docker buildx imagetools inspect "$1" --format '{{json .Manifest.Digest}}' 2>/dev/null | tr -d '"'; }
+          # never move latest back: the release latest names now (its version label) must not be newer
+          cur=$(docker buildx imagetools inspect "$image:latest" --format '{{json .Image}}' 2>/dev/null \
+                | jq -r '[.. | objects | .config?.Labels?["org.opencontainers.image.version"]? // empty][0] // empty' || true)
+          if [ -n "$cur" ] && [ "$cur" != "$v" ] && [ "$(printf '%s\n%s\n' "$cur" "$v" | sort -V | tail -1)" = "$cur" ]; then
+            echo "::notice::latest is $cur, newer than $v: latest, service and the overview stay as they are"
+            echo "promoted=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # verify both copies before moving either tag
+          declare -A new old
+          for pair in "$v:latest" "$v-service:service"; do
+            tag="${pair%%:*}"; alias="${pair##*:}"
+            d=$(digest_of "$image:$tag")
+            [[ "$d" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $tag"; exit 1; }
+            cosign verify --certificate-identity "$SIGNER" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com "$image@$d" > /dev/null
+            new[$alias]=$d; old[$alias]=$(digest_of "$image:$alias" || true)
+          done
+          # move both; if the second move fails, put the first back where it was
+          moved=()
+          restore() {
+            for a in "${moved[@]}"; do
+              if [[ "${old[$a]}" =~ ^sha256: ]]; then docker buildx imagetools create -t "$image:$a" "$image@${old[$a]}" || true; fi
+            done
+          }
+          trap 'restore' ERR
+          for alias in latest service; do
+            docker buildx imagetools create -t "$image:$alias" "$image@${new[$alias]}"
+            moved+=("$alias"); echo "$alias -> ${new[$alias]}"
+          done
+          trap - ERR
+          echo "promoted=true" >> "$GITHUB_OUTPUT"
+
+  description:
+    # the short description and overview on hub.docker.com, after both images are out; skipped when
+    # re-publishing an older release, so the overview always shows the newest version
+    needs: tags
+    if: needs.tags.outputs.promoted == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: dockerhub
+    concurrency:
+      group: dockerhub-promote
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Set the Docker Hub short description and overview
+        env:
+          NAMESPACE: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          [ "$NAMESPACE" = "${NAMESPACE,,}" ] || { echo "::error::DOCKERHUB_USERNAME must be lowercase (it names the Docker Hub repository)"; exit 1; }
+          ns="$NAMESPACE"
+          python3 .github/scripts/dockerhub_texts.py render --image "docker.io/$ns/relsynth" --out "$RUNNER_TEMP/repo.json"
+          # the token goes to curl on stdin and in a header file, never on a command line
+          umask 077
+          # the session token goes straight from the login response into a header file: never echoed or held
+          # in a shell variable, so no log line can carry it
+          jq -n '{username: env.DOCKERHUB_USERNAME, password: env.DOCKERHUB_TOKEN}' \
+            | curl -fsS --proto '=https' -H 'Content-Type: application/json' --data-binary @- \
+                https://hub.docker.com/v2/users/login \
+            | jq -r 'if (.token // "") == "" then empty else "Authorization: JWT " + .token end' > "$RUNNER_TEMP/auth"
+          [ -s "$RUNNER_TEMP/auth" ] || { echo "::error::Docker Hub login for the description failed"; exit 1; }
+          code=$(curl -sS --proto '=https' -o "$RUNNER_TEMP/resp.json" -w '%{http_code}' -X PATCH \
+            -H @"$RUNNER_TEMP/auth" -H 'Content-Type: application/json' --data-binary @"$RUNNER_TEMP/repo.json" \
+            "https://hub.docker.com/v2/repositories/$ns/relsynth/")
+          rm -f "$RUNNER_TEMP/auth"
+          if [ "$code" != "200" ]; then
+            echo "::error::Docker Hub refused the description update (HTTP $code); the token needs Read, Write, Delete scope"
+            exit 1
+          fi
+          jq -r '"description: \(.description)\noverview: \(.full_description | length) characters"' "$RUNNER_TEMP/resp.json"

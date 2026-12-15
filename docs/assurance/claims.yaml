@@ -41,6 +41,8 @@ scope:
   - docs/user-guide.md
   - docs/theory.md
   - docs/development/supply-chain.md
+  - docs/docker.md
+  - docs/dockerhub/overview.md
 
 claims:
 
@@ -996,6 +998,107 @@ claims:
     evidence:
       - test: tests/unit/test_runtime.py::test_workers_get_no_source_or_target_location
       - code: src/relsynth/parallel.py::pmap
+
+  - id: SEC-24
+    doc: docs/security.md
+    area: security
+    quote:
+      - "- The same bytes on Docker Hub."
+      - "After the PyPI upload, dockerhub.yml verifies each GHCR image's signature (build-images.yml at the release tag), copies it to Docker Hub by digest with its SBOM and provenance (no rebuild, so the digest is the same), signs and verifies the copy with cosign (the certificate names dockerhub.yml at the release tag), records a GitHub artifact attestation, and runs the pulled image with no network, no capabilities and a read-only root before moving the latest or service tag."
+      - "The Docker Hub token is a repository secret used only in that workflow's dockerhub environment and never reaches a command line."
+    status: supported
+    evidence:
+      - test: tests/unit/test_image_workflows.py::test_dockerhub_copies_the_verified_ghcr_digest_after_pypi
+      - test: tests/unit/test_image_workflows.py::test_dockerhub_texts_fit_the_limits
+      - source: ".github/workflows/dockerhub.yml"
+
+  # ------------------------------------------------------------------ docs/docker.md and the Docker Hub overview (2.4)
+
+  - id: SEC-25
+    doc: docs/docker.md
+    area: security
+    quote:
+      - "Each release publishes two signed images on the GitHub Container Registry, for linux/amd64 and linux/arm64, built from the same wheel as the PyPI package:"
+      - "They are copies by digest of the GHCR images (same bytes, same SBOM and provenance), published after the package reaches PyPI and signed again for Docker Hub; verify them with the identity .github/workflows/dockerhub.yml in place of build-images.yml below."
+      - "Every image is signed with cosign (keyless: the certificate names the repository's release workflow at the release tag) and carries an SBOM and SLSA build provenance:"
+      - "The final layers hold no compiler, curl, gpg, pip or package cache."
+      - "It refuses to start without an identity provider: use the docker compose file in deploy/compose (with Keycloak) for one machine, or the Helm chart for Kubernetes and OpenShift, as service/deployment.md describes."
+    status: supported
+    evidence:
+      - claim: SEC-20
+      - claim: SEC-21
+      - claim: SEC-22
+      - claim: SEC-24
+
+  - id: SEC-26
+    doc: docs/docker.md
+    area: scope
+    quote: "| ghcr.io/nick-developer/relsynth:2.4.0 | the relsynth command line with the drivers of every supported relational database (PostgreSQL, SQL Server with ODBC Driver 18, Oracle, MySQL and MariaDB, SQLite, DuckDB), warehouse and lakehouse, and of MongoDB, Cosmos DB and DynamoDB; Couchbase and the pymssql alternative need their extras in an image built FROM it |"
+    status: partial
+    note: The image installs the extras [all,gov,ir,dp,documents,speed] and every command's module imports in the image (test below); the PostgreSQL driver is exercised end to end (test_postgres_source_and_target), the others are not connected to a live database in the image tests.
+    evidence:
+      - test: tests/container/test_cli_image.py::test_every_command_and_subcommand_starts_in_the_image
+      - test: tests/container/test_cli_image.py::test_postgres_source_and_target
+      - source: "Dockerfile, pip install of relsynth[all,gov,ir,dp,documents,speed]"
+
+  - id: SEC-27
+    doc: docs/dockerhub/overview.md
+    area: security
+    quote:
+      - "It is the open-source Python package relsynth on PyPI (Apache-2.0), packaged here as two hardened, signed images."
+      - "It refuses to start without an identity provider: use the Compose file (with Keycloak) or the Helm chart as the deployment guide describes."
+      - "- Signed and attested."
+      - "Each image is signed with cosign (keyless) and carries an SBOM and SLSA build provenance."
+      - "Pass passwords as environment variables, never in the spec or on the command line; relsynth masks secrets in its own output."
+    status: supported
+    evidence:
+      - claim: SEC-20
+      - claim: SEC-21
+      - claim: SEC-22
+      - claim: SEC-24
+      - claim: RM-14
+
+  - id: SEC-28
+    doc: docs/dockerhub/overview.md
+    area: scope
+    quote: "| @VERSION@, latest | the relsynth command line with the drivers of every supported relational database, warehouse and lakehouse, and of MongoDB, Cosmos DB and DynamoDB |"
+    status: partial
+    note: As SEC-26, the same image and driver list.
+    evidence:
+      - claim: SEC-26
+
+  - id: RM-80
+    doc: docs/dockerhub/overview.md
+    area: structure
+    quote:
+      - "Every primary and foreign key resolves, every declared rule holds, and the statistics follow the source."
+      - "Same columns and types; unique primary keys, resolving foreign keys, composite and unique keys, and business rules such as amount = unit_price quantity or ship_date >= order_date on every row."
+      - "Parallel fit and sample on every core, in-database pushdown for tables larger than memory, partitioned generation."
+    status: supported
+    evidence:
+      - claim: RM-01
+      - claim: RM-05
+      - claim: RT-10
+      - claim: RM-10
+      - claim: RT-04
+
+  - id: PRV-60
+    doc: docs/dockerhub/overview.md
+    area: privacy-formal
+    quote:
+      - "Every run ends with a quick membership check; relsynth privacy runs membership, attribute inference, singling-out and linkability attacks per person."
+      - "Differential privacy (--epsilon) gives a user-level (epsilon, delta) guarantee, with a privacy budget ledger, signed run manifests and approvals for governance."
+      - "Whether a synthetic database may be shared is decided by your privacy assessment and release policy: relsynth privacy measures the risk of a release against the attacks it runs, and only differential privacy (--epsilon) gives a formal guarantee."
+    status: supported
+    evidence:
+      - claim: RM-60
+      - claim: PRV-01
+      - claim: PRV-04
+      - claim: PRV-05
+      - claim: DP-01
+      - claim: DP-03
+      - claim: GOV-01
+      - claim: GOV-02
 
   # ------------------------------------------------------------------ docs/governance/guide.md (T08)
 
@@ -2340,6 +2443,31 @@ claims:
       - test: tests/unit/test_scoped_rules.py::test_scope_mask_picks_first_and_last_rows_with_ties_and_nulls
       - test: tests/unit/test_scoped_rules.py::test_any_scope_fails_once_per_group_without_a_satisfying_row
 
+  - id: RM-78
+    doc: README.md
+    area: scope
+    quote: "Release 2.4 adds a universal score and grade (0-100 per area for fidelity, utility, privacy and integrity, an A-F grade with privacy and integrity gates, and an explanation of every number: reading the score), generator selection per table by trial or by rules, signed Docker images for the CLI and the service on GitHub Container Registry (docs/docker.md), parallel fit and sample by default on every core with per-table random streams, a faster CLI and engine, generic fidelity fixes found on the benchmark datasets (scoped first/last/any rules, donor fill, stratum relabelling, mandatory participation, calendar-day date offsets), sample notebooks for banking and healthcare, and a getting-started guide."
+    status: supported
+    note: Summary of the 2.4.0 changelog; each part is traced by the claim it summarises.
+    evidence:
+      - claim: RM-76
+      - claim: RM-73
+      - claim: SEC-21
+      - claim: RT-11
+      - claim: RM-77
+      - claim: SPEC-DAYOFF-1
+      - test: tests/e2e/test_getting_started.py::test_every_command_of_the_page_runs
+  - id: RM-79
+    doc: README.md
+    area: security
+    quote: "Signed container images for linux/amd64 and linux/arm64 are on GitHub Container Registry and, with the same digests, in the relsynth repository on Docker Hub (tags X.Y.Z and X.Y.Z-service): the CLI with the drivers of every supported relational database, warehouse and lakehouse (SQL Server through ODBC Driver 18) and of MongoDB, Cosmos DB and DynamoDB, and the service (docs/docker.md shows how to verify their signatures and run them hardened):"
+    status: supported
+    note: Published by pypi_upload.yml through build-images.yml (GHCR) and, after the PyPI upload, dockerhub.yml (Docker Hub) at each release tag; the first release to publish them is 2.4.0.
+    evidence:
+      - claim: SEC-20
+      - claim: SEC-21
+      - claim: SEC-24
+
   - id: SET-PART-1
     doc: docs/settings-reference.md
     area: structure
@@ -2360,6 +2488,17 @@ claims:
       - check: C1915
       - test: tests/unit/test_strata_relabel.py::test_relabel_any_fixes_failing_groups_with_free_rows_only
       - test: tests/unit/test_strata_relabel.py::test_every_household_gets_a_head_and_vehicles_stay_on_heads
+
+  - id: SPEC-DAYOFF-1
+    doc: docs/spec-reference.md
+    area: structure
+    quote: "A date offset from a datetime base counts whole days from the base's calendar day, so a date on the day of an 18:00 event stays on that day (Prop. 2000)."
+    status: supported
+    evidence:
+      - prop: prop:dayoffset
+      - check: C2000
+      - test: tests/unit/test_date_offset_datetime_base.py::test_reproduced_dates_keep_the_source_day_for_late_bases
+      - test: tests/unit/test_date_offset_datetime_base.py::test_date_base_is_taken_at_its_calendar_day
 
   - id: SET-DONOR-1
     doc: docs/settings-reference.md
@@ -4355,6 +4494,13 @@ claims:
       - test: tests/unit/test_textgen.py::test_dp_ngram_charges_stay_in_budget
 
 not_claims:
+  - {doc: docs/docker.md, quote: "| Image | What it holds |", reason: "table header"}
+  - {doc: docs/docker.md, quote: "Mount the folder that holds your spec and where the output goes, and pass secrets as environment variables (never in the spec or on the command line):", reason: "advice to the operator (the enforced part is RM-14)"}
+  - {doc: docs/dockerhub/overview.md, quote: "Read the known limitations and report problems on GitHub (never attach rows or values from your data).", reason: "advice to the reader"}
+  - {doc: docs/dockerhub/overview.md, quote: "- Method: theory and numbered propositions with proofs", reason: "link list"}
+  - {doc: docs/dockerhub/overview.md, quote: "Keywords: synthetic data, synthetic database, relational database, test data generation, data privacy, differential privacy, privacy-preserving data, data anonymization alternative, GDPR, Bayesian statistics, Gaussian copula, generative model, AI training data, machine learning, PostgreSQL, SQL Server, Oracle, MySQL, Snowflake, Databricks, BigQuery, data warehouse, lakehouse, Python CLI.", reason: "search keywords for Docker Hub"}
+  - {doc: docs/user-guide.md, quote: "The quick score sums the scorecard up as 0-100 per area and a grade; reading the score explains each number, and relsynth evaluate --quality gives the calibrated score.", reason: "reading guide: points to the score guide (the score is RM-76)"}
+  - {doc: README.md, quote: "Start with getting started, read the > known limitations, and tell us what breaks through > GitHub issues (never attach rows or values from your data).", reason: "reading guide and advice to the reader"}
   - {doc: docs/privacy.md, quote: "Every key is optional.", reason: "describes the configuration file format"}
   - {doc: docs/privacy.md, quote: "Viswanath, The composition theorem for differential privacy, ICML 2015.", reason: "bibliography entry"}
   - {doc: docs/security.md, quote: "Pass secrets as masked CI variables (see cicd.md), and use read-only database accounts for sources.", reason: "advice to the operator"}
