@@ -188,6 +188,15 @@ def test_native_check_fails_on_a_missing_dependency_and_skips_unloadable_elf(tmp
     assert "libuser.so: exit 127" in failures[0] and "libdep.so" in failures[0]
     assert nc.main([str(lib)]) == 1
 
+    # an optional module (numba's TBB threading layer) that cannot load is a note, not a failure
+    ufunc = tmp_path / "numba" / "np" / "ufunc"
+    ufunc.mkdir(parents=True)
+    (lib / "libuser.so").rename(ufunc / "tbbpool.cpython-x86_64-linux-gnu.so")
+    notes = []
+    assert nc.scan([str(tmp_path / "numba")], loader, notes=notes) == (1, 0, [])
+    assert len(notes) == 1 and "tbbpool" in notes[0]
+    (ufunc / "tbbpool.cpython-x86_64-linux-gnu.so").rename(lib / "libuser.so")
+
     try:
         build("-static", "-o", "lib/static", "main.c")
     except subprocess.CalledProcessError:

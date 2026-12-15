@@ -26,6 +26,17 @@ import sysconfig
 
 ET_EXEC, ET_DYN, PT_DYNAMIC = 2, 3, 2
 
+# Extension modules that are optional by design and need a library the images do not carry. They are
+# reported, not failed. numba's TBB and OpenMP threading layers: numba tries them in turn and uses its
+# own workqueue layer when they cannot load (numba docs, "The Threading Layers"); relsynth sets no layer.
+OPTIONAL = (("numba/np/ufunc/", "tbbpool."), ("numba/np/ufunc/", "omppool."))
+
+
+def optional(path: str) -> bool:
+    """True for a module of OPTIONAL."""
+    folder, name = os.path.split(path.replace(os.sep, "/"))
+    return any(folder.endswith(d.rstrip("/")) and name.startswith(n) for d, n in OPTIONAL)
+
 
 def elf_kind(path: str) -> tuple[int, int, int, bool] | None:
     """Return (class, machine, type, has PT_DYNAMIC) of an ELF file, or None for any other file."""
@@ -67,11 +78,12 @@ def default_roots() -> list[str]:
                    *glob.glob("/usr/lib/*-linux-gnu"), *glob.glob("/lib/*-linux-gnu")})
 
 
-def scan(roots: list[str], loader: str, extra: list[str] = ()) -> tuple[int, int, list[str]]:
+def scan(roots: list[str], loader: str, extra: list[str] = (), notes: list[str] | None = None
+         ) -> tuple[int, int, list[str]]:
     """List every dynamically linked ELF file under ``roots`` (plus ``extra``) with ``loader``.
 
     Returns (files checked, files skipped, failures); each failure names the file and the loader's
-    message."""
+    message. A module of OPTIONAL that does not resolve goes to ``notes`` instead of the failures."""
     own = elf_kind(sys.executable)
     seen: set[str] = set()
     checked, skipped, failures = 0, 0, []
@@ -97,7 +109,11 @@ def scan(roots: list[str], loader: str, extra: list[str] = ()) -> tuple[int, int
         lines = [ln.strip() for ln in (r.stdout + r.stderr).splitlines()]
         bad = [ln for ln in lines if "not found" in ln]
         if r.returncode != 0 or bad:
-            failures.append(f"{p}: exit {r.returncode}: " + ("; ".join(bad or lines) or "no output"))
+            msg = f"{p}: exit {r.returncode}: " + ("; ".join(bad or lines) or "no output")
+            if optional(p) and notes is not None:
+                notes.append(msg)
+            else:
+                failures.append(msg)
     return checked, skipped, failures
 
 
@@ -110,7 +126,10 @@ def find_loader() -> str:
 
 def main(argv: list[str]) -> int:
     roots = argv or default_roots()
-    checked, skipped, failures = scan(roots, find_loader(), [] if argv else [sys.executable])
+    notes: list[str] = []
+    checked, skipped, failures = scan(roots, find_loader(), [] if argv else [sys.executable], notes)
+    for n in notes:
+        print(f"harden.sh: optional module, not loadable here: {n}")
     if failures:
         print("\n".join(failures), file=sys.stderr)
         print(f"harden.sh: {len(failures)} native files do not resolve", file=sys.stderr)

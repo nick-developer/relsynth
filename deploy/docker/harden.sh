@@ -14,11 +14,12 @@
 # is listed by the dynamic loader, without running it; one missing library fails the build.
 set -eu
 
-# Python's interactive-only modules link ncurses/readline; nothing in relsynth imports them. _uuid links
+# Python's interactive-only modules link ncurses/readline, and _tkinter links Tk, which the images do not
+# carry (it could never load); nothing in relsynth imports them. _uuid links
 # libuuid (util-linux, whose mount and nsenter CVEs scanners pin on it): without it the uuid module uses
 # its pure-Python code (uuid4 reads os.urandom either way).
 dyn="$(python3 -c 'import sysconfig; print(sysconfig.get_path("platstdlib"))')/lib-dynload"
-rm -f "$dyn"/readline.*.so "$dyn"/_curses.*.so "$dyn"/_curses_panel.*.so "$dyn"/_uuid.*.so
+rm -f "$dyn"/readline.*.so "$dyn"/_curses.*.so "$dyn"/_curses_panel.*.so "$dyn"/_uuid.*.so "$dyn"/_tkinter.*.so
 
 # Removed if installed. Not removed: libc, dpkg and its status file, base-files and base-passwd (the
 # accounts), ca-certificates, tzdata, and the libraries Python, OpenSSL, Kerberos, SQLite and ODBC link.
@@ -57,17 +58,12 @@ purge() {
 set -- $(installed $tools)
 [ "$#" -eq 0 ] || { echo "harden.sh: removing $*"; purge "$@"; }
 
-# every dynamically linked ELF file Python and the drivers load must resolve with the libraries left
-# (checked before the core utilities go, and again after): deploy/docker/native_check.py
-check() {
-  python3 "${0%/*}/native_check.py"
-}
-check
-
 set -- $(installed $core)
 if [ "$#" -gt 0 ]; then
   # nothing after this call may use rm, cp or ls
   echo "harden.sh: removing $*"
   purge "$@"
 fi
-check
+# every dynamically linked ELF file Python and the drivers load must resolve with the libraries left:
+# deploy/docker/native_check.py
+python3 "${0%/*}/native_check.py"

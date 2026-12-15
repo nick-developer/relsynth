@@ -55,6 +55,8 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # Debian security updates, then Microsoft ODBC Driver 18 for SQL Server (pyodbc). The driver is
 # proprietary software under Microsoft's own licence terms (accepted by ACCEPT_EULA=Y), not under
 # Apache-2.0: see NOTICE. curl and gnupg only to add the repository, removed in the same layer.
+# libgssapi-krb5-2 is installed by name: the driver links it, but its package does not depend on it, so
+# autoremove would drop it with curl (deploy/docker/native_check.py fails the build if it is missing).
 RUN apt-get update \
  && apt-get upgrade -y --no-install-recommends \
  && apt-get install -y --no-install-recommends curl gnupg ca-certificates unixodbc \
@@ -65,7 +67,7 @@ RUN apt-get update \
  && echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/debian/13/prod trixie main" \
       > /etc/apt/sources.list.d/mssql-release.list \
  && apt-get update \
- && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 \
+ && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 libgssapi-krb5-2 \
  && apt-get purge -y curl gnupg && apt-get autoremove -y && apt-get clean && rm -rf /var/lib/apt/lists/* /var/log/*
 COPY LICENSE NOTICE /usr/share/doc/relsynth/
 # Every command of the CLI works in the image: the database drivers and lakehouse formats ([all]),

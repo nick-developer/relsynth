@@ -227,6 +227,17 @@ def test_runs_as_uid_10001_group_0_with_a_read_only_root(real_image):
     assert r.returncode == 0 and r.stdout.strip() == f"relsynth {__version__}"
 
 
+def test_sql_server_odbc_driver_loads(real_image):
+    """The Microsoft ODBC driver is registered and its shared library loads with every dependency (it
+    links the Kerberos/GSSAPI library, which no package dependency keeps in the image)."""
+    probe = ("import ctypes, glob, pyodbc; print(pyodbc.drivers()); "
+             "[ctypes.CDLL(p) for p in glob.glob('/opt/microsoft/msodbcsql18/lib64/libmsodbcsql-18*.so*')]; "
+             "print('loaded', len(glob.glob('/opt/microsoft/msodbcsql18/lib64/libmsodbcsql-18*.so*')))")
+    r = run_in_image(real_image, ["-c", probe], entrypoint="python")
+    assert r.returncode == 0, r.stderr
+    assert "ODBC Driver 18 for SQL Server" in r.stdout and "loaded 1" in r.stdout
+
+
 def test_no_new_privileges_and_no_capabilities(real_image):
     r = run_in_image(real_image, ["-c", "print(open('/proc/self/status').read())"], entrypoint="python")
     status = dict(line.split(":", 1) for line in r.stdout.splitlines() if ":" in line)
