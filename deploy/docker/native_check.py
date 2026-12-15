@@ -24,7 +24,7 @@ import subprocess  # nosec B404
 import sys
 import sysconfig
 
-ET_EXEC, ET_DYN, PT_DYNAMIC = 2, 3, 2
+ET_EXEC, ET_DYN, PT_DYNAMIC, PT_INTERP = 2, 3, 2, 3
 
 # Extension modules that are optional by design and need a library the images do not carry. They are
 # reported, not failed. numba's TBB and OpenMP threading layers: numba tries them in turn and uses its
@@ -117,8 +117,45 @@ def scan(roots: list[str], loader: str, extra: list[str] = (), notes: list[str] 
     return checked, skipped, failures
 
 
+def interpreter(path: str) -> str | None:
+    """The program interpreter (PT_INTERP) an ELF executable names, or None."""
+    try:
+        with open(path, "rb") as f:
+            ident = f.read(16)
+            if ident[:4] != b"\x7fELF":
+                return None
+            end = "<" if ident[5] == 1 else ">"
+            if ident[4] == 2:
+                head = f.read(48)
+                (phoff,) = struct.unpack_from(end + "Q", head, 16)
+                phentsize, phnum = struct.unpack_from(end + "HH", head, 38)
+                fmt = end + "IIQQ"     # p_type, p_flags, p_offset, p_vaddr
+            else:
+                head = f.read(36)
+                (phoff,) = struct.unpack_from(end + "I", head, 12)
+                phentsize, phnum = struct.unpack_from(end + "HH", head, 26)
+                fmt = end + "IIII"     # p_type, p_offset, p_vaddr, p_paddr
+            for i in range(phnum):
+                f.seek(phoff + i * phentsize)
+                ph = f.read(phentsize)
+                p_type = struct.unpack_from(end + "I", ph, 0)[0]
+                if p_type == PT_INTERP:
+                    off = struct.unpack_from(fmt, ph, 0)[2 if ident[4] == 2 else 1]
+                    size = struct.unpack_from(end + ("Q" if ident[4] == 2 else "I"), ph, 32 if ident[4] == 2 else 16)[0]
+                    f.seek(off)
+                    return f.read(size).rstrip(b"\0").decode()
+    except (OSError, struct.error, UnicodeDecodeError):
+        return None
+    return None
+
+
 def find_loader() -> str:
-    loaders = sorted(glob.glob("/lib/ld-linux*.so*") + glob.glob("/lib64/ld-linux*.so*"))
+    """The dynamic loader of this interpreter (not another word size's, such as a 32-bit ld-linux.so.2
+    that sorts first on multilib hosts)."""
+    named = interpreter(os.path.realpath(sys.executable))
+    if named and os.path.isfile(named):
+        return named
+    loaders = sorted(glob.glob("/lib64/ld-linux*.so*") + glob.glob("/lib/ld-linux*.so*"))
     if not loaders:
         sys.exit("harden.sh: no dynamic loader found")
     return loaders[0]
