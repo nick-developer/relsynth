@@ -84,9 +84,9 @@ RUN --mount=type=bind,from=wheel,target=/wheels \
  && rm -rf /root/.cache \
  && useradd --create-home --uid 10001 --gid 0 relsynth
 # The tools a one-shot Python program never runs (apt, bash, perl, util-linux, ncurses, coreutils, ...) are
-# removed with their open CVEs, and every native library left is checked to resolve (deploy/docker/harden.sh).
+# removed with their open CVEs, and every native library left is checked to resolve (deploy/docker/harden.sh, native_check.py).
 # This is the last RUN: the image has no bash and no core utilities after it.
-RUN --mount=type=bind,source=deploy/docker/harden.sh,target=/tmp/harden.sh sh /tmp/harden.sh
+RUN --mount=type=bind,source=deploy/docker,target=/tmp/harden sh /tmp/harden/harden.sh
 SHELL ["/bin/sh", "-c"]
 USER 10001:0
 WORKDIR /work

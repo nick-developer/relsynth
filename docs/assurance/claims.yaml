@@ -1024,11 +1024,26 @@ claims:
     status: supported
     evidence:
       - test: tests/unit/test_image_workflows.py::test_both_images_end_hardened
+      - test: tests/unit/test_image_workflows.py::test_native_check_fails_on_a_missing_dependency_and_skips_unloadable_elf
       - test: tests/container/test_cli_image.py::test_e2e_cli_suite_in_the_image
       - test: tests/container/test_cli_image.py::test_every_command_and_subcommand_starts_in_the_image
       - test: tests/container/test_service_image.py::test_starts_hardened_under_an_arbitrary_uid_and_becomes_healthy
       - source: deploy/docker/harden.sh
-    note: The library check runs inside every image build (docker workflow and release); the container tests then run the CLI suite, every command and the service in the hardened images.
+    note: The library check (deploy/docker/native_check.py) runs inside every image build (docker workflow and release); the container tests then run the CLI suite, every command and the service in the hardened images.
+
+  - id: SEC-31
+    doc: docs/known-limitations.md
+    area: security
+    quote:
+      - "Both images carry Debian 13's SQLite library (3.46.1), which Python's sqlite3 module needs."
+      - "Trivy lists three HIGH CVEs in it with no Debian fix yet: two in FTS5, which a crafted SQLite database can reach, and one in the session extension, which Python does not use."
+      - "Read SQLite files only from sources you trust."
+    status: limitation
+    evidence:
+      - source: "Trivy 0.77.0 report of unfixed HIGH/CRITICAL findings printed by .github/workflows/docker.yml (run 49572063860, both images): libsqlite3-0 3.46.1-7+deb13u2, CVE-2026-119373 (heap-based buffer overflow in FTS5), CVE-2026-119374 (corrupted FTS5 index), CVE-2026-119379 (crafted session), no fixed version"
+      - source: "CPython's sqlite3 module binds no sqlite3session_* or sqlite3changeset_* function (Modules/_sqlite), so the session extension is unreachable from Python"
+      - test: tests/unit/test_image_workflows.py::test_docker_workflow_gates_on_fixable_high_and_critical
+    note: The count is that of the scan named above and changes as Debian publishes fixes; the docker workflow prints the current list on every pull request and weekly. FTS5 is reachable from any SQLite file the program opens, so the limit stands until Debian ships a fix (owner decision 2026-12-15 to keep Debian's SQLite).
 
   - id: SEC-30
     doc: docs/dockerhub/overview.md

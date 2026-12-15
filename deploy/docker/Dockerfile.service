@@ -89,9 +89,9 @@ RUN --mount=type=bind,from=wheels,target=/wheels --mount=type=bind,from=wheel,ta
  && useradd --uid 10001 --gid 0 --no-create-home --home-dir /var/lib/relsynth relsynth \
  && mkdir -p /var/lib/relsynth && chown 10001:0 /var/lib/relsynth && chmod 0770 /var/lib/relsynth
 # The tools a Python service never runs (apt, bash, perl, util-linux, ncurses, coreutils, ...) are removed
-# with their open CVEs, and every native library left is checked to resolve (deploy/docker/harden.sh).
+# with their open CVEs, and every native library left is checked to resolve (deploy/docker/harden.sh, native_check.py).
 # This is the last RUN: the image has no bash and no core utilities after it.
-RUN --mount=type=bind,source=deploy/docker/harden.sh,target=/tmp/harden.sh sh /tmp/harden.sh
+RUN --mount=type=bind,source=deploy/docker,target=/tmp/harden sh /tmp/harden/harden.sh
 SHELL ["/bin/sh", "-c"]
 USER 10001:0
 WORKDIR /var/lib/relsynth

@@ -57,45 +57,10 @@ purge() {
 set -- $(installed $tools)
 [ "$#" -eq 0 ] || { echo "harden.sh: removing $*"; purge "$@"; }
 
-# every ELF file Python and the drivers load must resolve with the libraries left (checked before the
-# core utilities go, and again after)
+# every dynamically linked ELF file Python and the drivers load must resolve with the libraries left
+# (checked before the core utilities go, and again after): deploy/docker/native_check.py
 check() {
-  python3 - <<'EOF'
-import glob, os, subprocess, sys, sysconfig
-
-loader = sorted(glob.glob("/lib/ld-linux*.so*") + glob.glob("/lib64/ld-linux*.so*"))
-if not loader:
-    sys.exit("harden.sh: no dynamic loader found")
-# everything that can be loaded or run: Python and its modules, every shared library left in the system
-# library folders (so libraries opened later with dlopen, such as the Kerberos/GSSAPI libraries of the ODBC
-# driver and OpenSSL's provider modules, are covered too), the ODBC driver, and every program left on PATH
-roots = {sysconfig.get_path("purelib"), sysconfig.get_path("platlib"), sysconfig.get_path("platstdlib"),
-         "/usr/local/lib", "/usr/local/bin", "/opt/microsoft", "/usr/bin", "/usr/sbin",
-         *glob.glob("/usr/lib/*-linux-gnu"), *glob.glob("/lib/*-linux-gnu")}
-files = [sys.executable]
-seen = set()
-for root in roots:
-    for d, _, names in os.walk(root):
-        for n in names:
-            p = os.path.join(d, n)
-            if not os.path.isfile(p) or os.path.realpath(p) in seen:
-                continue
-            seen.add(os.path.realpath(p))
-            with open(p, "rb") as f:
-                if f.read(4) == b"\x7fELF":
-                    files.append(p)
-missing = []
-for p in files:
-    r = subprocess.run([loader[0], "--list", p], capture_output=True, text=True)
-    missing += [f"{p}: {line.strip()}" for line in r.stdout.splitlines() if "not found" in line]
-if missing:
-    print("\n".join(missing), file=sys.stderr)
-    sys.exit(f"harden.sh: {len(missing)} unresolved libraries")
-print(f"harden.sh: {len(files)} native files resolve")
-import ssl, sqlite3, uuid, zlib, bz2, lzma, ctypes, hashlib, decimal  # noqa: E401,F401
-uuid.uuid4(); uuid.uuid1()
-print("harden.sh:", ssl.OPENSSL_VERSION, "| SQLite", sqlite3.sqlite_version)
-EOF
+  python3 "${0%/*}/native_check.py"
 }
 check
 

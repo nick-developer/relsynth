@@ -2,8 +2,13 @@
 """The image workflows keep their security steps: the vulnerability gate on pull requests, weekly and
 in the release; multi-arch release images from the PyPI wheel with SBOM and provenance; cosign signing
 and verification; and no PyPI upload before the images pass."""
+import importlib.util
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
+import pytest
 import yaml
 
 WF = Path(__file__).resolve().parents[2] / ".github" / "workflows"
@@ -139,5 +144,53 @@ def test_both_images_end_hardened():
     service = (root / "deploy" / "docker" / "Dockerfile.service").read_text()
     assert 'HEALTHCHECK --interval=30s --timeout=3s CMD ["python"' in service
     harden = (root / "deploy" / "docker" / "harden.sh").read_text()
-    assert "not found" in harden and "--force-remove-essential" in harden
-    assert "!deploy/docker/harden.sh" in (root / ".dockerignore").read_text()
+    assert "native_check.py" in harden and "--force-remove-essential" in harden
+    ignore = (root / ".dockerignore").read_text()
+    assert "!deploy/docker/harden.sh" in ignore and "!deploy/docker/native_check.py" in ignore
+
+
+def _native_check():
+    path = WF.parents[1] / "deploy" / "docker" / "native_check.py"
+    spec = importlib.util.spec_from_file_location("native_check", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux") or shutil.which("cc") is None,
+                    reason="needs Linux, its dynamic loader and a C compiler")
+def test_native_check_fails_on_a_missing_dependency_and_skips_unloadable_elf(tmp_path):
+    """harden.sh's library check: a shared object whose dependency is gone fails it with the loader's
+    message (the loader exits 127 with empty stdout); a relocatable object and a static program are
+    skipped, not failed."""
+    nc = _native_check()
+    lib = tmp_path / "lib"
+    lib.mkdir()
+    (tmp_path / "dep.c").write_text("int dep(void) { return 1; }\n")
+    (tmp_path / "user.c").write_text("int dep(void);\nint user(void) { return dep(); }\n")
+    (tmp_path / "main.c").write_text("int main(void) { return 0; }\n")
+    cc = shutil.which("cc")
+
+    def build(*args):
+        subprocess.run([cc, *args], cwd=tmp_path, check=True, capture_output=True)  # noqa: S603
+
+    build("-shared", "-fPIC", "-o", "lib/libdep.so", "dep.c")
+    build("-shared", "-fPIC", "-o", "lib/libuser.so", "user.c", "-Llib", "-ldep", "-Wl,-rpath,$ORIGIN")
+    build("-c", "-o", "lib/main.o", "main.c")
+    loader = nc.find_loader()
+
+    checked, skipped, failures = nc.scan([str(lib)], loader)
+    assert (checked, failures) == (2, []) and skipped == 1    # libdep, libuser; main.o skipped
+
+    (lib / "libdep.so").unlink()
+    checked, skipped, failures = nc.scan([str(lib)], loader)
+    assert checked == 1 and len(failures) == 1
+    assert "libuser.so: exit 127" in failures[0] and "libdep.so" in failures[0]
+    assert nc.main([str(lib)]) == 1
+
+    try:
+        build("-static", "-o", "lib/static", "main.c")
+    except subprocess.CalledProcessError:
+        return                                                   # no static libc on this machine
+    (lib / "libuser.so").unlink()
+    assert nc.scan([str(lib)], loader) == (0, 2, [])
