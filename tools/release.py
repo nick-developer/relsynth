@@ -31,7 +31,10 @@ SEMVER = r"\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?"
 
 # file -> patterns; group 1 is the text before the version, the version follows it
 PINS: dict[str, list[str]] = {
-    "README.md": [r"(relsynth(?:\[[\w,-]+\])?==)", r"(relsynth-)(?=" + SEMVER + r"-py3)", r"(relsynth:)"],
+    "README.md": [r"(relsynth(?:\[[\w,-]+\])?==)", r"(relsynth-)(?=" + SEMVER + r"-py3)", r"(relsynth:)",
+                  r"(relsynth-service:)"],
+    "docs/docker.md": [r"(relsynth:)", r"(relsynth-service:)"],
+    "docs/getting-started.md": [r"(relsynth:)", r"(--branch v)"],
     "docs/cicd.md": [r"(relsynth(?:\[[\w,-]+\])?==)", r"(relsynth:)"],
     "examples/ci/github-actions.yml": [r"(relsynth(?:\[[\w,-]+\])?==)"],
     "examples/ci/gitlab-ci.yml": [r"(relsynth(?:\[[\w,-]+\])?==)"],

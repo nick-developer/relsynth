@@ -4,6 +4,28 @@ All notable user-visible changes are recorded here, following [Keep a Changelog 
 
 ## Unreleased
 
+## 2.4.1 (2026-12-15)
+
+Hardened container images and a fix for Docker Hub publishing. The Python package is unchanged from 2.4.0
+apart from its version: same draws, settings and interfaces.
+
+### Security
+
+- Both images are built on Debian 13 (trixie) instead of Debian 12, and their last build step
+  (`deploy/docker/harden.sh`) removes the Debian packages a Python program never runs (`apt`, `bash`, `perl`,
+  util-linux, ncurses, systemd's libraries, `gzip`, `tar`, the core utilities), then checks that every native
+  library left still resolves. Trivy on the 2.4.0 images found 2 CRITICAL and 55 (CLI) or 13 (service) HIGH
+  vulnerabilities, none with a fix; the new images have 0 CRITICAL and 3 HIGH (SQLite, still unfixed in
+  Debian 13). The service health check runs Python directly (no shell). Microsoft's 2025 signing key (fingerprint
+  `AA86F75E427A19DD33346403EE4D7792F748182B`, pinned with its SHA-256) signs the Debian 13 ODBC driver repository.
+
+### Fixed
+
+- Docker Hub publishing: the 2.4.0 release stopped with "no signatures found" because cosign 3 stores its
+  signature as an OCI referrer and Docker Hub did not list it right after the push. Docker Hub copies are now
+  signed with cosign's tag scheme (`sha256-<digest>.sig`), which every `cosign verify` reads, and each verify
+  retries for up to a minute. The workflow also lists the HIGH and CRITICAL CVEs that have no fix yet.
+
 ## 2.4.0 (2026-12-13)
 
 **First Alpha release** (PyPI classifier "Development Status :: 3 - Alpha"). Interfaces, settings and draws may
