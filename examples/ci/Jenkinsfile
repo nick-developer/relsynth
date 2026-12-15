@@ -1,26 +1,36 @@
 // Jenkinsfile: Oracle source, CSV extract for downstream jobs, using the relsynth image.
 // Credentials: 'oracle-readonly' (secret text: the password).
+//
+// The image holds relsynth and Python only (no shell tools, no `cat`), so it cannot be a Jenkins
+// docker agent; each step runs it with `docker run` from an agent that has Docker. The workspace is
+// mounted at /work, and the password reaches the container as an environment variable, never on
+// the command line (only its name is passed to docker).
+def relsynth(String args) {
+  sh "docker run --rm -v \"\$WORKSPACE:/work\" -w /work --user \"\$(id -u):0\" -e ORA_PASSWORD " +
+     "--read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges relsynth:2.4.1 ${args}"
+}
+
 pipeline {
-  agent { docker { image 'relsynth:2.4.0'; args '--entrypoint=' } }
+  agent { label 'docker' }
   triggers { cron('H 3 * * *') }
   options { timeout(time: 2, unit: 'HOURS') }
   environment { ORA_PASSWORD = credentials('oracle-readonly') }
   stages {
     stage('Check') {
-      steps { sh 'relsynth check synthetic/spec.yaml --connect --json' }
+      steps { relsynth('check synthetic/spec.yaml --connect --json') }
     }
     stage('Synthesise') {
       steps {
-        sh '''relsynth run synthetic/spec.yaml --target csv:out/ --fail-under 0.98 \
-                --bundle diagnostics_bundle.json --report scorecard.md --json > run.json'''
+        relsynth('run synthetic/spec.yaml --target csv:out/ --fail-under 0.98 ' +
+                 '--bundle diagnostics_bundle.json --report scorecard.md --json > run.json')
       }
     }
     stage('Export the model') {
-      steps { sh 'relsynth export-model synthetic/spec.yaml --out model/ --formats json,md,py' }
+      steps { relsynth('export-model synthetic/spec.yaml --out model/ --formats json,md,py') }
     }
   }
   post {
     always { archiveArtifacts artifacts: 'run.json, scorecard.md, diagnostics_bundle.json, out/**, model/**', allowEmptyArchive: true }
-    failure { sh 'relsynth doctor diagnostics_bundle.json --spec synthetic/spec.yaml --report doctor.md || true' }
+    failure { relsynth('doctor diagnostics_bundle.json --spec synthetic/spec.yaml --report doctor.md || true') }
   }
 }

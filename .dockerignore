@@ -8,6 +8,8 @@
 !NOTICE
 !src/
 !deploy/docker/wheelhouse/
+!deploy/docker/harden.sh
+!deploy/docker/native_check.py
 **/__pycache__
 **/*.py[cod]
 **/.pytest_cache

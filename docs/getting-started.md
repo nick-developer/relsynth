@@ -19,7 +19,7 @@ relsynth --version
 Or run the signed container image, which has every database driver (see [Running in Docker](docker.md)):
 
 ```shell
-docker run --rm ghcr.io/nick-developer/relsynth:2.4.0 --version
+docker run --rm ghcr.io/nick-developer/relsynth:2.4.1 --version
 ```
 
 ## 2. The sample database
@@ -32,7 +32,7 @@ release you installed (or the source archive on its GitHub release page), and wo
 checkout stays clean:
 
 ```shell
-git clone --depth 1 --branch v2.4.0 https://github.com/nick-developer/relsynth.git
+git clone --depth 1 --branch v2.4.1 https://github.com/nick-developer/relsynth.git
 cd relsynth
 ```
 

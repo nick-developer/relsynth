@@ -123,18 +123,18 @@ pip install "relsynth[text-pii]"           # optional: Presidio, spaCy and GLiNE
 From a checkout or a wheel file:
 
 ```bash
-pip install .                   # or: pip install relsynth-2.4.0-py3-none-any.whl
+pip install .                   # or: pip install relsynth-2.4.1-py3-none-any.whl
 relsynth version                # versions of relsynth and its main dependencies
 ```
 
 Signed container images for linux/amd64 and linux/arm64 are on GitHub Container Registry and, with the same digests, in the `relsynth` repository on Docker Hub (tags `X.Y.Z` and `X.Y.Z-service`): the CLI with the drivers of every supported relational database, warehouse and lakehouse (SQL Server through ODBC Driver 18) and of MongoDB, Cosmos DB and DynamoDB, and the service ([docs/docker.md](docs/docker.md) shows how to verify their signatures and run them hardened):
 
 ```bash
-docker run --rm -v "$PWD:/work" --user "$(id -u):0" -e PGPASSWORD ghcr.io/nick-developer/relsynth:2.4.0 run /work/spec.yaml --json
-docker pull ghcr.io/nick-developer/relsynth-service:2.4.0   # configure it as in docs/service/deployment.md
+docker run --rm -v "$PWD:/work" --user "$(id -u):0" -e PGPASSWORD ghcr.io/nick-developer/relsynth:2.4.1 run /work/spec.yaml --json
+docker pull ghcr.io/nick-developer/relsynth-service:2.4.1   # configure it as in docs/service/deployment.md
 ```
 
-To build them yourself: `docker build -t relsynth:2.4.0 .` (CLI, [Dockerfile](Dockerfile)) and `docker build -f deploy/docker/Dockerfile.service -t relsynth-service:2.4.0 .`.
+To build them yourself: `docker build -t relsynth:2.4.1 .` (CLI, [Dockerfile](Dockerfile)) and `docker build -f deploy/docker/Dockerfile.service -t relsynth-service:2.4.1 .`.
 
 ## Quick start (command line)
 
@@ -335,7 +335,7 @@ A job that refreshes a test database every night and fails when quality drops:
 
 ```yaml
 # .github/workflows/synthetic-data.yml (excerpt)
-- run: pip install "relsynth[postgres]==2.4.0"
+- run: pip install "relsynth[postgres]==2.4.1"
 - run: relsynth check spec.yaml --connect --json
 - run: relsynth run spec.yaml --target-url-env TEST_DB_URL --fail-under 0.98 --json > run.json
   env:

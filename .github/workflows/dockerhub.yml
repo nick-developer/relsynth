@@ -167,9 +167,12 @@ jobs:
           SIGNER: https://github.com/${{ github.repository }}/.github/workflows/dockerhub.yml@${{ github.ref }}
         run: |
           set -euo pipefail
-          cosign sign --yes "$REF"
-          cosign verify --certificate-identity "$SIGNER" \
-            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$REF" > /dev/null
+          source .github/scripts/cosign_verify.sh   # verify_signed (retries)
+          # Docker Hub keeps the signature as the tag sha256-<digest>.sig (cosign's tag scheme), not as an
+          # OCI referrer: Docker Hub's referrers list did not show a just-pushed Sigstore bundle (v2.4.0
+          # release: "no signatures found"), and every cosign verify falls back to the tag scheme.
+          cosign sign --yes --new-bundle-format=false --use-signing-config=false "$REF"
+          verify_signed "$REF"
           echo "signed and verified: $REF"
       - name: Smoke test, pulled from Docker Hub and run locked down (no network, no capabilities, read-only)
         env:
@@ -249,14 +252,14 @@ jobs:
             echo "::notice::latest is $cur, newer than $v: latest, service and the overview stay as they are"
             echo "promoted=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          source .github/scripts/cosign_verify.sh   # verify_signed (retries)
           # verify both copies before moving either tag
           declare -A new old
           for pair in "$v:latest" "$v-service:service"; do
             tag="${pair%%:*}"; alias="${pair##*:}"
             d=$(digest_of "$image:$tag")
             [[ "$d" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $tag"; exit 1; }
-            cosign verify --certificate-identity "$SIGNER" \
-              --certificate-oidc-issuer https://token.actions.githubusercontent.com "$image@$d" > /dev/null
+            verify_signed "$image@$d"
             new[$alias]=$d; old[$alias]=$(digest_of "$image:$alias" || true)
           done
           # move both; if the second move fails, put the first back where it was

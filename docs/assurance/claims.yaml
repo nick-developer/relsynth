@@ -949,7 +949,7 @@ claims:
     doc: docs/security.md
     area: security
     quote:
-      - "| The host or cluster running the images | A compromised or vulnerable container: root in the container, writable system files, extra capabilities, known-vulnerable packages, tampered or substituted images | Non-root images that run read-only with every capability dropped, no build tools and no pip (apt stays, but runs only as root), a vulnerability gate, and signed images with SBOM and provenance (see Containers) |"
+      - "| The host or cluster running the images | A compromised or vulnerable container: root in the container, writable system files, extra capabilities, known-vulnerable packages, tampered or substituted images | Non-root images that run read-only with every capability dropped, no build tools, no pip and no shell tools or apt, a vulnerability gate, and signed images with SBOM and provenance (see Containers) |"
       - "The final layers hold no compiler, curl, gpg, pip or package cache, and no copy of the installed wheels."
       - "Tests (tests/container, run by .github/workflows/docker.yml on the built images): the end-to-end CLI suite and every command's --help run inside the CLI image under a host uid with group 0, read-only, with no capabilities; SQLite, CSV, Parquet and PostgreSQL sources; test_runs_as_uid_10001_group_0_with_a_read_only_root, test_no_new_privileges_and_no_capabilities, test_labels_and_no_build_tools_or_caches; for the service test_starts_hardened_under_an_arbitrary_uid_and_becomes_healthy, test_api_requires_authentication, test_root_filesystem_is_read_only_and_data_dir_writable and test_refuses_to_start_without_an_identity_provider."
     status: supported
@@ -967,7 +967,7 @@ claims:
     doc: docs/security.md
     area: security
     quote:
-      - "Trivy scans both images on every pull request that touches them, every week, and in the release workflow; any HIGH or CRITICAL finding that has a fixed version fails the job and stops that image's release before it is pushed (each image has its own gate and scans every published platform, linux/amd64 and linux/arm64; PyPI publishing waits for both images)."
+      - "Trivy scans both images on every pull request that touches them, every week, and in the release workflow; any HIGH or CRITICAL finding that has a fixed version fails the job and stops that image's release before it is pushed (the pull-request job also lists the HIGH and CRITICAL findings that have no fix yet) (each image has its own gate and scans every published platform, linux/amd64 and linux/arm64; PyPI publishing waits for both images)."
       - "Release images are built for linux/amd64 and linux/arm64 from the same wheel that is published on PyPI, pushed with BuildKit's SBOM and SLSA provenance attestations, signed with cosign (keyless, the certificate names build-images.yml at the release tag), verified with cosign in the same job, and recorded as GitHub artifact attestations."
       - "The image is pushed by digest; the version and latest tags move to it only after the signature is verified, so a failed signing leaves the previous release's tags in place."
     status: supported
@@ -1004,7 +1004,7 @@ claims:
     area: security
     quote:
       - "- The same bytes on Docker Hub."
-      - "After the PyPI upload, dockerhub.yml verifies each GHCR image's signature (build-images.yml at the release tag), copies it to Docker Hub by digest with its SBOM and provenance (no rebuild, so the digest is the same), signs and verifies the copy with cosign (the certificate names dockerhub.yml at the release tag), records a GitHub artifact attestation, and runs the pulled image with no network, no capabilities and a read-only root before moving the latest or service tag."
+      - "After the PyPI upload, dockerhub.yml verifies each GHCR image's signature (build-images.yml at the release tag), copies it to Docker Hub by digest with its SBOM and provenance (no rebuild, so the digest is the same), signs and verifies the copy with cosign (the certificate names dockerhub.yml at the release tag; on Docker Hub the signature is stored as cosign's sha256-<digest>.sig tag rather than an OCI referrer, which Docker Hub did not list right after the push), records a GitHub artifact attestation, and runs the pulled image with no network, no capabilities and a read-only root before moving the latest or service tag."
       - "The Docker Hub token is a repository secret used only in that workflow's dockerhub environment and never reaches a command line."
     status: supported
     evidence:
@@ -1014,6 +1014,46 @@ claims:
 
   # ------------------------------------------------------------------ docs/docker.md and the Docker Hub overview (2.4)
 
+  - id: SEC-29
+    doc: docs/security.md
+    area: security
+    quote:
+      - "The last build step (deploy/docker/harden.sh) removes the Debian packages a Python program never runs: apt, bash, perl, util-linux, ncurses, systemd's libraries, gzip, tar and the core utilities."
+      - "The step then checks that every native library left (the interpreter, every compiled module, the ODBC driver) resolves, and fails the build if one does not."
+      - "The dpkg status file is kept, so scanners still list every package that remains."
+    status: supported
+    evidence:
+      - test: tests/unit/test_image_workflows.py::test_both_images_end_hardened
+      - test: tests/unit/test_image_workflows.py::test_native_check_fails_on_a_missing_dependency_and_skips_unloadable_elf
+      - test: tests/container/test_cli_image.py::test_e2e_cli_suite_in_the_image
+      - test: tests/container/test_cli_image.py::test_every_command_and_subcommand_starts_in_the_image
+      - test: tests/container/test_service_image.py::test_starts_hardened_under_an_arbitrary_uid_and_becomes_healthy
+      - source: deploy/docker/harden.sh
+    note: The library check (deploy/docker/native_check.py) runs inside every image build (docker workflow and release); the container tests then run the CLI suite, every command and the service in the hardened images.
+
+  - id: SEC-31
+    doc: docs/known-limitations.md
+    area: security
+    quote:
+      - "Both images carry Debian 13's SQLite library (3.46.1), which Python's sqlite3 module needs."
+      - "Trivy lists three HIGH CVEs in it with no Debian fix yet: two in FTS5, which a crafted SQLite database can reach, and one in the session extension, which Python does not use."
+      - "Read SQLite files only from sources you trust."
+    status: limitation
+    evidence:
+      - source: "Trivy 0.77.0 report of unfixed HIGH/CRITICAL findings printed by .github/workflows/docker.yml (run 49572063860, both images): libsqlite3-0 3.46.1-7+deb13u2, CVE-2026-119373 (heap-based buffer overflow in FTS5), CVE-2026-119374 (corrupted FTS5 index), CVE-2026-119379 (crafted session), no fixed version"
+      - source: "CPython's sqlite3 module binds no sqlite3session_* or sqlite3changeset_* function (Modules/_sqlite), so the session extension is unreachable from Python"
+      - test: tests/unit/test_image_workflows.py::test_docker_workflow_gates_on_fixable_high_and_critical
+    note: The count is that of the scan named above and changes as Debian publishes fixes; the docker workflow prints the current list on every pull request and weekly. FTS5 is reachable from any SQLite file the program opens, so the limit stands until Debian ships a fix (owner decision 2026-12-15 to keep Debian's SQLite).
+
+  - id: SEC-30
+    doc: docs/dockerhub/overview.md
+    area: security
+    quote: "Non-root (uid 10001, group 0; any uid with group 0 works, as on OpenShift), no Linux capabilities needed, read-only root filesystem supported, no compiler, curl, gpg, pip, package cache, bash, apt or core utilities in the final image (Debian 13 base, with the OS tools a Python program never runs removed):"
+    status: supported
+    evidence:
+      - claim: SEC-20
+      - claim: SEC-29
+
   - id: SEC-25
     doc: docs/docker.md
     area: security
@@ -1021,7 +1061,7 @@ claims:
       - "Each release publishes two signed images on the GitHub Container Registry, for linux/amd64 and linux/arm64, built from the same wheel as the PyPI package:"
       - "They are copies by digest of the GHCR images (same bytes, same SBOM and provenance), published after the package reaches PyPI and signed again for Docker Hub; verify them with the identity .github/workflows/dockerhub.yml in place of build-images.yml below."
       - "Every image is signed with cosign (keyless: the certificate names the repository's release workflow at the release tag) and carries an SBOM and SLSA build provenance:"
-      - "The final layers hold no compiler, curl, gpg, pip or package cache."
+      - "The final layers hold no compiler, curl, gpg, pip or package cache, and no shell tools: bash, apt, perl, the core utilities and the other Debian tools a Python program never runs are removed in the last build step, which carries most of a Debian base's open CVEs away (see security.md)."
       - "It refuses to start without an identity provider: use the docker compose file in deploy/compose (with Keycloak) for one machine, or the Helm chart for Kubernetes and OpenShift, as service/deployment.md describes."
     status: supported
     evidence:
@@ -1033,7 +1073,7 @@ claims:
   - id: SEC-26
     doc: docs/docker.md
     area: scope
-    quote: "| ghcr.io/nick-developer/relsynth:2.4.0 | the relsynth command line with the drivers of every supported relational database (PostgreSQL, SQL Server with ODBC Driver 18, Oracle, MySQL and MariaDB, SQLite, DuckDB), warehouse and lakehouse, and of MongoDB, Cosmos DB and DynamoDB; Couchbase and the pymssql alternative need their extras in an image built FROM it |"
+    quote: "| ghcr.io/nick-developer/relsynth:2.4.1 | the relsynth command line with the drivers of every supported relational database (PostgreSQL, SQL Server with ODBC Driver 18, Oracle, MySQL and MariaDB, SQLite, DuckDB), warehouse and lakehouse, and of MongoDB, Cosmos DB and DynamoDB; Couchbase and the pymssql alternative need their extras in an image built FROM it |"
     status: partial
     note: The image installs the extras [all,gov,ir,dp,documents,speed] and every command's module imports in the image (test below); the PostgreSQL driver is exercised end to end (test_postgres_source_and_target), the others are not connected to a live database in the image tests.
     evidence:

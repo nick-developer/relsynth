@@ -5,8 +5,8 @@ linux/arm64, built from the same wheel as the PyPI package:
 
 | Image | What it holds |
 |---|---|
-| `ghcr.io/nick-developer/relsynth:2.4.0` | the `relsynth` command line with the drivers of every supported relational database (PostgreSQL, SQL Server with ODBC Driver 18, Oracle, MySQL and MariaDB, SQLite, DuckDB), warehouse and lakehouse, and of MongoDB, Cosmos DB and DynamoDB; Couchbase and the `pymssql` alternative need their extras in an image built `FROM` it |
-| `ghcr.io/nick-developer/relsynth-service:2.4.0` | the [service](service/README.md): API, web UI and worker |
+| `ghcr.io/nick-developer/relsynth:2.4.1` | the `relsynth` command line with the drivers of every supported relational database (PostgreSQL, SQL Server with ODBC Driver 18, Oracle, MySQL and MariaDB, SQLite, DuckDB), warehouse and lakehouse, and of MongoDB, Cosmos DB and DynamoDB; Couchbase and the `pymssql` alternative need their extras in an image built `FROM` it |
+| `ghcr.io/nick-developer/relsynth-service:2.4.1` | the [service](service/README.md): API, web UI and worker |
 
 `latest` points to the newest release. Pin a version, or better a digest, in anything automated.
 
@@ -21,10 +21,10 @@ Every image is signed with cosign (keyless: the certificate names the repository
 at the release tag) and carries an SBOM and SLSA build provenance:
 
 ```shell
-cosign verify ghcr.io/nick-developer/relsynth:2.4.0 \
+cosign verify ghcr.io/nick-developer/relsynth:2.4.1 \
   --certificate-identity-regexp '^https://github.com/nick-developer/relsynth/.github/workflows/build-images.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
-gh attestation verify oci://ghcr.io/nick-developer/relsynth:2.4.0 --repo nick-developer/relsynth
+gh attestation verify oci://ghcr.io/nick-developer/relsynth:2.4.1 --repo nick-developer/relsynth
 ```
 
 ## The command line
@@ -34,8 +34,8 @@ spec and where the output goes, and pass secrets as environment variables (never
 the command line):
 
 ```shell
-docker run --rm -v "$PWD:/work" --user "$(id -u):0" ghcr.io/nick-developer/relsynth:2.4.0 check spec.yaml
-docker run --rm -v "$PWD:/work" --user "$(id -u):0" -e PGPASSWORD ghcr.io/nick-developer/relsynth:2.4.0 \
+docker run --rm -v "$PWD:/work" --user "$(id -u):0" ghcr.io/nick-developer/relsynth:2.4.1 check spec.yaml
+docker run --rm -v "$PWD:/work" --user "$(id -u):0" -e PGPASSWORD ghcr.io/nick-developer/relsynth:2.4.1 \
   run spec.yaml --target sqlite:synthetic.db --report scorecard.md
 ```
 
@@ -43,7 +43,7 @@ The getting-started sample runs the same way from a copy of `examples/quickstart
 
 ```shell
 cp -r examples/quickstart my-first-run && cd my-first-run
-docker run --rm -v "$PWD:/work" --user "$(id -u):0" ghcr.io/nick-developer/relsynth:2.4.0 \
+docker run --rm -v "$PWD:/work" --user "$(id -u):0" ghcr.io/nick-developer/relsynth:2.4.1 \
   run spec.yaml --target sqlite:synthetic.db --report scorecard.md
 ```
 
@@ -56,10 +56,10 @@ filesystem. Running them locked down changes nothing:
 
 ```shell
 docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
-  -v "$PWD:/work" --user "$(id -u):0" ghcr.io/nick-developer/relsynth:2.4.0 run spec.yaml --target sqlite:synthetic.db
+  -v "$PWD:/work" --user "$(id -u):0" ghcr.io/nick-developer/relsynth:2.4.1 run spec.yaml --target sqlite:synthetic.db
 ```
 
-The final layers hold no compiler, `curl`, `gpg`, `pip` or package cache. Debian security updates
+The final layers hold no compiler, `curl`, `gpg`, `pip` or package cache, and no shell tools: `bash`, `apt`, `perl`, the core utilities and the other Debian tools a Python program never runs are removed in the last build step, which carries most of a Debian base's open CVEs away (see [security.md](security.md#containers)). Use `docker cp` or an ephemeral debug container to inspect one, not `docker exec ... bash`. Debian security updates
 are applied at build time, and a release is stopped before publishing if Trivy finds a HIGH or
 CRITICAL vulnerability that has a fix (see [security.md](security.md#containers)).
 

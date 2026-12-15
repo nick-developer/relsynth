@@ -33,6 +33,10 @@ else you find: [reporting an issue](reporting-issues.md).
 
 - The CLI image is large (about 2.3 GB on disk, 400 MiB to download) because it carries every
   database driver; install the package with only the extras you need for a smaller footprint.
+- Both images carry Debian 13's SQLite library (3.46.1), which Python's `sqlite3` module needs. Trivy lists
+  three HIGH CVEs in it with no Debian fix yet: two in FTS5, which a crafted SQLite database can reach, and
+  one in the session extension, which Python does not use. Read SQLite files only from sources you trust.
+  The next image build after Debian ships a fix picks it up, since security updates are applied at build time.
 - The [Limitations](../README.md#limitations) section of the README lists the long-standing ones:
   differential privacy utility, graph stores, document collections, text and the live warehouse
   tests.

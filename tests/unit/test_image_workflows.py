@@ -2,8 +2,13 @@
 """The image workflows keep their security steps: the vulnerability gate on pull requests, weekly and
 in the release; multi-arch release images from the PyPI wheel with SBOM and provenance; cosign signing
 and verification; and no PyPI upload before the images pass."""
+import importlib.util
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
+import pytest
 import yaml
 
 WF = Path(__file__).resolve().parents[2] / ".github" / "workflows"
@@ -93,8 +98,8 @@ def test_dockerhub_copies_the_verified_ghcr_digest_after_pypi():
     tags = hub["jobs"]["tags"]
     assert tags["needs"] == "image"                                 # after both legs passed
     move = "\n".join(str(s.get("run", "")) for s in tags["steps"])
-    assert move.index("sort -V") < move.index("cosign verify")      # never back to an older release
-    assert move.index("cosign verify") < move.index('imagetools create -t "$image:$alias"')   # both, first
+    assert move.index("sort -V") < move.index("verify_signed \"$image")   # never back to an older release
+    assert move.index("verify_signed \"$image") < move.index('imagetools create -t "$image:$alias"')   # both, first
     assert "trap 'restore' ERR" in move                             # a half-done promotion is undone
     assert tags["concurrency"]["group"] == hub["jobs"]["description"]["concurrency"]["group"]
     assert hub["jobs"]["description"]["needs"] == "tags"
@@ -112,3 +117,89 @@ def test_dockerhub_texts_fit_the_limits():
     script = WF.parent / "scripts" / "dockerhub_texts.py"
     done = subprocess.run([sys.executable, str(script), "check"], capture_output=True, text=True, check=False)
     assert done.returncode == 0, done.stderr
+
+
+def test_dockerhub_signature_is_a_tag_and_verify_retries():
+    """Docker Hub did not list a just-pushed cosign bundle as a referrer (2.4.0 release: "no signatures
+    found"), so the copies are signed with cosign's tag scheme, and every verify on Docker Hub retries."""
+    hub, _ = _load("dockerhub.yml")
+    sign = next(s["run"] for s in _steps(hub, "image") if "cosign sign" in s.get("run", ""))
+    assert "--new-bundle-format=false" in sign and "--use-signing-config=false" in sign
+    assert "source .github/scripts/cosign_verify.sh" in sign and "verify_signed \"$REF\"" in sign
+    helper = (WF.parent / "scripts" / "cosign_verify.sh").read_text()
+    assert "for i in 1 2 3 4 5 6" in helper and '--certificate-identity "$SIGNER"' in helper
+    assert "--certificate-oidc-issuer https://token.actions.githubusercontent.com" in helper
+    move = "\n".join(str(s.get("run", "")) for s in hub["jobs"]["tags"]["steps"])
+    assert 'verify_signed "$image@$d"' in move and "source .github/scripts/cosign_verify.sh" in move
+
+
+def test_both_images_end_hardened():
+    """The last RUN of both images is deploy/docker/harden.sh (OS tools removed, native libraries
+    checked), after which the health check needs no shell."""
+    root = WF.parents[1]
+    for path in (root / "Dockerfile", root / "deploy" / "docker" / "Dockerfile.service"):
+        lines = [x for x in path.read_text().splitlines() if x.startswith("RUN ")]
+        assert "harden.sh" in lines[-1], path
+        assert "trixie" in path.read_text() and "bookworm" not in path.read_text()
+    service = (root / "deploy" / "docker" / "Dockerfile.service").read_text()
+    assert 'HEALTHCHECK --interval=30s --timeout=3s CMD ["python"' in service
+    harden = (root / "deploy" / "docker" / "harden.sh").read_text()
+    assert "native_check.py" in harden and "--force-remove-essential" in harden
+    ignore = (root / ".dockerignore").read_text()
+    assert "!deploy/docker/harden.sh" in ignore and "!deploy/docker/native_check.py" in ignore
+
+
+def _native_check():
+    path = WF.parents[1] / "deploy" / "docker" / "native_check.py"
+    spec = importlib.util.spec_from_file_location("native_check", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux") or shutil.which("cc") is None,
+                    reason="needs Linux, its dynamic loader and a C compiler")
+def test_native_check_fails_on_a_missing_dependency_and_skips_unloadable_elf(tmp_path):
+    """harden.sh's library check: a shared object whose dependency is gone fails it with the loader's
+    message (the loader exits 127 with empty stdout); a relocatable object and a static program are
+    skipped, not failed."""
+    nc = _native_check()
+    lib = tmp_path / "lib"
+    lib.mkdir()
+    (tmp_path / "dep.c").write_text("int dep(void) { return 1; }\n")
+    (tmp_path / "user.c").write_text("int dep(void);\nint user(void) { return dep(); }\n")
+    (tmp_path / "main.c").write_text("int main(void) { return 0; }\n")
+    cc = shutil.which("cc")
+
+    def build(*args):
+        subprocess.run([cc, *args], cwd=tmp_path, check=True, capture_output=True)  # noqa: S603
+
+    build("-shared", "-fPIC", "-o", "lib/libdep.so", "dep.c")
+    build("-shared", "-fPIC", "-o", "lib/libuser.so", "user.c", "-Llib", "-ldep", "-Wl,-rpath,$ORIGIN")
+    build("-c", "-o", "lib/main.o", "main.c")
+    loader = nc.find_loader()
+
+    checked, skipped, failures = nc.scan([str(lib)], loader)
+    assert (checked, failures) == (2, []) and skipped == 1    # libdep, libuser; main.o skipped
+
+    (lib / "libdep.so").unlink()
+    checked, skipped, failures = nc.scan([str(lib)], loader)
+    assert checked == 1 and len(failures) == 1
+    assert "libuser.so: exit 127" in failures[0] and "libdep.so" in failures[0]
+    assert nc.main([str(lib)]) == 1
+
+    # an optional module (numba's TBB threading layer) that cannot load is a note, not a failure
+    ufunc = tmp_path / "numba" / "np" / "ufunc"
+    ufunc.mkdir(parents=True)
+    (lib / "libuser.so").rename(ufunc / "tbbpool.cpython-x86_64-linux-gnu.so")
+    notes = []
+    assert nc.scan([str(tmp_path / "numba")], loader, notes=notes) == (1, 0, [])
+    assert len(notes) == 1 and "tbbpool" in notes[0]
+    (ufunc / "tbbpool.cpython-x86_64-linux-gnu.so").rename(lib / "libuser.so")
+
+    try:
+        build("-static", "-o", "lib/static", "main.c")
+    except subprocess.CalledProcessError:
+        return                                                   # no static libc on this machine
+    (lib / "libuser.so").unlink()
+    assert nc.scan([str(lib)], loader) == (0, 2, [])
