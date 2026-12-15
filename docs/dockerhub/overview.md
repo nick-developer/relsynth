@@ -57,7 +57,7 @@ The service image listens on port 8080, keeps its data in `/var/lib/relsynth` an
 
   The digest on Docker Hub equals the digest on GHCR, so `gh attestation verify oci://@IMAGE@:@VERSION@ --repo nick-developer/relsynth` checks the same image.
 - **Scanned.** A release stops before publishing if Trivy finds a HIGH or CRITICAL vulnerability that has a fix.
-- **Hardened.** Non-root (uid 10001, group 0; any uid with group 0 works, as on OpenShift), no Linux capabilities needed, read-only root filesystem supported, no compiler, `curl`, `gpg`, `pip` or package cache in the final image:
+- **Hardened.** Non-root (uid 10001, group 0; any uid with group 0 works, as on OpenShift), no Linux capabilities needed, read-only root filesystem supported, no compiler, `curl`, `gpg`, `pip`, package cache, `bash`, `apt` or core utilities in the final image (Debian 13 base, with the OS tools a Python program never runs removed):
 
   ```shell
   docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
