@@ -86,19 +86,22 @@ jobs:
           # Trivy reads a saved image archive, not the Docker socket, and runs unprivileged
           docker pull -q "$TRIVY"
           scan="$RUNNER_TEMP/scan"; mkdir -p "$scan"
+          # one vulnerability database for every scan of this step (downloaded once, by the first scan)
+          cache="$RUNNER_TEMP/trivy-cache"; mkdir -p "$cache"; chmod 0777 "$cache"
           rc=0
           for i in "$RELSYNTH_IMAGE" "$RELSYNTH_SERVICE_IMAGE"; do
             echo "== $i"
             docker save -o "$scan/image.tar" "$i" && chmod a+r "$scan/image.tar"
             docker run --rm --user 65534:65534 --read-only --tmpfs /tmp --cap-drop ALL \
-              --security-opt no-new-privileges -v "$scan:/scan:ro" "$TRIVY" image --cache-dir /tmp/trivy --quiet \
-              --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format table --input /scan/image.tar || rc=1
+              --security-opt no-new-privileges -v "$scan:/scan:ro" -v "$cache:/cache" "$TRIVY" image --cache-dir /cache \
+              --quiet --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format table --input /scan/image.tar || rc=1
             # the open CVEs without a fix yet, reported but not gated (deploy/docker/harden.sh removes the
             # packages that carry most of them)
             echo "-- unfixed CRITICAL/HIGH (report only)"
             docker run --rm --user 65534:65534 --read-only --tmpfs /tmp --cap-drop ALL \
-              --security-opt no-new-privileges -v "$scan:/scan:ro" "$TRIVY" image --cache-dir /tmp/trivy --quiet \
-              --severity HIGH,CRITICAL --exit-code 0 --format table --input /scan/image.tar
+              --security-opt no-new-privileges -v "$scan:/scan:ro" -v "$cache:/cache" "$TRIVY" image --cache-dir /cache \
+              --skip-db-update --quiet --severity HIGH,CRITICAL --exit-code 0 --format table --input /scan/image.tar \
+              || echo "::warning::the report of unfixed findings for $i did not run"
             rm -f "$scan/image.tar"
           done
           exit $rc

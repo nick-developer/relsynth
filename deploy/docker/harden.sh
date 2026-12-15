@@ -28,9 +28,12 @@ tools="apt libapt-pkg6.0 libapt-pkg7.0 debconf debian-archive-keyring perl-base 
   libsystemd0 libudev1 libpam-modules libpam-modules-bin libpam-runtime libpam0g libsemanage2 \
   libsemanage-common libsepol2 libaudit1 libaudit-common libcap-ng0 sysvinit-utils init-system-helpers \
   e2fsprogs libext2fs2 libext2fs2t64 libss2 logsave gzip tar diffutils findutils grep sed hostname \
-  debianutils mawk gpgv libgcrypt20 libgpg-error0 liblz4-1 libxxhash0 libseccomp2 sensible-utils"
-# last, in a call of its own: the core utilities (rm, cp, ls) and the ACL/attribute libraries only they use
-core="coreutils libacl1 libattr1 libselinux1 libpcre2-8-0"
+  debianutils mawk gpgv sqv libgcrypt20 libgpg-error0 liblz4-1 libxxhash0 libseccomp2 sensible-utils \
+  unixodbc"
+# last, in a call of its own: the core utilities (rm, cp, ls) and the ACL/attribute libraries only they use.
+# unixodbc above is only the isql/iusql tools: the ODBC libraries (libodbc2, libodbcinst2) stay. libselinux1
+# and libpcre2-8-0 stay for dpkg, whose status file the scanners read.
+core="coreutils libacl1 libattr1"
 
 installed() {   # dash built-ins and dpkg-query only: grep and sed are gone after the first purge
   for p in "$@"; do
@@ -63,17 +66,24 @@ import glob, os, subprocess, sys, sysconfig
 loader = sorted(glob.glob("/lib/ld-linux*.so*") + glob.glob("/lib64/ld-linux*.so*"))
 if not loader:
     sys.exit("harden.sh: no dynamic loader found")
+# everything that can be loaded or run: Python and its modules, every shared library left in the system
+# library folders (so libraries opened later with dlopen, such as the Kerberos/GSSAPI libraries of the ODBC
+# driver and OpenSSL's provider modules, are covered too), the ODBC driver, and every program left on PATH
 roots = {sysconfig.get_path("purelib"), sysconfig.get_path("platlib"), sysconfig.get_path("platstdlib"),
-         "/opt/microsoft", "/usr/lib/x86_64-linux-gnu/odbc", "/usr/lib/aarch64-linux-gnu/odbc"}
-files = [sys.executable, *glob.glob("/usr/local/lib/libpython*.so*")]
+         "/usr/local/lib", "/usr/local/bin", "/opt/microsoft", "/usr/bin", "/usr/sbin",
+         *glob.glob("/usr/lib/*-linux-gnu"), *glob.glob("/lib/*-linux-gnu")}
+files = [sys.executable]
+seen = set()
 for root in roots:
     for d, _, names in os.walk(root):
         for n in names:
             p = os.path.join(d, n)
-            if (".so" in n) and os.path.isfile(p) and not os.path.islink(p):
-                with open(p, "rb") as f:
-                    if f.read(4) == b"\x7fELF":
-                        files.append(p)
+            if not os.path.isfile(p) or os.path.realpath(p) in seen:
+                continue
+            seen.add(os.path.realpath(p))
+            with open(p, "rb") as f:
+                if f.read(4) == b"\x7fELF":
+                    files.append(p)
 missing = []
 for p in files:
     r = subprocess.run([loader[0], "--list", p], capture_output=True, text=True)

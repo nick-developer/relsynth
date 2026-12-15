@@ -15,8 +15,8 @@
 # adds Microsoft's ODBC driver (proprietary licence, see NOTICE; needs network).
 # Base image pinned by the digest of its multi-arch index.  The digest sits on a FROM line of its own
 # (stage python-upstream) because Dependabot's docker updates read FROM lines and do not follow build
-# arguments.  An air-gapped mirror passes --build-arg PYTHON=<its image>; BuildKit then never pulls
-# the upstream stage, since no stage uses it.
+# arguments.  An air-gapped mirror passes --build-arg PYTHON=<its image> (a Debian 13 Python image, as the
+# upstream one; WITH_MSSQL=1 refuses any other); BuildKit then never pulls the upstream stage, since no stage uses it.
 ARG PYTHON=python-upstream
 ARG WHEEL=no-release-wheel
 FROM python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS python-upstream
@@ -64,7 +64,10 @@ ARG MS_KEY_SHA256=d45224d594d969f084232deaaf97c58ca502a9d964c362d7aaef5a76e16b3d
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update && apt-get upgrade -y --no-install-recommends \
  && if [ "$WITH_MSSQL" = "1" ]; then \
-      apt-get install -y --no-install-recommends curl gnupg ca-certificates unixodbc \
+      . /etc/os-release \
+      && { [ "$VERSION_CODENAME" = "trixie" ] \
+           || { echo "WITH_MSSQL=1 needs a Debian 13 (trixie) base: Microsoft's key and repository are pinned for it" >&2; exit 1; }; } \
+      && apt-get install -y --no-install-recommends curl gnupg ca-certificates unixodbc \
       && curl -fsSL -o /tmp/microsoft.asc https://packages.microsoft.com/keys/microsoft-2025.asc \
       && echo "$MS_KEY_SHA256  /tmp/microsoft.asc" | sha256sum -c - \
       && test "$(gpg --show-keys --with-colons /tmp/microsoft.asc | awk -F: '/^fpr/ {print $10}')" = "$MS_KEY_FPR" \

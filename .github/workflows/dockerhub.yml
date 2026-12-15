@@ -167,15 +167,7 @@ jobs:
           SIGNER: https://github.com/${{ github.repository }}/.github/workflows/dockerhub.yml@${{ github.ref }}
         run: |
           set -euo pipefail
-          verify_signed() {   # the registry may answer a moment late: up to 6 tries, 10 s apart
-            local i
-            for i in 1 2 3 4 5 6; do
-              cosign verify --certificate-identity "$SIGNER" \
-                --certificate-oidc-issuer https://token.actions.githubusercontent.com "$1" > /dev/null && return 0
-              echo "::warning::no verified signature on $1 yet (try $i of 6)"; sleep 10
-            done
-            echo "::error::no verified signature on $1"; return 1
-          }
+          source .github/scripts/cosign_verify.sh   # verify_signed (retries)
           # Docker Hub keeps the signature as the tag sha256-<digest>.sig (cosign's tag scheme), not as an
           # OCI referrer: Docker Hub's referrers list did not show a just-pushed Sigstore bundle (v2.4.0
           # release: "no signatures found"), and every cosign verify falls back to the tag scheme.
@@ -260,15 +252,7 @@ jobs:
             echo "::notice::latest is $cur, newer than $v: latest, service and the overview stay as they are"
             echo "promoted=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          verify_signed() {   # the registry may answer a moment late: up to 6 tries, 10 s apart
-            local i
-            for i in 1 2 3 4 5 6; do
-              cosign verify --certificate-identity "$SIGNER" \
-                --certificate-oidc-issuer https://token.actions.githubusercontent.com "$1" > /dev/null && return 0
-              echo "::warning::no verified signature on $1 yet (try $i of 6)"; sleep 10
-            done
-            echo "::error::no verified signature on $1"; return 1
-          }
+          source .github/scripts/cosign_verify.sh   # verify_signed (retries)
           # verify both copies before moving either tag
           declare -A new old
           for pair in "$v:latest" "$v-service:service"; do

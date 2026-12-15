@@ -20,7 +20,7 @@ Ready-made pipelines:
 | GitHub Actions | [examples/ci/github-actions.yml](../examples/ci/github-actions.yml) |
 | GitLab CI | [examples/ci/gitlab-ci.yml](../examples/ci/gitlab-ci.yml) |
 | Azure DevOps | [examples/ci/azure-pipelines.yml](../examples/ci/azure-pipelines.yml) |
-| Jenkins (Docker agent) | [examples/ci/Jenkinsfile](../examples/ci/Jenkinsfile) |
+| Jenkins (`docker run` from an agent with Docker) | [examples/ci/Jenkinsfile](../examples/ci/Jenkinsfile) |
 
 ## Exit codes
 

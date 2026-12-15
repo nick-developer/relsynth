@@ -93,8 +93,8 @@ def test_dockerhub_copies_the_verified_ghcr_digest_after_pypi():
     tags = hub["jobs"]["tags"]
     assert tags["needs"] == "image"                                 # after both legs passed
     move = "\n".join(str(s.get("run", "")) for s in tags["steps"])
-    assert move.index("sort -V") < move.index("cosign verify")      # never back to an older release
-    assert move.index("cosign verify") < move.index('imagetools create -t "$image:$alias"')   # both, first
+    assert move.index("sort -V") < move.index("verify_signed \"$image")   # never back to an older release
+    assert move.index("verify_signed \"$image") < move.index('imagetools create -t "$image:$alias"')   # both, first
     assert "trap 'restore' ERR" in move                             # a half-done promotion is undone
     assert tags["concurrency"]["group"] == hub["jobs"]["description"]["concurrency"]["group"]
     assert hub["jobs"]["description"]["needs"] == "tags"
@@ -120,9 +120,12 @@ def test_dockerhub_signature_is_a_tag_and_verify_retries():
     hub, _ = _load("dockerhub.yml")
     sign = next(s["run"] for s in _steps(hub, "image") if "cosign sign" in s.get("run", ""))
     assert "--new-bundle-format=false" in sign and "--use-signing-config=false" in sign
-    assert "verify_signed \"$REF\"" in sign and "for i in 1 2 3 4 5 6" in sign
+    assert "source .github/scripts/cosign_verify.sh" in sign and "verify_signed \"$REF\"" in sign
+    helper = (WF.parent / "scripts" / "cosign_verify.sh").read_text()
+    assert "for i in 1 2 3 4 5 6" in helper and '--certificate-identity "$SIGNER"' in helper
+    assert "--certificate-oidc-issuer https://token.actions.githubusercontent.com" in helper
     move = "\n".join(str(s.get("run", "")) for s in hub["jobs"]["tags"]["steps"])
-    assert 'verify_signed "$image@$d"' in move
+    assert 'verify_signed "$image@$d"' in move and "source .github/scripts/cosign_verify.sh" in move
 
 
 def test_both_images_end_hardened():
