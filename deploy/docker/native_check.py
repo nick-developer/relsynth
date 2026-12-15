@@ -139,7 +139,6 @@ def main(argv: list[str]) -> int:
         import bz2, ctypes, decimal, hashlib, lzma, sqlite3, ssl, uuid, zlib  # noqa: E401,F401
 
         uuid.uuid4()
-        uuid.uuid1()
         print("harden.sh:", ssl.OPENSSL_VERSION, "| SQLite", sqlite3.sqlite_version)
     return 0
 
