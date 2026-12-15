@@ -112,3 +112,29 @@ def test_dockerhub_texts_fit_the_limits():
     script = WF.parent / "scripts" / "dockerhub_texts.py"
     done = subprocess.run([sys.executable, str(script), "check"], capture_output=True, text=True, check=False)
     assert done.returncode == 0, done.stderr
+
+
+def test_dockerhub_signature_is_a_tag_and_verify_retries():
+    """Docker Hub did not list a just-pushed cosign bundle as a referrer (2.4.0 release: "no signatures
+    found"), so the copies are signed with cosign's tag scheme, and every verify on Docker Hub retries."""
+    hub, _ = _load("dockerhub.yml")
+    sign = next(s["run"] for s in _steps(hub, "image") if "cosign sign" in s.get("run", ""))
+    assert "--new-bundle-format=false" in sign and "--use-signing-config=false" in sign
+    assert "verify_signed \"$REF\"" in sign and "for i in 1 2 3 4 5 6" in sign
+    move = "\n".join(str(s.get("run", "")) for s in hub["jobs"]["tags"]["steps"])
+    assert 'verify_signed "$image@$d"' in move
+
+
+def test_both_images_end_hardened():
+    """The last RUN of both images is deploy/docker/harden.sh (OS tools removed, native libraries
+    checked), after which the health check needs no shell."""
+    root = WF.parents[1]
+    for path in (root / "Dockerfile", root / "deploy" / "docker" / "Dockerfile.service"):
+        lines = [x for x in path.read_text().splitlines() if x.startswith("RUN ")]
+        assert "harden.sh" in lines[-1], path
+        assert "trixie" in path.read_text() and "bookworm" not in path.read_text()
+    service = (root / "deploy" / "docker" / "Dockerfile.service").read_text()
+    assert 'HEALTHCHECK --interval=30s --timeout=3s CMD ["python"' in service
+    harden = (root / "deploy" / "docker" / "harden.sh").read_text()
+    assert "not found" in harden and "--force-remove-essential" in harden
+    assert "!deploy/docker/harden.sh" in (root / ".dockerignore").read_text()

@@ -16,8 +16,11 @@ paths = [
 ]
 regexes = [
   '''Demo-Passw0rd''',
-  # the public fingerprint of Microsoft's package signing key, checked in both Dockerfiles (not a secret)
+  # the public fingerprints of Microsoft's package signing keys (microsoft.asc until 2.4.0, microsoft-2025.asc
+  # since), checked in both Dockerfiles (not secrets)
   '''BC528686B50D79E339D3721CEB3E94ADBE1229CF''',
-  # the SHA-256 of that public key file (microsoft.asc), also checked in both Dockerfiles (not a secret)
+  '''AA86F75E427A19DD33346403EE4D7792F748182B''',
+  # the SHA-256 of those public key files, also checked in both Dockerfiles (not secrets)
   '''2fa9c05d591a1582a9aba276272478c262e95ad00acf60eaee1644d93941e3c6''',
+  '''d45224d594d969f084232deaaf97c58ca502a9d964c362d7aaef5a76e16b3dd1''',
 ]

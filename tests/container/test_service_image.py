@@ -123,5 +123,6 @@ def test_labels_user_and_healthcheck(image):
         assert labels.get(f"org.opencontainers.image.{k}"), k
     if os.environ.get("RELSYNTH_IMAGE_VERSION"):
         assert labels["org.opencontainers.image.version"] == os.environ["RELSYNTH_IMAGE_VERSION"]
-    assert cfg["User"] == "10001:0" and cfg["Healthcheck"]["Test"][0] == "CMD-SHELL"
+    # exec form: the image has no bash (deploy/docker/harden.sh), so the probe runs Python directly
+    assert cfg["User"] == "10001:0" and cfg["Healthcheck"]["Test"][:2] == ["CMD", "python"]
     assert "8080/tcp" in cfg["ExposedPorts"]
