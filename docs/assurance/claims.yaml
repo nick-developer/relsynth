@@ -970,6 +970,7 @@ claims:
       - "Trivy scans both images on every pull request that touches them, every week, and in the release workflow; any HIGH or CRITICAL finding that has a fixed version fails the job and stops that image's release before it is pushed (the pull-request job also lists the HIGH and CRITICAL findings that have no fix yet) (each image has its own gate and scans every published platform, linux/amd64 and linux/arm64; PyPI publishing waits for both images)."
       - "Release images are built for linux/amd64 and linux/arm64 from the same wheel that is published on PyPI, pushed with BuildKit's SBOM and SLSA provenance attestations, signed with cosign (keyless, the certificate names build-images.yml at the release tag), verified with cosign in the same job, and recorded as GitHub artifact attestations."
       - "The image is pushed by digest; the version and latest tags move to it only after the signature is verified, so a failed signing leaves the previous release's tags in place."
+      - "The signature is stored as cosign's sha256-<digest>.sig tag, which every cosign verify reads, not as an OCI referrer, which a registry may list only some time after the push."
     status: supported
     evidence:
       - test: tests/unit/test_image_workflows.py::test_docker_workflow_gates_on_fixable_high_and_critical

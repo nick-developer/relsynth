@@ -4,7 +4,7 @@ All notable user-visible changes are recorded here, following [Keep a Changelog 
 
 ## Unreleased
 
-## 2.4.1 (2026-12-15)
+## 2.4.1 (2026-12-16)
 
 Hardened container images and a fix for Docker Hub publishing. The Python package is unchanged from 2.4.0
 apart from its version: same draws, settings and interfaces.
@@ -21,6 +21,11 @@ apart from its version: same draws, settings and interfaces.
 
 ### Fixed
 
+- Image signing on the GitHub Container Registry: cosign 3 stores a new-format signature as an OCI referrer,
+  and GHCR listed the just-pushed referrer late, so the verify after signing failed with "no valid bundles exist
+  in registry" (first 2.4.1 release run, CLI image; nothing reached PyPI). The images are now signed with cosign's
+  tag scheme (`sha256-<digest>.sig`) on GHCR as on Docker Hub, and each verify retries for up to a minute.
+  Verifying a release image is unchanged.
 - Docker Hub publishing: the 2.4.0 release stopped with "no signatures found" because cosign 3 stores its
   signature as an OCI referrer and Docker Hub did not list it right after the push. Docker Hub copies are now
   signed with cosign's tag scheme (`sha256-<digest>.sig`), which every `cosign verify` reads, and each verify

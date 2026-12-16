@@ -168,10 +168,15 @@ jobs:
           SIGNER: https://github.com/${{ github.repository }}/.github/workflows/build-images.yml@${{ github.ref }}
           INSECURE: ${{ inputs.registry != 'ghcr' }}
         run: |
-          flags=""; [ "$INSECURE" = "true" ] && flags="--allow-http-registry --allow-insecure-registry"
-          cosign sign --yes $flags "$REF"
-          cosign verify $flags --certificate-identity "$SIGNER" \
-            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$REF" > /dev/null
+          set -euo pipefail
+          COSIGN_FLAGS=""; [ "$INSECURE" = "true" ] && COSIGN_FLAGS="--allow-http-registry --allow-insecure-registry"
+          source .github/scripts/cosign_verify.sh   # verify_signed (retries)
+          # cosign's tag scheme (the signature is the tag sha256-<digest>.sig), not an OCI referrer bundle: GHCR,
+          # like Docker Hub, can list a just-pushed referrer late, and cosign verify then fails with "no valid
+          # bundles exist in registry" (v2.4.1 release, CLI image). Every cosign verify reads the tag scheme.
+          # shellcheck disable=SC2086
+          cosign sign --yes --new-bundle-format=false --use-signing-config=false $COSIGN_FLAGS "$REF"
+          verify_signed "$REF"
           echo "signed and verified: $REF"
       - name: Tag the signed image (version and latest)
         env:
