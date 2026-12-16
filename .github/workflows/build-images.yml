@@ -11,7 +11,7 @@ name: build-images
 # attestations, signed with cosign (keyless: the certificate names this workflow at the release ref),
 # verified with cosign, and recorded as a GitHub artifact attestation. Verify a published image with:
 #
-#   cosign verify ghcr.io/nick-developer/relsynth:X.Y.Z \
+#   cosign verify --new-bundle-format=false ghcr.io/nick-developer/relsynth:X.Y.Z \
 #     --certificate-identity-regexp '^https://github.com/nick-developer/relsynth/.github/workflows/build-images.yml@refs/tags/v' \
 #     --certificate-oidc-issuer https://token.actions.githubusercontent.com
 #   gh attestation verify oci://ghcr.io/nick-developer/relsynth:X.Y.Z --repo nick-developer/relsynth
@@ -173,7 +173,8 @@ jobs:
           source .github/scripts/cosign_verify.sh   # verify_signed (retries)
           # cosign's tag scheme (the signature is the tag sha256-<digest>.sig), not an OCI referrer bundle: GHCR,
           # like Docker Hub, can list a just-pushed referrer late, and cosign verify then fails with "no valid
-          # bundles exist in registry" (v2.4.1 release, CLI image). Every cosign verify reads the tag scheme.
+          # bundles exist in registry" (v2.4.1 release, CLI image). Verify with --new-bundle-format=false: the
+          # GitHub provenance attestation below is a bundle referrer, and cosign would otherwise read only bundles.
           # shellcheck disable=SC2086
           cosign sign --yes --new-bundle-format=false --use-signing-config=false $COSIGN_FLAGS "$REF"
           verify_signed "$REF"

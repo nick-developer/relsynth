@@ -49,7 +49,7 @@ The service image listens on port 8080, keeps its data in `/var/lib/relsynth` an
 - **Signed and attested.** Each image is signed with cosign (keyless) and carries an SBOM and SLSA build provenance. Verify before you run:
 
   ```shell
-  cosign verify @IMAGE@:@VERSION@ \
+  cosign verify --new-bundle-format=false @IMAGE@:@VERSION@ \
     --certificate-identity-regexp '^https://github.com/nick-developer/relsynth/.github/workflows/dockerhub.yml@refs/tags/v' \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com
   docker buildx imagetools inspect @IMAGE@:@VERSION@ --format '{{ json .SBOM }}'

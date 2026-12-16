@@ -17,7 +17,7 @@ name: dockerhub
 # the images; the description update needs Read, Write, Delete). The namespace is the user name
 # (DOCKERHUB_USERNAME). Verify a Docker Hub image with:
 #
-#   cosign verify docker.io/<namespace>/relsynth:X.Y.Z \
+#   cosign verify --new-bundle-format=false docker.io/<namespace>/relsynth:X.Y.Z \
 #     --certificate-identity-regexp '^https://github.com/nick-developer/relsynth/.github/workflows/dockerhub.yml@refs/tags/v' \
 #     --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
@@ -139,7 +139,7 @@ jobs:
           set -euo pipefail
           digest=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{json .Manifest.Digest}}' | tr -d '"')
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $IMAGE:$VERSION"; exit 1; }
-          cosign verify --certificate-identity "$SIGNER" \
+          cosign verify --new-bundle-format=false --certificate-identity "$SIGNER" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com "$IMAGE@$digest" > /dev/null
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
           echo "verified: $IMAGE@$digest"
@@ -170,7 +170,8 @@ jobs:
           source .github/scripts/cosign_verify.sh   # verify_signed (retries)
           # Docker Hub keeps the signature as the tag sha256-<digest>.sig (cosign's tag scheme), not as an
           # OCI referrer: Docker Hub's referrers list did not show a just-pushed Sigstore bundle (v2.4.0
-          # release: "no signatures found"), and every cosign verify falls back to the tag scheme.
+          # release: "no signatures found"). Every verify passes --new-bundle-format=false: the GitHub provenance
+          # attestation is a bundle referrer, and cosign would otherwise read only bundles and find no signature.
           cosign sign --yes --new-bundle-format=false --use-signing-config=false "$REF"
           verify_signed "$REF"
           echo "signed and verified: $REF"

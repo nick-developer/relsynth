@@ -21,11 +21,15 @@ Every image is signed with cosign (keyless: the certificate names the repository
 at the release tag) and carries an SBOM and SLSA build provenance:
 
 ```shell
-cosign verify ghcr.io/nick-developer/relsynth:2.4.1 \
+cosign verify --new-bundle-format=false ghcr.io/nick-developer/relsynth:2.4.1 \
   --certificate-identity-regexp '^https://github.com/nick-developer/relsynth/.github/workflows/build-images.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 gh attestation verify oci://ghcr.io/nick-developer/relsynth:2.4.1 --repo nick-developer/relsynth
 ```
+
+`--new-bundle-format=false` makes cosign read the signature tag (`sha256-<digest>.sig`); without it cosign
+looks only at the image's referrer bundles, finds the provenance attestation and reports no signature (cosign
+may print that the flag is deprecated). Images up to 2.4.0 were signed as bundles: verify those without it.
 
 ## The command line
 

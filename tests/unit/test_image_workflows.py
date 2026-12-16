@@ -133,6 +133,13 @@ def test_dockerhub_signature_is_a_tag_and_verify_retries():
     helper = (WF.parent / "scripts" / "cosign_verify.sh").read_text()
     assert "for i in 1 2 3 4 5 6" in helper and '--certificate-identity "$SIGNER"' in helper
     assert "${COSIGN_FLAGS:-}" in helper
+    # the provenance attestation is a referrer bundle: every verify reads the signature tag explicitly
+    assert "cosign verify --new-bundle-format=false" in helper
+    source = next(r for r in (str(s.get("run", "")) for s in _steps(hub, "image")) if "cosign verify" in r)
+    assert "--new-bundle-format=false" in source
+    for doc in ("docs/docker.md", "docs/security.md", "docs/dockerhub/overview.md"):
+        text = (WF.parents[1] / doc).read_text()
+        assert text.count("cosign verify --new-bundle-format=false") == text.count("cosign verify "), doc
     assert "--certificate-oidc-issuer https://token.actions.githubusercontent.com" in helper
     move = "\n".join(str(s.get("run", "")) for s in hub["jobs"]["tags"]["steps"])
     assert 'verify_signed "$image@$d"' in move and "source .github/scripts/cosign_verify.sh" in move

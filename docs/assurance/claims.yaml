@@ -970,7 +970,7 @@ claims:
       - "Trivy scans both images on every pull request that touches them, every week, and in the release workflow; any HIGH or CRITICAL finding that has a fixed version fails the job and stops that image's release before it is pushed (the pull-request job also lists the HIGH and CRITICAL findings that have no fix yet) (each image has its own gate and scans every published platform, linux/amd64 and linux/arm64; PyPI publishing waits for both images)."
       - "Release images are built for linux/amd64 and linux/arm64 from the same wheel that is published on PyPI, pushed with BuildKit's SBOM and SLSA provenance attestations, signed with cosign (keyless, the certificate names build-images.yml at the release tag), verified with cosign in the same job, and recorded as GitHub artifact attestations."
       - "The image is pushed by digest; the version and latest tags move to it only after the signature is verified, so a failed signing leaves the previous release's tags in place."
-      - "The signature is stored as cosign's sha256-<digest>.sig tag, which every cosign verify reads, not as an OCI referrer, which a registry may list only some time after the push."
+      - "The signature is stored as cosign's sha256-<digest>.sig tag, not as an OCI referrer, which a registry may list only some time after the push; verify it with --new-bundle-format=false, because the image's GitHub provenance attestation is a referrer bundle and cosign would otherwise look only there."
     status: supported
     evidence:
       - test: tests/unit/test_image_workflows.py::test_docker_workflow_gates_on_fixable_high_and_critical
@@ -1064,6 +1064,8 @@ claims:
       - "Every image is signed with cosign (keyless: the certificate names the repository's release workflow at the release tag) and carries an SBOM and SLSA build provenance:"
       - "The final layers hold no compiler, curl, gpg, pip or package cache, and no shell tools: bash, apt, perl, the core utilities and the other Debian tools a Python program never runs are removed in the last build step, which carries most of a Debian base's open CVEs away (see security.md)."
       - "It refuses to start without an identity provider: use the docker compose file in deploy/compose (with Keycloak) for one machine, or the Helm chart for Kubernetes and OpenShift, as service/deployment.md describes."
+      - "--new-bundle-format=false makes cosign read the signature tag (sha256-<digest>.sig); without it cosign looks only at the image's referrer bundles, finds the provenance attestation and reports no signature (cosign may print that the flag is deprecated)."
+      - "Images up to 2.4.0 were signed as bundles: verify those without it."
     status: supported
     evidence:
       - claim: SEC-20
