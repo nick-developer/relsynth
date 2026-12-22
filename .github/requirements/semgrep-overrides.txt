@@ -12,4 +12,4 @@ opentelemetry-sdk>=1.45.1,<1.46
 opentelemetry-exporter-otlp-proto-http>=1.45.1,<1.46
 opentelemetry-instrumentation-requests>=0.66b0,<0.67
 opentelemetry-instrumentation-threading>=0.66b0,<0.67
-wcmatch>=11.2,<12
+wcmatch>=13.0,<14
