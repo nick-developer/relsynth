@@ -109,7 +109,7 @@ jobs:
       - name: Dependabot alerts token (GitHub App)
         id: app
         if: vars.SECURITY_ALERTS_APP_CLIENT_ID != ''
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.SECURITY_ALERTS_APP_CLIENT_ID }}
           private-key: ${{ secrets.SECURITY_ALERTS_APP_KEY }}
@@ -190,7 +190,7 @@ jobs:
           pip install -q --require-hashes --no-deps -r .github/requirements/static-checks.txt
           echo "go=true" >> "$GITHUB_OUTPUT"
 
-      - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         if: steps.env.outputs.go == 'true'
         env:
           # best-effort scrub of the Anthropic credential from the commands Claude runs
